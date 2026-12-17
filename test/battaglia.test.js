@@ -46,3 +46,16 @@ test("colpito: chi gioca due personaggi legge il nome di quello colpito", () => 
 test("colpito e a zero: la finestra dice che sei a terra", () => {
   assert.equal(testoColpito({ da: "Lupo 1", n: 40, restano: 0, massimo: 52 }).sotto, "Sei a terra: 0 PF");
 });
+
+test("scontro leggero: lo decide il master nelle regole del tavolo; se non dice niente lo scontro è completo", async () => {
+  const { scontroLeggero } = await import("../js/regole/battaglia.js");
+  assert.equal(scontroLeggero({}), false);
+  assert.equal(scontroLeggero(undefined), false);
+  assert.equal(scontroLeggero({ scontroLeggero: true }), true);
+});
+
+test("scontro leggero: restano i turni, spariscono azioni, reazioni e attacchi dall'app", async () => {
+  const { partiScontro } = await import("../js/regole/battaglia.js");
+  assert.deepEqual(partiScontro({ leggero: true }), { azioni: false, reazione: false, attacchiMaster: false, pfNemici: true });
+  assert.deepEqual(partiScontro({ leggero: false }), { azioni: true, reazione: true, attacchiMaster: true, pfNemici: true });
+});

@@ -1078,3 +1078,7 @@ body.modo-scontro:not(.scontro-vista):not(.master) .banda-scontro{box-shadow:ins
 .ef-esito{margin:10px 0 0}
 .ef-nome{margin-top:14px}
 .ef-nome .lbl{margin:0 0 4px!important}
+
+/* ---------- scontro leggero: solo iniziativa e turni; gli attacchi dall'app non ci sono ---------- */
+body.scontro-leggero [data-at="m-nuovo"]{display:none}
+.leggero-nota{margin:0;font-size:15px;line-height:1.45}

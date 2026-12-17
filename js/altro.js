@@ -65,6 +65,8 @@ function htmlMaster() {
       <p class="hint">Spenta (la regola del vostro tavolo): il livello lo concedi tu dal Tavolo, e sui loro telefoni si apre il passaggio di livello. Accesa: il pulsante "Sali di livello" è sempre sulle loro schede.</p>
       <label class="spunta"><input type="checkbox" data-al-reg="tasha"${opzioni().tasha ? " checked" : ""}> Privilegi opzionali e talenti del Calderone di Tasha</label>
       <p class="hint">Valgono per tutti: nel passaggio di livello compaiono anche le opzioni di Tasha.</p>
+      <label class="spunta"><input type="checkbox" data-al-reg="scontroLeggero"${opzioni().scontroLeggero ? " checked" : ""}> Scontro leggero: solo iniziativa e turni</label>
+      <p class="hint">Accesa: l'app tiene l'iniziativa e dice a chi tocca; i dadi li tirate al tavolo e ognuno segna i propri punti ferita sulla scheda. Tu tieni i punti ferita dei nemici. Spenta: scontro completo, con attacchi, danni e tiri contro la morte fatti dall'app.</p>
       <label class="spunta"><input type="checkbox" data-al-reg="pozioniBonus"${opzioni().pozioniBonus ? " checked" : ""}> Bere una pozione da soli costa l'azione bonus</label>
       <p class="hint">Regola della casa molto usata. Spenta: bere una pozione costa un'azione, come nel Manuale del giocatore. Darla a un compagno costa sempre un'azione.</p>
       <label class="spunta"><input type="checkbox" data-al-reg="munizioniInfinite"${opzioni().munizioniInfinite ? " checked" : ""}> Munizioni comuni infinite</label>

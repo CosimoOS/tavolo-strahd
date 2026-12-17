@@ -26,3 +26,9 @@ export function testoColpito({ da, n, restano, massimo, nome, fallimenti = 0, to
     sotto: restano > 0 ? `Ti restano ${restano} PF su ${massimo}` : aTerra,
   };
 }
+
+/** Scontro leggero: l'app tiene solo iniziativa e ordine dei turni; dadi, attacchi e PF dei personaggi li fa ognuno
+    per conto suo. Lo accende il master nelle regole del tavolo; se non dice niente lo scontro è completo. */
+export const scontroLeggero = opz => !!(opz && opz.scontroLeggero);
+/** Che cosa mostra la schermata dello scontro. I PF dei nemici il master li tiene sempre nell'app. */
+export const partiScontro = ({ leggero }) => ({ azioni: !leggero, reazione: !leggero, attacchiMaster: !leggero, pfNemici: true });

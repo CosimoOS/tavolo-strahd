@@ -2,6 +2,7 @@
    { tasha }            privilegi opzionali e aggiunte del Calderone di Tasha: spenta finché il master non la accende
    { pozioniBonus }     bere una pozione da soli costa l'azione bonus
    { salitaLibera, salite } i livelli li concede il master (vedi regole/livelli.js): spenta, è la regola del nostro tavolo
+   { scontroLeggero }   nello scontro l'app tiene solo iniziativa e turni (vedi regole/battaglia.js): spenta
    { munizioniInfinite } le munizioni comuni non si contano, solo quelle speciali: accesa (è la regola del nostro tavolo) */
 const BASE = { tasha: false, munizioniInfinite: true, salitaLibera: false };
 let OPZ = { ...BASE };

@@ -15,7 +15,8 @@ import { avviaNemici, fermaNemici, htmlPreparazione, statoPreparazione, htmlBest
 import { avviaAttacchi, fermaAttacchi, aggiornaScontro, htmlGiocatore, htmlMaster, danniPerGiocatore, apriReazione, clic as clicAttacco, input as inputAttacco } from "./attacco.js";
 import { sistemaEvocati, puoIniziare, tuttiHannoTirato } from "./regole/nemici.js";
 import { icona } from "./icone.js";
-import { schermoBattaglia, tornaAlloScontro } from "./regole/battaglia.js";
+import { schermoBattaglia, tornaAlloScontro, scontroLeggero, partiScontro } from "./regole/battaglia.js";
+import { opzioni, suOpzioni } from "./campagna.js";
 import { totaleIniziativa, ordina, pariConPrecedente, avanza, indietro } from "./regole/combattimento.js";
 
 const DOC = "scontro/attuale", TIRI = "scontro/attuale/tiri";
@@ -26,6 +27,8 @@ const sg = n => (n >= 0 ? "+" : "−") + Math.abs(n);
 let arch = null, dm = false, miei = [], info = () => null, toast = () => {};
 let ascolti = [], SC = null, TIRATI = {}, vista = false, rimandato = null, ultimoAvviso = "", inVolo = false;
 let inizioTurno = () => [], pfDi = () => null, copiaFine = () => {};
+/* il master cambia le regole del tavolo (scontro leggero o completo): la schermata si ridisegna */
+suOpzioni(() => { if (SC) { modoScontro(); if (SC.stato === "in corso") disegna(true); } });
 /* la scheda cambia (PF, nome…): la banda in alto si aggiorna */
 document.addEventListener("scheda:aggiornata", () => { if (SC) modoScontro(); });
 let chiSono = "", inviando = false, prec = null, congedo = null, visti = new Set(), apertoPer = "";
@@ -173,6 +176,7 @@ let eraMioTurno = false;
 function modoScontro() {
   const attivoOra = !!(SC && SC.stato !== "chiuso" && (dm || (SC.partecipanti || []).some(p => mio(p.id))));
   document.body.classList.toggle("modo-scontro", attivoOra);
+  document.body.classList.toggle("scontro-leggero", attivoOra && scontroLeggero(opzioni()));
   document.body.classList.toggle("scontro-vista", attivoOra && vista);
   let banda = $("bandaScontro");
   if (!banda) {
@@ -619,7 +623,7 @@ function quandoTocca() {
 }
 const SPADE_R = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function vistaTurni() {
-  const a = attivo(), mioTurno = !!(a && mio(a.id));
+  const a = attivo(), mioTurno = !!(a && mio(a.id)), parti = partiScontro({ leggero: scontroLeggero(opzioni()) });
   const M = dm ? htmlTurniMaster(SC) : { rapida: "", rinforzi: "", sconfitti: "" };
   conteOra = new Map();
   const latoA = a ? lato(a.id) : "gruppo";
@@ -627,7 +631,7 @@ function vistaTurni() {
   const miei = (SC.ordine || []).filter(v => mio(v.id));
   let testa;
   if (mioTurno) {
-    testa = `<div class="mio-turno"><h2>${esc(a.nome)}, tocca a te</h2>${htmlGiocatore(a)}
+    testa = `<div class="mio-turno"><h2>${esc(a.nome)}, tocca a te</h2>${parti.azioni ? htmlGiocatore(a) : `<p class="aiuto leggero-nota">Tira i tuoi dadi e segna i punti ferita sulla scheda. Quando hai finito, passa il turno.</p>`}
       <button class="btn fine-t" data-az="fine"${inVolo ? ` disabled data-perche="Un attimo: sto passando il turno"` : ""}>Fine turno</button></div>`;
   } else if (dm) {
     /* un branco gioca un membro alla volta: "Avanti: Lupo 2", e solo l'ultimo chiude il turno del branco */
@@ -640,12 +644,12 @@ function vistaTurni() {
     const quando = quandoTocca();
     testa = `<div class="ora-testa lato-${a && visibile(a) ? latoA : "nemico"}"><h2><span class="segno" aria-hidden="true"></span>${a && !visibile(a) ? "Turno del master" : `Turno di ${nomeA}`}</h2>
       ${quando ? `<p>${quando}</p>` : ""}
-      ${miei.length ? `<div class="riga-az"><button class="btn reazione-btn" data-az="reazione"><span class="rz-testo"><b>Reazione</b><small>attacco di opportunità e altro</small></span>${icona("giu", "rz-freccia")}</button></div>` : ""}</div>`;
+      ${miei.length && parti.reazione ? `<div class="riga-az"><button class="btn reazione-btn" data-az="reazione"><span class="rz-testo"><b>Reazione</b><small>attacco di opportunità e altro</small></span>${icona("giu", "rz-freccia")}</button></div>` : ""}</div>`;
   }
   /* quando tocca a me il mio riquadro sta in cima: la coda parte da chi viene dopo */
   const lista = mioTurno ? coda(SC.turno, true) : coda();
   conteViste = conteOra;
-  return `${dm ? htmlMaster() : ""}${testa}
+  return `${dm && parti.attacchiMaster ? htmlMaster() : ""}${testa}
     <div class="coda-blocco">${mioTurno ? `<h3>Dopo di te</h3>` : ""}<ol class="coda">${lista}</ol>${legenda()}</div>
     ${dm ? `<div class="in-fondo">${M.sconfitti}${M.rinforzi}
       <div class="chiudi-m"><button class="btn rosso" data-az="chiudi">Chiudi lo scontro</button><button class="btn" data-az="indietro"${SC.round <= 1 && SC.turno === 0 ? ` disabled data-perche="È il primo turno: prima non c'è niente"` : ""}>Turno precedente</button></div></div>` : ""}`;
