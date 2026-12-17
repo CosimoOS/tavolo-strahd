@@ -8,6 +8,7 @@
 import { talento } from "../regole/talenti.js";
 import { slotMezzo } from "./comune.js";
 import { classiPrendibili } from "../regole/multiclasse.js";
+import { identita } from "../regole/identita.js";
 
 /* slot di un incantatore "pieno" per livello da incantatore (serve anche per sommare i multiclasse) */
 const PIENO = [[], [2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2],
@@ -51,8 +52,9 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
 
   const C = {
     /* chi è */
-    id: P.id, name: P.name, stemma: P.stemma, femminile: !!P.femminile, tags: P.tags, kv: P.kv, magic: P.magic || /^$/,
-    def: P.def, skills: P.skills, correggi: P.correggi, png: !!P.png, incantesimiOggetto: P.incantesimiOggetto || [], armor: !!P.armor, insp: P.insp !== false,
+    /* nome, tratti, competenze e abilità: vale ciò che è salvato sulla scheda (Modifica scheda), se no quello di partenza */
+    id: P.id, get name() { return identita(P, St).name; }, stemma: P.stemma, femminile: !!P.femminile, get tags() { return identita(P, St).tags; }, get kv() { return identita(P, St).kv; }, magic: P.magic || /^$/,
+    def: P.def, get skills() { return identita(P, St).skills; }, correggi: P.correggi, png: !!P.png, incantesimiOggetto: P.incantesimiOggetto || [], armor: !!P.armor, insp: P.insp !== false,
     classeId: base[0].classe, sottoclasseId: base[0].sottoclasse, get multiclasse() { return vociDi().length > 1; },
     vediStato(S) { St = S; },
     get classe() { const p = parti(); return p.length > 1 ? p.map(x => `${x.cl.nome} ${x.lv}`).join(" · ") : prima.nome; },

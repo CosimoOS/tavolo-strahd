@@ -8,6 +8,8 @@ import { opzioni, suOpzioni } from "./campagna.js";
 import { scorte, usaMunizione, munizioneDi, aggiungiScorta } from "./regole/munizioni.js";
 import { massimo, danno, cura, riduci, dopoRiposoLungo, segmentiBarra } from "./regole/pf.js";
 import { colpo, statoMorte } from "./regole/morte.js";
+import { pulisciIdentita, pulisciNumeri } from "./regole/identita.js";
+import { SK } from "./regole/base.js";
 import { COSE, TIPI_DANNO, conModifiche, descrivi, aggiungiEffetto, togliEffetto, dopoRiposoLungo as effettiDopoRiposo } from "./regole/modifiche.js";
 import { cambiaSintonia, cambiaQuantita, togliOggetto, rigaZaino, SINTONIA_MAX } from "./regole/zaino.js";
 import { puoSalire, livelloPrima } from "./regole/livelli.js";
@@ -56,7 +58,7 @@ function render() {
   $("charName").textContent = C.name; $("klassName").textContent = C.classe; $("subclass").textContent = C.sub;
   $("subclass").hidden = !C.sub; $("subclass").previousSibling.textContent = C.sub ? " · " : "";
   if ($("crest").dataset.tipo !== C.stemma) { $("crest").innerHTML = stemma(C.stemma, { piena: true }); $("crest").dataset.tipo = C.stemma; }
-  $("tags").innerHTML = C.tags.map(t => `<span>${esc(t)}</span>`).join("");
+  $("tags").innerHTML = C.tags.map(t => `<span>${esc(t)}</span>`).join("") + `<button class="tag-mod" type="button" data-modifica-scheda>Modifica</button>`;
   /* i livelli li concede il master (Campagna): il pulsante c'è solo con il suo via, o se ha acceso la salita libera */
   const concesso = (opzioni().salite || {})[cur] || 0, viaDelMaster = !perMaster && !opzioni().salitaLibera && L < concesso;
   /* con il via del master non c'è il pulsantino: una fascia grande in cima alla scheda (e la finestra che si apre da sola) */
@@ -281,6 +283,7 @@ export function apriScheda({ archivio, personaggi, onEsci, scontro, altro, tavol
     const prima = STATE[k] && STATE[k].colpito && STATE[k].colpito.t, primaVolta = !VISTO[k]; VISTO[k] = true;
     const prima2 = STATE[k] && STATE[k].curato && STATE[k].curato.t;
     if (dati) STATE[k] = normalizza(PERSONAGGI[k].def, dati);
+    PERSONAGGI[k].vediStato(STATE[k]);                     // nome e tratti cambiati con "Modifica scheda" valgono subito, ovunque
     /* correzioni ai dati vecchi (es. un'arma sistemata): se cambiano qualcosa, la scheda si risalva da sola */
     if (PERSONAGGI[k].correggi && PERSONAGGI[k].correggi(STATE[k]) && canWrite) { clearTimeout(timers[k]); timers[k] = setTimeout(() => flush(k), 800); }
     /* curato da un compagno (pozione data da un altro giocatore) */
@@ -677,6 +680,55 @@ function toccoNumero(e) {
 }
 $("vistaScheda").addEventListener("click", toccoNumero);
 $("vistaScheda").addEventListener("keydown", toccoNumero);
+
+/* ---------- modifica scheda ----------
+   Chi è il personaggio (nome, tratti, competenze) e i suoi numeri veri, scritti a mano. Le regole e i controlli
+   stanno in regole/identita.js. I numeri veri sono diversi dagli effetti in corso: questi restano finché non li ricambi. */
+let MS = null;
+const ABL = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
+const rigaKv = (a = "", b = "") => `<div class="ms-kv"><input type="text" data-ms-kv="a" maxlength="30" autocomplete="off" placeholder="Titolo" aria-label="Titolo" value="${esc(a)}"><input type="text" data-ms-kv="b" maxlength="160" autocomplete="off" placeholder="Testo" aria-label="Testo" value="${esc(b)}"></div>`;
+function apriModifica() {
+  if (!S) return;
+  if (!canWrite) { toast("Archivio non raggiungibile: adesso non si può modificare", 5000); return; }
+  MS = { f: finestra({ chiave: "modifica", titolo: "Modifica scheda", onClick: clicModifica, onChiudi: () => { MS = null; } }) };
+  const num = (id, etichetta, valore, extra = "") => `<label class="campo-m"><span class="lbl">${etichetta}</span><input type="text" inputmode="decimal" autocomplete="off" ${id} value="${esc(valore)}"${extra}></label>`;
+  MS.f.mostra(`<label class="campo-m"><span class="lbl">Nome</span><input id="msNome" type="text" maxlength="30" autocomplete="off" value="${esc(C.name)}"></label>
+    <label class="campo-m"><span class="lbl">In breve</span><input id="msTags" type="text" maxlength="80" autocomplete="off" value="${esc(C.tags.join(", "))}"></label>
+    <p class="hint">Razza, background e simili, separati da una virgola: sono le etichette sotto il nome.</p>
+    <h3 class="ms-tit">Caratteristiche</h3>
+    <div class="ms-griglia">${AB.map(k => num(`data-ms-sc="${k}"`, ABL[k], S.scores[k])).join("")}</div>
+    <h3 class="ms-tit">Numeri</h3>
+    <div class="ms-griglia">${num(`id="msMax"`, "PF massimi", S.maxhp)}${num(`id="msCa"`, "CA di base", S.ca)}${num(`id="msVel"`, "Velocità (m)", String(S.speed || "9 m").replace(/\s*m$/, ""))}</div>
+    <p class="hint">Sono i numeri veri del personaggio. Un bonus che va e viene (un incantesimo, una pozione) si segna in Effetti in corso.</p>
+    <h3 class="ms-tit">Abilità con competenza</h3>
+    <div class="seg ms-abilita">${SK.map(([n]) => `<button type="button" data-ms-sk="${esc(n)}" aria-pressed="${C.skills.includes(n)}">${esc(n)}</button>`).join("")}</div>
+    <h3 class="ms-tit">Competenze e altro</h3>
+    <div id="msKv">${C.kv.map(([a, b]) => rigaKv(a, b)).join("")}</div>
+    <button class="btn link ms-riga" type="button" data-ms-riga>Aggiungi una riga</button>
+    <p class="hint">Armature, armi, lingue, aspetto. Per togliere una riga, svuotala.</p>
+    <div class="fondo"><button class="btn up" type="button" data-ms-ok>Salva</button></div>`);
+}
+function clicModifica(e) {
+  if (!MS) return;
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.msSk) { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); return; }
+  if (b.hasAttribute("data-ms-riga")) { $("msKv").insertAdjacentHTML("beforeend", rigaKv()); $("msKv").lastElementChild.querySelector("input").focus(); return; }
+  if (!b.hasAttribute("data-ms-ok")) return;
+  const corpo = b.closest(".passi-corpo");
+  if (!$("msNome").value.trim()) { toast("Il nome non può restare vuoto"); $("msNome").focus(); return; }
+  const chi = pulisciIdentita({
+    name: $("msNome").value, tags: $("msTags").value,
+    skills: [...corpo.querySelectorAll('[data-ms-sk][aria-pressed="true"]')].map(x => x.dataset.msSk),
+    kv: [...corpo.querySelectorAll(".ms-kv")].map(r => [r.querySelector('[data-ms-kv="a"]').value, r.querySelector('[data-ms-kv="b"]').value]),
+  });
+  const numeri = pulisciNumeri(S, {
+    scores: Object.fromEntries([...corpo.querySelectorAll("[data-ms-sc]")].map(i => [i.dataset.msSc, i.value])),
+    maxhp: $("msMax").value, ca: $("msCa").value, speed: $("msVel").value,
+  });
+  S.chi = { ...(S.chi || {}), ...chi }; Object.assign(S, numeri);
+  C.vediStato(S); MS.f.chiudi(); change(); toast("Scheda aggiornata");
+}
+$("vistaScheda").addEventListener("click", e => { if (e.target.closest("[data-modifica-scheda]")) apriModifica(); });
 
 /* ---------- PF e annulla ---------- */
 function hideLast() { lastMove = null; $("float").hidden = true; }
