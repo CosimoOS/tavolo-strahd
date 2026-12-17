@@ -42,3 +42,11 @@ test("barra: con i temporanei oltre il massimo la barra si allunga e tutto resta
   const b = segmentiBarra({ maxhp: 40, hp: 40, temp: 10 });
   assert.deepEqual(b, { vita: 80, temp: 20, vuoto: 0, perso: 0 });
 });
+
+test("massimo ridotto 'fino al riposo lungo': il riposo lungo lo toglie e i PF tornano pieni", () => {
+  assert.deepEqual(dopoRiposoLungo({ maxhp: 51, hp: 20, temp: 4, riduzione: 8, riduzioneFino: "riposo" }), { hp: 51, temp: 0, riduzione: 0, riduzioneFino: "" });
+});
+
+test("massimo ridotto senza scadenza (una maledizione): il riposo lungo non lo toglie", () => {
+  assert.deepEqual(dopoRiposoLungo({ maxhp: 51, hp: 20, temp: 4, riduzione: 8, riduzioneFino: "" }), { hp: 43, temp: 0 });
+});

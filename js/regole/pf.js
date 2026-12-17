@@ -21,8 +21,10 @@ export function riduci(S, n) {
   return { riduzione, hp: Math.min(S.hp, S.maxhp - riduzione) };
 }
 
-/** Riposo lungo: PF fino al massimo ridotto, temporanei a zero; la riduzione resta. */
-export const dopoRiposoLungo = S => ({ hp: massimo(S), temp: 0 });
+/** Riposo lungo: PF fino al massimo ridotto, temporanei a zero. La riduzione resta (una maledizione), a meno che
+    sia stata segnata "fino al riposo lungo" (S.riduzioneFino = "riposo"): allora finisce e i PF tornano pieni. */
+export const dopoRiposoLungo = S => S.riduzioneFino === "riposo" && S.riduzione
+  ? { hp: S.maxhp, temp: 0, riduzione: 0, riduzioneFino: "" } : { hp: massimo(S), temp: 0 };
 
 /** I pezzi della barra dei PF, in percentuale: vita, temporanei, vuoto (PF che mancano) e perso (il massimo ridotto, in grigio).
     La barra misura il massimo vero; se i temporanei vanno oltre, si allunga e tutto resta in proporzione. */

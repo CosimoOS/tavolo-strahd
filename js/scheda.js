@@ -109,7 +109,7 @@ function render() {
   $("hpBar").setAttribute("aria-valuenow", S.hp); $("hpBar").setAttribute("aria-valuemax", mx);
   $("hpBar").dataset.state = pct <= .25 ? "low" : pct <= .5 ? "mid" : "ok";
   /* il massimo ridotto (maledizioni, morsi) lo segna solo il master, dalla scheda del personaggio */
-  $("bMax").hidden = !perMaster; $("bMax").textContent = S.riduzione ? `Massimo ridotto di ${S.riduzione}: cambia` : "Riduci il massimo dei PF";
+  $("bMax").hidden = false; $("bMax").textContent = S.riduzione ? `Massimo ridotto di ${S.riduzione}${S.riduzioneFino === "riposo" ? ", fino al riposo lungo" : ""}: cambia` : "Riduci il massimo dei PF";
 
   $("abil").innerHTML = AB.map(k => `<div class="ab${X.segni[k] ? " cambiato" : ""}" data-eff-cosa="${k}" role="button" tabindex="0" aria-label="${ABN[k]}: tocca per cambiarla"><div class="shield"><div class="lbl">${ABN[k]}</div><div class="mod">${sg(X.M[k])}</div><div class="sc">${X.scores[k]}</div></div><div class="ts${C.saves.includes(k) ? " p" : ""}">TS ${sg(X.saves[k])}</div></div>`).join("");
   $("skills").innerHTML = X.skills.map(s => `<div class="sk${s.p ? " p" : ""}"><span class="n">${s.n} <small>${ABN[s.a]}</small></span><span class="num">${sg(s.v)}</span></div>`).join("");
@@ -680,18 +680,22 @@ $("vistaScheda").addEventListener("keydown", toccoNumero);
 
 /* ---------- PF e annulla ---------- */
 function hideLast() { lastMove = null; $("float").hidden = true; }
-const snap = () => ({ who: cur, hp: S.hp, temp: S.temp, riduzione: S.riduzione || 0, deathS: S.deathS, deathF: S.deathF });
+const snap = () => ({ who: cur, hp: S.hp, temp: S.temp, riduzione: S.riduzione || 0, riduzioneFino: S.riduzioneFino || "", deathS: S.deathS, deathF: S.deathF });
 function remember(label, prima) { lastMove = prima; showFloat(label, true); }
 /* Danno, Cura, Temporanei: si apre un tastierino grande (niente tastiera del telefono, niente numeri al contrario) */
 let pfModo = null, pfVal = "";
 const PF_TESTI = { danno: ["Danno", "Quanti PF perdi? Prima si tolgono i temporanei."], cura: ["Cura", "Quanti PF recuperi? Non si supera il massimo."], temp: ["Punti ferita temporanei", "Quanti PF temporanei hai adesso? Zero li toglie."],
-  massimo: ["Massimo ridotto", "Di quanto è ridotto il tuo massimo dei PF (un morso, una maledizione)? Resta anche dopo il riposo lungo, finché l'effetto non finisce. Zero lo toglie."] };
+  massimo: ["Massimo ridotto", "Di quanto è ridotto il tuo massimo dei PF (un morso, una maledizione)? Scegli se finisce al riposo lungo o resta finché non lo togli. Zero lo toglie."] };
+let pfFino = "";
+const mostraFino = () => document.querySelectorAll("#pfFino [data-pf-fino]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pfFino === pfFino)));
+$("pfFino").addEventListener("click", e => { const b = e.target.closest("[data-pf-fino]"); if (!b) return; pfFino = b.dataset.pfFino; mostraFino(); });
 function apriPf(modo) {
   if (!S) return;
   pfModo = modo; pfVal = "";
   $("pfTit").textContent = PF_TESTI[modo][0]; $("pfIntro").textContent = PF_TESTI[modo][1];
   $("pfOk").className = `btn ${modo === "danno" ? "dmg" : modo === "cura" ? "heal" : "up"}`;
   if (modo === "massimo" && S.riduzione) pfVal = String(S.riduzione);
+  $("pfFino").hidden = modo !== "massimo"; pfFino = S.riduzioneFino === "riposo" ? "riposo" : ""; mostraFino();
   mostraPf(); $("pfVeil").hidden = false;
 }
 function mostraPf() { $("pfNum").textContent = pfVal || "0"; $("pfOk").disabled = !pfVal && pfModo !== "temp" && pfModo !== "massimo"; }
@@ -708,7 +712,7 @@ function applicaPf(modo, n) {
     if (!n) return;
     if (S.hp === 0) { S.deathS = 0; S.deathF = 0; } S.hp = cura(S, n).hp; change(); remember(`+${n} PF`, prima);
   } else if (modo === "massimo") {
-    Object.assign(S, riduci(S, n)); change(); remember(S.riduzione ? `Massimo ridotto di ${S.riduzione}` : "Massimo tornato normale", prima);
+    Object.assign(S, riduci(S, n)); S.riduzioneFino = S.riduzione ? pfFino : ""; change(); remember(S.riduzione ? `Massimo ridotto di ${S.riduzione}${S.riduzioneFino === "riposo" ? ", fino al riposo lungo" : ""}` : "Massimo tornato normale", prima);
   } else { S.temp = n; change(); remember(S.temp ? `+${S.temp} PF temporanei` : "PF temporanei tolti", prima); }
 }
 $("bDmg").onclick = () => apriPf("danno");
@@ -735,7 +739,7 @@ document.addEventListener("keydown", e => {
 $("undoHp").onclick = () => {
   if (!lastMove || lastMove.who !== cur) return hideLast();
   clearTimeout(floatTimer);
-  Object.assign(S, { hp: lastMove.hp, temp: lastMove.temp, riduzione: lastMove.riduzione, deathS: lastMove.deathS, deathF: lastMove.deathF }); hideLast(); change(); toast("Annullato");
+  Object.assign(S, { hp: lastMove.hp, temp: lastMove.temp, riduzione: lastMove.riduzione, riduzioneFino: lastMove.riduzioneFino || "", deathS: lastMove.deathS, deathF: lastMove.deathF }); hideLast(); change(); toast("Annullato");
 };
 
 /* ---------- concentrazione ----------
