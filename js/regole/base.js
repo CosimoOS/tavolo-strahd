@@ -65,7 +65,7 @@ export function calcola(C, S) {
       mod: m + g + (a.adjDmg || 0) + E.bonus.danni,
     };
   });
-  return { L, P, M, saves, skills, ini, pp, atk, ca: E.ca, vel: E.vel, res: E.res, scores: E.scores, segni: E.segni, bonus: E.bonus };
+  return { L, P, M, saves, skills, ini, pp, atk, ca: E.ca, vel: E.vel, res: E.res, scores: E.scores, segni: E.segni, bonus: E.bonus, voci: E.voci };
 }
 
 /** Attacchi in ordine dal danno medio più alto al più basso; a parità, chi colpisce meglio. */

@@ -73,3 +73,10 @@ test("la scheda composta legge nome, tratti, competenze e abilità dai dati salv
   C.vediStato(rombo.def);
   assert.equal(C.name, "Rombosogliola", "tolte le modifiche torna quello di partenza");
 });
+
+test("numeri: le resistenze vere si scrivono a mano, senza doppioni; se non cambiano non c'è niente da salvare", () => {
+  const S = { scores: {}, maxhp: 10, hp: 10, ca: 10, speed: "9 m", res: ["Fulmine"] };
+  assert.deepEqual(pulisciNumeri(S, { res: ["Fuoco", "Fuoco", " "] }), { res: ["Fuoco"] });
+  assert.deepEqual(pulisciNumeri(S, { res: [] }), { res: [] });
+  assert.deepEqual(pulisciNumeri(S, { res: ["Fulmine"] }), {});
+});

@@ -1103,3 +1103,24 @@ body.scontro-leggero [data-at="m-nuovo"]{display:none}
 
 /* "Riduci il massimo dei PF": un comando raro, sta sotto i tre pulsanti come una riga discreta */
 #bMax{width:100%;background:none!important;border:0!important;box-shadow:none!important;min-height:40px;margin-top:6px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- armature e scudi: indossare dallo zaino, CA calcolata ---------- */
+.inv li .nome-ogg small{display:block;margin-top:1px;font-size:13px;font-weight:500;color:var(--muted)}
+.inv li > .porta{flex:none;min-height:44px;padding:0 8px;font-size:14px}
+.inv li > .porta.on{color:var(--gold)}
+.ca-da{margin:14px 0 6px;padding:0 4px}
+.ca-da p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
+.ca-da p b{color:var(--ink)}
+.ca-da .btn.link{min-height:40px;padding:0;font-size:14px}
+.eff-riga.spento .riga-t{opacity:.55}
+@media (max-width:899px){
+  .apri-ogg .no small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:0}
+  .inv li > .porta{display:none}
+  .comandi-ogg.con-porta{flex-wrap:wrap}
+  .comandi-ogg.con-porta .porta{order:1;flex:1 1 40%;white-space:nowrap}
+  .comandi-ogg.con-porta .sint{order:2;flex:1 1 40%;white-space:nowrap}
+  .comandi-ogg.con-porta .passo-q{order:3}
+  .comandi-ogg.con-porta .rosso{order:4;margin-left:auto}
+  .comandi-ogg .cos-e{flex:0 0 100%;margin:0 0 2px;font-size:13.5px;color:var(--muted)}
+  .comandi-ogg .porta.on{color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,240,200,.35),inset 0 0 0 1px rgba(226,189,112,.45),0 6px 16px rgba(0,0,0,.30)}
+}

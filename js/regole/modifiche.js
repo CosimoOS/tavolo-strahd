@@ -6,7 +6,11 @@
        cosa: "ca", "vel" (metri), una caratteristica, "ts" (tiri salvezza), "colpire", "danni", "ini",
              "res" (una resistenza in più, scritta in testo), "nores" (una resistenza che non hai più)
        come: "piu" (bonus o malus) · "fisso" (il numero diventa n; i bonus si sommano sopra; se sono due vale l'ultimo)
-       dura: "sempre" (finché lo togli) · "riposo" (fino al riposo lungo) · "conc" (finché dura la concentrazione) */
+       dura: "sempre" (finché lo togli) · "riposo" (fino al riposo lungo) · "conc" (finché dura la concentrazione)
+             · "oggetto" (finché porti l'oggetto scritto in oggetto: indossato o in sintonia, e ancora nello zaino)
+   La CA di partenza: quella scritta (S.ca) finché non si indossa niente dallo zaino; poi la calcola l'app (armature.js). */
+
+import { caCalcolata, portati } from "./armature.js";
 
 const CAR = ["for", "des", "cos", "int", "sag", "car"];
 const NOMI_CAR = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
@@ -27,7 +31,8 @@ const uguale = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toL
 /** I numeri della scheda con gli effetti applicati. caClasse: il bonus alla CA che dà la classe.
     segni: le cose che in questo momento sono diverse dal normale. */
 export function conModifiche(S, caClasse = 0) {
-  const eff = S.effetti || [], segni = {};
+  const addosso = portati(S), segni = {};
+  const eff = (S.effetti || []).filter(e => e.dura !== "oggetto" || addosso.includes(e.oggetto));
   const applica = (cosa, normale) => {
     const miei = eff.filter(e => e.cosa === cosa), fissi = miei.filter(e => e.come === "fisso");
     const v = (fissi.length ? fissi[fissi.length - 1].n : normale) + miei.filter(e => e.come !== "fisso").reduce((t, e) => t + (+e.n || 0), 0);
@@ -35,7 +40,9 @@ export function conModifiche(S, caClasse = 0) {
     return v;
   };
   const scores = Object.fromEntries(CAR.map(k => [k, applica(k, S.scores[k])]));
-  const ca = applica("ca", S.ca + caClasse), vel = `${num(Math.max(0, applica("vel", metri(S.speed))))} m`;
+  const arm = Array.isArray(S.indossati)
+    ? caCalcolata({ indossati: addosso.filter(k => S.indossati.includes(k)), des: Math.floor((scores.des - 10) / 2), stili: S.styles }) : null;
+  const ca = applica("ca", (arm ? arm.ca : S.ca) + caClasse), vel = `${num(Math.max(0, applica("vel", metri(S.speed))))} m`;
   const bonus = { ts: applica("ts", 0), colpire: applica("colpire", 0), danni: applica("danni", 0), ini: applica("ini", 0) };
   let res = (S.res || []).slice();
   eff.forEach(e => {
@@ -43,7 +50,7 @@ export function conModifiche(S, caClasse = 0) {
     if (e.cosa === "nores" && e.testo) res = res.filter(r => !uguale(r, e.testo));
     if (e.cosa === "res" || e.cosa === "nores") segni.res = true;
   });
-  return { scores, ca, vel, res, bonus, segni };
+  return { scores, ca, vel, res, bonus, segni, voci: arm ? arm.voci : null };
 }
 
 /** Le parole di un effetto: "CA +2", "Forza 21", "Resiste: fuoco". */
@@ -62,6 +69,6 @@ export function aggiungiEffetto(S, e) {
 }
 export const togliEffetto = (S, id) => (S.effetti || []).filter(e => e.id !== id);
 /** Riposo lungo: finiscono gli effetti "fino al riposo" e quelli legati alla concentrazione. */
-export const dopoRiposoLungo = S => (S.effetti || []).filter(e => e.dura === "sempre");
+export const dopoRiposoLungo = S => (S.effetti || []).filter(e => e.dura === "sempre" || e.dura === "oggetto");
 /** Finita la concentrazione, finiscono gli effetti legati a lei. */
 export const senzaConcentrazione = S => (S.effetti || []).filter(e => e.dura !== "conc");

@@ -40,5 +40,9 @@ export function pulisciNumeri(S, v) {
     const n = parseFloat(String(v.speed).replace(",", "."));
     if (Number.isFinite(n) && n >= 0) { const t = `${String(Math.round(n * 10) / 10).replace(".", ",")} m`; if (t !== S.speed) out.speed = t; }
   }
+  if (Array.isArray(v.res)) {
+    const r = [...new Set(v.res.map(t => String(t).trim()).filter(Boolean))];
+    if (r.join("|") !== (S.res || []).join("|")) out.res = r;
+  }
   return out;
 }

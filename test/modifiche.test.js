@@ -138,3 +138,8 @@ test("scheda: il calcolo dà anche CA, velocità, resistenze e i segni di ciò c
   assert.equal(X.ca, 21); assert.equal(X.vel, "9 m"); assert.deepEqual(X.res, ["Fulmine"]); assert.deepEqual(X.segni, { ca: true });
   assert.equal(X.scores.for, 16);
 });
+
+test("riposo lungo: gli effetti di un oggetto restano", () => {
+  const S = { effetti: [{ id: "a", dura: "oggetto", oggetto: "scudo" }, { id: "b", dura: "riposo" }] };
+  assert.deepEqual(dopoRiposoLungo(S).map(e => e.id), ["a"]);
+});

@@ -11,6 +11,7 @@ import { colpo, statoMorte } from "./regole/morte.js";
 import { pulisciIdentita, pulisciNumeri } from "./regole/identita.js";
 import { SK } from "./regole/base.js";
 import { COSE, TIPI_DANNO, conModifiche, descrivi, aggiungiEffetto, togliEffetto, dopoRiposoLungo as effettiDopoRiposo } from "./regole/modifiche.js";
+import { riconosci, indossa, chiave } from "./regole/armature.js";
 import { cambiaSintonia, cambiaQuantita, togliOggetto, rigaZaino, SINTONIA_MAX } from "./regole/zaino.js";
 import { puoSalire, livelloPrima } from "./regole/livelli.js";
 import { effettoAttivo, bonusColpire } from "./regole/effetti.js";
@@ -94,7 +95,7 @@ function render() {
     ${editW && m.id !== "comuni" ? `<button class="x" data-mundel="${m.id}" aria-label="Togli la scorta ${esc(m.nome)}">×</button>` : ""}</div>`).join("");
   renderIncantesimi(L, X);
   $("aiRow").hidden = !C.surge; $("aiPips").dataset.max = C.surges(L) || 1;
-  $("inspRow").hidden = !C.insp; $("armorSec").hidden = !C.armor;
+  $("inspRow").hidden = !C.insp; $("armorSec").hidden = !C.armor || !(C.incantesimiOggetto || []).some(o => !o.richiede || S.attuned.some(a => o.richiede.test(a)));
   $("indRow").hidden = !C.indom(L); $("indPips").dataset.max = C.indom(L) || 1; $("indName").textContent = C.indName;
   const cm = C.critMin(L);
   $("atkTxt").textContent = `${C.attacks(L) > 1 ? `${C.attacks(L)} per azione · ` : ""}${cm === 20 ? "critico con 20" : `critico ${cm}–20`}`;
@@ -149,15 +150,22 @@ function render() {
   /* Ogni riga ha due vesti. Sul computer i comandi stanno tutti in fila, come sempre. Sul telefono la riga mostra solo
      nome e quantità: toccandola si apre e sotto compaiono i comandi (quantità, sintonia, togli). Le sceglie il CSS. */
   if (zainoAperto != null && zainoAperto >= S.inv.length) zainoAperto = null;
+  /* Armature e scudi (riconosciuti dal nome) si possono indossare: da lì in poi la CA la calcola l'app. */
+  const addosso = S.indossati || [];
+  $("caDa").hidden = !X.voci;
+  if (X.voci) $("caDa").innerHTML = `<p><b>CA ${X.ca}</b> da ciò che indossi: ${X.voci.map(([n, v]) => `${esc(n)} ${v}`).join(" · ")}${X.segni.ca ? " · più gli effetti in corso" : ""}</p><button class="btn link" type="button" data-ca-mano>Torna alla CA scritta a mano (${S.ca})</button>`;
   $("inv").innerHTML = S.inv.map((t, i) => {
     const r = rigaZaino(t, S.attuned), on = r.sintonia, aperta = zainoAperto === i;
-    return `<li class="${on ? "magic" : ""}${aperta ? " aperta" : ""}"><button class="att${on ? " on" : ""}" data-att="${i}" ${!on && full ? "disabled" : ""} aria-pressed="${on}" title="${on ? "In sintonia" : "Metti in sintonia"}">${on ? "◆" : "◇"}</button><span class="nome-ogg">${esc(r.nome)}</span>
+    const pezzo = riconosci(t), su = pezzo && addosso.includes(chiave(t));
+    const cosE = pezzo ? (pezzo.tipo === "scudo" ? `scudo · +${pezzo.base + pezzo.bonus} alla CA` : `armatura · CA ${pezzo.base + pezzo.bonus}${pezzo.des === "si" ? " + Des" : pezzo.des === "max2" ? " + Des (max 2)" : ""}`) : "";
+    const porta = (cls) => pezzo ? `<button class="${cls} porta${su ? " on" : ""}" data-porta="${i}" type="button" aria-pressed="${su}">${su ? "Addosso" : "Indossa"}</button>` : "";
+    return `<li class="${on ? "magic" : ""}${aperta ? " aperta" : ""}"><button class="att${on ? " on" : ""}" data-att="${i}" ${!on && full ? "disabled" : ""} aria-pressed="${on}" title="${on ? "In sintonia" : "Metti in sintonia"}">${on ? "◆" : "◇"}</button><span class="nome-ogg">${esc(r.nome)}${pezzo ? `<small>${cosE}</small>` : ""}</span>${porta("btn link")}
       <span class="qta${r.n > 1 ? " piu" : ""}">${r.n > 1 ? `<button class="btn step" data-qta-ogg="${i}" data-d="-1" aria-label="Uno in meno">−</button><b class="num">${r.n}</b>` : ""}<button class="btn step" data-qta-ogg="${i}" data-d="1" aria-label="Uno in più">+</button></span>
       <button class="x" data-del="${i}" aria-label="Rimuovi">×</button>
-      <button class="apri-ogg" data-apri-ogg="${i}" type="button" aria-expanded="${aperta}">${on ? `<i class="rombo" aria-hidden="true">◆</i>` : ""}<span class="no">${esc(r.nome)}</span>${on ? `<span class="visually-hidden"> in sintonia</span>` : ""}${r.n > 1 ? `<b class="num quanti">×${r.n}</b>` : ""}${FRECCIA_GIU}</button>
-      ${aperta ? `<div class="comandi-ogg${zainoAppena ? " entra" : ""}">
+      <button class="apri-ogg" data-apri-ogg="${i}" type="button" aria-expanded="${aperta}">${on ? `<i class="rombo" aria-hidden="true">◆</i>` : ""}<span class="no">${esc(r.nome)}${su ? `<small>addosso</small>` : ""}</span>${on ? `<span class="visually-hidden"> in sintonia</span>` : ""}${r.n > 1 ? `<b class="num quanti">×${r.n}</b>` : ""}${FRECCIA_GIU}</button>
+      ${aperta ? `<div class="comandi-ogg${zainoAppena ? " entra" : ""}${pezzo ? " con-porta" : ""}">${pezzo ? `<p class="cos-e">${cosE}</p>` : ""}
         <span class="passo-q"><button type="button" data-qta-ogg="${i}" data-d="-1" aria-label="Uno in meno"${r.n > 1 ? "" : " disabled"}>−</button><b class="num" aria-live="polite">${r.n}</b><button type="button" data-qta-ogg="${i}" data-d="1" aria-label="Uno in più">+</button></span>
-        <button class="bv piccolo sint${on ? " on" : ""}${!on && full ? " piena" : ""}" data-att="${i}" type="button" aria-pressed="${on}">${on ? "◆" : "◇"} Sintonia</button>
+        ${porta("bv piccolo")}<button class="bv piccolo sint${on ? " on" : ""}${!on && full ? " piena" : ""}" data-att="${i}" type="button" aria-pressed="${on}">${on ? "◆" : "◇"} Sintonia</button>
         <button class="bv piccolo rosso" data-del="${i}" type="button">Togli</button></div>` : ""}</li>`;
   }).join("");
   zainoAppena = false;
@@ -611,17 +619,22 @@ function disegnaEffetti(X) {
   const lista = S.effetti || [];
   $("effTxt").textContent = lista.length ? (lista.length === 1 ? "1 attivo" : `${lista.length} attivi`) : "";
   $("effLista").innerHTML = lista.length ? lista.map(e => {
-    const cosa = descrivi(e), dura = e.dura === "conc" && e.perConc ? `finché dura ${e.perConc}` : DURATE[e.dura] || DURATE.sempre;
-    return `<div class="eff-riga"><span class="riga-t"><b>${esc(e.nome)}</b><small>${e.nome === cosa ? "" : `${esc(cosa)} · `}${esc(dura)}</small></span><button class="btn link" type="button" data-eff-togli="${esc(e.id)}" aria-label="Togli ${esc(e.nome)}">Togli</button></div>`;
+    const spento = e.dura === "oggetto" && !attivoOggetto(e);
+    const cosa = descrivi(e), dura = e.dura === "oggetto" ? (spento ? `spento: non porti ${maiuscola(e.oggetto)}` : `finché porti ${maiuscola(e.oggetto)}`) : e.dura === "conc" && e.perConc ? `finché dura ${e.perConc}` : DURATE[e.dura] || DURATE.sempre;
+    return `<div class="eff-riga${spento ? " spento" : ""}"><span class="riga-t"><b>${esc(e.nome)}</b><small>${e.nome === cosa ? "" : `${esc(cosa)} · `}${esc(dura)}</small></span><button class="btn link" type="button" data-eff-togli="${esc(e.id)}" aria-label="Togli ${esc(e.nome)}">Togli</button></div>`;
   }).join("") : `<p class="aiuto eff-vuoto">Nessun effetto. Qui segni un bonus, una pozione o un numero da correggere: la scheda torna com'era quando lo togli.</p>`;
 }
+/** Un effetto legato a un oggetto vale solo finché lo porti: indossato o in sintonia, e ancora nello zaino. */
+const attivoOggetto = e => S.inv.some(t => chiave(t) === e.oggetto) && ((S.indossati || []).includes(e.oggetto) || S.attuned.some(a => chiave(a) === e.oggetto));
+/** Il nome di un oggetto come è scritto nello zaino (se non c'è più, quello ricordato). */
+const maiuscola = k => { const t = S.inv.find(x => chiave(x) === k); return t ? rigaZaino(t, []).nome : String(k || "").charAt(0).toUpperCase() + String(k || "").slice(1); };
 let EF = null;
 const cosaDi = id => COSE.find(c => c.id === id) || COSE[0];
-const normaleDi = (id, X) => id === "ca" ? S.ca + C.caBonus(X.L) : id === "vel" ? parseFloat(String(S.speed || "9").replace(",", ".")) || 0 : S.scores[id];
+const normaleDi = (id, X) => id === "ca" ? conModifiche({ ...S, effetti: (S.effetti || []).filter(e => e.cosa !== "ca") }, C.caBonus(X.L)).ca : id === "vel" ? parseFloat(String(S.speed || "9").replace(",", ".")) || 0 : S.scores[id];
 function apriEffetto(cosa = "ca", come = "piu") {
   if (!S) return;
   const c = cosaDi(cosa), X = D();
-  EF = { cosa: c.id, come: c.fisso ? come : "piu", n: come === "fisso" && c.fisso ? normaleDi(c.id, X) : (c.passo || 1), testo: "", nome: "", dura: "sempre" };
+  EF = { cosa: c.id, come: c.fisso ? come : "piu", n: come === "fisso" && c.fisso ? normaleDi(c.id, X) : (c.passo || 1), testo: "", nome: "", dura: "sempre", oggetto: "" };
   EF.f = finestra({ chiave: "effetto", titolo: "Nuovo effetto", onClick: clicEffetto, onChiudi: () => { EF = null; } });
   disegnaEffetto();
 }
@@ -640,13 +653,15 @@ function disegnaEffetto(nuovo = true) {
       <div class="ef-num"><button type="button" class="btn step" data-ef-d="-1" aria-label="Meno">−</button><b class="num" aria-live="polite">${EF.come === "fisso" ? num(EF.n) : (EF.n < 0 ? "−" : "+") + num(Math.abs(EF.n))}${u}</b><button type="button" class="btn step" data-ef-d="1" aria-label="Più">+</button></div>
       <p class="aiuto centrato ef-esito">${esc(c.nome)}${dopo}</p>`;
   }
-  const ok = c.testo ? !!EF.testo : EF.come === "fisso" || EF.n !== 0;
-  const durate = [["sempre", "Finché lo tolgo"], ["riposo", "Fino al riposo lungo"], ...(S.conc ? [["conc", `Finché dura ${S.conc}`]] : [])];
+  const numeroOk = c.testo ? !!EF.testo : EF.come === "fisso" || EF.n !== 0, ok = numeroOk && (EF.dura !== "oggetto" || !!EF.oggetto);
+  const durate = [["sempre", "Finché lo tolgo"], ["riposo", "Fino al riposo lungo"], ...(S.conc ? [["conc", `Finché dura ${S.conc}`]] : []), ...(S.inv.length ? [["oggetto", "Finché porto un oggetto"]] : [])];
+  const oggetti = [...new Map(S.inv.map(t => [chiave(t), rigaZaino(t, []).nome])).entries()];
+  const quale = EF.dura === "oggetto" ? `<div class="lbl">Quale oggetto?</div>${seg("data-ef-ogg", oggetti, EF.oggetto)}<p class="aiuto">L'effetto vale mentre lo indossi o è in sintonia; se lo togli o lo perdi si spegne da solo, e torna quando lo riprendi.</p>` : "";
   EF.f.mostra(`<div class="lbl">Cosa cambia</div>${seg("data-ef-cosa", COSE.map(x => [x.id, x.nome]), EF.cosa)}
     ${corpo}
-    <div class="lbl">Quanto dura</div>${seg("data-ef-dura", durate, EF.dura)}
+    <div class="lbl">Quanto dura</div>${seg("data-ef-dura", durate, EF.dura)}${quale}
     <label class="campo-m ef-nome"><span class="lbl">Nome (se vuoi)</span><input id="efNome" type="text" maxlength="40" autocomplete="off" placeholder="Scudo della fede, pozione, senza armatura…" value="${esc(EF.nome)}"></label>
-    <div class="fondo"><button class="btn up" type="button" data-ef-ok${ok ? "" : ` disabled data-perche="${c.testo ? "Scegli prima il tipo di danno" : "Un bonus di zero non cambia niente"}"`}>Aggiungi</button></div>`, { nuovoPasso: nuovo });
+    <div class="fondo"><button class="btn up" type="button" data-ef-ok${ok ? "" : ` disabled data-perche="${!numeroOk ? (c.testo ? "Scegli prima il tipo di danno" : "Un bonus di zero non cambia niente") : "Scegli prima l'oggetto"}"`}>Aggiungi</button></div>`, { nuovoPasso: nuovo });
   $("efNome").oninput = e => { if (EF) EF.nome = e.target.value; };
 }
 function clicEffetto(e) {
@@ -658,8 +673,9 @@ function clicEffetto(e) {
   else if (d.efD) { EF.n = Math.round((EF.n + (+d.efD) * passo) * 10) / 10; if (EF.come === "fisso") EF.n = Math.max(0, EF.n); }
   else if (d.efTesto) EF.testo = d.efTesto;
   else if (d.efDura) EF.dura = d.efDura;
+  else if (d.efOgg) EF.oggetto = d.efOgg;
   else if (b.hasAttribute("data-ef-ok")) {
-    const nuovo = { nome: EF.nome, cosa: EF.cosa, come: c.testo ? "piu" : EF.come, dura: EF.dura, ...(c.testo ? { testo: EF.testo } : { n: EF.n }), ...(EF.dura === "conc" ? { perConc: S.conc || "" } : {}) };
+    const nuovo = { nome: EF.nome, cosa: EF.cosa, come: c.testo ? "piu" : EF.come, dura: EF.dura, ...(c.testo ? { testo: EF.testo } : { n: EF.n }), ...(EF.dura === "conc" ? { perConc: S.conc || "" } : {}), ...(EF.dura === "oggetto" ? { oggetto: EF.oggetto } : {}) };
     S.effetti = aggiungiEffetto(S, nuovo);
     const fatto = S.effetti[S.effetti.length - 1]; EF.f.chiudi(); change(); toast(`Effetto aggiunto: ${fatto.nome}`);
     return;
@@ -698,8 +714,11 @@ function apriModifica() {
     <h3 class="ms-tit">Caratteristiche</h3>
     <div class="ms-griglia">${AB.map(k => num(`data-ms-sc="${k}"`, ABL[k], S.scores[k])).join("")}</div>
     <h3 class="ms-tit">Numeri</h3>
-    <div class="ms-griglia">${num(`id="msMax"`, "PF massimi", S.maxhp)}${num(`id="msCa"`, "CA di base", S.ca)}${num(`id="msVel"`, "Velocità (m)", String(S.speed || "9 m").replace(/\s*m$/, ""))}</div>
-    <p class="hint">Sono i numeri veri del personaggio. Un bonus che va e viene (un incantesimo, una pozione) si segna in Effetti in corso.</p>
+    <div class="ms-griglia">${num(`id="msMax"`, "PF massimi", S.maxhp)}${num(`id="msCa"`, Array.isArray(S.indossati) ? "CA scritta a mano" : "CA di base", S.ca)}${num(`id="msVel"`, "Velocità (m)", String(S.speed || "9 m").replace(/\s*m$/, ""))}</div>
+    <p class="hint">Sono i numeri veri del personaggio. Un bonus che va e viene (un incantesimo, una pozione) si segna in Effetti in corso.${Array.isArray(S.indossati) ? " Adesso la CA la calcola l'app da ciò che indossi (pagina Zaino): quella scritta qui resta da parte." : ""}</p>
+    <h3 class="ms-tit">Resistenze</h3>
+    <div class="seg ms-abilita">${[...new Set([...TIPI_DANNO, ...S.res])].map(t => `<button type="button" data-ms-res="${esc(t)}" aria-pressed="${S.res.includes(t)}">${esc(t)}</button>`).join("")}</div>
+    <p class="hint">Quelle che il personaggio ha di suo. Se una viene da un oggetto, segnala in Effetti in corso con «Finché porto un oggetto».</p>
     <h3 class="ms-tit">Abilità con competenza</h3>
     <div class="seg ms-abilita">${SK.map(([n]) => `<button type="button" data-ms-sk="${esc(n)}" aria-pressed="${C.skills.includes(n)}">${esc(n)}</button>`).join("")}</div>
     <h3 class="ms-tit">Competenze e altro</h3>
@@ -711,7 +730,7 @@ function apriModifica() {
 function clicModifica(e) {
   if (!MS) return;
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.msSk) { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); return; }
+  if (b.dataset.msSk || b.dataset.msRes) { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); return; }
   if (b.hasAttribute("data-ms-riga")) { $("msKv").insertAdjacentHTML("beforeend", rigaKv()); $("msKv").lastElementChild.querySelector("input").focus(); return; }
   if (!b.hasAttribute("data-ms-ok")) return;
   const corpo = b.closest(".passi-corpo");
@@ -724,6 +743,7 @@ function clicModifica(e) {
   const numeri = pulisciNumeri(S, {
     scores: Object.fromEntries([...corpo.querySelectorAll("[data-ms-sc]")].map(i => [i.dataset.msSc, i.value])),
     maxhp: $("msMax").value, ca: $("msCa").value, speed: $("msVel").value,
+    res: [...corpo.querySelectorAll('[data-ms-res][aria-pressed="true"]')].map(x => x.dataset.msRes),
   });
   S.chi = { ...(S.chi || {}), ...chi }; Object.assign(S, numeri);
   C.vediStato(S); MS.f.chiudi(); change(); toast("Scheda aggiornata");
@@ -1109,6 +1129,15 @@ $("vistaScheda").addEventListener("click", e => {
     if (r.esito === "piena") { toast(`Hai già ${SINTONIA_MAX} oggetti in sintonia: toglila prima a uno`, 3200); return; }
     S.attuned = r.inSintonia; change(); return;
   }
+  const ind = e.target.closest("[data-porta]");
+  if (ind) {
+    const t = S.inv[+ind.dataset.porta], prima = Array.isArray(S.indossati), era = D().ca;
+    S.indossati = indossa(S.indossati || [], t); change();
+    const ora = D().ca, messo = S.indossati.includes(chiave(t)), nome = rigaZaino(t, []).nome;
+    toast(`${messo ? "Indossi" : "Hai tolto"}: ${nome}. ${prima ? (ora === era ? `CA ${ora}` : `CA da ${era} a ${ora}`) : `Da adesso la CA la calcola l'app da ciò che indossi: ${ora}`}`, prima ? 3200 : 5200);
+    return;
+  }
+  if (e.target.closest("[data-ca-mano]")) { delete S.indossati; change(); toast(`La CA torna quella scritta a mano: ${D().ca}`, 3600); return; }
   const wd = e.target.closest("[data-wdel]");
   if (wd) {
     const id = wd.dataset.wdel;
