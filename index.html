@@ -81,9 +81,9 @@
       <button class="bv piccolo pf-max" id="bMax" type="button" hidden>Massimo ridotto</button>
     </section>
     <div class="stats">
-      <div class="stat"><b id="caV">21</b><span>CA</span></div>
+      <div class="stat" data-eff-cosa="ca" role="button" tabindex="0" aria-label="Classe armatura: tocca per cambiarla"><b id="caV">21</b><span>CA</span></div>
       <div class="stat"><b id="iniV">+2</b><span id="iniL">Iniziativa</span></div>
-      <div class="stat"><b id="spdV">9 m</b><span>Velocità</span></div>
+      <div class="stat" data-eff-cosa="vel" role="button" tabindex="0" aria-label="Velocità: tocca per cambiarla"><b id="spdV">9 m</b><span>Velocità</span></div>
       <div class="stat"><b id="ppNum">10</b><span>Percezione</span></div>
     </div>
     <section class="ispira" id="inspRow">
@@ -101,6 +101,12 @@
       <div class="morte-r"><span class="lbl">Successi contro la morte</span><div class="pips" data-death="s"></div></div>
       <div class="morte-r"><span class="lbl">Fallimenti</span><div class="pips" data-death="f"></div></div>
       <div class="morte-r"><span class="lbl">Indebolimento</span><div class="exh"><button class="btn step" data-exh="-1" aria-label="Riduci indebolimento">−</button><b class="num" id="exh">0</b><button class="btn step" data-exh="1" aria-label="Aumenta indebolimento">+</button></div></div>
+    </section>
+
+    <h2 class="sez">Effetti in corso <span id="effTxt"></span></h2>
+    <section id="effSec">
+      <div id="effLista"></div>
+      <button class="btn eff-nuovo" id="effNuovo" type="button">Aggiungi un effetto</button>
     </section>
 
     <h2 class="sez">Risorse <span>vuote = disponibili</span></h2>

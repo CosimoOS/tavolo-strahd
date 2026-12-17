@@ -1054,3 +1054,27 @@ body.modo-scontro:not(.scontro-vista):not(.master) .banda-scontro{box-shadow:ins
 .mt-pips.ok i.on{background:var(--ok);border-color:var(--ok)}
 .mt-pips.ko i.on{background:var(--crimson);border-color:var(--crimson)}
 .az-grande.mt-tira{width:100%;min-height:92px}
+
+/* ---------- effetti in corso: bonus temporanei e valori messi a mano ---------- */
+.eff-riga{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.eff-riga:first-child{padding-top:2px}
+.eff-riga .btn.link{flex:none;min-height:44px;padding:0 6px}
+.eff-vuoto{margin:0 0 4px;font-size:14px;line-height:1.45;color:var(--muted)}
+.eff-nuovo{width:100%;min-height:48px;margin-top:14px}
+/* un numero cambiato da un effetto: un punto d'oro accanto, e si può toccare */
+[data-eff-cosa]{cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+[data-eff-cosa]:active{opacity:.6}
+[data-eff-cosa]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stat.cambiato b,.ab.cambiato .sc{color:var(--gold)}
+.stat.cambiato::after,.ab.cambiato::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:2px;transform:rotate(45deg);background:var(--gold)}
+/* la finestra "Nuovo effetto" */
+.passi[data-chiave="effetto"] .lbl{margin:14px 0 8px}
+.passi[data-chiave="effetto"] .lbl:first-child{margin-top:0}
+.passi[data-chiave="effetto"] .seg{margin-bottom:0}
+.passi[data-chiave="effetto"] .seg button{min-height:40px;padding:6px 14px;font-size:15px}
+.ef-num{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:16px}
+.ef-num b{min-width:4.5em;text-align:center;font-family:var(--f-num);font-size:34px;font-weight:600;line-height:1}
+.ef-num .btn.step{width:52px;height:52px;border-radius:50%;font-size:24px}
+.ef-esito{margin:10px 0 0}
+.ef-nome{margin-top:14px}
+.ef-nome .lbl{margin:0 0 4px!important}

@@ -6,6 +6,7 @@ export const ABN = { for: "For", des: "Des", cos: "Cos", int: "Int", sag: "Sag",
 
 export { STYLES } from "./stili.js";
 import { talento } from "./talenti.js";
+import { conModifiche } from "./modifiche.js";
 
 export const CONDS = ["Accecato", "Affascinato", "Afferrato", "Assordato", "Avvelenato", "Incapacitato", "Invisibile",
   "Paralizzato", "Pietrificato", "Prono", "Spaventato", "Stordito", "Trattenuto"];
@@ -40,29 +41,31 @@ export function calcola(C, S) {
   const tsExtra = tal.filter(x => x.t.effetti && x.t.effetti.ts && x.a.scelta).map(x => x.a.scelta);
   const abExtra = tal.flatMap(x => x.a.abilita || []);
   const somma = k => tal.reduce((n, x) => n + ((x.t.effetti || {})[k] || 0), 0);
-  AB.forEach(k => M[k] = mod(S.scores[k]));
+  /* gli effetti in corso (bonus temporanei, valori messi a mano) si applicano sopra i numeri veri della scheda */
+  const E = conModifiche(S, C.caBonus ? C.caBonus(L) : 0);
+  AB.forEach(k => M[k] = mod(E.scores[k]));
   const half = Math.ceil(P / 2), ath = C.athlete(L);
   const saves = {};
   const aura = C.saveBonus ? C.saveBonus(L, M) : 0;   // es. Aura di protezione del paladino
-  AB.forEach(k => saves[k] = M[k] + (C.saves.includes(k) || tsExtra.includes(k) ? P : 0) + aura);
+  AB.forEach(k => saves[k] = M[k] + (C.saves.includes(k) || tsExtra.includes(k) ? P : 0) + aura + E.bonus.ts);
   const skills = SK.map(([n, a]) => {
     const p = C.skills.includes(n) || abExtra.includes(n);
     let v = M[a] + (p ? P : 0);
     if (!p && ath && ["for", "des", "cos"].includes(a)) v += half;
     return { n, a, p, v };
   });
-  const ini = M.des + (ath ? half : 0) + somma("ini");
+  const ini = M.des + (ath ? half : 0) + somma("ini") + E.bonus.ini;
   const pp = 10 + M.sag + (C.skills.includes("Percezione") || abExtra.includes("Percezione") ? P : 0) + somma("pp");
   const atk = S.weapons.map(a => {
     const m = a.ab === "fin" ? Math.max(M.for, M.des) : M[a.ab], g = +a.magic || 0;
     return {
       ...a,
       d: [a.t, a.note].filter(Boolean).join(" · "),
-      hit: m + P + g + C.roleHit + (a.adjHit || 0) + (a.ranged && S.styles.includes("Tiro") ? 2 : 0),
-      mod: m + g + (a.adjDmg || 0),
+      hit: m + P + g + C.roleHit + (a.adjHit || 0) + (a.ranged && S.styles.includes("Tiro") ? 2 : 0) + E.bonus.colpire,
+      mod: m + g + (a.adjDmg || 0) + E.bonus.danni,
     };
   });
-  return { L, P, M, saves, skills, ini, pp, atk };
+  return { L, P, M, saves, skills, ini, pp, atk, ca: E.ca, vel: E.vel, res: E.res, scores: E.scores, segni: E.segni, bonus: E.bonus };
 }
 
 /** Attacchi in ordine dal danno medio più alto al più basso; a parità, chi colpisce meglio. */

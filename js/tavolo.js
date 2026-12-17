@@ -27,7 +27,7 @@ function cartaPg(r) {
   const classe = /\d/.test(r.classe) ? r.classe : `${r.classe} ${r.livello}`;
   const etichetta = r.hp === 0 ? `<span class="tav-stato male">a terra</span>`
     : r.conds.length ? `<span class="tav-stato male">${esc(r.conds.slice(0, 2).join(", ").toLowerCase())}</span>`
-    : r.conc ? `<span class="tav-stato conc">concentrazione: ${esc(r.conc)}</span>` : `<span class="tav-stato">nessuna condizione</span>`;
+    : r.conc ? `<span class="tav-stato conc">concentrazione: ${esc(r.conc)}</span>` : (r.effetti || []).length ? `<span class="tav-stato conc">effetti: ${esc(r.effetti.slice(0, 2).join(", "))}${r.effetti.length > 2 ? ` e altri ${r.effetti.length - 2}` : ""}</span>` : `<span class="tav-stato">nessuna condizione</span>`;
   return `<button class="tav-pg" data-pg="${r.id}" type="button" aria-label="Apri la scheda di ${esc(r.nome)}">
     <span class="tav-pg-testa">${avatar(r.stemma)}<span><b>${esc(r.nome)}</b><small>${esc(classe)}</small></span></span>
     ${htmlBarraPf(r)}

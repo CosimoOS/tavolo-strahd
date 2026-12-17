@@ -8,6 +8,7 @@ import { opzioni, suOpzioni } from "./campagna.js";
 import { scorte, usaMunizione, munizioneDi, aggiungiScorta } from "./regole/munizioni.js";
 import { massimo, danno, cura, riduci, dopoRiposoLungo, segmentiBarra } from "./regole/pf.js";
 import { colpo, statoMorte } from "./regole/morte.js";
+import { COSE, TIPI_DANNO, conModifiche, descrivi, aggiungiEffetto, togliEffetto, dopoRiposoLungo as effettiDopoRiposo } from "./regole/modifiche.js";
 import { cambiaSintonia, cambiaQuantita, togliOggetto, rigaZaino, SINTONIA_MAX } from "./regole/zaino.js";
 import { puoSalire, livelloPrima } from "./regole/livelli.js";
 import { effettoAttivo, bonusColpire } from "./regole/effetti.js";
@@ -62,11 +63,13 @@ function render() {
   $("lvV").textContent = L; $("lvUp").hidden = viaDelMaster || !puoSalire({ livello: L, concesso, libera: opzioni().salitaLibera, master: perMaster });
   $("salitaFascia").hidden = !viaDelMaster; $("salitaFasciaTxt").textContent = `Sali al livello ${L + 1}`;
   $("undoLv").hidden = !S.history.length || (!perMaster && !opzioni().salitaLibera && !concesso);
-  $("caV").textContent = S.ca + C.caBonus(L); $("iniV").textContent = sg(X.ini); $("iniL").textContent = C.ready(L) ? "Iniz. vant." : "Iniziativa"; $("spdV").textContent = S.speed || "9 m";
+  $("caV").textContent = X.ca; $("iniV").textContent = sg(X.ini); $("iniL").textContent = C.ready(L) ? "Iniz. vant." : "Iniziativa"; $("spdV").textContent = X.vel;
+  $("caV").parentNode.classList.toggle("cambiato", !!X.segni.ca); $("spdV").parentNode.classList.toggle("cambiato", !!X.segni.vel); $("iniV").parentNode.classList.toggle("cambiato", !!X.segni.ini);
+  disegnaEffetti(X);
   $("ppNum").textContent = X.pp;
-  $("resist").hidden = !S.res.length && !S.temp && !S.riduzione;
+  $("resist").hidden = !X.res.length && !S.temp && !S.riduzione;
   $("resist").innerHTML = (S.temp ? `<span class="tmp">+${S.temp} PF temporanei</span>` : "") +
-    (S.riduzione ? `<span class="perso">Massimo ridotto di ${S.riduzione} (vero ${S.maxhp})</span>` : "") + S.res.map(r => `<span>Resiste: ${esc(r.toLowerCase())}</span>`).join("");
+    (S.riduzione ? `<span class="perso">Massimo ridotto di ${S.riduzione} (vero ${S.maxhp})</span>` : "") + X.res.map(r => `<span>Resiste: ${esc(r.toLowerCase())}</span>`).join("");
   $("bcV").textContent = sg(X.P); $("ppV").textContent = "Percezione passiva " + X.pp;
   $("reTxt").textContent = `Azione bonus · 1d10 + ${L} PF · ${C.reUses(L) > 1 ? "2 usi per riposo" : "riposo breve"}`; $("rePips").dataset.max = C.reUses(L);
   $("dvName").textContent = C.multiclasse ? `Dadi vita ${C.dadiVita(S)}` : `Dadi vita d${C.hitDie}`;
@@ -108,7 +111,7 @@ function render() {
   /* il massimo ridotto (maledizioni, morsi) lo segna solo il master, dalla scheda del personaggio */
   $("bMax").hidden = !perMaster; $("bMax").textContent = S.riduzione ? `Massimo ridotto di ${S.riduzione}: cambia` : "Riduci il massimo dei PF";
 
-  $("abil").innerHTML = AB.map(k => `<div class="ab"><div class="shield"><div class="lbl">${ABN[k]}</div><div class="mod">${sg(X.M[k])}</div><div class="sc">${S.scores[k]}</div></div><div class="ts${C.saves.includes(k) ? " p" : ""}">TS ${sg(X.saves[k])}</div></div>`).join("");
+  $("abil").innerHTML = AB.map(k => `<div class="ab${X.segni[k] ? " cambiato" : ""}" data-eff-cosa="${k}" role="button" tabindex="0" aria-label="${ABN[k]}: tocca per cambiarla"><div class="shield"><div class="lbl">${ABN[k]}</div><div class="mod">${sg(X.M[k])}</div><div class="sc">${X.scores[k]}</div></div><div class="ts${C.saves.includes(k) ? " p" : ""}">TS ${sg(X.saves[k])}</div></div>`).join("");
   $("skills").innerHTML = X.skills.map(s => `<div class="sk${s.p ? " p" : ""}"><span class="n">${s.n} <small>${ABN[s.a]}</small></span><span class="num">${sg(s.v)}</span></div>`).join("");
   $("atkBody").innerHTML = attacchiOrdinati(X).map(a => `<div class="att-riga"><span class="riga-t"><b>${esc(a.n)}${a.magic ? `<span class="plus">+${a.magic}</span>` : ""}</b><small>${esc(a.d)}</small></span>
     <span class="att-num"><span class="oro" title="Per colpire">${sg(a.hit)}</span><span title="Danni">${a.dice[0]}d${a.dice[1]}${a.mod ? sg(a.mod) : ""}</span></span>${editW ? `<button class="x" data-wdel="${a.id}" aria-label="Togli ${esc(a.n)}">×</button>` : ""}</div>`).join("");
@@ -215,6 +218,8 @@ function renderIncantesimi(L, X) {
    Ogni modifica ridisegna subito la scheda; il salvataggio parte mezzo secondo dopo l'ultimo tocco,
    così dieci tocchi veloci diventano una sola scrittura. */
 function change() {
+  /* gli effetti legati alla concentrazione finiscono con lei (o quando ci si concentra su altro) */
+  if (S && (S.effetti || []).some(e => e.dura === "conc" && e.perConc !== (S.conc || ""))) S.effetti = S.effetti.filter(e => e.dura !== "conc" || e.perConc === (S.conc || ""));
   render();
   const k = cur;
   if (!LOADED[k] || !canWrite) return;
@@ -316,7 +321,7 @@ export async function chiudiScheda() {
 export function datiIniziativa(k) {
   if (!STATE[k] || !PERSONAGGI[k]) return null;
   const X = calcola(PERSONAGGI[k], STATE[k]);
-  return { mod: X.ini, des: STATE[k].scores.des, vantaggio: !!PERSONAGGI[k].ready(X.L), insp: PERSONAGGI[k].insp ? (STATE[k].insp || 0) : 0 };
+  return { mod: X.ini, des: X.scores.des, vantaggio: !!PERSONAGGI[k].ready(X.L), insp: PERSONAGGI[k].insp ? (STATE[k].insp || 0) : 0 };
 }
 
 /** Quello che serve per attaccare dal telefono: armi con bonus e danni, da che numero è critico,
@@ -341,16 +346,16 @@ export function datiAttacco(k) {
     nomi.forEach(n => {
       noti.add(n);
       const e = INCANTESIMI_ATTACCO[n]; if (!e || incantesimi.some(i => i.n === n)) return;
-      incantesimi.push({ n, tipo: e.tipo, hit: m.colpire, cd: m.cd, ts: e.ts, meta: !!e.meta, area: !!e.area, slot: e.slot || 0,
+      incantesimi.push({ n, tipo: e.tipo, hit: m.colpire + X.bonus.colpire, cd: m.cd, ts: e.ts, meta: !!e.meta, area: !!e.area, slot: e.slot || 0,
         parti: partiDanno(e.parti, { molt: e.trucchetto ? moltTrucchetto(L) : 1 }), nota: [e.gittata, e.nota].filter(Boolean).join(" · "),
         etichetta: e.trucchetto ? "trucchetto" : "incantesimo", disponibile: !e.slot || liberi(e.slot) > 0 });
     });
   });
   /* 3. incantesimi di un oggetto (l'Armatura Cremesi), finché è in sintonia e ha usi */
   const oggetto = (P.incantesimiOggetto || []).filter(o => !o.richiede || St.attuned.some(a => o.richiede.test(a)))
-    .map(o => ({ ...o, etichetta: "incantesimo", daOggetto: true, disponibile: !o.uso || (St[o.uso] || 0) < o.max, usiRimasti: o.uso ? o.max - (St[o.uso] || 0) : null }));
+    .map(o => ({ ...o, ...(o.hit != null ? { hit: o.hit + X.bonus.colpire } : {}), etichetta: "incantesimo", daOggetto: true, disponibile: !o.uso || (St[o.uso] || 0) < o.max, usiRimasti: o.uso ? o.max - (St[o.uso] || 0) : null }));
   /* 4. acqua santa da lanciare, se ce l'ha */
-  const acqua = St.inv.some(t => /acqua santa/i.test(t)) ? [{ n: "Acqua santa", tipo: "attacco", hit: X.M.des, consuma: "Acqua santa", etichetta: "oggetto", armaImprovvisata: true,
+  const acqua = St.inv.some(t => /acqua santa/i.test(t)) ? [{ n: "Acqua santa", tipo: "attacco", hit: X.M.des + X.bonus.colpire, consuma: "Acqua santa", etichetta: "oggetto", armaImprovvisata: true,
     parti: [{ n: 2, f: 6, t: "radianti" }], nota: "lanciata a 6 m: solo contro non morti e immondi", disponibile: true }] : [];
   /* gli extra ai danni che può accendere quando colpisce con un'arma */
   const extra = EXTRA_DANNI.filter(e => (!e.incantesimo || noti.has(e.incantesimo)) && (!e.scelta || (St.scelte || []).some(c => c.id === e.scelta[0] && c.valore === e.scelta[1])))
@@ -425,7 +430,8 @@ export function pfDi(k) { const St = STATE[k], P = PERSONAGGI[k]; return St && P
 export function bersaglioPg(k) {
   const St = STATE[k], P = PERSONAGGI[k]; if (!St || !P) return null;
   if (P.vediStato) P.vediStato(St);
-  return { id: k, nome: P.name, ca: St.ca + P.caBonus(St.level), res: St.res || [], hp: St.hp, maxhp: massimo(St) };
+  const X = calcola(P, St);
+  return { id: k, nome: P.name, ca: X.ca, res: X.res, hp: St.hp, maxhp: massimo(St) };
 }
 /** Il master colpisce un personaggio: tolti i PF (prima quelli temporanei) e salvato.
     "colpito" avvisa il telefono del giocatore, che mostra chi l'ha colpito e chiede la concentrazione. */
@@ -535,7 +541,7 @@ export function riepilogoPg(k) {
   const St = STATE[k], P = PERSONAGGI[k]; if (!St || !P) return null;
   const X = calcola(P, St);
   return { id: k, nome: P.name, stemma: P.stemma, classe: P.classe, livello: X.L, hp: St.hp, max: massimo(St), maxhp: St.maxhp, tornaA: (St.history || []).length ? St.history[St.history.length - 1].level : null, riduzione: St.riduzione || 0, temp: St.temp || 0,
-    ca: St.ca + P.caBonus(X.L), conds: (St.conds || []).slice(), conc: St.conc || "", pp: X.pp };
+    ca: X.ca, effetti: (St.effetti || []).map(e => e.nome === descrivi(e) ? e.nome : `${e.nome}: ${descrivi(e)}`), conds: (St.conds || []).slice(), conc: St.conc || "", pp: X.pp };
 }
 
 /* ---------- chi sei: avatar in alto a destra e pannello ---------- */
@@ -593,6 +599,84 @@ function aggiornaNavPf() {
 }
 try { new IntersectionObserver(([en]) => { pfVisibile = en.isIntersecting; aggiornaNavPf(); }, { threshold: 0 }).observe(document.querySelector(".pf")); }
 catch (_) { pfVisibile = false; }
+
+/* ---------- effetti in corso ----------
+   Bonus temporanei e valori messi a mano (regole in regole/modifiche.js): stanno in S.effetti e si applicano sopra
+   i numeri veri, che non cambiano mai. Si aggiungono da qui, o toccando CA, velocità o una caratteristica. */
+const DURATE = { sempre: "finché lo togli", riposo: "fino al riposo lungo", conc: "con la concentrazione" };
+function disegnaEffetti(X) {
+  const lista = S.effetti || [];
+  $("effTxt").textContent = lista.length ? (lista.length === 1 ? "1 attivo" : `${lista.length} attivi`) : "";
+  $("effLista").innerHTML = lista.length ? lista.map(e => {
+    const cosa = descrivi(e), dura = e.dura === "conc" && e.perConc ? `finché dura ${e.perConc}` : DURATE[e.dura] || DURATE.sempre;
+    return `<div class="eff-riga"><span class="riga-t"><b>${esc(e.nome)}</b><small>${e.nome === cosa ? "" : `${esc(cosa)} · `}${esc(dura)}</small></span><button class="btn link" type="button" data-eff-togli="${esc(e.id)}" aria-label="Togli ${esc(e.nome)}">Togli</button></div>`;
+  }).join("") : `<p class="aiuto eff-vuoto">Nessun effetto. Qui segni un bonus, una pozione o un numero da correggere: la scheda torna com'era quando lo togli.</p>`;
+}
+let EF = null;
+const cosaDi = id => COSE.find(c => c.id === id) || COSE[0];
+const normaleDi = (id, X) => id === "ca" ? S.ca + C.caBonus(X.L) : id === "vel" ? parseFloat(String(S.speed || "9").replace(",", ".")) || 0 : S.scores[id];
+function apriEffetto(cosa = "ca", come = "piu") {
+  if (!S) return;
+  const c = cosaDi(cosa), X = D();
+  EF = { cosa: c.id, come: c.fisso ? come : "piu", n: come === "fisso" && c.fisso ? normaleDi(c.id, X) : (c.passo || 1), testo: "", nome: "", dura: "sempre" };
+  EF.f = finestra({ chiave: "effetto", titolo: "Nuovo effetto", onClick: clicEffetto, onChiudi: () => { EF = null; } });
+  disegnaEffetto();
+}
+function disegnaEffetto(nuovo = true) {
+  if (!EF) return;
+  const c = cosaDi(EF.cosa), X = D(), passo = c.passo || 1, num = n => String(Math.round(n * 10) / 10).replace(".", ",");
+  let corpo;
+  if (c.testo) {
+    const tipi = EF.cosa === "nores" ? X.res : TIPI_DANNO.filter(t => !X.res.some(r => r.toLowerCase() === t.toLowerCase()));
+    corpo = tipi.length ? `<div class="lbl">${EF.cosa === "nores" ? "Quale resistenza non hai più?" : "A quale danno resisti?"}</div>${seg("data-ef-testo", tipi.map(t => [t, t]), EF.testo)}`
+      : `<p class="aiuto">${EF.cosa === "nores" ? "Adesso non hai resistenze da togliere." : "Resisti già a tutto."}</p>`;
+  } else {
+    const normale = normaleDi(EF.cosa, X), u = c.unita || "";
+    const dopo = c.fisso ? ` <small>${EF.come === "fisso" ? `al posto di ${num(normale)}${u}` : `da ${num(normale)}${u} a ${num(normale + EF.n)}${u}`}</small>` : "";
+    corpo = `${c.fisso ? seg("data-ef-come", [["piu", "Bonus o malus"], ["fisso", "Valore fisso"]], EF.come) : ""}
+      <div class="ef-num"><button type="button" class="btn step" data-ef-d="-1" aria-label="Meno">−</button><b class="num" aria-live="polite">${EF.come === "fisso" ? num(EF.n) : (EF.n < 0 ? "−" : "+") + num(Math.abs(EF.n))}${u}</b><button type="button" class="btn step" data-ef-d="1" aria-label="Più">+</button></div>
+      <p class="aiuto centrato ef-esito">${esc(c.nome)}${dopo}</p>`;
+  }
+  const ok = c.testo ? !!EF.testo : EF.come === "fisso" || EF.n !== 0;
+  const durate = [["sempre", "Finché lo tolgo"], ["riposo", "Fino al riposo lungo"], ...(S.conc ? [["conc", `Finché dura ${S.conc}`]] : [])];
+  EF.f.mostra(`<div class="lbl">Cosa cambia</div>${seg("data-ef-cosa", COSE.map(x => [x.id, x.nome]), EF.cosa)}
+    ${corpo}
+    <div class="lbl">Quanto dura</div>${seg("data-ef-dura", durate, EF.dura)}
+    <label class="campo-m ef-nome"><span class="lbl">Nome (se vuoi)</span><input id="efNome" type="text" maxlength="40" autocomplete="off" placeholder="Scudo della fede, pozione, senza armatura…" value="${esc(EF.nome)}"></label>
+    <div class="fondo"><button class="btn up" type="button" data-ef-ok${ok ? "" : ` disabled data-perche="${c.testo ? "Scegli prima il tipo di danno" : "Un bonus di zero non cambia niente"}"`}>Aggiungi</button></div>`, { nuovoPasso: nuovo });
+  $("efNome").oninput = e => { if (EF) EF.nome = e.target.value; };
+}
+function clicEffetto(e) {
+  if (!EF) return;
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const d = b.dataset, c = cosaDi(EF.cosa), passo = c.passo || 1;
+  if (d.efCosa) { const n = cosaDi(d.efCosa); EF.cosa = n.id; EF.come = "piu"; EF.n = n.passo || 1; EF.testo = ""; }
+  else if (d.efCome) { EF.come = d.efCome; EF.n = d.efCome === "fisso" ? normaleDi(EF.cosa, D()) : passo; }
+  else if (d.efD) { EF.n = Math.round((EF.n + (+d.efD) * passo) * 10) / 10; if (EF.come === "fisso") EF.n = Math.max(0, EF.n); }
+  else if (d.efTesto) EF.testo = d.efTesto;
+  else if (d.efDura) EF.dura = d.efDura;
+  else if (b.hasAttribute("data-ef-ok")) {
+    const nuovo = { nome: EF.nome, cosa: EF.cosa, come: c.testo ? "piu" : EF.come, dura: EF.dura, ...(c.testo ? { testo: EF.testo } : { n: EF.n }), ...(EF.dura === "conc" ? { perConc: S.conc || "" } : {}) };
+    S.effetti = aggiungiEffetto(S, nuovo);
+    const fatto = S.effetti[S.effetti.length - 1]; EF.f.chiudi(); change(); toast(`Effetto aggiunto: ${fatto.nome}`);
+    return;
+  } else return;
+  disegnaEffetto(false);
+}
+$("effNuovo").onclick = () => apriEffetto();
+$("effLista").addEventListener("click", e => {
+  const b = e.target.closest("[data-eff-togli]"); if (!b || !S) return;
+  const era = (S.effetti || []).find(x => x.id === b.dataset.effTogli);
+  S.effetti = togliEffetto(S, b.dataset.effTogli); change(); if (era) toast(`Tolto: ${era.nome}`);
+});
+/* toccare CA, velocità o una caratteristica apre l'effetto già impostato su quel numero, come valore fisso */
+function toccoNumero(e) {
+  const el = e.target.closest("[data-eff-cosa]"); if (!el || !S || perMaster && !canWrite) return;
+  if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+  e.preventDefault(); apriEffetto(el.dataset.effCosa, "fisso");
+}
+$("vistaScheda").addEventListener("click", toccoNumero);
+$("vistaScheda").addEventListener("keydown", toccoNumero);
 
 /* ---------- PF e annulla ---------- */
 function hideLast() { lastMove = null; $("float").hidden = true; }
@@ -696,7 +780,7 @@ $("shortRest").onclick = () => {
 $("longRest").onclick = () => {
   const back = Math.max(1, Math.floor(S.level / 2));
   risorseDi(["breve", "lungo"]).forEach(r => S[r.k] = 0); if (C.riserva && C.riserva(S.level)) S[C.riserva(S.level).k] = 0; S.conc = "";
-  Object.assign(S, dopoRiposoLungo(S)); S.re = 0; S.ai = 0; S.ind = 0; S.dv = Math.max(0, S.dv - back); S.dardo = 0; S.fulmine = 0; S.deathS = 0; S.deathF = 0; if (S.exh > 0) S.exh--;
+  Object.assign(S, dopoRiposoLungo(S)); S.effetti = effettiDopoRiposo(S); S.re = 0; S.ai = 0; S.ind = 0; S.dv = Math.max(0, S.dv - back); S.dardo = 0; S.fulmine = 0; S.deathS = 0; S.deathF = 0; if (S.exh > 0) S.exh--;
   hideLast(); change(); toast(`Riposo lungo: PF pieni, ${back} dadi vita recuperati${S.riduzione ? ` · il massimo resta ridotto di ${S.riduzione}` : ""}`, S.riduzione ? 5000 : undefined);
 };
 
