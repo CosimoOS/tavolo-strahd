@@ -15,6 +15,8 @@
 
    Un "percorso" è tipo "personaggi/ireena": raccolta/documento, come cartella/file. */
 
+import { incarta, scarta } from "./regole/annidati.js";
+
 export class ErroreAccesso extends Error {}
 
 export async function creaArchivio(cfg) {
@@ -84,7 +86,9 @@ function archivioLocale(cfg) {
 }
 
 /* ---------------- modalità Firebase ----------------
-   Le librerie di Firebase si scaricano da Google al momento, con import(): niente da installare. */
+   Le librerie di Firebase si scaricano da Google al momento, con import(): niente da installare.
+   Firestore rifiuta un elenco messo direttamente dentro un altro (le righe «titolo, testo» della scheda):
+   si incartano scrivendo e si scartano leggendo (js/regole/annidati.js). Il resto dell'app non se ne accorge. */
 const V = "10.14.1", BASE = `https://www.gstatic.com/firebasejs/${V}/`;
 
 async function archivioFirebase(cfg) {
@@ -116,22 +120,22 @@ async function archivioFirebase(cfg) {
     ascolta(p, cb, errore, { anchePropri = false } = {}) {
       return F.onSnapshot(F.doc(db, p), { includeMetadataChanges: false }, s => {
         if (s.metadata.hasPendingWrites && !anchePropri) return;   // eco di una modifica appena fatta da questo telefono
-        cb(s.exists() ? s.data() : null, { daCache: s.metadata.fromCache });
+        cb(s.exists() ? scarta(s.data()) : null, { daCache: s.metadata.fromCache });
       }, e => errore && errore(e));
     },
     ascoltaRaccolta(r, cb, errore) {
-      return F.onSnapshot(F.collection(db, r), s => cb(s.docs.map(d => ({ id: d.id, dati: d.data() }))),
+      return F.onSnapshot(F.collection(db, r), s => cb(s.docs.map(d => ({ id: d.id, dati: scarta(d.data()) }))),
         e => errore && errore(e));
     },
     /* una lettura sola, senza ascoltare (copie di sicurezza, storico) */
-    async leggi(p) { const d = await F.getDoc(F.doc(db, p)); return d.exists() ? d.data() : null; },
-    async leggiRaccolta(r) { const q = await F.getDocs(F.collection(db, r)); return q.docs.map(d => ({ id: d.id, dati: d.data() })); },
+    async leggi(p) { const d = await F.getDoc(F.doc(db, p)); return d.exists() ? scarta(d.data()) : null; },
+    async leggiRaccolta(r) { const q = await F.getDocs(F.collection(db, r)); return q.docs.map(d => ({ id: d.id, dati: scarta(d.data()) })); },
     async scrivi(p, dati) {
-      try { await F.setDoc(F.doc(db, p), dati); }
+      try { await F.setDoc(F.doc(db, p), incarta(dati)); }
       catch (e) { if (e && e.code === "permission-denied") e.solaLettura = true; throw e; }
     },
     async aggiorna(p, campi) {
-      try { await F.updateDoc(F.doc(db, p), campi); }
+      try { await F.updateDoc(F.doc(db, p), incarta(campi)); }
       catch (e) { if (e && e.code === "permission-denied") e.solaLettura = true; throw e; }
     },
   };
