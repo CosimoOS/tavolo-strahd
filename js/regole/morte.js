@@ -4,7 +4,7 @@
    Danni mentre sei a terra: un fallimento (due se il colpo è critico). Danni che, arrivati a 0, avanzano quanto
    il tuo massimo dei PF: morte sul colpo. Una cura riporta in piedi e azzera i tiri (lo fa la scheda).
      S.deathS, S.deathF = successi e fallimenti segnati · S.morteTurno = il turno in cui hai già tirato */
-import { danno, massimo } from "./pf.js";
+import { danno, cura, riduci, massimo } from "./pf.js";
 
 /** "in-piedi", "a-terra", "stabile" (tre successi) o "morto" (tre fallimenti). */
 export function statoMorte(S) {
@@ -40,3 +40,56 @@ export function colpo(S, n, { critico = false } = {}) {
 
 /** Si può tirare contro la morte in questo turno? Solo a terra (non stabile, non morto) e una volta per turno. */
 export const puoTirareMorte = (S, chiave) => statoMorte(S) === "a-terra" && S.morteTurno !== chiave;
+
+/** La carta dei PF a 0 PF: { etichetta, nota }. L'etichetta è lo stato in una parola ("A terra", "Stabile", "Morto"),
+    la nota dice che cosa fare; in piedi sono tutte e due vuote. */
+export function avvisoMorte(S) {
+  return {
+    "in-piedi": { etichetta: "", nota: "" },
+    "a-terra": { etichetta: "A terra", nota: "A ogni tuo turno tira un d20: 10 o più è un successo, 1 vale due fallimenti, 20 ti rialza con 1 PF." },
+    stabile: { etichetta: "Stabile", nota: "Tre successi: sei stabile. Resti a 0 PF, privo di sensi, finché qualcuno non ti cura." },
+    morto: { etichetta: "Morto", nota: "Tre fallimenti: il personaggio è morto." },
+  }[statoMorte(S)];
+}
+
+/** L'avviso dopo un danno segnato a mano: una riga sola, così resta accanto ad "Annulla".
+    aTerra: il colpo ti ha portato a 0 PF · fallimenti: quelli presi perché eri già a terra · concentrazione: l'incantesimo perso */
+export function notaDanno({ n, aTerra = false, fallimenti = 0, totFallimenti = 0, morto = false, concentrazione = "" }) {
+  const esito = morto ? "danni mortali: tre fallimenti contro la morte"
+    : fallimenti ? `${fallimenti > 1 ? "due fallimenti" : "un fallimento"} contro la morte (${totFallimenti} su 3)`
+    : aTerra ? "sei a terra" : "";
+  return [`−${n} PF`, esito, concentrazione ? `concentrazione su ${concentrazione} persa` : ""].filter(Boolean).join(" · ");
+}
+
+/** Il tastierino dei PF, prima di confermare: { testo, tono } con che cosa succede scrivendo n ("Da 52 a 45 PF", "a terra"…).
+    modo: "danno", "cura", "temp" (i temporanei non si sommano: i nuovi prendono il posto dei vecchi) o "massimo" (il massimo ridotto).
+    tono "male" quando il colpo ti manda a terra o ti costa un fallimento; testo vuoto quando non c'è niente da dire. */
+export function anteprimaPf(S, modo, n) {
+  const dice = (testo = "", tono = "") => ({ testo, tono });
+  const temp = S.temp || 0;
+  if (modo === "danno") {
+    if (!n) return dice();
+    const r = colpo(S, n), dopo = r.cambia;
+    if (S.hp === 0) {
+      if (r.morto) return dice("Sei a terra: danni mortali", "male");
+      if (r.fallimenti) return dice(`Sei a terra: ${r.fallimenti > 1 ? "due fallimenti" : "un fallimento"} contro la morte`, "male");
+      return dice(`Li assorbono i PF temporanei: ne restano ${dopo.temp}`);
+    }
+    if (dopo.hp === S.hp) return dice(`Li assorbono i PF temporanei: ne restano ${dopo.temp}`);
+    if (dopo.hp === 0) return dice(`Da ${S.hp} a 0 PF: ${r.morto ? "danni mortali" : "a terra"}`, "male");
+    return dice(`Da ${S.hp} a ${dopo.hp} PF${temp ? `, tolti i ${temp} temporanei` : ""}`);
+  }
+  if (modo === "cura") {
+    if (!n) return dice();
+    const max = massimo(S), dopo = cura(S, n).hp;
+    if (S.hp >= max) return dice("Sei già al massimo");
+    return dice(`Da ${S.hp} a ${dopo} PF${S.hp === 0 ? ": ti rialzi" : dopo === max ? ": il massimo" : ""}`);
+  }
+  if (modo === "temp") return dice(!temp || n === temp ? "" : n ? `Prendono il posto dei ${temp} che hai` : `Toglie i ${temp} che hai`);
+  if (modo === "massimo") {
+    const r = riduci(S, n), nuovo = S.maxhp - r.riduzione;
+    if (!r.riduzione) return dice(S.riduzione ? `Il massimo torna a ${S.maxhp} PF` : "");
+    return dice(r.hp < S.hp ? `Massimo e PF scendono a ${nuovo}` : `Massimo da ${massimo(S)} a ${nuovo} PF`);
+  }
+  return dice();
+}

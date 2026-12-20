@@ -228,32 +228,6 @@ textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:
 .hint{font-size:13px;color:var(--muted);margin:10px 0 0}
 .res .pips{max-width:140px}
 
-/* ===== navigazione =====
-   In basso la barra delle sezioni: sempre le stesse voci, al loro posto, con le parole scritte (Scheda · Scontro · Profilo).
-   In alto, sopra il nome, la scelta della scheda quando il profilo ne ha più di una. */
-.barra{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;gap:4px;
-  padding:6px max(12px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));
-  background:var(--bg2);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.28)}
-.tab{position:relative;flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:8px 4px 6px;
-  border:0;border-radius:12px;background:transparent;color:var(--muted);font:inherit;transition:color .2s,background-color .2s}
-.tab svg{width:24px;height:24px;flex:none}
-.tab-ic{display:grid;place-items:center;width:24px;height:26px}
-.tab-ic svg{width:22px;height:26px}
-.tab-nm{font-size:12px;font-weight:700;letter-spacing:.04em}
-.tab[aria-current="page"]{color:var(--gold)}
-.tab[aria-current="page"]::before{content:"";position:absolute;top:1px;left:50%;width:6px;height:6px;margin-left:-3px;transform:rotate(45deg);background:var(--gold)}
-.tab:active{background:var(--panel)}
-.tab.avviso::after{content:"";position:absolute;top:6px;left:calc(50% + 9px);width:10px;height:10px;border-radius:50%;background:var(--crimson);box-shadow:0 0 0 2px var(--bg2)}
-.tab.esce{opacity:0;transform:scale(.85);transition:opacity .3s ease-out,transform .3s ease-out}
-body.in-scheda{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-.chi-scheda{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -2px 6px;padding:2px}
-.chi-scheda::-webkit-scrollbar{display:none}
-.chi-scheda button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px 6px 8px;border:1px solid var(--line);border-radius:999px;
-  background:var(--panel);color:var(--muted);font:inherit;font-weight:700;font-size:15px}
-.chi-scheda button svg{width:22px;height:26px;flex:none}
-.chi-scheda button[aria-pressed="true"]{border-color:var(--gold-deep);background:var(--gold-soft);color:var(--gold)}
-#vistaScheda.in-altro .hero,#vistaScheda.in-altro .grid,#vistaScheda.in-altro .dock,#vistaScheda.in-altro .chi-scheda,#vistaScheda.in-scontro .chi-scheda{display:none}
-@media (prefers-reduced-motion:reduce){.tab,.tab.esce{transition:none}}
 @media (max-width:700px){.hero{padding-top:20px}}
 /* resistenze */
 .ring{flex-wrap:wrap}

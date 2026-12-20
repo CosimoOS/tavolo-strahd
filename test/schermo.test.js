@@ -2,7 +2,7 @@
    risultare più corta dello schermo (di quanto è alta la fascia con l'orologio) e la barra in basso resta sollevata. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { altezzaPiena } from "../js/regole/schermo.js";
+import { altezzaPiena, titoloFinestra } from "../js/regole/schermo.js";
 
 const iphone = { w: 402, h: 874 };
 
@@ -36,4 +36,27 @@ test("se manca più della fascia in alto non è questo difetto: non si tocca nie
 
 test("la pagina è contata più corta solo in parte (meno di una fascia intera): è lo stesso difetto, si copre lo schermo", () => {
   assert.equal(altezzaPiena({ installata: true, schermo: iphone, finestra: { w: 402, h: 832 }, sopra: 62 }), 874);
+});
+
+/* Il titolo della finestra (la linguetta del browser, il nome nell'elenco delle app aperte). */
+const TITOLI = { scheda: "", magia: "Incantesimi", abilita: "Abilità", zaino: "Zaino", scontro: "Scontro", tavolo: "Tavolo", bestiario: "Bestiario", altro: "Campagna" };
+
+test("giocatore: il titolo è sempre il nome del suo personaggio, in qualunque pagina", () => {
+  assert.equal(titoloFinestra({ master: false, sezione: "zaino", nome: "Rombosogliola", titoli: TITOLI }), "Rombosogliola");
+  assert.equal(titoloFinestra({ master: false, sezione: "scontro", nome: "Rombosogliola", titoli: TITOLI }), "Rombosogliola");
+});
+
+test("master fuori dalle schede: il titolo è la sezione in cui si trova, non il nome di un personaggio", () => {
+  assert.equal(titoloFinestra({ master: true, sezione: "tavolo", nome: "Rombosogliola", titoli: TITOLI }), "Tavolo");
+  assert.equal(titoloFinestra({ master: true, sezione: "altro", nome: "Rombosogliola", titoli: TITOLI }), "Campagna");
+  assert.equal(titoloFinestra({ master: true, sezione: "bestiario", nome: "Rombosogliola", titoli: TITOLI }), "Bestiario");
+});
+
+test("master che guarda la scheda di un giocatore: il titolo è il nome di quel personaggio", () => {
+  assert.equal(titoloFinestra({ master: true, sezione: "scheda", nome: "Petrus", titoli: TITOLI }), "Petrus");
+  assert.equal(titoloFinestra({ master: true, sezione: "abilita", nome: "Petrus", titoli: TITOLI }), "Petrus");
+});
+
+test("senza un nome (scheda non ancora pronta) resta il nome dell'app", () => {
+  assert.equal(titoloFinestra({ master: false, sezione: "scheda", nome: "", titoli: TITOLI }), "Il tavolo");
 });

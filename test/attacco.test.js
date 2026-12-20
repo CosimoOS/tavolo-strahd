@@ -1,7 +1,7 @@
 /* Test dell'attacco: per colpire, vantaggio, critici, danni. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { leggiDado, tiroPerColpire, esito, dadiDanno, sommaDanni, danniFinali, balzaDardo } from "../js/regole/attacco.js";
+import { leggiDado, tiroPerColpire, esito, dadiDanno, sommaDanni, danniFinali, balzaDardo, primoPasso } from "../js/regole/attacco.js";
 
 test("per colpire: dado più bonus, con vantaggio il più alto, con svantaggio il più basso", () => {
   assert.equal(tiroPerColpire({ dadi: [12], bonus: 7 }).tot, 19);
@@ -61,4 +61,14 @@ test("Dardo caotico: balza se due d8 sono uguali; con il critico basta una coppi
   assert.equal(balzaDardo(["1", "2", "3", "4"]), false);
   assert.equal(balzaDardo(["6", ""]), false, "un dado ancora da scrivere non conta");
   assert.equal(balzaDardo(["9", "9"]), false, "9 non è un d8");
+});
+
+/* ---- con un solo nemico in piedi non si chiede "Chi attacchi?" ---- */
+test("primo passo: un solo bersaglio possibile, si parte subito dall'arma con quel bersaglio", () => {
+  assert.deepEqual(primoPasso([{ id: "n1", nome: "Lupo" }]), { fase: "arma", bersaglio: "n1" });
+});
+
+test("primo passo: con più bersagli (o nessuno) si chiede chi attaccare", () => {
+  assert.deepEqual(primoPasso([{ id: "n1" }, { id: "n2" }]), { fase: "bersaglio", bersaglio: null });
+  assert.deepEqual(primoPasso([]), { fase: "bersaglio", bersaglio: null });
 });

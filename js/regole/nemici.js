@@ -230,3 +230,7 @@ export function ordinaBestiario(lista, come) {
   const perNome = (a, b) => a.nome.localeCompare(b.nome, "it");
   return [...lista].sort(come === "gs" ? (a, b) => valoreGs(a.gs) - valoreGs(b.gs) || perNome(a, b) : perNome);
 }
+
+/** Quanti nemici sono caduti, per il riepilogo di fine scontro: quelli scesi in campo meno quelli ancora in piedi
+    (chiudendo lo scontro a mano possono essercene ancora: prima il riepilogo li contava tutti come sconfitti). */
+export const nemiciCaduti = ({ totali = 0, inPiedi = 0 } = {}) => Math.max(0, totali - inPiedi);

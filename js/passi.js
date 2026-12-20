@@ -5,6 +5,9 @@
      d.mostra(html, { passo: 2, di: 4, indietro: true });   // ridisegna solo il contenuto, con un piccolo scorrimento
      d.chiudi();
 
+   Dove si scrive (modifica scheda, editor dei mostri) si passa anche modificata: () => vero se c'è qualcosa di non salvato.
+   Allora la × non chiude subito: chiede "Hai modifiche non salvate", con "Continua a modificare" ed "Esci senza salvare".
+
    Tastierini: al posto della tastiera del telefono, una griglia con tutte le facce del dado: un tocco e basta. */
 
 import { icona } from "./icone.js";
@@ -12,7 +15,7 @@ import { icona } from "./icone.js";
 const $ = id => document.getElementById(id);
 let aperta = null;   // la finestra aperta adesso (una alla volta)
 
-export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => {}, onIndietro = null }) {
+export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => {}, onIndietro = null, modificata = null }) {
   if (aperta && aperta.chiave !== chiave) aperta.chiudi(true);
   let el = $("passi");
   if (!el) {
@@ -20,10 +23,12 @@ export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => 
     el.id = "passi"; el.className = "passi"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
     el.innerHTML = `<div class="passi-scheda"><header class="passi-testa"><button class="passi-ind" aria-label="Passo precedente" hidden>‹</button>
       <div class="passi-tit"><b></b><span class="passi-pallini"></span></div><button class="passi-x" aria-label="Chiudi">×</button></header>
-      <div class="passi-corpo"></div></div>`;
+      <div class="passi-corpo"></div>
+      <div class="passi-chiedi" hidden><div role="alertdialog" aria-labelledby="passiChiediTit"><b id="passiChiediTit">Hai modifiche non salvate</b>
+        <button class="btn up" type="button" data-passi-resta>Continua a modificare</button><button class="btn rosso" type="button" data-passi-esci>Esci senza salvare</button></div></div></div>`;
     document.body.appendChild(el);
   }
-  const corpo = el.querySelector(".passi-corpo");
+  const corpo = el.querySelector(".passi-corpo"), chiedi = el.querySelector(".passi-chiedi");
   const d = {
     chiave,
     mostra(html, { passo = 0, di = 0, indietro = false, nuovoPasso = true, tono = "" } = {}) {
@@ -38,13 +43,23 @@ export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => 
     /* aggiorna solo un pezzo del passo (es. il totale), senza ridisegnare tutto: niente salti, niente fuoco perso */
     pezzo(sel, html) { const x = corpo.querySelector(sel); if (x) x.innerHTML = html; },
     chiudi(silenzioso) {
-      el.hidden = true; document.body.classList.remove("passi-aperta"); corpo.innerHTML = "";
+      el.hidden = true; document.body.classList.remove("passi-aperta"); corpo.innerHTML = ""; chiedi.hidden = true;
       if (aperta === d) aperta = null;
       if (!silenzioso) onChiudi();
     },
     get aperta() { return aperta === d && !el.hidden; },
   };
-  el.querySelector(".passi-x").onclick = () => d.chiudi();
+  /* la ×: se la finestra dice di avere modifiche non salvate, prima chiede. Un errore nel controllo non deve mai
+     lasciare la finestra senza uscita: in quel caso si chiude e basta. */
+  el.querySelector(".passi-x").onclick = () => {
+    let daSalvare = false; try { daSalvare = !!(modificata && modificata()); } catch (_) {}
+    if (!daSalvare) return d.chiudi();
+    chiedi.hidden = false; chiedi.querySelector("[data-passi-resta]").focus();
+  };
+  chiedi.onclick = e => {
+    if (e.target.closest("[data-passi-esci]")) d.chiudi();
+    else if (e.target.closest("[data-passi-resta]") || e.target === chiedi) chiedi.hidden = true;   // anche toccando fuori dal foglio si resta
+  };
   el.querySelector(".passi-ind").onclick = () => onIndietro && onIndietro();
   corpo.onclick = e => onClick(e);
   aperta = d;

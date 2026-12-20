@@ -22,20 +22,25 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
 
 ## 3. Come ci si muove
 
-- **In basso** c'è la barra di vetro con le sezioni; la "lente" chiara indica dove sei.
+- **In basso** ci sono le icone delle sezioni, senza scritte e senza cornice: quella in cui sei ha dietro una
+  pastiglia chiara. Sul computer, passando con il mouse sopra un'icona, compare il suo nome.
   - **Giocatori:** *Scheda · Incantesimi · Abilità · Zaino*, cioè la scheda divisa in pagine
     con *Scontro* in testa. Le voci sono **sempre le stesse e sempre allo stesso posto**: quelle che non servono
     (Scontro senza uno scontro in corso, Incantesimi per chi non ne lancia) restano spente.
   - **Master:** *Tavolo · Scontro · Bestiario · Campagna*. Il **Tavolo** è la casa del master: lo scontro in corso,
-    il gruppo con PF, CA e condizioni, gli strumenti. Tocca un personaggio per aprire la sua scheda
+    il gruppo con PF, CA, Percezione passiva e condizioni, gli strumenti. Tocca un personaggio per aprire la sua scheda
     (con le stesse pagine dei giocatori); *‹ Tavolo* riporta indietro.
   - **Campagna → Regole del tavolo** (solo il master): opzioni del Calderone di Tasha, pozioni da soli come azione bonus,
-    *Munizioni comuni infinite* (accesa: è la regola del vostro tavolo).
+    *Munizioni comuni infinite* (accesa: è la regola del vostro tavolo), *Scontro leggero: solo iniziativa e turni*
+    (spenta: se la accendi, nello scontro l'app tiene solo l'ordine dei turni e ognuno tira i dadi e segna i PF da sé).
   - Toccare la sezione **in cui sei già** riporta in cima alla pagina.
 - **Ogni tocco ha una risposta.** I pulsanti si attenuano mentre li premi; se tocchi un comando spento (per esempio
-  *Attacca* prima di aver scritto il dado) un avviso in basso dice che cosa manca.
+  *Attacca* prima di aver scritto il dado) un avviso dice che cosa manca. Gli avvisi stanno in basso, sopra il menu;
+  con una finestra aperta salgono in alto, così non coprono i pulsanti.
 - **Sul telefono lo Zaino è una lista**: nome e quantità. Tocca un oggetto per aprirlo: sotto compaiono la quantità
   (− e +), *Sintonia* e *Togli*. Sul computer i comandi restano tutti in fila.
+- **Sul telefono le monete** sono cinque tessere in fila (oro, argento, rame, electrum, platino) con quante ne hai.
+  Tocca una moneta per cambiarla: sotto compaiono − e +, oppure scrivi il numero. Toccala di nuovo per richiudere.
 - **Sul telefono il Bestiario** ha in cima solo la ricerca, le tre parti e l'ordine (*Per nome* / *Per grado di sfida*:
   si cambia toccandolo). *Nuovo* sta accanto al titolo, *Importa dal file* in fondo alla lista.
 - **Giocatori, durante uno scontro:** il telefono mostra solo lo scontro. La barra in basso sparisce e resta il pulsante
@@ -52,15 +57,34 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
 ## 4. La scheda
 
 - **Punti ferita:** tocca *Danno*, *Cura* o *Temporanei*, scrivi il numero sul tastierino e conferma.
-  Subito dopo compare *Annulla* per correggere.
+  Mentre scrivi, **sotto il numero l'app dice che cosa succederà** (*Da 39 a 27 PF*, *a terra*, *ti rialzi*, *il massimo*…):
+  così vedi l'errore prima di confermare. Subito dopo compare comunque *Annulla* per correggere.
   - I **PF temporanei** si vedono come "+5" accanto ai PF e come un pezzo chiaro sulla barra; il danno li toglie per primi.
-  - **Massimo ridotto** (lo segna solo il master, aprendo la scheda dal Tavolo: *Riduci il massimo dei PF*): per i morsi e le maledizioni che abbassano il massimo dei PF.
-    Sulla barra diventa un pezzo grigio in fondo. **Il riposo lungo non lo toglie**: resta finché l'effetto non viene
-    spezzato (come la maledizione delle megere). Per toglierlo il master scrive 0.
+  - **Massimo ridotto** (*Riduci il massimo dei PF*, sotto i tre pulsanti; lo può segnare il giocatore, o il master aprendo la scheda dal Tavolo):
+    per i morsi e le maledizioni che abbassano il massimo dei PF. Sulla barra diventa un pezzo grigio in fondo.
+    Scegli se **finisce al riposo lungo** o se **resta finché non lo togli** (come la maledizione delle megere). Per toglierlo scrivi 0.
+- **A terra (0 PF):** il numero diventa rosso e accanto a *Punti ferita* compare **A terra**. Sotto la barra trovi i
+  **tiri contro la morte** (successi e fallimenti: tocca una losanga per segnarla) e due righe che ricordano la regola.
+  Con tre successi diventi **Stabile**, con tre fallimenti **Morto**; una cura ti rimette in piedi e azzera i tiri.
+  Se segni un danno mentre sei a terra, l'app aggiunge da sola il fallimento. L'avviso in basso dice tutto in una riga
+  (per esempio *−12 PF · sei a terra*) e tiene accanto *Annulla*. Durante uno scontro il tiro si fa dalla schermata del turno.
 - **Condizioni:** tocca quelle attive (avvelenato, prono…); se hanno una durata, scendono da sole a ogni tuo turno.
-- **Losanghe:** le losanghe **piene sono gli usi che hai ancora**; toccane una per spenderla (o riaverla).
+  Sul telefono si vedono solo quelle che hai: *Aggiungi* apre l'elenco intero, e scelta una condizione l'elenco si richiude.
+  Sotto compare, per ogni condizione che hai, **che cosa comporta** (svantaggi, velocità, tiri salvezza…);
+  lo stesso vale per i livelli di *Indebolimento*.
+- **Modifica** (la scritta dorata accanto alle etichette sotto il nome): qui cambi **chi è il personaggio** e i suoi
+  **numeri veri**: nome, etichette (razza, background…), caratteristiche, PF massimi, CA scritta a mano, velocità,
+  resistenze, abilità con competenza e la tabella *Competenze e altro*. *Salva* resta sempre in fondo allo schermo.
+  Se tocchi la **×** dopo aver cambiato qualcosa, l'app chiede prima: *Continua a modificare* oppure *Esci senza salvare*.
+- **Effetti in corso** (*Aggiungi un effetto*): per tutto ciò che **va e viene**, cioè un incantesimo, una pozione, un
+  malus. Scegli cosa cambia (CA, velocità, una caratteristica, una resistenza), di quanto, e quanto dura:
+  *Finché lo tolgo*, *Fino al riposo lungo*, finché dura la concentrazione, oppure *Finché porto un oggetto*
+  (si spegne da solo se lo togli e torna quando lo riprendi). I numeri veri non cambiano: tolto l'effetto, la scheda torna com'era.
+  Toccando **CA**, **Velocità** o una **caratteristica** si apre lo stesso modulo già puntato su quel numero.
+- **Armature e scudi** si indossano dallo **Zaino** (*Indossa*): la **CA la calcola l'app** da ciò che porti.
+- **Losanghe:** le losanghe **vuote sono gli usi che hai ancora**, quelle piene li hai già spesi; toccane una per spenderla (o riaverla).
   *Riposo breve* e *Riposo lungo* le ricaricano.
-- **Ispirazione:** fino a 4 losanghe sotto le statistiche; piena = ce l'hai.
+- **Ispirazione:** fino a 4 losanghe sotto le statistiche. È l'unica al contrario: piena = ce l'hai.
 - **Salire di livello:** lo decide il **master**. Quando dà il via, sul telefono compare una finestra grande
   (*Il master ti ha concesso un livello*); se scegli *Più tardi*, in cima alla scheda resta la fascia dorata *Sali al livello N*. Mostra cosa cambia e le scelte da fare
   (classe, punteggi o talento, stile, opzioni). *Annulla l'ultimo* torna indietro di un livello.
@@ -98,7 +122,8 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
   rossa contro, dorata persona, verde alleato. I nomi sono solo in italiano.
 - Ogni modello ha il suo **grado di sfida (GS)** accanto al nome; la lista si può mettere *in ordine di* Nome o Grado di sfida.
 - La scheda di un mostro mostra anche i **sei punteggi di caratteristica** con il modificatore, i **tiri salvezza** e le
-  **abilità**. Si modificano dall'editor del modello.
+  **abilità**. Si modificano dall'editor del modello. Se chiudi l'editor con la **×** dopo aver scritto qualcosa,
+  l'app chiede prima: *Continua a modificare* oppure *Esci senza salvare*.
 - Quando metti qualcuno in campo scegli con due pulsanti: *Contro di voi / Con voi*, *Tutti insieme / Uno per uno*,
   *Li vedono / Nascosti*.
 
@@ -134,10 +159,14 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
 - La schermata dello scontro **si apre da sola** quando il master chiama l'iniziativa:
   tocca il numero uscito sul d20 (l'app aggiunge il modificatore).
 - Quando non è il tuo turno vedi **di chi è il turno** e **fra quanti turni tocca a te**.
+- **Se sei a 0 PF**, al posto delle azioni c'è il **Tiro contro la morte**: tocca il numero uscito sul d20 e l'app segna
+  successi e fallimenti (20 ti rialza con 1 PF, 1 vale due fallimenti). Una volta per turno, poi passi il turno.
 - **Quando tocca a te** (il telefono vibra):
   - i **gettoni** *Azione · Bonus · Reazione* dicono cosa ti resta;
   - **Attacca**: bersaglio → con cosa → d20 → *Colpito / Mancato* → danni (con gli extra da accendere:
-    Marchio del cacciatore, Uccisore di colossi, punizioni…) → il master conferma;
+    Marchio del cacciatore, Uccisore di colossi, punizioni…) → il master conferma.
+    Se il **nemico è uno solo** l'app salta la domanda *Chi attacchi?* e parte da *Con cosa attacchi?*
+    (la freccia in alto a sinistra torna comunque alla scelta del bersaglio);
   - **Marchio del cacciatore**: scelto l'arco o la spada, l'app chiede *Lanci prima il Marchio?* (azione bonus e uno slot).
     Finché ti concentri, il d6 in più si accende da solo sul bersaglio marchiato. Se il marchiato cade, al prossimo
     attacco l'app propone di **spostarlo** con la sola azione bonus. Dal gettone *Bonus* puoi lanciarlo scegliendo il bersaglio;

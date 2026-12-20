@@ -79,3 +79,8 @@ export function balzaDardo(d8) {
   const v = (d8 || []).map(x => leggiDado(x, 8)).filter(x => x !== null);
   return new Set(v).size < v.length;
 }
+
+/** Da dove parte l'attacco di un giocatore: con un solo bersaglio possibile non serve chiedere "Chi attacchi?",
+    si parte dall'arma con quel bersaglio già scelto (il nome sta sotto la domanda, e con "indietro" si torna all'elenco).
+    → { fase: "bersaglio" | "arma", bersaglio: id | null } */
+export const primoPasso = bersagli => bersagli.length === 1 ? { fase: "arma", bersaglio: bersagli[0].id } : { fase: "bersaglio", bersaglio: null };

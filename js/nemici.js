@@ -74,7 +74,7 @@ export function htmlPreparazione() {
       </div></li>`).join("");
   return `<section class="prep-cerca"><h2>Aggiungi chi combatte <span class="h2-azioni"><button class="btn link" data-nz="nuovo">Crea un mostro</button><button class="btn link" data-nz="bestiario">Apri il bestiario</button></span></h2>
     ${!B.creature.length ? `<p class="vuoto">Il bestiario è vuoto: aprilo e importa il file, oppure crea un mostro.</p>` : `
-    <input id="nzCercaPrep" type="search" value="${esc(cercaPrep)}" placeholder="Cerca per nome: lupo, guardia, zombi…" aria-label="Cerca una creatura nel bestiario" autocomplete="off">
+    <input id="nzCercaPrep" type="search" value="${esc(cercaPrep)}" placeholder="Cerca per nome" aria-label="Cerca una creatura nel bestiario" autocomplete="off">
     ${q ? (trovate.length ? `<ul class="trovate">${trovate.map(c => `<li><button data-nz="aggiungi-c" data-id="${esc(c.id)}" type="button">
         <i class="lato-${sezioneBestiario(c)}" aria-hidden="true"></i><span class="riga-t"><b>${esc(c.nome)}</b><small>${{ mostri: "Mostro", persone: "Persona", alleati: "Alleato del gruppo" }[sezioneBestiario(c)]}${c.gs != null && c.gs !== "" ? ` · GS ${esc(String(c.gs))}` : ""} · CA ${c.ca} · PF ${c.pf}</small></span><span class="piu">Aggiungi</span></button></li>`).join("")}</ul>`
         : `<p class="vuoto">Nessuna creatura con questo nome. <button class="btn link" data-nz="nuovo">Creala adesso</button></p>`)
@@ -86,7 +86,7 @@ export function htmlPreparazione() {
       </div></details>`}`}
   </section>
   <section class="prep-campo"><h2>In campo <span>${scelte.reduce((n, s) => n + s.quanti, 0)} ${scelte.reduce((n, s) => n + s.quanti, 0) === 1 ? "creatura" : "creature"}</span></h2>
-    ${scelte.length ? `<ul class="schierati">${righe}</ul>` : `<p class="vuoto">Ancora nessuno. Cerca una creatura qui sopra o scegli un gruppo pronto.</p>`}
+    ${scelte.length ? `<ul class="schierati">${righe}</ul>` : `<p class="vuoto">${B.creature.length ? "Ancora nessuno. Cerca una creatura qui sopra o scegli un gruppo pronto." : "Ancora nessuno."}</p>`}
   </section>`;
 }
 
@@ -360,7 +360,7 @@ const PARTI = [["mostri", "Mostri", "Partono contro il gruppo."], ["persone", "P
 let parteBest = "mostri", ordineBest = "nome";
 export function htmlBestiarioSezione() {
   /* sul telefono "Nuovo" sta accanto al titolo e "Importa" in fondo alla lista: in cima restano solo cerca, parti e ordine */
-  return `<header class="testa-pagina con-azione"><div><h1>Bestiario</h1><p>${B.creature.length === 1 ? "1 modello" : B.creature.length + " modelli"}<span class="solo-pc"> · tocca per modificarli</span></p></div>
+  return `<header class="testa-pagina con-azione"><div><h1>Bestiario</h1><p>${B.creature.length === 1 ? "1 modello" : B.creature.length + " modelli"}${B.creature.length ? `<span class="solo-pc"> · tocca per ${B.creature.length === 1 ? "modificarlo" : "modificarli"}</span>` : ""}</p></div>
     <button class="bv oro solo-telefono" data-nz="nuovo" type="button">${icona("piu")}Nuovo</button></header>` + htmlBestiario(true);
 }
 /* sezione: true nella pagina Bestiario del master (ha il suo titolo); false nel pannello aperto durante uno scontro */
@@ -370,7 +370,7 @@ function htmlBestiario(sezione = false) {
   const gs = c => c.gs != null && c.gs !== "" ? `<span class="gs" title="Grado di sfida"><small>GS</small>${esc(String(c.gs))}</span>` : "";
   const nomeParte = k => PARTI.find(p => p[0] === k)[1];
   const pc = sezione ? " solo-pc" : "";
-  return `<section class="best${sezione ? " best-pagina" : ""}">${sezione ? "" : `<h2>Bestiario <small>${B.creature.length} modelli</small></h2>`}
+  return `<section class="best${sezione ? " best-pagina" : ""}">${sezione ? "" : `<h2>Bestiario <small>${B.creature.length === 1 ? "1 modello" : B.creature.length + " modelli"}</small></h2>`}
     <div class="best-cima">
       <label class="best-cerca">${icona("cerca")}<input id="nzCerca" type="search" placeholder="Cerca in tutto il bestiario" value="${esc(cerca)}" aria-label="Cerca nel bestiario"></label>
       <button class="btn gold${pc}" data-nz="nuovo">Nuovo modello</button>
@@ -397,8 +397,10 @@ function apriEditor(id, perScontro = false) {
   const c = B.creature.find(x => x.id === id);
   ED = { id: id || "", perScontro, elimina: false, bozza: structuredClone(c || { nome: "", giocatori: "", tipo: "nemico", ca: 12, pf: 10, ini: 0, vel: "9 m",
     azioni: [{ nome: "", colpire: 3, danni: "" }], tratti: [], tattica: "", ...(catPrep === "persone" ? { categoria: "persona" } : {}) }) };
-  ED.f = finestra({ chiave: "editor", titolo: id ? "Modifica mostro" : "Nuovo mostro", onClick: clicEditor, onChiudi: () => { ED = null; ridisegna(); } });
+  ED.f = finestra({ chiave: "editor", titolo: id ? "Modifica mostro" : "Nuovo mostro", onClick: clicEditor, onChiudi: () => { ED = null; ridisegna(); },
+    modificata: () => { if (!ED) return false; leggiEditor(); return JSON.stringify(ED.bozza) !== ED.inizio; } });
   disegnaEditor();
+  leggiEditor(); ED.inizio = JSON.stringify(ED.bozza);   // com'era all'apertura (letto dai campi, come farà "Salva"): se alla × è diverso, la finestra chiede
 }
 function disegnaEditor(nuovo = true) {
   const c = ED.bozza, num = 'type="text" inputmode="numeric" pattern="-?[0-9]*" autocomplete="off"';

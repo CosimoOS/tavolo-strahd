@@ -32,3 +32,8 @@ export function testoColpito({ da, n, restano, massimo, nome, fallimenti = 0, to
 export const scontroLeggero = opz => !!(opz && opz.scontroLeggero);
 /** Che cosa mostra la schermata dello scontro. I PF dei nemici il master li tiene sempre nell'app. */
 export const partiScontro = ({ leggero }) => ({ azioni: !leggero, reazione: !leggero, attacchiMaster: !leggero, pfNemici: true });
+
+/** I PF che il tabellone del master mostra per i personaggi in campo, in una riga sola: quando cambia, il tabellone si ridisegna.
+    pfDi(id) dà { hp, max, temp } della scheda, o null per chi non ne ha una (i mostri tengono i PF nello scontro stesso). */
+export const firmaPf = (partecipanti, pfDi) => (partecipanti || [])
+  .map(p => { const f = pfDi(p.id); return f ? `${p.id}:${f.hp}/${f.max}+${f.temp || 0}` : ""; }).filter(Boolean).join("|");

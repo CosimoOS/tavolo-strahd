@@ -1,5 +1,5 @@
 /* Il Tavolo: la casa del master. Lo scontro in corso, tutto il gruppo a colpo d'occhio
-   (PF, CA, condizioni, concentrazione) e gli strumenti. Toccando un personaggio si apre la sua scheda,
+   (PF, CA, Percezione passiva, condizioni, concentrazione) e gli strumenti. Toccando un personaggio si apre la sua scheda,
    con in cima "vista del master" e "‹ Tavolo" per tornare. */
 import { avatar } from "./stemmi.js";
 import { htmlBarraPf } from "./barrapf.js";
@@ -31,7 +31,7 @@ function cartaPg(r) {
   return `<button class="tav-pg" data-pg="${r.id}" type="button" aria-label="Apri la scheda di ${esc(r.nome)}">
     <span class="tav-pg-testa">${avatar(r.stemma)}<span><b>${esc(r.nome)}</b><small>${esc(classe)}</small></span></span>
     ${htmlBarraPf(r)}
-    <span class="tav-pg-num"><span><b>${r.hp}</b>${r.temp ? `<em class="pf-piu">+${r.temp}</em>` : ""}/${r.max} PF</span><span>CA <b>${r.ca}</b></span></span>${etichetta}</button>`;
+    <span class="tav-pg-num"><span><b>${r.hp}</b>${r.temp ? `<em class="pf-piu">+${r.temp}</em>` : ""}/${r.max} PF</span><span>CA <b>${r.ca}</b></span><span title="Percezione passiva">Perc. <b>${r.pp}</b></span></span>${etichetta}</button>`;
 }
 /* I livelli li concede il master: sceglie chi sale, sui loro telefoni si apre il passaggio di livello.
    Finché non hanno fatto le loro scelte restano "in attesa" e il via si può togliere. */

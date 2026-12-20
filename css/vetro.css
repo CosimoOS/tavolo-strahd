@@ -23,7 +23,19 @@
   --f-display:"Cinzel","Trajan Pro",Georgia,serif;
   --f-body:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
   --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-  --barra-h:68px;
+  --f-serif:var(--f-body);   /* il vecchio quarto carattere (Cormorant) non c'è più: tre caratteri in tutta l'app */
+  --barra-h:56px;
+  /* il fondo della pagina: notte di Barovia per i giocatori, luce di luna per il master */
+  --fondo-notte:
+    radial-gradient(70% 40% at 10% 0%,rgba(190,40,62,.40),transparent 70%),
+    radial-gradient(55% 34% at 100% 30%,rgba(226,189,112,.15),transparent 70%),
+    radial-gradient(80% 45% at 40% 100%,rgba(122,20,38,.40),transparent 72%),
+    linear-gradient(180deg,#120d14,#0b090d 60%,#100b12);
+  --fondo-luna:
+    radial-gradient(70% 40% at 90% 0%,rgba(96,104,196,.38),transparent 70%),
+    radial-gradient(55% 34% at 0% 30%,rgba(195,203,243,.12),transparent 70%),
+    radial-gradient(80% 45% at 60% 100%,rgba(70,46,120,.40),transparent 72%),
+    linear-gradient(180deg,#0f0d17,#0a090f 60%,#0e0c15);
   color-scheme:dark;
 }
 /* il master: luce di luna */
@@ -34,19 +46,9 @@ body.master{
 
 /* ---------- il fondo: notte di Barovia (fisso, si vede attraverso il vetro) ---------- */
 html{background:var(--notte)}
-body{background:transparent!important;background-image:none!important;color:var(--ink)}
-html::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
-  background:
-    radial-gradient(70% 40% at 10% 0%,rgba(190,40,62,.40),transparent 70%),
-    radial-gradient(55% 34% at 100% 30%,rgba(226,189,112,.15),transparent 70%),
-    radial-gradient(80% 45% at 40% 100%,rgba(122,20,38,.40),transparent 72%),
-    linear-gradient(180deg,#120d14,#0b090d 60%,#100b12)}
-html:has(body.master)::before{
-  background:
-    radial-gradient(70% 40% at 90% 0%,rgba(96,104,196,.38),transparent 70%),
-    radial-gradient(55% 34% at 0% 30%,rgba(195,203,243,.12),transparent 70%),
-    radial-gradient(80% 45% at 60% 100%,rgba(70,46,120,.40),transparent 72%),
-    linear-gradient(180deg,#0f0d17,#0a090f 60%,#0e0c15)}
+body{background:transparent!important;background-image:none!important;color:var(--ink);font-variant-numeric:lining-nums}   /* cifre alte uguali: lo zero non sembra più una "o" */
+html::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--fondo-notte)}
+html:has(body.master)::before{background:var(--fondo-luna)}
 body::before{display:none}
 ::selection{background:rgba(226,189,112,.35);color:#fff}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
@@ -114,7 +116,7 @@ body.master .btn.up,body.master .bv.oro{color:#12142e;background:linear-gradient
 input,select,textarea{font:inherit;color:var(--ink);background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 
-/* losanghe: piene = disponibili (ispirazione, risorse, slot) */
+/* losanghe: VUOTE = ancora disponibili, piene = già usate (risorse, slot); solo l'ispirazione è al contrario (piena = ce l'hai) */
 .pips{display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center}
 .pip{width:22px;height:22px;padding:0;border:0;background:none;display:grid;place-items:center;position:relative}
 .pip::before{content:"";width:13px;height:13px;transform:rotate(45deg);border-radius:2px;box-shadow:inset 0 0 0 1.6px var(--gold-deep);transition:background-color .2s}
@@ -128,38 +130,53 @@ body.master .pip.on::before{background:linear-gradient(135deg,#eef1ff,var(--gold
 /* ======================================================================
    NAVIGAZIONE
    ====================================================================== */
-/* in basso: la barra delle sezioni, una capsula di vetro; la sezione scelta ha la sua "lente" */
-.bordo-basso{position:fixed;left:0;right:0;bottom:0;height:calc(150px + env(safe-area-inset-bottom,0px));z-index:14;pointer-events:none;
-  background:linear-gradient(to top,rgba(13,10,16,.85),rgba(13,10,16,0));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  -webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent)}
-.tabbar{position:fixed;z-index:15;left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));
-  max-width:560px;margin:0 auto;height:var(--barra-h);border-radius:34px;display:flex;align-items:stretch;padding:5px;
-  border:0;background:none;box-shadow:none}
-.tabbar.vetro{background:linear-gradient(180deg,var(--vetro-luce),rgba(255,246,232,.035) 55%,rgba(255,246,232,.07)),var(--vetro-fondo);
-  box-shadow:inset 0 1px 0 rgba(255,251,240,.40),inset 0 -1px 0 rgba(0,0,0,.30),0 14px 34px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.30)}
-/* la lente: larga una voce, si sposta con una sola traslazione (niente misure a metà, niente scatti) */
-.tabbar .lente{position:absolute;z-index:0;top:5px;bottom:5px;left:5px;width:calc((100% - 10px) / var(--n,4));border-radius:29px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(255,246,232,.20),rgba(255,246,232,.07));box-shadow:inset 0 1px 0 rgba(255,251,240,.45),inset 0 0 0 1px rgba(255,236,206,.14);
+/* in basso: il menu. Solo icone, senza cornice; la voce scelta sta in una capsula che scivola da una all'altra.
+   Sotto le icone la pagina sfuma nel fondo: è lo stesso fondo della pagina ridisegnato lì, così non si vede nessuna fascia. */
+.bordo-basso{position:fixed;left:0;right:0;bottom:0;height:calc(var(--barra-h) + var(--barra-giu) + 56px);z-index:14;pointer-events:none;
+  background:var(--fondo-notte);background-size:100vw var(--alto,100dvh);background-position:50% 100%;background-repeat:no-repeat;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  -webkit-mask-image:linear-gradient(to top,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to top,#000 calc(100% - 44px),transparent)}
+body.master .bordo-basso{background-image:var(--fondo-luna)}
+.tabbar{position:fixed;z-index:15;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:var(--barra-giu);
+  max-width:calc(var(--n,4) * 80px);margin:0 auto;height:var(--barra-h);display:flex;align-items:stretch;padding:0;border:0;background:none;box-shadow:none}
+/* la capsula della voce scelta: larga una voce, si sposta con una sola traslazione (niente misure a metà, niente scatti) */
+.tabbar .lente{position:absolute;z-index:0;top:0;bottom:0;left:0;width:calc(100% / var(--n,4));pointer-events:none;
   transform:translateX(calc(var(--i,0) * 100%));transition:transform .34s cubic-bezier(.32,.72,0,1)}
-body.master .tabbar .lente{background:linear-gradient(180deg,rgba(236,240,255,.22),rgba(236,240,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(220,228,255,.16)}
-.tab{position:relative;z-index:1;flex:1;min-width:0;border:0;background:none;border-radius:29px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  color:var(--muted);font-family:var(--f-body);font-size:11.5px;font-weight:800;letter-spacing:.02em;padding:0 2px;transition:color .25s}
+.tabbar .lente::before{content:"";position:absolute;top:50%;left:50%;width:min(66px,calc(100% - 4px));height:44px;transform:translate(-50%,-50%);border-radius:999px;
+  background:rgba(255,246,232,.09);box-shadow:inset 0 0 0 1px rgba(255,236,206,.06)}
+body.master .tabbar .lente::before{background:rgba(226,232,255,.10);box-shadow:inset 0 0 0 1px rgba(214,222,255,.07)}
+.tab{position:relative;z-index:1;flex:1;min-width:0;border:0;background:none;padding:0;display:grid;place-items:center;color:var(--muted-2);
+  transition:color .2s,opacity .25s ease-out;-webkit-tap-highlight-color:transparent}
 .tab[hidden]{display:none!important}
-.tab svg{width:25px;height:25px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tab-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tab svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s cubic-bezier(.32,.72,0,1)}
 .tab[aria-current]{color:var(--gold)}
-.tab::before{display:none!important}
-.tab.avviso::after{content:"";position:absolute;top:8px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:var(--crimson);box-shadow:0 0 0 2px rgba(20,14,22,.9)}
-.tab.esce{opacity:0;transition:opacity .25s ease-out}
-body.in-scheda{padding-bottom:calc(var(--barra-h) + 44px + env(safe-area-inset-bottom,0px))}
-@media (prefers-reduced-motion:reduce){.tabbar .lente{transition:none}}
+.tab[aria-current] svg{fill:color-mix(in srgb,currentColor 16%,transparent)}
+.tab:active svg{transform:scale(.86)}
+.tab:focus-visible{outline:none}
+.tab:focus-visible::before{content:"";position:absolute;top:50%;left:50%;width:min(66px,calc(100% - 4px));height:44px;transform:translate(-50%,-50%);border-radius:999px;box-shadow:0 0 0 2px var(--gold)}
+/* il nome della voce: sul telefono lo legge solo chi usa la voce guida (in cima a ogni pagina c'è già il titolo);
+   con il mouse compare sopra l'icona quando ci si passa sopra */
+.tab-nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (hover:hover) and (pointer:fine){
+  .tab:hover{color:var(--ink)}
+  .tab[aria-current]:hover{color:var(--gold)}
+  .tab-nm{width:auto;height:auto;overflow:visible;clip-path:none;left:50%;bottom:calc(100% + 4px);padding:5px 11px;border-radius:999px;
+    font-family:var(--f-body);font-size:13px;font-weight:700;letter-spacing:.01em;color:var(--ink);background:rgba(24,18,27,.96);
+    box-shadow:inset 0 0 0 1px var(--line),0 6px 16px rgba(0,0,0,.4);opacity:0;transform:translate(-50%,4px);pointer-events:none;transition:opacity .15s,transform .15s}
+  .tab:hover .tab-nm,.tab:focus-visible .tab-nm{opacity:1;transform:translate(-50%,0)}
+}
+.tab.avviso::after{content:"";position:absolute;top:50%;left:50%;margin:-15px 0 0 7px;width:9px;height:9px;border-radius:50%;background:var(--crimson);box-shadow:0 0 0 2px #100b12}
+.tab.esce{opacity:0}
+body.in-scheda{padding-bottom:calc(var(--barra-h) + var(--barra-giu) + 40px)}
+@media (prefers-reduced-motion:reduce){.tabbar .lente,.tab svg,.tab-nm{transition:none}}
 
 /* in alto: niente barra piena; bottoni di vetro sospesi e una sfumatura che fa da bordo quando si scorre */
 .bordo-alto{position:fixed;top:0;left:0;right:0;height:calc(96px + env(safe-area-inset-top,0px));z-index:14;pointer-events:none;
-  background:linear-gradient(to bottom,rgba(13,10,16,.92),rgba(13,10,16,.55) 55%,rgba(13,10,16,0));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  -webkit-mask-image:linear-gradient(to bottom,#000 50%,transparent);mask-image:linear-gradient(to bottom,#000 50%,transparent);opacity:0;transition:opacity .25s}
+  background:var(--fondo-notte);background-size:100vw var(--alto,100dvh);background-position:50% 0;background-repeat:no-repeat;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 52%,transparent);mask-image:linear-gradient(to bottom,#000 52%,transparent);opacity:0;transition:opacity .25s}
 body.scorso .bordo-alto{opacity:1}
-body.master .bordo-alto{background:linear-gradient(to bottom,rgba(12,11,19,.92),rgba(12,11,19,.55) 55%,rgba(12,11,19,0))}
+body.master .bordo-alto{background-image:var(--fondo-luna)}
 .navalto{position:fixed;z-index:17;top:calc(10px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));
   max-width:1088px;margin:0 auto;height:48px;display:flex;align-items:center;justify-content:flex-end;gap:8px;pointer-events:none}
 .navalto > *{pointer-events:auto}
@@ -361,7 +378,7 @@ body.con-pf .nav-tit{opacity:0!important}
 .sk.p .n::before{content:"";display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:var(--gold);margin-right:10px;vertical-align:1px}
 #feats .feat{padding:12px 18px 12px 0;border-top:1px solid var(--line)}
 #feats .feat:first-child{border-top:0}
-#feats .feat b{display:block;font-size:16px}
+#feats .feat b{display:block;font-family:var(--f-body);font-size:17px;font-weight:700}
 #feats .feat p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}
 .kv dt{font-weight:800;color:var(--muted);font-size:14px}
@@ -451,9 +468,8 @@ body.con-banda .dock{top:auto!important}
   .pagine,#vistaScheda .vista-scontro,#vistaScheda .vista-altro,#vistaScheda .vista-tavolo,#vistaScheda .vista-bestiario{max-width:720px}
 }
 
-/* tiri contro la morte: solo quando si è a terra (o ce ne sono di segnati); l'indebolimento resta sempre */
-.morte:not(.a-terra) .morte-r:not(:last-child){display:none}
-.morte:not(.a-terra){padding-top:10px;padding-bottom:10px}
+/* l'indebolimento ha una riga sua, bassa; i tiri contro la morte stanno nella carta dei PF (vedi "a terra" più sotto) */
+.morte{padding-top:10px;padding-bottom:10px}
 .inc-cambia{display:flex;flex-wrap:wrap;gap:4px 16px;margin:14px 8px 0}
 .ico-chev{width:18px;height:18px;flex:none}
 .pf-tasti .canc svg{width:22px;height:22px}
@@ -462,9 +478,9 @@ body.con-banda .dock{top:auto!important}
 /* le losanghe di prima ruotavano il pulsante intero: qui ruota solo il disegno */
 .pip{transform:none!important;border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important}
 .pip.on,.pip.mark{background:none!important;box-shadow:none!important}
-.morte-r:first-child .pip.mark::before{background:var(--ok)}
+.pips[data-death="s"] .pip.mark::before{background:var(--ok)}
 .pips{padding:0;justify-content:flex-end}
-.morte .pips{justify-content:flex-end}
+.morte .pips,.pf-morte .pips{justify-content:flex-end}
 
 /* ---------- PF temporanei e massimo ridotto ----------
    temporanei: un pezzo chiaro come uno scudo, subito dopo i PF; massimo ridotto (maledizioni, morsi): grigio in fondo,
@@ -569,8 +585,6 @@ body.con-banda .dock{top:auto!important}
 }
 
 /* ================= Passata sul design a schermo grande (Mac) e correzioni ================= */
-/* barra in basso: le voci si dividono tutta la larghezza (una vecchia regola le fermava a 150px e la lente restava storta) */
-.tab{max-width:none}
 
 /* PF: il massimo ridotto lo segna il master, con un pulsante piccolo in fondo alla carta */
 .pf .pf-max{display:inline-flex;margin:14px 0 0}
@@ -633,7 +647,8 @@ body.con-banda .dock{top:auto!important}
 .prep-campo .schierati .stepper .num{min-width:2ch;text-align:center;font-size:18px}
 .prep-fine{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:18px}
 .prep-fine .hint{flex:1 1 100%;margin:0}
-.prep-fine .prep-manca{color:#ffb3bf;font-weight:700}
+/* che cosa manca per partire è un'indicazione, non un errore: niente rosa d'allarme prima che il master abbia sbagliato qualcosa */
+.prep-fine .prep-manca{color:var(--muted);font-weight:700}
 .prep-fine .btn.up{flex:1 1 14em;min-height:54px}
 .prep-fine .btn:not(.up){min-height:54px}
 
@@ -791,9 +806,6 @@ body.in-scheda::before{display:none}
 .foglio-conto.aperto{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.32,.72,0,1),visibility 0s}
 /* la barra sta più in basso, vicino al bordo come nelle app dell'iPhone; dove non c'è la riga di casa resta a 12px */
 :root{--barra-giu:max(12px,calc(env(safe-area-inset-bottom,0px) - 14px))}
-.tabbar{bottom:var(--barra-giu)}
-body.in-scheda{padding-bottom:calc(var(--barra-h) + var(--barra-giu) + 28px)}
-.bordo-basso{height:calc(var(--barra-h) + var(--barra-giu) + 70px)}
 .toast{bottom:calc(var(--barra-h) + var(--barra-giu) + 14px)}
 /* l'avatar in alto resta nitido: sta sopra la sfumatura, con un'ombra netta */
 .navalto{z-index:19}
@@ -976,7 +988,7 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .reazione-btn .rz-testo b{font-size:17px;font-weight:700}
 .reazione-btn .rz-testo small{font-size:14px;font-weight:400;color:var(--muted);line-height:1.3}
 .reazione-btn .rz-freccia{width:20px;height:20px;flex:none;color:var(--muted);transform:rotate(-90deg)}
-.passo .fondo .btn.rosso{color:#ffb3bf;background:linear-gradient(180deg,rgba(236,92,110,.30),rgba(170,30,52,.30)),rgba(60,14,24,.45);box-shadow:inset 0 1px 0 rgba(255,220,225,.3),inset 0 0 0 1px rgba(210,58,82,.5),0 6px 16px rgba(0,0,0,.3)}
+.passo .fondo .btn.rosso,.passi-chiedi .btn.rosso{color:#ffb3bf;background:linear-gradient(180deg,rgba(236,92,110,.30),rgba(170,30,52,.30)),rgba(60,14,24,.45);box-shadow:inset 0 1px 0 rgba(255,220,225,.3),inset 0 0 0 1px rgba(210,58,82,.5),0 6px 16px rgba(0,0,0,.3)}
 @media (max-width:899px){
   /* finestre dei tiri: il risultato sta al centro dello spazio libero, non schiacciato in alto */
   .passo > .rivela{margin-top:auto;margin-bottom:auto}
@@ -1123,4 +1135,194 @@ body.scontro-leggero [data-at="m-nuovo"]{display:none}
   .comandi-ogg.con-porta .rosso{order:4;margin-left:auto}
   .comandi-ogg .cos-e{flex:0 0 100%;margin:0 0 2px;font-size:13.5px;color:var(--muted)}
   .comandi-ogg .porta.on{color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,240,200,.35),inset 0 0 0 1px rgba(226,189,112,.45),0 6px 16px rgba(0,0,0,.30)}
+}
+
+/* ================= Passata sul design: menu minimalista, telefono più compatto =================
+   La riga sottile sopra le quattro cifre della scheda era un avanzo del foglio vecchio. */
+.stats{border-top:0;padding-top:0}
+/* Ispirazione: le quattro losanghe restano su una riga sola; se manca posto va a capo la scritta, senza lasciare una parola da sola */
+.ispira .pips{flex:none;flex-wrap:nowrap}
+.ispira small{display:block;text-wrap:balance}
+/* scelta del profilo: il titolo è il nome della campagna, la domanda sta sotto in corpo normale (niente scritta piccola sopra il titolo) */
+.ptitolo{text-wrap:balance}
+#vistaProfili .ptitolo{margin:0}
+.pdomanda{margin:8px 0 26px;font-size:18px;color:var(--muted)}
+/* le etichette dentro le carte ("Versioni salvate", "Attacchi"…) hanno lo stesso carattere di tutte le altre etichette */
+.lbl-sez{font-family:var(--f-body);font-size:12px;font-weight:800;letter-spacing:.08em}
+/* che cosa comportano le condizioni che hai: sotto le pastiglie, una voce per condizione */
+.cond-spiega{margin-top:14px;padding-top:4px;border-top:1px solid var(--line)}
+.cond-spiega[hidden]{display:none}
+.cond-spiega p{margin:10px 0 0;font-size:15px;line-height:1.45;color:var(--muted);text-wrap:pretty}
+.cond-spiega b{display:block;margin-bottom:1px;font-size:15px;font-weight:800;color:#ffb3bf}
+.exh-spiega{margin:-4px 0 4px;font-size:15px;line-height:1.45;color:var(--muted);text-wrap:pretty}
+.exh-spiega[hidden]{display:none}
+/* monete: sul computer restano com'erano (il campo e i pulsanti sempre in vista) */
+.coin-mod{display:contents}
+/* Finestre a passi (attacco, danni, oggetti, moduli): i pulsanti in fondo restano sempre in vista e il resto scorre sotto.
+   Prima stavano in coda al contenuto: sugli schermi più bassi "Attacca" finiva tagliato dal bordo e "Salva" in fondo a un modulo lungo. */
+.passi-scheda{--fondo-passi:#17111b}
+.passi[data-tono="rosso"] .passi-scheda{--fondo-passi:var(--bg2)}
+.passi-corpo{padding-bottom:0}
+.passo{padding-bottom:24px}
+.passo:has(> .fondo){padding-bottom:0}
+.passo > .fondo{position:sticky;bottom:0;z-index:3;margin-left:-18px;margin-right:-18px;padding:8px 18px 24px;background:var(--fondo-passi)}
+.passo > .fondo::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px;pointer-events:none;
+  background:linear-gradient(180deg,transparent,var(--fondo-passi))}
+.passi[data-fase="annuncio"] .passo{padding-bottom:0}
+/* La × con modifiche non salvate (modifica scheda, editor dei mostri): la finestra si vela e dal basso sale la domanda.
+   Il pulsante sicuro ("Continua a modificare") è quello pieno; uscire perdendo tutto è il secondo, in rosso. */
+.passi-chiedi{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;background:rgba(8,5,10,.62)}
+.passi-chiedi[hidden]{display:none}
+.passi-chiedi > div{width:100%;display:flex;flex-direction:column;gap:10px;padding:24px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;
+  background:linear-gradient(180deg,rgb(52,40,58),rgb(30,22,36));box-shadow:inset 0 1px 0 rgba(255,251,240,.28)}
+.passi-chiedi b{margin-bottom:8px;font-size:18px;line-height:1.3;text-align:center;color:var(--ink);text-wrap:balance}
+.passi-chiedi .btn{min-height:54px;font-size:16px}
+@media (min-width:640px){
+  /* sul computer la finestra è larga (fino a 900 punti per l'editor dei mostri): i due pulsanti restano di misura normale, al centro */
+  .passi-chiedi > div{align-items:center}
+  .passi-chiedi .btn{width:100%;max-width:420px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .passi-chiedi > div{animation:chiedi-sale .22s ease-out}
+  @keyframes chiedi-sale{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+}
+@media (max-width:639px){
+  /* tiro del d20 sul telefono: tutto in uno schermo quando si può. I tasti si stringono (da 54 fino a 42 punti)
+     secondo l'altezza della finestra, prima di far scorrere la pagina. 510 = tutto quello che non è tastierino */
+  .passi-corpo{container-type:size}
+  .passo > .tasti{grid-auto-rows:clamp(42px,calc((100cqh - 510px) / 4),54px)}
+  .passo > .tasti .tasto{min-height:0}
+}
+@media (max-width:899px){
+  /* "Bonus in più": la scritta a sinistra su due righe, − e + a destra, tutto su una riga sola */
+  .bonus-riga{flex-wrap:nowrap}
+  .bonus-riga > span:first-child{flex:1;min-width:0;line-height:1.3}
+  .bonus-riga small{display:block;font-size:14px}
+}
+@media (max-width:899px) and (max-height:900px){
+  /* schermi bassi (quasi tutti gli iPhone, con l'app installata nella schermata Home): meno aria fra i pezzi */
+  .passi-corpo{padding-top:12px}
+  .passo{gap:14px}
+  .passo > .fondo{padding-bottom:16px}
+  .passo .casella{width:62px;height:62px}
+  .passo .totale{min-height:54px;padding-top:6px;padding-bottom:6px}
+}
+@media (max-width:899px){
+  /* il tiro d'iniziativa sul telefono sta già tutto in uno schermo: lì il fondo resta dov'era */
+  .passi[data-chiave="iniziativa"] .passo{padding-bottom:0}
+  .passi[data-chiave="iniziativa"] .passo > .fondo{position:static;margin-left:0;margin-right:0;padding-left:0;padding-right:0;padding-bottom:0;background:none}
+  .passi[data-chiave="iniziativa"] .passo > .fondo::before{content:none}
+}
+/* carta del risultato ("−11 · Lupo ora è ferito"): il nome del bersaglio ha il carattere del testo, non quello dei numeri */
+.rivela.danno span b{font-family:inherit;animation:none}
+/* i testi d'esempio dentro i campi ("Aggiungi un oggetto", "es. Morso"): prima avevano il grigio del browser, troppo scuro su questo fondo */
+::placeholder{color:var(--muted-2);opacity:1}
+/* i testi d'aiuto e le descrizioni non lasciano una parola da sola sull'ultima riga */
+.hint,.inc-riga .riga-t p,#feats .feat p{text-wrap:pretty}
+/* A terra (0 PF): il numero diventa rosso, accanto a "Punti ferita" compare lo stato e sotto la barra stanno i tiri contro la morte,
+   con due righe che dicono che cosa fare. Prima a 0 PF la carta restava identica e i tiri erano più giù, fra condizioni e indebolimento. */
+.pf-testa .pf-stato{margin-right:auto;font-size:12px;font-weight:800;line-height:1;padding:5px 10px;border-radius:999px;color:#ffb3bf;background:var(--crimson-soft)}
+.pf-testa .pf-stato[hidden]{display:none}
+.pf-stato[data-stato="stabile"]{color:var(--gold);background:var(--gold-soft)}
+.pf-stato[data-stato="morto"]{color:#fff;background:var(--crimson-deep)}
+.pf.a-terra .pf-num b,.capsula.a-terra .num b{color:#f0627a}
+.pf-morte{margin:-8px 0 14px}
+.pf-morte[hidden]{display:none}
+.pf-morte .morte-r{min-height:44px}
+.pf-morte-nota{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--muted);text-wrap:pretty}
+.pf-morte-nota[hidden]{display:none}
+/* Tastierino dei PF: sotto il numero una riga dice che cosa succede se confermi ("Da 52 a 45 PF", "a terra"…).
+   La riga ha sempre il suo posto, anche vuota, così i tasti non saltano mentre scrivi. */
+.pf-dopo{min-height:22px;margin:-2px 0 0;text-align:center;font-size:15px;line-height:22px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.pf-dopo.male{color:#ffb3bf}
+/* Gli avvisi lunghi vanno a capo a metà, senza lasciare un pezzetto da solo sull'ultima riga */
+#floatTxt{text-wrap:balance}
+/* Con una finestra aperta (un foglio dal basso o una finestra a passi) gli avvisi salgono in alto: in basso finivano proprio sopra
+   i pulsanti ("Attacca", "Salva", "Applica"). Nelle finestre a tutto schermo del telefono stanno nella testata, fra la freccia e la X:
+   coprono per un momento solo il titolo, non la domanda né i comandi (se sono lunghi vanno a capo invece di allargarsi). */
+body:has(.veil:not([hidden])) .toast,body:has(.veil-conto.aperto) .toast,body.passi-aperta .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}
+@media (max-width:639px){
+  body.passi-aperta .toast{top:calc(env(safe-area-inset-top,0px) + 8px);max-width:calc(100% - 132px);min-height:48px;padding-top:6px;padding-bottom:6px;font-size:14px;line-height:1.25;border-radius:24px}
+}
+/* Sugli schermi che si toccano le losanghe restano piccole da vedere, ma l'area che risponde al dito è più grande:
+   alta 44 punti e larga quanto il passo fra una losanga e la vicina (così due aree non si pestano mai) */
+@media (pointer:coarse){
+  .pip::after{content:"";position:absolute;inset:-11px -5px}
+  .pips.grandi .pip::after{inset:-8px -5px}
+  .inc-slot .pip::after{inset:-13px -2px}
+  .armatura .inc-riga .pip::after{inset:-11px -3px}
+}
+
+@media (max-width:899px){
+  /* Scheda, chi sei: lo stemma piccolo a sinistra con nome e classe accanto, come i titoli delle altre pagine.
+     Così nella prima schermata ci stanno anche i punti ferita e le quattro cifre. */
+  .eroe{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;text-align:left;padding:4px 4px 18px}
+  .eroe-stemma{grid-row:1 / span 2;align-self:center}
+  .eroe-stemma svg{display:block;width:54px;height:64px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+  /* il nome più lungo del gruppo (Rombosogliola) sta su una riga anche sul telefono più stretto: la misura segue la larghezza libera */
+  .eroe h1{grid-column:2;align-self:end;margin:0;font-size:clamp(17px,calc((100vw - 124px) / 10.4),28px);letter-spacing:.03em;overflow-wrap:anywhere}
+  .eroe-classe{grid-column:2;align-self:start;margin-top:3px;font-size:15px;line-height:1.3}
+  .eroe .tags{grid-column:1 / -1;justify-content:flex-start;margin:14px 0 0}
+  .eroe .salita-fascia,.eroe .eroe-az{grid-column:1 / -1}
+  .eroe .salita-fascia{margin-top:14px}
+  .eroe-az{justify-content:flex-start}
+  .eroe-az:has(> :not([hidden])){margin-top:12px}
+  .ispira .pips.grandi{gap:10px}
+
+  /* Condizioni: si vedono solo quelle che hai, più "Aggiungi" che apre l'elenco intero. Prima tredici pastiglie spente
+     occupavano mezza schermata anche quando non ne avevi nessuna. Le pastiglie qui sono alte 44 punti: si toccano con il dito */
+  #conds .chip{min-height:44px;padding:0 16px;font-size:15px}
+  #conds.raccolte .chip:not(.on):not(.cond-apri){display:none}
+  #conds .cond-apri{display:inline-flex;align-items:center;gap:6px;border-style:dashed;border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:none;color:var(--gold)}
+  #conds .cond-apri svg{width:17px;height:17px;flex:none}
+
+  /* Tastierino dei PF: "Applica" è il pulsante che si tocca ogni volta, quindi prende tutta la larghezza che resta accanto ad "Annulla" */
+  #pfVeil .foot{flex-wrap:nowrap}
+  #pfVeil .foot .btn{min-height:52px}
+  #pfVeil .foot #pfOk{flex:1}
+
+  /* durante uno scontro in alto a sinistra c'è la capsula "‹ Scontro": il titolo piccolo che compare scorrendo le finiva sopra */
+  body.con-banda .nav-tit{opacity:0!important}
+
+  /* Abilità, le sei caratteristiche: tessere appoggiate sulla pagina come le quattro cifre della Scheda, non tessere dentro una carta */
+  .pagina[data-pagina="abilita"] section:has(> .abil){background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+  .abil .ab{position:relative;padding:14px 4px 12px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel))}
+
+  /* Tavolo del master, il gruppo: una riga per personaggio. Il nome ha tutto il posto che serve (prima "Rombosogliola" veniva tagliato),
+     PF e CA stanno incolonnati a destra e si confrontano a colpo d'occhio; "nessuna condizione" non si scrive: si scrive solo quando c'è qualcosa */
+  .tav-gruppo{grid-template-columns:minmax(0,1fr);gap:8px}
+  .tav-pg{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"testa num" "barra barra" "stato stato";gap:10px 14px;align-items:center;padding:14px 16px}
+  .tav-pg-testa{grid-area:testa}
+  .tav-pg-testa svg{width:40px;height:40px}
+  .tav-pg-testa b{font-size:17px;white-space:normal;overflow-wrap:anywhere}
+  .tav-pg-testa small{font-size:14px}
+  .tav-pg > .hpbar{grid-area:barra}
+  .tav-pg-num{grid-area:num;display:grid;grid-template-columns:auto auto;justify-content:end;justify-items:end;gap:3px 12px}
+  .tav-pg-num > :first-child{grid-column:1 / -1}
+  .tav-pg-num b{font-size:16px}
+  .tav-stato{grid-area:stato;justify-self:start}
+  .tav-stato:not(.conc):not(.male){display:none}
+
+  /* Zaino, monete: cinque tessere con il numero; toccandone una, sotto compaiono il campo e i pulsanti di quella */
+  .pagina[data-pagina="zaino"] section:has(> .purse){background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+  .purse{display:flex;flex-wrap:wrap;gap:8px}
+  .coin,.coin.big{display:contents}
+  .coin-testa{order:1;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 2px 9px;
+    border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--ink);
+    transition:border-color .2s ease-out,background-color .2s ease-out}
+  .coin-testa .disc{width:34px;height:34px;font-size:12px;letter-spacing:.02em;color:#1c1209;box-shadow:none}
+  .coin-n{font-family:var(--f-num);font-size:17px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+  .coin.big .coin-n{color:var(--gold)}
+  .coin-n.zero,.coin.big .coin-n.zero{color:var(--muted-2)}
+  .coin.aperta .coin-testa{border-color:color-mix(in srgb,var(--gold) 55%,transparent);background:linear-gradient(180deg,rgba(255,246,232,.10),rgba(255,246,232,.04)),var(--panel)}
+  .coin-mod{order:2;flex:1 0 100%;min-width:0;max-width:100%;display:none;align-items:center;gap:6px;padding:2px 0 4px}
+  .coin.aperta .coin-mod{display:flex}
+  .coin .act{display:contents}
+  .coin .act .btn{flex:1 1 44px;min-width:44px;min-height:46px;padding:0 4px;font-family:var(--f-num);font-size:15px}
+  .coin .act .btn[data-step^="-"]{order:1}
+  .coin-mod input,.coin.big .coin-mod input{order:2;flex:1.6 1 72px;width:0;min-width:72px;min-height:46px}
+  .coin .act .btn:not([data-step^="-"]){order:3}
+}
+@media (max-width:899px) and (prefers-reduced-motion:no-preference){
+  .coin.aperta .coin-mod{animation:comandi-entra .28s cubic-bezier(.16,1,.3,1)}
 }

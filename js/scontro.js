@@ -13,9 +13,9 @@ import { stemma } from "./stemmi.js";
 import { finestra, finestraAperta, tastierino, caselleDadi, vibra } from "./passi.js";
 import { avviaNemici, fermaNemici, htmlPreparazione, statoPreparazione, htmlBestiarioSezione, pannelloAperto, schieraScelte, infoGruppo, htmlTurniMaster, righeCreature, contaGruppo, nomeGruppo, statoNemici, clic as clicNemici, input as inputNemici } from "./nemici.js";
 import { avviaAttacchi, fermaAttacchi, aggiornaScontro, htmlGiocatore, htmlMaster, danniPerGiocatore, apriReazione, clic as clicAttacco, input as inputAttacco } from "./attacco.js";
-import { sistemaEvocati, puoIniziare, tuttiHannoTirato } from "./regole/nemici.js";
+import { sistemaEvocati, puoIniziare, tuttiHannoTirato, nemiciCaduti } from "./regole/nemici.js";
 import { icona } from "./icone.js";
-import { schermoBattaglia, tornaAlloScontro, scontroLeggero, partiScontro } from "./regole/battaglia.js";
+import { schermoBattaglia, tornaAlloScontro, scontroLeggero, partiScontro, firmaPf } from "./regole/battaglia.js";
 import { opzioni, suOpzioni } from "./campagna.js";
 import { totaleIniziativa, ordina, pariConPrecedente, avanza, indietro } from "./regole/combattimento.js";
 
@@ -31,6 +31,14 @@ let inizioTurno = () => [], pfDi = () => null, copiaFine = () => {};
 suOpzioni(() => { if (SC) { modoScontro(); if (SC.stato === "in corso") disegna(true); } });
 /* la scheda cambia (PF, nome…): la banda in alto si aggiorna */
 document.addEventListener("scheda:aggiornata", () => { if (SC) modoScontro(); });
+/* la scheda di un personaggio cambia (un danno segnato a mano, una cura, i PF temporanei): il tabellone del master la segue subito.
+   Prima i PF del gruppo restavano fermi fino al cambio di turno. Si ridisegna solo se cambiano i numeri che il tabellone mostra. */
+let pfVisti = "";
+document.addEventListener("schede:cambiate", () => {
+  if (!dm || !SC || SC.stato !== "in corso") return;
+  const f = firmaPf(SC.partecipanti, pfDi); if (f === pfVisti) return;
+  pfVisti = f; disegna();
+});
 let chiSono = "", inviando = false, prec = null, congedo = null, visti = new Set(), apertoPer = "";
 const secondi = ms => (ms / 1000).toFixed(1).replace(".", ",") + " s";
 
@@ -255,7 +263,7 @@ function controllaVittoria() {
 }
 async function chiudiScontro(vittoria) {
   const fine = { round: SC.round || 1, giocato: SC.stato === "in corso", vittoria: !!vittoria,
-    sconfitti: statoNemici(SC.id).totali, danni: danniPerGiocatore(SC.id) };
+    sconfitti: nemiciCaduti(statoNemici(SC.id)), danni: danniPerGiocatore(SC.id) };
   await arch.scrivi(DOC, { stato: "chiuso", fine, ...timbro() });
   if (fine.giocato) copiaFine();
   if (fine.giocato) mostraFine(fine);
@@ -457,7 +465,7 @@ function vistaPreparazione() {
       <span>${esc(p.nome)}</span>${p.tipo === "manuale" ? `<small>senza scheda: scrivi tu il totale</small>` : ""}</label></li>`).join("")}</ul></section>
     <div class="azioni prep-fine"><button class="btn up" data-az="prep-2"${dentro.length ? "" : ` disabled data-perche="Scegli almeno un personaggio del gruppo"`}>Avanti: chi combatte</button></div>`;
   const st = statoPreparazione(), v = puoIniziare({ gruppo: dentro.length, scelte: st.scelte, modelli: st.modelli });
-  return `<header class="testa-pagina"><h1>Chi combatte</h1><p>Secondo passo: i nemici e chi altro c'è. Del gruppo partecipano <b>${dentro.map(p => esc(p.nome)).join(", ")}</b>.</p></header>${passi}
+  return `<header class="testa-pagina"><h1>Chi combatte</h1><p>Secondo passo: i nemici e chi altro c'è. Del gruppo ${dentro.length === 1 ? "partecipa" : "partecipano"} <b>${dentro.map(p => esc(p.nome)).join(", ")}</b>.</p></header>${passi}
     ${htmlPreparazione()}
     <div class="azioni prep-fine">${v.ok ? `<p class="hint">Sui telefoni dei giocatori comparirà la richiesta dell'iniziativa.</p>` : `<p class="hint prep-manca">${v.perche}</p>`}
       <button class="btn" data-az="prep-1">Indietro</button><button class="btn up" data-az="chiedi"${v.ok ? "" : ` disabled data-perche="${esc(v.perche)}"`}>Tirate l'iniziativa</button></div>`;
@@ -489,7 +497,7 @@ function vistaTiri() {
   const mancano = parts.filter(p => !tiroDi(p.id)).map(p => p.nome);
   return `<section><h2>Tirate l'iniziativa <small>${fatti} su ${parts.length}</small></h2>
     <ul class="tiri">${righe}</ul>
-    ${dm ? `<p class="hint">${mancano.length ? `Mancano ${esc(mancano.join(", "))}. Quando avranno tirato tutti lo scontro parte da solo: per chi non può, tocca Tira accanto al suo nome.` : "Hanno tirato tutti: lo scontro parte adesso."}</p>
+    ${dm ? `<p class="hint">${mancano.length ? `${mancano.length === 1 ? "Manca" : "Mancano"} ${esc(mancano.join(", "))}. Quando avranno tirato tutti lo scontro parte da solo: per chi non può, tocca Tira accanto al suo nome.` : "Hanno tirato tutti: lo scontro parte adesso."}</p>
       <div class="azioni tiri-az"><button class="btn rosso" data-az="chiudi">Annulla lo scontro</button></div>`
       : `<p class="hint">Quando avranno tirato tutti, lo scontro parte da solo.</p>`}</section>`;
 }

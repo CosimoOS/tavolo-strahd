@@ -1,4 +1,4 @@
-/* L'altezza vera dello schermo. Funzione pura, provata da test/schermo.test.js.
+/* L'altezza vera dello schermo e il titolo della finestra. Funzioni pure, provate da test/schermo.test.js.
 
    Sull'iPhone, quando l'app è installata nella schermata Home, la pagina passa sotto la fascia con l'orologio ma
    Safari continua a contarla alta "schermo meno fascia". Finché una pagina è corta, gli elementi fissati in basso
@@ -19,4 +19,14 @@ export function altezzaPiena({ installata, schermo, finestra, sopra = 0 }) {
      ridotta), la finestra è davvero più corta e non c'è niente da correggere. */
   const manca = alto - finestra.h;
   return manca === 0 || (sopra > 0 && manca > 0 && manca <= sopra + 2) ? alto : null;
+}
+
+/** Il titolo della finestra (la linguetta del browser, il nome nell'elenco delle app aperte).
+    Giocatore: il nome del suo personaggio. Master: la sezione in cui si trova (Tavolo, Scontro, Bestiario, Campagna);
+    il nome di un personaggio solo mentre ne guarda la scheda.
+    sezione: "scheda", "magia", "abilita", "zaino", "scontro", "tavolo", "bestiario", "altro" · titoli: { sezione: nome } */
+const PAGINE_SCHEDA = ["scheda", "magia", "abilita", "zaino"];
+export function titoloFinestra({ master, sezione, nome, titoli = {} }) {
+  if (master && !PAGINE_SCHEDA.includes(sezione) && titoli[sezione]) return titoli[sezione];
+  return nome || "Il tavolo";
 }

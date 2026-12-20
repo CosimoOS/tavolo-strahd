@@ -66,12 +66,12 @@ npm test
 | Cartella / file | Cosa contiene |
 |---|---|
 | `index.html` | L'unica pagina dell'app: profili, PIN, scheda |
-| `css/` | Tema Cremesi (`tema.css`), scheda, profili, scontro; `vetro.css` (caricato per ultimo) è lo stile "Vetro di Barovia": barra e controlli di vetro, carte, pagine |
+| `css/` | Tema Cremesi (`tema.css`), scheda, profili, scontro; `vetro.css` (caricato per ultimo) è lo stile "Vetro di Barovia": menu in basso a sole icone, controlli di vetro, carte, pagine |
 | `js/app.js` | Avvio: decide quale schermata mostrare |
 | `js/config.js` | Prova locale o Firebase; PIN di prova |
 | `js/archivio.js` | L'unico file che parla col database |
 | `js/accesso.js` | Schermata dei profili e tastierino del PIN |
-| `js/scheda.js` | La scheda del personaggio divisa in pagine, la barra in basso, l'avatar e il tastierino dei PF |
+| `js/scheda.js` | La scheda del personaggio divisa in pagine, il menu in basso, l'avatar e il tastierino dei PF |
 | `js/tavolo.js` | Il Tavolo, la pagina di casa del master: scontro in corso, gruppo, strumenti |
 | `js/altro.js` | La pagina Campagna del master: copie di sicurezza, regole del tavolo, accessi |
 | `js/copie.js` | Storico automatico delle schede e copia su file |
@@ -85,7 +85,12 @@ npm test
 | `js/personaggi/` | Le regole di ogni personaggio e l'elenco dei profili |
 | `js/regole/` | Conti della 5e, funzioni pure provate dai test |
 | `js/regole/zaino.js` | Zaino: sintonia (massimo tre), quantità, togliere un oggetto |
-| `js/regole/schermo.js`, `js/schermo.js` | iPhone con l'app installata: tiene la pagina alta quanto lo schermo vero (altrimenti la barra in basso resta sollevata nelle pagine corte) e legge le misure dello schermo |
+| `js/regole/schermo.js`, `js/schermo.js` | iPhone con l'app installata: tiene la pagina alta quanto lo schermo vero (altrimenti la barra in basso resta sollevata nelle pagine corte) e legge le misure dello schermo; decide anche il titolo della finestra |
+| `js/regole/condizioni.js` | Che cosa comporta ogni condizione e ogni livello di indebolimento: i testi che la scheda mostra sotto le condizioni attive |
+| `js/regole/morte.js` | Danni a 0 PF e tiri contro la morte; anche i testi della scheda: l'etichetta *A terra / Stabile / Morto* (`avvisoMorte`), l'avviso unico dopo un danno (`notaDanno`) e la riga sotto il numero nel tastierino dei PF (`anteprimaPf`) |
+| `js/regole/battaglia.js` | Che cosa mostra lo scontro (completo o leggero); `firmaPf` fa seguire subito al master i PF dei personaggi |
+| `js/regole/attacco.js`, `js/regole/nemici.js` | Conti dell'attacco e dei nemici; `primoPasso` salta *Chi attacchi?* se il nemico è uno solo, `nemiciCaduti` conta i nemici davvero sconfitti a fine scontro |
+| `js/passi.js` | La finestra a passi (attacco, iniziativa, moduli). Con `modificata` la × chiede prima di chiudere se c'è qualcosa di non salvato (modifica scheda, editor dei mostri) |
 | `js/regole/tocchi.js` | Avviso quando si tocca un comando spento (il motivo sta sul comando, in `data-perche`) |
 | `js/stemmi.js` | Gli stemmi in SVG |
 | `firestore.rules` | Chi può leggere e scrivere cosa su Firebase |

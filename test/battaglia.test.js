@@ -1,7 +1,7 @@
 /* Test dello scontro a tutto schermo dei giocatori: quando c'è uno scontro il telefono mostra quello, e basta. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { schermoBattaglia, tornaAlloScontro } from "../js/regole/battaglia.js";
+import { schermoBattaglia, tornaAlloScontro, firmaPf } from "../js/regole/battaglia.js";
 
 test("giocatore dentro lo scontro: niente barra delle sezioni, solo il pulsante per sbirciare la scheda", () => {
   assert.deepEqual(schermoBattaglia({ master: false, inScontro: true, vista: true }), { barra: false, voceScontro: false, sbircia: true });
@@ -58,4 +58,26 @@ test("scontro leggero: restano i turni, spariscono azioni, reazioni e attacchi d
   const { partiScontro } = await import("../js/regole/battaglia.js");
   assert.deepEqual(partiScontro({ leggero: true }), { azioni: false, reazione: false, attacchiMaster: false, pfNemici: true });
   assert.deepEqual(partiScontro({ leggero: false }), { azioni: true, reazione: true, attacchiMaster: true, pfNemici: true });
+});
+
+/* ---- il tabellone del master segue i PF delle schede: si ridisegna solo quando cambiano i numeri che mostra ---- */
+const schede = { rombo: { hp: 52, max: 52, temp: 0 }, petrus: { hp: 30, max: 38, temp: 5 } };
+const pfDi = id => schede[id] || null;
+const inCampo = [{ id: "rombo" }, { id: "lupo-1" }, { id: "petrus" }];
+
+test("firma dei PF: uguale finché i PF delle schede in campo non cambiano", () => {
+  assert.equal(firmaPf(inCampo, pfDi), firmaPf(inCampo, id => pfDi(id) && { ...pfDi(id) }));   // stessi numeri, oggetti nuovi
+  assert.equal(firmaPf(inCampo, pfDi), "rombo:52/52+0|petrus:30/38+5");
+});
+
+test("firma dei PF: cambia quando un personaggio perde PF, ne recupera o prende temporanei", () => {
+  const prima = firmaPf(inCampo, pfDi);
+  assert.notEqual(firmaPf(inCampo, id => id === "rombo" ? { hp: 43, max: 52, temp: 0 } : pfDi(id)), prima);
+  assert.notEqual(firmaPf(inCampo, id => id === "petrus" ? { hp: 30, max: 38, temp: 0 } : pfDi(id)), prima);
+  assert.notEqual(firmaPf(inCampo, id => id === "rombo" ? { hp: 52, max: 46, temp: 0 } : pfDi(id)), prima);
+});
+
+test("firma dei PF: chi non ha una scheda (i mostri) non conta, e senza scontro è vuota", () => {
+  assert.equal(firmaPf([{ id: "lupo-1" }], pfDi), "");
+  assert.equal(firmaPf(undefined, pfDi), "");
 });

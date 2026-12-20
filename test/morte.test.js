@@ -2,7 +2,7 @@
    morte sul colpo, stabilizzazione. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { statoMorte, tiroMorte, colpo, puoTirareMorte } from "../js/regole/morte.js";
+import { statoMorte, tiroMorte, colpo, puoTirareMorte, avvisoMorte, notaDanno, anteprimaPf } from "../js/regole/morte.js";
 import { testoColpito } from "../js/regole/battaglia.js";
 
 const aTerra = (altro = {}) => ({ hp: 0, maxhp: 40, temp: 0, deathS: 0, deathF: 0, ...altro });
@@ -95,4 +95,104 @@ test("finestra 'ti hanno colpito' a terra: dice i fallimenti presi e a quanti se
   assert.equal(testoColpito({ da: "Lupo 1", n: 6, restano: 0, massimo: 40, fallimenti: 2, totFallimenti: 2 }).sotto, "Eri a terra, colpo critico: due fallimenti contro la morte (2 su 3)");
   assert.equal(testoColpito({ da: "Lupo 1", n: 60, restano: 0, massimo: 40, morto: true }).sotto, "Il colpo è mortale");
   assert.equal(testoColpito({ da: "Lupo 1", n: 6, restano: 0, massimo: 40 }).sotto, "Sei a terra: 0 PF");
+});
+
+/* La carta dei PF a 0 PF: una scritta di stato e una riga che dice che cosa fare. */
+test("carta dei PF: in piedi non c'è niente da dire", () => {
+  assert.deepEqual(avvisoMorte({ hp: 12, deathS: 0, deathF: 0 }), { etichetta: "", nota: "" });
+});
+
+test("carta dei PF: a terra, la scritta 'A terra' e come si tira contro la morte", () => {
+  const a = avvisoMorte({ hp: 0, deathS: 1, deathF: 1 });
+  assert.equal(a.etichetta, "A terra");
+  assert.match(a.nota, /d20/);
+  assert.match(a.nota, /10 o più/);
+});
+
+test("carta dei PF: tre successi, 'Stabile' ma ancora a 0 PF", () => {
+  const a = avvisoMorte({ hp: 0, deathS: 3, deathF: 2 });
+  assert.equal(a.etichetta, "Stabile");
+  assert.match(a.nota, /0 PF/);
+});
+
+test("carta dei PF: tre fallimenti, 'Morto'", () => {
+  const a = avvisoMorte({ hp: 0, deathS: 2, deathF: 3 });
+  assert.equal(a.etichetta, "Morto");
+  assert.match(a.nota, /tre fallimenti/i);
+});
+
+/* L'avviso dopo un danno segnato a mano: una riga sola, che resta accanto ad "Annulla". */
+test("avviso del danno: in piedi dice solo i PF tolti", () => {
+  assert.equal(notaDanno({ n: 7 }), "−7 PF");
+});
+
+test("avviso del danno: il colpo che porta a 0 PF dice che sei a terra", () => {
+  assert.equal(notaDanno({ n: 30, aTerra: true }), "−30 PF · sei a terra");
+});
+
+test("avviso del danno: danni presi a terra, i fallimenti e a quanti sei", () => {
+  assert.equal(notaDanno({ n: 5, fallimenti: 1, totFallimenti: 2 }), "−5 PF · un fallimento contro la morte (2 su 3)");
+  assert.equal(notaDanno({ n: 5, fallimenti: 2, totFallimenti: 2 }), "−5 PF · due fallimenti contro la morte (2 su 3)");
+});
+
+test("avviso del danno: danni mortali", () => {
+  assert.equal(notaDanno({ n: 90, morto: true }), "−90 PF · danni mortali: tre fallimenti contro la morte");
+});
+
+test("avviso del danno: la concentrazione persa a 0 PF sta nella stessa riga", () => {
+  assert.equal(notaDanno({ n: 30, aTerra: true, concentrazione: "Benedizione" }), "−30 PF · sei a terra · concentrazione su Benedizione persa");
+});
+
+/* ---- il tastierino dei PF dice che cosa succede prima di confermare ---- */
+const inPiedi = (altro = {}) => ({ hp: 52, maxhp: 52, temp: 0, deathS: 0, deathF: 0, ...altro });
+
+test("anteprima: senza numero non dice niente", () => {
+  assert.deepEqual(anteprimaPf(inPiedi(), "danno", 0), { testo: "", tono: "" });
+  assert.deepEqual(anteprimaPf(inPiedi({ hp: 30 }), "cura", 0), { testo: "", tono: "" });
+});
+
+test("anteprima del danno: da quanti a quanti PF", () => {
+  assert.deepEqual(anteprimaPf(inPiedi(), "danno", 7), { testo: "Da 52 a 45 PF", tono: "" });
+});
+
+test("anteprima del danno: i temporanei si tolgono per primi", () => {
+  assert.deepEqual(anteprimaPf(inPiedi({ temp: 5 }), "danno", 3), { testo: "Li assorbono i PF temporanei: ne restano 2", tono: "" });
+  assert.deepEqual(anteprimaPf(inPiedi({ temp: 5 }), "danno", 8), { testo: "Da 52 a 49 PF, tolti i 5 temporanei", tono: "" });
+});
+
+test("anteprima del danno: se arrivi a zero dice che vai a terra", () => {
+  assert.deepEqual(anteprimaPf(inPiedi({ hp: 12 }), "danno", 20), { testo: "Da 12 a 0 PF: a terra", tono: "male" });
+});
+
+test("anteprima del danno: danni mortali (avanzano quanto il massimo)", () => {
+  assert.deepEqual(anteprimaPf(inPiedi({ hp: 12 }), "danno", 64), { testo: "Da 12 a 0 PF: danni mortali", tono: "male" });
+});
+
+test("anteprima del danno a chi è già a terra: un fallimento contro la morte", () => {
+  assert.deepEqual(anteprimaPf(aTerra(), "danno", 5), { testo: "Sei a terra: un fallimento contro la morte", tono: "male" });
+  assert.deepEqual(anteprimaPf(aTerra(), "danno", 40), { testo: "Sei a terra: danni mortali", tono: "male" });
+});
+
+test("anteprima della cura: fino al massimo, e da terra ti rialzi", () => {
+  assert.deepEqual(anteprimaPf(inPiedi({ hp: 12 }), "cura", 18), { testo: "Da 12 a 30 PF", tono: "" });
+  assert.deepEqual(anteprimaPf(inPiedi({ hp: 45 }), "cura", 20), { testo: "Da 45 a 52 PF: il massimo", tono: "" });
+  assert.deepEqual(anteprimaPf(inPiedi(), "cura", 5), { testo: "Sei già al massimo", tono: "" });
+  assert.deepEqual(anteprimaPf(aTerra(), "cura", 8), { testo: "Da 0 a 8 PF: ti rialzi", tono: "" });
+});
+
+test("anteprima della cura: il massimo è quello ridotto", () => {
+  assert.deepEqual(anteprimaPf(inPiedi({ hp: 40, riduzione: 6 }), "cura", 20), { testo: "Da 40 a 46 PF: il massimo", tono: "" });
+});
+
+test("anteprima dei temporanei: non si sommano, prendono il posto di quelli che hai", () => {
+  assert.deepEqual(anteprimaPf(inPiedi(), "temp", 5), { testo: "", tono: "" });
+  assert.deepEqual(anteprimaPf(inPiedi({ temp: 3 }), "temp", 5), { testo: "Prendono il posto dei 3 che hai", tono: "" });
+  assert.deepEqual(anteprimaPf(inPiedi({ temp: 3 }), "temp", 0), { testo: "Toglie i 3 che hai", tono: "" });
+});
+
+test("anteprima del massimo ridotto: il nuovo massimo, e i PF se scendono con lui", () => {
+  assert.deepEqual(anteprimaPf(inPiedi({ hp: 40 }), "massimo", 5), { testo: "Massimo da 52 a 47 PF", tono: "" });
+  assert.deepEqual(anteprimaPf(inPiedi(), "massimo", 5), { testo: "Massimo e PF scendono a 47", tono: "" });
+  assert.deepEqual(anteprimaPf(inPiedi({ hp: 40, riduzione: 5 }), "massimo", 0), { testo: "Il massimo torna a 52 PF", tono: "" });
+  assert.deepEqual(anteprimaPf(inPiedi(), "massimo", 0), { testo: "", tono: "" });
 });

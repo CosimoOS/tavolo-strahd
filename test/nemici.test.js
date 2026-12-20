@@ -1,7 +1,7 @@
 /* Test dei nemici: parole delle ferite, nomi numerati, branco o uno per uno, sconfitti tolti dai turni. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ferite, danno, cura, nomiNumerati, schiera, togliDaOrdine } from "../js/regole/nemici.js";
+import { ferite, danno, cura, nomiNumerati, schiera, togliDaOrdine, nemiciCaduti } from "../js/regole/nemici.js";
 
 test("ai giocatori arriva una parola sola", () => {
   assert.equal(ferite(11, 11), "illeso");
@@ -214,4 +214,15 @@ test("bestiario ordinato per grado di sfida: le frazioni prima degli interi, a p
   const l = [{ nome: "Zeta", gs: "3" }, { nome: "Beta", gs: "1/4" }, { nome: "Alfa", gs: "3" }, { nome: "Gamma", gs: "1/2" }, { nome: "Senza" }];
   assert.deepEqual(ordinaBestiario(l, "gs").map(c => c.nome), ["Beta", "Gamma", "Alfa", "Zeta", "Senza"]);
   assert.deepEqual(ordinaBestiario(l, "nome").map(c => c.nome), ["Alfa", "Beta", "Gamma", "Senza", "Zeta"]);
+});
+
+/* ---- il riepilogo di fine scontro conta solo chi è caduto davvero ---- */
+test("nemici caduti: a vittoria piena sono tutti", () => {
+  assert.equal(nemiciCaduti({ totali: 3, inPiedi: 0 }), 3);
+});
+
+test("nemici caduti: chiudendo lo scontro a mano non si contano quelli ancora in piedi", () => {
+  assert.equal(nemiciCaduti({ totali: 3, inPiedi: 2 }), 1);
+  assert.equal(nemiciCaduti({ totali: 1, inPiedi: 1 }), 0);
+  assert.equal(nemiciCaduti({ totali: 0, inPiedi: 0 }), 0);
 });

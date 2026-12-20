@@ -7,7 +7,7 @@ import { INCANTESIMI_ATTACCO, EXTRA_DANNI, moltTrucchetto, partiDanno, usabileIn
 import { opzioni, suOpzioni } from "./campagna.js";
 import { scorte, usaMunizione, munizioneDi, aggiungiScorta } from "./regole/munizioni.js";
 import { massimo, danno, cura, riduci, dopoRiposoLungo, segmentiBarra } from "./regole/pf.js";
-import { colpo, statoMorte } from "./regole/morte.js";
+import { colpo, statoMorte, avvisoMorte, notaDanno, anteprimaPf } from "./regole/morte.js";
 import { pulisciIdentita, pulisciNumeri } from "./regole/identita.js";
 import { SK } from "./regole/base.js";
 import { COSE, TIPI_DANNO, conModifiche, descrivi, aggiungiEffetto, togliEffetto, dopoRiposoLungo as effettiDopoRiposo } from "./regole/modifiche.js";
@@ -15,6 +15,8 @@ import { riconosci, indossa, chiave } from "./regole/armature.js";
 import { cambiaSintonia, cambiaQuantita, togliOggetto, rigaZaino, SINTONIA_MAX } from "./regole/zaino.js";
 import { puoSalire, livelloPrima } from "./regole/livelli.js";
 import { effettoAttivo, bonusColpire } from "./regole/effetti.js";
+import { spiega } from "./regole/condizioni.js";
+import { titoloFinestra } from "./regole/schermo.js";
 import { PERSONAGGI } from "./personaggi/index.js";
 import { stemma, avatar } from "./stemmi.js";
 import { icona } from "./icone.js";
@@ -46,16 +48,28 @@ function showFloat(t, undo, ms) {
 export function toast(t, ms) { showFloat(t, false, ms); }
 function setSync(state, txt) { const el = $("sync"); el.className = "dot " + state; el.title = txt; $("syncTxt").textContent = txt; }
 
-$("purse").innerHTML = COINS.map(([k, name, steps]) => `<div class="coin${k === "mo" ? " big" : ""}">
-  <span class="disc ${k}" title="${name}">${k.toUpperCase()}</span>
+/* le monete: sul computer ogni moneta ha il suo campo e i suoi pulsanti sempre in vista; sul telefono cinque tessere
+   con il numero, e toccandone una compaiono sotto il campo e i pulsanti di quella moneta (css: .coin-testa, .coin-mod) */
+$("purse").innerHTML = COINS.map(([k, name, steps]) => `<div class="coin${k === "mo" ? " big" : ""}" data-moneta="${k}">
+  <button class="coin-testa solo-telefono" type="button" data-coin-apri="${k}" aria-expanded="false"><span class="disc ${k}" aria-hidden="true">${k.toUpperCase()}</span><b class="coin-n" id="cn_${k}">0</b></button>
+  <span class="disc ${k} solo-pc" title="${name}">${k.toUpperCase()}</span>
+  <div class="coin-mod">
   <input id="c_${k}" type="number" inputmode="numeric" min="0" aria-label="Monete di ${name.toLowerCase()}">
-  <div class="act">${steps.map(s => `<button class="btn" data-coin="${k}" data-step="${s}" aria-label="${s > 0 ? "Aggiungi" : "Togli"} ${Math.abs(s)} ${name.toLowerCase()}">${s > 0 ? "+" : "−"}${Math.abs(s)}</button>`).join("")}</div></div>`).join("");
+  <div class="act">${steps.map(s => `<button class="btn" data-coin="${k}" data-step="${s}" aria-label="${s > 0 ? "Aggiungi" : "Togli"} ${Math.abs(s)} ${name.toLowerCase()}">${s > 0 ? "+" : "−"}${Math.abs(s)}</button>`).join("")}</div></div></div>`).join("");
+let monetaAperta = null;
+function segnaMonete() {
+  document.querySelectorAll("#purse .coin").forEach(c => {
+    const su = c.dataset.moneta === monetaAperta;
+    c.classList.toggle("aperta", su);
+    c.querySelector(".coin-testa").setAttribute("aria-expanded", su);
+  });
+}
 
 /* ---------- disegno della scheda ---------- */
 function render() {
   if (!S) return;
   const X = D(), L = X.L;
-  document.title = C.name;
+  segnaTitolo();
   $("charName").textContent = C.name; $("klassName").textContent = C.classe; $("subclass").textContent = C.sub;
   $("subclass").hidden = !C.sub; $("subclass").previousSibling.textContent = C.sub ? " · " : "";
   if ($("crest").dataset.tipo !== C.stemma) { $("crest").innerHTML = stemma(C.stemma, { piena: true }); $("crest").dataset.tipo = C.stemma; }
@@ -100,7 +114,12 @@ function render() {
   const cm = C.critMin(L);
   $("atkTxt").textContent = `${C.attacks(L) > 1 ? `${C.attacks(L)} per azione · ` : ""}${cm === 20 ? "critico con 20" : `critico ${cm}–20`}`;
   $("inspTxt").textContent = `${S.insp || 0} su 4 · vantaggio a un tiro`;
-  $("morteSec").classList.toggle("a-terra", S.hp === 0 || !!S.deathS || !!S.deathF);
+  /* a 0 PF la carta dei PF lo dice: numero rosso, lo stato accanto al titolo, i tiri contro la morte sotto la barra */
+  const am = avvisoMorte(S);
+  document.querySelector(".pf").classList.toggle("a-terra", S.hp === 0);
+  $("pfStato").hidden = !am.etichetta; $("pfStato").textContent = am.etichetta; $("pfStato").dataset.stato = statoMorte(S);
+  $("pfMorte").hidden = !(S.hp === 0 || S.deathS || S.deathF); $("pfMorteNota").hidden = !am.nota; $("pfMorteNota").textContent = am.nota;
+  $("navPf").classList.toggle("a-terra", S.hp === 0);
 
   /* PF: il massimo è quello ridotto (se c'è una riduzione); sulla barra i temporanei chiari e il massimo perso a righe */
   const mx = massimo(S), b = segmentiBarra(S), pct = Math.max(0, Math.min(1, S.hp / mx));
@@ -138,13 +157,27 @@ function render() {
     el.innerHTML = h;
   });
   const dur = S.durate || {};
-  $("conds").innerHTML = CONDS.map(c => `<button class="chip${S.conds.includes(c) ? " on" : ""}" data-c="${c}" aria-pressed="${S.conds.includes(c)}">${c}${S.conds.includes(c) && dur[c] ? ` <small>${dur[c]} ${dur[c] === 1 ? "round" : "round"}</small>` : ""}</button>`).join("");
+  /* sul telefono si vedono solo le condizioni che hai, più "Aggiungi" che apre l'elenco intero (lo fa il CSS con .raccolte);
+     sul computer restano tutte in vista come prima */
+  $("conds").classList.toggle("raccolte", !condAperte);
+  $("conds").innerHTML = CONDS.map(c => `<button class="chip${S.conds.includes(c) ? " on" : ""}" data-c="${c}" aria-pressed="${S.conds.includes(c)}">${c}${S.conds.includes(c) && dur[c] ? ` <small>${dur[c]} ${dur[c] === 1 ? "round" : "round"}</small>` : ""}</button>`).join("")
+    + `<button class="chip cond-apri solo-telefono" type="button" data-cond-apri aria-expanded="${condAperte}">${condAperte ? "Chiudi l'elenco" : `${icona("piu")}${S.conds.length ? "Aggiungi" : "Aggiungi una condizione"}`}</button>`;
   $("durata").hidden = !scegliDurata;
   if (scegliDurata) $("durata").innerHTML = `<span>${esc(scegliDurata)}: per quanto?</span>` + [[0, "Senza durata"], [1, "Fino al suo prossimo turno"], [10, "1 minuto (10 round)"]]
     .map(([n, t]) => `<button class="btn" data-dur="${n}">${t}</button>`).join("");
   $("concRiga").innerHTML = S.conc ? `<span class="conc-on">Concentrazione: <b>${esc(S.conc)}</b></span><button class="btn link" data-conc-fine>Termina</button>` : "";
   $("exh").textContent = S.exh;
-  COINS.forEach(([k]) => { const el = $("c_" + k); if (document.activeElement !== el) el.value = S.coins[k] || 0; });
+  /* che cosa comportano le condizioni che hai, e l'indebolimento al livello in cui sei */
+  const cosaFa = spiega({ conds: S.conds }), cosaInd = spiega({ exh: S.exh })[0];
+  $("condSpiega").hidden = !cosaFa.length;
+  $("condSpiega").innerHTML = cosaFa.map(x => `<p><b>${esc(x.nome)}</b>${esc(x.testo)}</p>`).join("");
+  $("exhTxt").hidden = !cosaInd; $("exhTxt").textContent = cosaInd ? cosaInd.testo : "";
+  COINS.forEach(([k, name]) => {
+    const el = $("c_" + k), n = S.coins[k] || 0;
+    if (document.activeElement !== el) el.value = n;
+    $("cn_" + k).textContent = n; $("cn_" + k).classList.toggle("zero", !n);
+    $("cn_" + k).parentNode.setAttribute("aria-label", `${name}: ${n} monete. Tocca per cambiarle`);
+  });
   const full = S.attuned.length >= 3;
   $("attTxt").textContent = `Sintonia ${S.attuned.length}/3`;
   /* Ogni riga ha due vesti. Sul computer i comandi stanno tutti in fila, come sempre. Sul telefono la riga mostra solo
@@ -247,6 +280,11 @@ async function flush(k) {
   saving[k] = false;
   if (pending[k]) { pending[k] = false; await flush(k); }
 }
+/* l'app va in secondo piano o si chiude: quello che aspettava mezzo secondo per essere salvato parte subito
+   (chi segna i punti ferita e blocca subito il telefono non deve perdere il cambiamento) */
+function salvaInSospeso() { for (const k of Object.keys(timers)) { clearTimeout(timers[k]); flush(k); } }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") salvaInSospeso(); });
+addEventListener("pagehide", salvaInSospeso);
 
 /* se il master cambia le regole del tavolo (Tasha), la scheda si ridisegna */
 suOpzioni(() => { if (S) { render(); avvisaSalita(); } });
@@ -529,8 +567,10 @@ function segnaBarra() {
     $("segScheda").style.setProperty("--n", pag.length); $("segScheda").style.setProperty("--i", Math.max(0, pag.findIndex(([k]) => k === sez)));
   }
   $("navTit").textContent = TITOLI[sez] || (C ? C.name : "");
-  aggiornaNavPf();
+  aggiornaNavPf(); segnaTitolo();
 }
+/* il titolo della finestra: per il master è la sezione in cui si trova, non l'ultima scheda aperta */
+function segnaTitolo() { document.title = titoloFinestra({ master: perMaster, sezione: sezione(), nome: C ? C.name : "", titoli: TITOLI }); }
 document.addEventListener("vista:cambiata", segnaBarra);
 $("barra").addEventListener("click", e => {
   const b = e.target.closest("[data-sez]"); if (!b) return;
@@ -706,7 +746,8 @@ const rigaKv = (a = "", b = "") => `<div class="ms-kv"><input type="text" data-m
 function apriModifica() {
   if (!S) return;
   if (!canWrite) { toast("Archivio non raggiungibile: adesso non si può modificare", 5000); return; }
-  MS = { f: finestra({ chiave: "modifica", titolo: "Modifica scheda", onClick: clicModifica, onChiudi: () => { MS = null; } }) };
+  MS = { f: finestra({ chiave: "modifica", titolo: "Modifica scheda", onClick: clicModifica, onChiudi: () => { MS = null; },
+    modificata: () => !!MS && JSON.stringify(leggiModifica()) !== MS.inizio }) };
   const num = (id, etichetta, valore, extra = "") => `<label class="campo-m"><span class="lbl">${etichetta}</span><input type="text" inputmode="decimal" autocomplete="off" ${id} value="${esc(valore)}"${extra}></label>`;
   MS.f.mostra(`<label class="campo-m"><span class="lbl">Nome</span><input id="msNome" type="text" maxlength="30" autocomplete="off" value="${esc(C.name)}"></label>
     <label class="campo-m"><span class="lbl">In breve</span><input id="msTags" type="text" maxlength="80" autocomplete="off" value="${esc(C.tags.join(", "))}"></label>
@@ -726,6 +767,21 @@ function apriModifica() {
     <button class="btn link ms-riga" type="button" data-ms-riga>Aggiungi una riga</button>
     <p class="hint">Armature, armi, lingue, aspetto. Per togliere una riga, svuotala.</p>
     <div class="fondo"><button class="btn up" type="button" data-ms-ok>Salva</button></div>`);
+  MS.inizio = JSON.stringify(leggiModifica());   // com'era all'apertura: se alla × è diverso, la finestra chiede prima di chiudere
+}
+/* ciò che c'è scritto adesso nella finestra, già ripulito: è quello che "Salva" scriverebbe */
+function leggiModifica() {
+  const corpo = document.querySelector("#passi .passi-corpo"), premuti = a => [...corpo.querySelectorAll(`[${a}][aria-pressed="true"]`)];
+  return {
+    chi: pulisciIdentita({
+      name: $("msNome").value, tags: $("msTags").value, skills: premuti("data-ms-sk").map(x => x.dataset.msSk),
+      kv: [...corpo.querySelectorAll(".ms-kv")].map(r => [r.querySelector('[data-ms-kv="a"]').value, r.querySelector('[data-ms-kv="b"]').value]),
+    }),
+    numeri: pulisciNumeri(S, {
+      scores: Object.fromEntries([...corpo.querySelectorAll("[data-ms-sc]")].map(i => [i.dataset.msSc, i.value])),
+      maxhp: $("msMax").value, ca: $("msCa").value, speed: $("msVel").value, res: premuti("data-ms-res").map(x => x.dataset.msRes),
+    }),
+  };
 }
 function clicModifica(e) {
   if (!MS) return;
@@ -733,18 +789,8 @@ function clicModifica(e) {
   if (b.dataset.msSk || b.dataset.msRes) { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); return; }
   if (b.hasAttribute("data-ms-riga")) { $("msKv").insertAdjacentHTML("beforeend", rigaKv()); $("msKv").lastElementChild.querySelector("input").focus(); return; }
   if (!b.hasAttribute("data-ms-ok")) return;
-  const corpo = b.closest(".passi-corpo");
   if (!$("msNome").value.trim()) { toast("Il nome non può restare vuoto"); $("msNome").focus(); return; }
-  const chi = pulisciIdentita({
-    name: $("msNome").value, tags: $("msTags").value,
-    skills: [...corpo.querySelectorAll('[data-ms-sk][aria-pressed="true"]')].map(x => x.dataset.msSk),
-    kv: [...corpo.querySelectorAll(".ms-kv")].map(r => [r.querySelector('[data-ms-kv="a"]').value, r.querySelector('[data-ms-kv="b"]').value]),
-  });
-  const numeri = pulisciNumeri(S, {
-    scores: Object.fromEntries([...corpo.querySelectorAll("[data-ms-sc]")].map(i => [i.dataset.msSc, i.value])),
-    maxhp: $("msMax").value, ca: $("msCa").value, speed: $("msVel").value,
-    res: [...corpo.querySelectorAll('[data-ms-res][aria-pressed="true"]')].map(x => x.dataset.msRes),
-  });
+  const { chi, numeri } = leggiModifica();
   S.chi = { ...(S.chi || {}), ...chi }; Object.assign(S, numeri);
   C.vediStato(S); MS.f.chiudi(); change(); toast("Scheda aggiornata");
 }
@@ -770,16 +816,20 @@ function apriPf(modo) {
   $("pfFino").hidden = modo !== "massimo"; pfFino = S.riduzioneFino === "riposo" ? "riposo" : ""; mostraFino();
   mostraPf(); $("pfVeil").hidden = false;
 }
-function mostraPf() { $("pfNum").textContent = pfVal || "0"; $("pfOk").disabled = !pfVal && pfModo !== "temp" && pfModo !== "massimo"; }
+function mostraPf() {
+  $("pfNum").textContent = pfVal || "0"; $("pfOk").disabled = !pfVal && pfModo !== "temp" && pfModo !== "massimo";
+  /* sotto il numero: che cosa succede se confermi ("Da 52 a 45 PF", "a terra", "il massimo"…) */
+  const a = anteprimaPf(S, pfModo, parseInt(pfVal, 10) || 0);
+  $("pfDopo").textContent = a.testo; $("pfDopo").classList.toggle("male", a.tono === "male");
+}
 function applicaPf(modo, n) {
   const prima = snap();
   if (modo === "danno") {
     if (!n) return;
-    const r = colpo(S, n); Object.assign(S, r.cambia); change(); remember(`−${n} PF`, prima);
-    controllaConcentrazione(n);
-    if (r.morto) toast("Danni mortali: tre fallimenti contro la morte", 6000);
-    else if (r.fallimenti) toast(`Danni a terra: un fallimento contro la morte (${S.deathF} su 3)`, 6000);
-    else if (S.hp === 0 && prima.hp > 0) toast("Sei a terra: qui sotto i tiri contro la morte", 6000);
+    /* un avviso solo, con "Annulla" sempre accanto: dice anche se sei finito a terra, i fallimenti presi e la concentrazione persa */
+    const r = colpo(S, n); Object.assign(S, r.cambia);
+    const persa = controllaConcentrazione(n, { muto: true }); if (persa) prima.conc = persa;
+    change(); remember(notaDanno({ n, aTerra: S.hp === 0 && prima.hp > 0, fallimenti: r.fallimenti, totFallimenti: S.deathF || 0, morto: r.morto, concentrazione: persa }), prima);
   } else if (modo === "cura") {
     if (!n) return;
     if (S.hp === 0) { S.deathS = 0; S.deathF = 0; } S.hp = cura(S, n).hp; change(); remember(`+${n} PF`, prima);
@@ -811,22 +861,25 @@ document.addEventListener("keydown", e => {
 $("undoHp").onclick = () => {
   if (!lastMove || lastMove.who !== cur) return hideLast();
   clearTimeout(floatTimer);
-  Object.assign(S, { hp: lastMove.hp, temp: lastMove.temp, riduzione: lastMove.riduzione, riduzioneFino: lastMove.riduzioneFino || "", deathS: lastMove.deathS, deathF: lastMove.deathF }); hideLast(); change(); toast("Annullato");
+  Object.assign(S, { hp: lastMove.hp, temp: lastMove.temp, riduzione: lastMove.riduzione, riduzioneFino: lastMove.riduzioneFino || "", deathS: lastMove.deathS, deathF: lastMove.deathF });
+  if (lastMove.conc) S.conc = lastMove.conc;   // il colpo annullato aveva fatto perdere la concentrazione: torna anche quella
+  hideLast(); change(); toast("Annullato");
 };
 
 /* ---------- concentrazione ----------
    Chi si concentra su un incantesimo e subisce danni fa un tiro salvezza su Costituzione: CD 10 o metà dei danni, se di più.
-   A 0 PF la concentrazione finisce da sola. */
-let scegliDurata = null;
-function controllaConcentrazione(n) {
-  if (!S || !S.conc || n <= 0) return;
-  if (S.hp === 0) { const era = S.conc; S.conc = ""; change(); toast(`A 0 PF: concentrazione su ${era} persa`, 5000); return; }
+   A 0 PF la concentrazione finisce da sola: la funzione restituisce il nome dell'incantesimo perso (muto: senza avviso, lo dice chi chiama). */
+let scegliDurata = null, condAperte = false;
+function controllaConcentrazione(n, { muto = false } = {}) {
+  if (!S || !S.conc || n <= 0) return "";
+  if (S.hp === 0) { const era = S.conc; S.conc = ""; change(); if (!muto) toast(`A 0 PF: concentrazione su ${era} persa`, 5000); return era; }
   const X = D(), cd = Math.max(10, Math.floor(n / 2));
   const guerra = (S.asi || []).some(a => a.feat === "incantatore-guerra");
   $("concTxt").textContent = `${C.name} ha subito ${n} danni mentre si concentra su ${S.conc}.`;
   $("concCd").textContent = `CD ${cd}`;
   $("concTs").textContent = `il tuo tiro: d20 ${sg(X.saves.cos)}${guerra ? ", con vantaggio (Incantatore da guerra)" : ""}`;
   $("concVeil").hidden = false; $("concTenuta").focus();
+  return "";
 }
 $("concTenuta").onclick = () => { $("concVeil").hidden = true; };
 $("concPersa").onclick = () => { $("concVeil").hidden = true; const era = S.conc; S.conc = ""; change(); toast(`Concentrazione su ${era} persa`); };
@@ -1078,11 +1131,12 @@ $("vistaScheda").addEventListener("click", e => {
   }
   const dp = e.target.closest(".pip[data-dk]");
   if (dp) { const k = dp.dataset.dk, i = +dp.dataset.i; S[k] = (i < S[k]) ? i : i + 1; change(); return; }
+  if (e.target.closest("[data-cond-apri]")) { condAperte = !condAperte; render(); return; }
   const c = e.target.closest(".chip[data-c]");
   if (c) {
     const n = c.dataset.c;
     if (S.conds.includes(n)) { S.conds = S.conds.filter(x => x !== n); if (S.durate) delete S.durate[n]; scegliDurata = null; change(); }
-    else { S.conds = [...S.conds, n]; scegliDurata = n; change(); }
+    else { S.conds = [...S.conds, n]; scegliDurata = n; condAperte = false; change(); }   // scelta la condizione, l'elenco del telefono si richiude
     return;
   }
   const du = e.target.closest("[data-dur]");
@@ -1121,6 +1175,8 @@ $("vistaScheda").addEventListener("click", e => {
     S.weapons = S.weapons.map(w => w.mun === id ? (({ mun, ...resto }) => ({ ...resto, ammo: true }))(w) : w);
     change(); return;
   }
+  const ca = e.target.closest("[data-coin-apri]");
+  if (ca) { monetaAperta = monetaAperta === ca.dataset.coinApri ? null : ca.dataset.coinApri; segnaMonete(); return; }
   const co = e.target.closest("[data-coin]");
   if (co) { const k = co.dataset.coin; S.coins[k] = Math.max(0, (S.coins[k] || 0) + +co.dataset.step); change(); return; }
   const at = e.target.closest("[data-att]");
