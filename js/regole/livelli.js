@@ -21,5 +21,7 @@ export function livelloPrima(S) {
   const b = (S.history || [])[S.history ? S.history.length - 1 : 0]; if (!b) return null;
   const riduzione = S.riduzione || 0, perso = S.maxhp - b.maxhp;
   return { level: b.level, maxhp: b.maxhp, scores: b.scores, styles: b.styles, asi: b.asi, scelte: b.scelte || [], livelli: b.livelli || null,
+    /* la sottoclasse scelta salendo: null = non c'era; assente nelle schede salite prima di questa voce (non si tocca) */
+    ...("sottoclassi" in b ? { sottoclassi: b.sottoclassi || null } : {}),
     hp: Math.max(0, Math.min(Math.max(1, b.maxhp - riduzione), S.hp - perso)), dv: Math.min(S.dv || 0, b.level), history: S.history.slice(0, -1) };
 }

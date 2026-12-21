@@ -28,9 +28,31 @@ const STEMMI = {
   },
 };
 
+/* ---------- stemmi dei personaggi nati nell'app ----------
+   Si scrivono "L-viola-scudo": un'iniziale, un colore e una forma. I colori sono smalti araldici smorzati, come quelli di sempre. */
+const COLORI = {
+  cremisi: ["#c22d43", "#5c0f1c", "#8e1a2c"], verde: ["#3f7a4d", "#173521", "#24502f"], blu: ["#3d5f9e", "#152645", "#22396a"],
+  viola: ["#77529f", "#2a1a44", "#49306b"], ocra: ["#ad7f2e", "#4b3411", "#73541d"], petrolio: ["#2f7d7c", "#103433", "#1d5352"],
+  ruggine: ["#b2552f", "#481c0c", "#75341b"], grigio: ["#69707d", "#22262d", "#3c434e"],
+};
+export const COLORI_STEMMA = Object.keys(COLORI), FORME_STEMMA = ["scudo", "rombo"];
+/** Il nome-chiave dello stemma di un personaggio nuovo, dall'iniziale del suo nome. */
+export function stemmaDi(nome, colore, forma) {
+  const l = [...String(nome || "").trim()].find(c => /[\p{L}\p{N}]/u.test(c)) || "?";
+  return `${l.toUpperCase()}-${COLORI[colore] ? colore : COLORI_STEMMA[0]}-${FORME_STEMMA.includes(forma) ? forma : FORME_STEMMA[0]}`;
+}
+function nuovo(tipo) {
+  const m = /^([\p{L}\p{N}?])-([a-z]+)-(scudo|rombo)$/u.exec(tipo || "");
+  if (!m || !COLORI[m[2]]) return null;
+  const [chiaro, scuro, piatto] = COLORI[m[2]], rombo = m[3] === "rombo";
+  return { forma: rombo ? ROMBO : SCUDO, interna: rombo ? ROMBO_INT : SCUDO_INT, fondo: [chiaro, scuro], piatto,
+    emblema: lettera(m[1].toUpperCase(), rombo ? 42 : 44, rombo ? 73 : 70), centro: rombo ? [50, 58, 1.45] : [50, 55, 1.45] };
+}
+const voce = tipo => STEMMI[tipo] || nuovo(tipo) || STEMMI.dm;
+
 let uid = 0;
 export function stemma(tipo, { piena = false, classe = "" } = {}) {
-  const s = STEMMI[tipo] || STEMMI.dm;
+  const s = voce(tipo);
   const cls = classe ? ` class="${classe}"` : "";
   if (!piena) {
     return `<svg${cls} viewBox="0 0 100 118" aria-hidden="true"><path d="${s.forma}" fill="${s.piatto}" stroke="#d4ad5f" stroke-width="7"/>${s.emblema("#e8c77a", false)}</svg>`;
@@ -49,7 +71,7 @@ export function stemma(tipo, { piena = false, classe = "" } = {}) {
    l'emblema grande al centro e un filo d'oro intorno. Centro e grandezza dell'emblema per ogni stemma. */
 const CENTRO = { pesce: [50, 60, 1.3], I: [50, 58, 1.45], P: [50, 55, 1.45], R: [50, 55, 1.45], dm: [50, 56, 1.12] };
 export function avatar(tipo, { classe = "" } = {}) {
-  const s = STEMMI[tipo] || STEMMI.dm, [cx, cy, k] = CENTRO[tipo] || CENTRO.dm;
+  const s = voce(tipo), [cx, cy, k] = CENTRO[tipo] || s.centro || CENTRO.dm;
   const n = ++uid, c = `av${n}`, g = `ag${n}`, cls = classe ? ` class="${classe}"` : "";
   return `<svg${cls} viewBox="0 0 100 100" aria-hidden="true"><defs>` +
     `<radialGradient id="${c}" cx="38%" cy="30%" r="78%"><stop offset="0" stop-color="${s.fondo[0]}"/><stop offset="1" stop-color="${s.fondo[1]}"/></radialGradient>` +

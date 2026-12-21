@@ -57,7 +57,8 @@ function archivioLocale(cfg) {
     async profiloCorrente() { try { return sessionStorage.getItem(CHIAVE_PROFILO); } catch (_) { return null; } },
     async entra(profilo, pin) {
       await new Promise(r => setTimeout(r, 200));
-      if (cfg.pinLocali[profilo] !== pin) throw new ErroreAccesso("PIN errato");
+      /* un accesso nuovo (un giocatore aggiunto dal master) in prova entra con il PIN di prova */
+      if ((cfg.pinLocali[profilo] || cfg.pinProva) !== pin) throw new ErroreAccesso("PIN errato");
       sessionStorage.setItem(CHIAVE_PROFILO, profilo);
     },
     async esci() { sessionStorage.removeItem(CHIAVE_PROFILO); },

@@ -12,12 +12,12 @@
             "ts" → "ts-fatto" → "danni" → "applicato"                     (tiri salvezza)
             "cura" → "applicato"                                           (pozione data a un compagno)
    La CA non viene mai scritta lì: il giocatore vede solo "colpito" o "mancato". */
-import { tiroPerColpire, esito, sommaDanni, danniFinali, partiFormula, conResistenze, balzaDardo, primoPasso } from "./regole/attacco.js";
+import { tiroPerColpire, esito, sommaDanni, danniFinali, partiFormula, conResistenze, balzaDardo, primoPasso, dopoBersaglio } from "./regole/attacco.js";
 import { partiDanno, curaDi, danniTs } from "./regole/magia.js";
 import { quantita } from "./regole/base.js";
 import { creaturaInCampo, ferisci, ferisciMolti, azioneDi, bersagliCreature, latoGruppo, segnaReazioneCreatura } from "./nemici.js";
 import { finestra, finestraAperta, tastierino, caselleDadi, rivelazione, vibra } from "./passi.js";
-import { chiaveTurno, statoTurno, impetuosaPronta, dopoAttacco, dopoAzione, dopoBonus, conImpetuosa, giraAzione, giraBonus, reazioneLibera, puoIncantesimo } from "./regole/turno.js";
+import { chiaveTurno, statoTurno, impetuosaPronta, dopoAttacco, dopoRaggio, dopoAzione, dopoBonus, conImpetuosa, giraAzione, giraBonus, reazioneLibera, puoIncantesimo } from "./regole/turno.js";
 import { extraAccesi, proponiMarchio, attiva, EFFETTI } from "./regole/effetti.js";
 import { opzioni } from "./campagna.js";
 import { tiroMorte } from "./regole/morte.js";
@@ -81,7 +81,7 @@ export function htmlGiocatore(pg) {
   const ultimo = fatti[fatti.length - 1];
   const riassunto = ultimo ? `<p class="ultimo-att">${ultimo.stato === "applicato" ? `Ultimo attacco: ${esc(ultimo.bersaglioNome)} −${ultimo.applicati}` : ultimo.stato === "mancato" ? `Ultimo attacco: mancato` : `Attacco in corso…`}</p>` : "";
   const gettone = (k, nome, libero, conta = "") => `<button class="gettone${libero ? "" : " usato"}" data-at="g-${k}" data-pg="${pg.id}" aria-label="${nome}: ${libero ? "libera" : "usata, tocca per riaverla"}">${nome}${conta}</button>`;
-  const sotto = !st.puoAttaccare ? "attacchi finiti in questo turno" : st.inAttacco || st.perAzione > 1 ? `attacco ${st.prossimoAttacco} di ${st.perAzione}` : "arma, incantesimo o oggetto";
+  const sotto = st.raggio ? `${st.raggio.nome}: raggio ${st.raggio.n} di ${st.raggio.di}` : !st.puoAttaccare ? "attacchi finiti in questo turno" : st.inAttacco || st.perAzione > 1 ? `attacco ${st.prossimoAttacco} di ${st.perAzione}` : "arma, incantesimo o oggetto";
   const pozioneBonus = opzioni().pozioniBonus && !st.bonus;
   const ogg = st.puoAzione ? "pozioni e altro" : pozioneBonus ? "una pozione con l'azione bonus" : "serve un'azione";
   const usi = d.impetuose ? d.impetuose.max - d.impetuose.usate : 0;
@@ -161,10 +161,18 @@ const mioTurno = k => { const v = SC && SC.ordine && SC.ordine[SC.turno]; return
 function apriAttacco(pg, reazione = false) {
   P = { pg, reazione, fase: "bersaglio", bersaglio: null, altri: [], opI: null, modo: "normale", d20: [], bonus: 0, dadi: {}, pun: 0, nonMorto: false, accesi: [], extra: 0, id: null, statoVisto: "" };
   Object.assign(P, primoPasso(bersagliGiocatore()));   // un solo nemico in piedi: niente domanda "Chi attacchi?"
+  if (P.fase === "arma") versoArma();
   P.f = finestra({ chiave: "attacco", titolo: reazione ? "Attacco di opportunità" : "Attacco", onClick: clicFinestraGiocatore, onIndietro: indietroGiocatore, onChiudi: () => { P = null; ridisegna(); } });
   disegnaGiocatore();
 }
 const bersagliGiocatore = () => (SC.campo || []).filter(c => c.tipo !== "alleato" && c.ferite !== "sconfitto");
+/* l'incantesimo a raggi in corso nel proprio turno (statoTurno.raggio), o null */
+const raggioInCorso = d => mioTurno(P.pg.id) && !P.reazione ? statoTurno(d.az, chiaveTurno(SC), d.perAzione).raggio : null;
+/* scelto il bersaglio: "Con cosa attacchi?", oppure dritti al tiro se si stanno tirando i raggi di un incantesimo */
+function versoArma() {
+  const d = dati(P.pg.id), p = dopoBersaglio(d.opzioni, raggioInCorso(d));
+  P.fase = p.fase; if (p.opI != null) { P.opI = p.opI; P.d20 = []; P.altri = []; }
+}
 const opzione = d => d.opzioni[P.opI];
 const nomeDi = id => { const c = (SC.campo || []).find(x => x.id === id); return c ? c.nome : ""; };
 const nomeBersaglio = () => nomeDi(P.bersaglio);
@@ -178,7 +186,7 @@ function fondoDopo() {
   const balzo = P.doppio && bersagliGiocatore().some(c => !(P.colpiti || []).includes(c.id));
   let primo = "";
   if (balzo) primo = `<button class="btn up" data-att="balza">Il dardo balza</button>`;
-  else if (mio && st.puoAttaccare) primo = `<button class="btn up" data-att="ancora">${st.inAttacco ? `Attacco ${st.prossimoAttacco} di ${st.perAzione}` : "Nuovo attacco"}</button>`;
+  else if (mio && st.puoAttaccare) primo = `<button class="btn up" data-att="ancora">${st.raggio ? `Raggio ${st.raggio.n} di ${st.raggio.di}` : st.inAttacco ? `Attacco ${st.prossimoAttacco} di ${st.perAzione}` : "Nuovo attacco"}</button>`;
   else if (mio && impetuosaPronta(d.az, ch, d.perAzione, d.impetuose)) primo = `<button class="btn up" data-att="impetuosa">Azione impetuosa</button>`;
   return `${P.doppio && !balzo ? `<p class="aiuto centrato">Due d8 sono uguali, ma non c'è un'altra creatura su cui balzare.</p>` : ""}
     <div class="fondo"><button class="btn" data-att="chiudi">Chiudi</button><button class="btn rosso" data-att="fine-turno">Fine turno</button>${primo}</div>`;
@@ -199,7 +207,8 @@ function disegnaGiocatore(nuovo = true) {
   } else if (P.fase === "arma") {
     const st = mioTurno(P.pg.id) && !P.reazione ? statoTurno(d.az, chiaveTurno(SC), d.perAzione) : null;
     /* perché un'opzione non si può usare adesso (regole del turno); "" se si può */
-    const blocco = o => !st ? "" : o.tipo === "arma" ? (st.puoAttaccare ? "" : "attacchi finiti in questo turno")
+    const blocco = o => !st ? "" : st.raggio ? (o.n === st.raggio.nome ? "" : `stai lanciando ${st.raggio.nome}: tira prima gli altri raggi`)
+      : o.tipo === "arma" ? (st.puoAttaccare ? "" : "attacchi finiti in questo turno")
       : o.etichetta === "incantesimo" && !puoIncantesimo(d.az, chiaveTurno(SC), { come: "azione", livello: o.slot || 0 }) ? "hai già lanciato un incantesimo con l'azione bonus: ora solo trucchetti"
       : st.puoAzione ? "" : st.inAttacco ? "costa un'azione intera: hai già cominciato ad attaccare" : "costa un'azione: l'hai già usata";
     const voce = (o, i) => {
@@ -232,8 +241,9 @@ function disegnaGiocatore(nuovo = true) {
       <div class="carte">${b.map(c => `<button class="carta nemico" data-altro="${c.id}" aria-pressed="${P.altri.includes(c.id)}"><span class="c-nome"><b>${esc(c.nome)}</b><small>${esc(c.ferite)}</small></span></button>`).join("")}</div>
       <div class="fondo"><button class="btn up" data-att="lancia-ts">Lancia ${esc(op.n)}${P.altri.length ? ` su ${P.altri.length + 1}` : ""}</button></div>`;
   } else if (P.fase === "tiro") {
-    const n = P.modo === "normale" ? 1 : 2, t = tiroCorrente(d);
-    h = `<p class="domanda">Tira il d20</p><p class="aiuto">${esc(op.n)} contro ${esc(nomeBersaglio())}. Tocca il numero uscito.</p>
+    const n = P.modo === "normale" ? 1 : 2, t = tiroCorrente(d), rg = raggioInCorso(d);
+    const quale = op.raggi > 1 ? `, raggio ${rg && rg.nome === op.n ? rg.n : 1} di ${op.raggi},` : "";
+    h = `<p class="domanda">Tira il d20</p><p class="aiuto">${esc(op.n)}${quale} contro ${esc(nomeBersaglio())}. Tocca il numero uscito.</p>
       <div class="seg">${[["normale", "Normale"], ["vantaggio", "Vantaggio"], ["svantaggio", "Svantaggio"]].map(([m, l]) => `<button data-modo="${m}" aria-pressed="${P.modo === m}">${l}</button>`).join("")}</div>
       ${d.insp > 0 ? `<button class="extra" data-insp="1" aria-pressed="${!!P.insp}"><span class="ex-spia"></span><span class="ex-testo">Usa l'ispirazione<small>vantaggio a questo tiro · ne hai ${d.insp}</small></span></button>` : ""}
       ${caselleDadi(P.d20, n, 20, "d20")}
@@ -336,7 +346,7 @@ async function clicFinestraGiocatore(e) {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   const d = dati(P.pg.id), a = P.id && A.find(x => x.id === P.id), op = P.opI != null ? opzione(d) : null;
   const ds = b.dataset;
-  if (ds.bers) { P.bersaglio = ds.bers; P.fase = P.balzo ? "tiro" : "arma"; return disegnaGiocatore(); }
+  if (ds.bers) { P.bersaglio = ds.bers; if (P.balzo) P.fase = "tiro"; else versoArma(); return disegnaGiocatore(); }
   if (ds.op != null) {
     P.opI = +ds.op; P.d20 = []; P.altri = [];
     const o = opzione(d);
@@ -383,7 +393,7 @@ async function clicFinestraGiocatore(e) {
         if (P.insp) { modifica(P.pg.id, St => { St.insp = Math.max(0, (St.insp || 0) - 1); }); P.insp = false; }
         if (op.wid) { const m = munizione(P.pg.id, op.wid); if (m) toast(m.finite ? `${m.nome}: finite` : `${m.nome}: ne restano ${m.restano}`); }
         if (P.reazione) segnaReazione(P.pg.id);
-        else if (mioTurno(P.pg.id)) segnaTurno(P.pg.id, op.tipo === "arma" ? (az, k) => dopoAttacco(az, k, d.perAzione) : azioneCon(op));
+        else if (mioTurno(P.pg.id)) segnaTurno(P.pg.id, op.tipo === "arma" ? (az, k) => dopoAttacco(az, k, d.perAzione) : op.raggi > 1 ? (az, k) => dopoRaggio(az, k, op.raggi, op.n) : azioneCon(op));
       } catch (_) { toast("Non inviato: controlla la connessione", 5000); P.fase = "tiro"; P.id = null; disegnaGiocatore(); }
       return;
     }

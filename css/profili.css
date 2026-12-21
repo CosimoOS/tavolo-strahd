@@ -12,6 +12,11 @@
 .pcard b{font-family:var(--f-display);font-weight:700;font-size:clamp(12px,3.5vw,15px);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
 .pcard small{font-size:13px;color:var(--muted);margin-top:-6px}
 .pmodo{margin-top:26px;font-size:13px;color:var(--muted);max-width:34ch}
+/* chi non trova la sua tessera entra scrivendo il nome d'accesso */
+.btn.link.paltro{margin-top:22px;min-height:44px;font-size:15px;font-weight:500;color:var(--muted)}
+.paltro + .pmodo{margin-top:6px}
+#nomeVeil .campo-m{text-align:left}
+#nomeVeil .pinmsg{text-align:left;min-height:1.4em;margin:8px 0 10px}
 .pcrest svg{width:96px;height:113px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
 .pcrest.small svg{width:46px;height:54px}
 #vistaAttesa .intro{color:var(--muted);max-width:34ch;margin:0 0 18px}

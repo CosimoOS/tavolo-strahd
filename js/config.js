@@ -36,4 +36,6 @@ export const CONFIG = {
 
   /* PIN di PROVA, validi solo in modalita "locale". In Firebase i PIN veri li sceglie chi crea gli utenti. */
   pinLocali: { dm: "111111", rombosogliola: "222222", petrus: "333333", rex: "444444" },
+  /* PIN di PROVA per gli accessi che non sono qui sopra (i giocatori aggiunti dal master): solo in modalita "locale". */
+  pinProva: "000000",
 };

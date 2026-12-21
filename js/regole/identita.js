@@ -19,8 +19,14 @@ export function pulisciIdentita(v) {
   if (v.tags != null) out.tags = (Array.isArray(v.tags) ? v.tags : String(v.tags).split(",")).map(t => String(t).trim()).filter(Boolean);
   if (v.skills != null) { const note = SK.map(s => s[0]); out.skills = [...new Set(v.skills)].filter(n => note.includes(n)); }
   if (v.kv != null) out.kv = v.kv.map(([a, b]) => [String(a || "").trim(), String(b || "").trim()]).filter(([a, b]) => a && b);
+  /* maestria messa a mano (la competenza vale doppio): solo abilità vere, e solo dove la competenza c'è */
+  if (v.maestrie != null) { const note = SK.map(s => s[0]); out.maestrie = [...new Set(v.maestrie)].filter(n => note.includes(n) && (!out.skills || out.skills.includes(n))); }
   return out;
 }
+
+const riga = (t, max) => String(t || "").replace(/\s+/g, " ").trim().slice(0, max);
+/** I privilegi scritti a mano (S.privilegi): coppie [titolo, testo] ripulite; le righe vuote o a metà si buttano. */
+export const pulisciPrivilegi = v => (Array.isArray(v) ? v : []).map(([a, b]) => [riga(a, 60), riga(b, 600)]).filter(([a, b]) => a && b);
 
 const intero = (v, min, max) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : null; };
 /** I numeri veri scritti a mano: restituisce solo ciò che cambia davvero rispetto alla scheda S. */

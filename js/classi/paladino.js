@@ -80,6 +80,13 @@ export default {
   armature: ["leggera", "media", "pesante"], magia: l => l >= 2, incantatore: "mezzo",
   asi: [4, 8, 12, 16, 19], stileAl: 2,
   attacchi: l => l >= 5 ? 2 : 1, punizione: true,
+  sottoclasseAl: 3, nomeSottoclasse: "Giuramento sacro",
+  /* per creare un personaggio nuovo: abilità tra cui scegliere, competenze, dotazione di partenza */
+  creazione: {
+    abilita: { quante: 2, tra: ["Atletica", "Intimidire", "Intuizione", "Medicina", "Persuasione", "Religione"] },
+    competenze: [["Armature", "Tutte, scudi"], ["Armi", "Semplici e da guerra"]],
+    equip: { armi: ["Spada lunga", "Giavellotto"], oggetti: ["Cotta di maglia", "Scudo", "Simbolo sacro", "Giavellotto ×4", "Dotazione da esploratore"], indossa: ["Cotta di maglia", "Scudo"] },
+  },
   /* Aura di protezione: dal 6° livello +Car (minimo +1) a tutti i tiri salvezza */
   bonusTs: (l, M) => l >= 6 ? Math.max(1, M.car) : 0,
 
@@ -141,7 +148,7 @@ export default {
 
   sottoclassi: {
     vendetta: {
-      nome: "Giuramento di Vendetta",
+      nome: "Giuramento di Vendetta", testo: "Punire chi ha fatto del male, a ogni costo: un nemico alla volta, senza tregua.",
       novita(l) {
         const f = [];
         if (l === 3) f.push(["Giuramento di Vendetta", "Voto di inimicizia e Abiura nemico; Anatema e Marchio del cacciatore sempre preparati."]);

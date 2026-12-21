@@ -63,6 +63,13 @@ export default {
   armature: ["leggera", "media"], magia: l => l >= 2, incantatore: "mezzo",
   asi: [4, 8, 12, 16, 19], stileAl: 2,
   attacchi: l => l >= 5 ? 2 : 1,
+  sottoclasseAl: 3, nomeSottoclasse: "Archetipo del ranger",
+  /* per creare un personaggio nuovo: abilità tra cui scegliere, competenze, dotazione di partenza */
+  creazione: {
+    abilita: { quante: 3, tra: ["Addestrare animali", "Atletica", "Furtività", "Indagare", "Intuizione", "Natura", "Percezione", "Sopravvivenza"] },
+    competenze: [["Armature", "Leggere e medie, scudi"], ["Armi", "Semplici e da guerra"]],
+    equip: { armi: ["Spada corta", "Arco lungo"], oggetti: ["Corazza di scaglie", "Spada corta", "Faretra", "Frecce ×20", "Dotazione da esploratore"], indossa: ["Corazza di scaglie"] },
+  },
 
   risorse(L, X, S, opz) {
     const r = risorseSlot(L);
@@ -113,8 +120,10 @@ export default {
     if (opz.tasha && l === 1) c.push({ id: "nemico-favorito", titolo: "Nemico favorito (Tasha) al posto di Nemico prescelto?", opzioni: [{ id: "no", nome: "Tieni Nemico prescelto" }, { id: "si", nome: "Usa Nemico favorito" }] });
     if (opz.tasha && l === 1) c.push({ id: "esploratore-abile", titolo: "Esploratore abile (Tasha) al posto di Esploratore naturale?", opzioni: [{ id: "no", nome: "Tieni Esploratore naturale" }, { id: "si", nome: "Usa Esploratore abile" }] });
     const favorito = opz.tasha && scelta(S, "nemico-favorito") === "si", abile = opz.tasha && scelta(S, "esploratore-abile") === "si";
-    if ([1, 6, 14].includes(l) && !favorito) c.push({ id: "nemico-prescelto", titolo: "Nemico prescelto", opzioni: NEMICI.filter(n => !scelteTutte(S, "nemico-prescelto").includes(n.id)) });
-    if ([1, 6, 10].includes(l) && !abile) c.push({ id: "terreno", titolo: "Terreno prescelto", opzioni: TERRENI.filter(n => !scelteTutte(S, "terreno").includes(n.id)) });
+    /* al 1° livello l'alternativa di Tasha si sceglie nella stessa finestra: chi la prende non deve scegliere quella di base */
+    const senza = id => opz.tasha && l === 1 ? { senza: [id, "si"] } : {};
+    if ([1, 6, 14].includes(l) && !favorito) c.push({ id: "nemico-prescelto", titolo: "Nemico prescelto", opzioni: NEMICI.filter(n => !scelteTutte(S, "nemico-prescelto").includes(n.id)), ...senza("nemico-favorito") });
+    if ([1, 6, 10].includes(l) && !abile) c.push({ id: "terreno", titolo: "Terreno prescelto", opzioni: TERRENI.filter(n => !scelteTutte(S, "terreno").includes(n.id)), ...senza("esploratore-abile") });
     if (opz.tasha && l === 3) c.push({ id: "primordiale", titolo: "Consapevolezza primordiale (Tasha) al posto di Consapevolezza primeva?", opzioni: [{ id: "no", nome: "Tieni Consapevolezza primeva" }, { id: "si", nome: "Usa Consapevolezza primordiale" }] });
     if (opz.tasha && this.asi.includes(l) && S.styles.length) c.push({ id: "versatilita", titolo: "Versatilità marziale: cambiare lo stile?", tipo: "cambio-stile" });
     return c;
@@ -122,7 +131,7 @@ export default {
 
   sottoclassi: {
     cacciatore: {
-      nome: "Cacciatore",
+      nome: "Cacciatore", testo: "Tecniche per abbattere le prede più pericolose: scegli come colpire e come difenderti.",
       novita(l) {
         return { 3: [["Preda del cacciatore", "Scegli tra Uccisore di colossi, Sterminatore di giganti e Distruttore di orde."]],
           7: [["Tattiche difensive", "Scegli tra Sfuggire all'orda, Difesa dal multiattacco e Volontà d'acciaio."]],
@@ -146,7 +155,7 @@ export default {
       },
     },
     "signore-bestie": {
-      nome: "Signore delle bestie",
+      nome: "Signore delle bestie", testo: "Un compagno animale che combatte ai tuoi ordini.",
       novita(l) {
         return { 3: [["Compagno del ranger", "Una bestia Media o più piccola (GS 1/4 al massimo) combatte ai tuoi ordini."]],
           7: [["Addestramento eccezionale", "Il compagno può Scattare, Disimpegnarsi o Aiutare come azione bonus; i suoi attacchi sono magici."]],

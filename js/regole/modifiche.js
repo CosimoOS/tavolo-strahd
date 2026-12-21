@@ -29,8 +29,9 @@ const metri = t => parseFloat(String(t || "9").replace(",", ".")) || 0;
 const uguale = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 
 /** I numeri della scheda con gli effetti applicati. caClasse: il bonus alla CA che dà la classe.
+    senza: la difesa senza armatura della classe, se ce l'ha: { nome, car: caratteristica che si somma, base (10), scudo: false se con lo scudo si perde }.
     segni: le cose che in questo momento sono diverse dal normale. */
-export function conModifiche(S, caClasse = 0) {
+export function conModifiche(S, caClasse = 0, senza = null) {
   const addosso = portati(S), segni = {};
   const eff = (S.effetti || []).filter(e => e.dura !== "oggetto" || addosso.includes(e.oggetto));
   const applica = (cosa, normale) => {
@@ -41,7 +42,8 @@ export function conModifiche(S, caClasse = 0) {
   };
   const scores = Object.fromEntries(CAR.map(k => [k, applica(k, S.scores[k])]));
   const arm = Array.isArray(S.indossati)
-    ? caCalcolata({ indossati: addosso.filter(k => S.indossati.includes(k)), des: Math.floor((scores.des - 10) / 2), stili: S.styles }) : null;
+    ? caCalcolata({ indossati: addosso.filter(k => S.indossati.includes(k)), des: Math.floor((scores.des - 10) / 2), stili: S.styles,
+      senza: senza && { nome: senza.nome, base: senza.base || 10, scudo: senza.scudo !== false, bonus: senza.car ? Math.floor((scores[senza.car] - 10) / 2) : 0, di: NOMI_CAR[senza.car] || "" } }) : null;
   const ca = applica("ca", (arm ? arm.ca : S.ca) + caClasse), vel = `${num(Math.max(0, applica("vel", metri(S.speed))))} m`;
   const bonus = { ts: applica("ts", 0), colpire: applica("colpire", 0), danni: applica("danni", 0), ini: applica("ini", 0) };
   let res = (S.res || []).slice();

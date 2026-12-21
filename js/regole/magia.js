@@ -5,8 +5,18 @@
 
 /** Incantesimi che attaccano. tipo "attacco": tiro per colpire con incantesimo; "ts": il bersaglio fa un tiro salvezza.
     trucchetto: i dadi crescono col livello del personaggio (5°, 11°, 17°). meta: con il tiro salvezza riuscito, metà danni.
-    area: può colpire più creature. slot: spende uno slot di quel livello quando lo lanci. */
+    area: può colpire più creature. slot: spende uno slot di quel livello quando lo lanci.
+    raggi: invece dei dadi crescono i raggi, ognuno con il suo tiro per colpire (Deflagrazione occulta).
+    Per ora ci sono i trucchetti e pochi incantesimi di livello: gli altri si lanciano dalla pagina Incantesimi. */
 export const INCANTESIMI_ATTACCO = {
+  "Dardo di fuoco": { tipo: "attacco", parti: [{ n: 1, f: 10, t: "fuoco" }], trucchetto: true, gittata: "36 m" },
+  "Raggio di gelo": { tipo: "attacco", parti: [{ n: 1, f: 8, t: "freddo" }], trucchetto: true, gittata: "18 m", nota: "la velocità del bersaglio cala di 3 m fino al tuo prossimo turno" },
+  "Stretta folgorante": { tipo: "attacco", parti: [{ n: 1, f: 8, t: "fulmine" }], trucchetto: true, gittata: "a contatto", nota: "vantaggio se indossa metallo; il bersaglio perde la reazione fino al suo prossimo turno" },
+  "Tocco gelido": { tipo: "attacco", parti: [{ n: 1, f: 8, t: "necrotici" }], trucchetto: true, gittata: "36 m", nota: "il bersaglio non recupera PF fino al tuo prossimo turno" },
+  "Deflagrazione occulta": { tipo: "attacco", parti: [{ n: 1, f: 10, t: "forza" }], trucchetto: true, raggi: true, gittata: "36 m" },
+  "Fiotto acido": { tipo: "ts", ts: "des", parti: [{ n: 1, f: 6, t: "acido" }], trucchetto: true, area: true, gittata: "18 m", nota: "una creatura, o due entro 1,5 m l'una dall'altra" },
+  "Fiamma sacra": { tipo: "ts", ts: "des", parti: [{ n: 1, f: 8, t: "radianti" }], trucchetto: true, gittata: "18 m", nota: "la copertura non aiuta" },
+  "Beffa crudele": { tipo: "ts", ts: "sag", parti: [{ n: 1, f: 4, t: "psichici" }], trucchetto: true, gittata: "18 m", nota: "chi fallisce ha svantaggio al prossimo tiro per colpire" },
   "Produrre fiamma": { tipo: "attacco", parti: [{ n: 1, f: 8, t: "fuoco" }], trucchetto: true, gittata: "9 m" },
   "Frusta di spine": { tipo: "attacco", parti: [{ n: 1, f: 6, t: "perforanti" }], trucchetto: true, gittata: "9 m", nota: "tira il bersaglio di 3 m verso di te" },
   "Spruzzo velenoso": { tipo: "ts", ts: "cos", parti: [{ n: 1, f: 12, t: "veleno" }], trucchetto: true, gittata: "3 m" },
@@ -33,8 +43,34 @@ export const EXTRA_DANNI = [
   { id: "sbilanciante", mischia: true, nome: "Punizione sbilanciante", parti: [{ n: 4, f: 6, t: "psichici" }], incantesimo: "Punizione sbilanciante", slot: 4 },
 ];
 
+/** Gli extra che questo personaggio può accendere: quelli degli incantesimi che conosce e delle scelte fatte, più quelli
+    che gli dà la classe (l'attacco furtivo…). noti: i nomi degli incantesimi; liberi(livello): gli slot rimasti. */
+export function extraDisponibili({ noti = new Set(), scelte = [], liberi = () => 0, diClasse = [] } = {}) {
+  const suoi = EXTRA_DANNI.filter(e => (!e.incantesimo || noti.has(e.incantesimo)) && (!e.scelta || scelte.some(c => c.id === e.scelta[0] && c.valore === e.scelta[1])))
+    .map(e => ({ ...e, disponibile: !e.slot || liberi(e.slot) > 0 }));
+  return [...suoi, ...diClasse.map(e => ({ ...e, disponibile: true }))];
+}
+
 /** Dadi di un trucchetto al livello del personaggio: x2 dal 5°, x3 dall'11°, x4 dal 17°. */
 export const moltTrucchetto = l => 1 + (l >= 5) + (l >= 11) + (l >= 17);
+
+/** Quanti raggi ha un incantesimo a questo livello del personaggio: uno, tranne quelli «a raggi», che crescono come i trucchetti. */
+export const raggiIncantesimo = (e, L) => e.raggi ? moltTrucchetto(L) : 1;
+/** I dadi di un incantesimo d'attacco a questo livello. Un trucchetto cresce (5°, 11°, 17°); quelli a raggi no: crescono i raggi.
+    bonus: un numero in più ai danni dato da un privilegio (Deflagrazione agonizzante), che vale per ogni raggio. */
+export const dadiIncantesimo = (e, L, bonus = 0) => partiDanno(e.parti, { molt: e.trucchetto && !e.raggi ? moltTrucchetto(L) : 1 })
+  .map((p, i) => i ? p : { ...p, mod: p.mod + bonus });
+/** La riga piccola di un incantesimo d'attacco: gittata, quanti raggi (se più d'uno), nota. */
+export const notaIncantesimo = (e, L) => [e.gittata, raggiIncantesimo(e, L) > 1 ? `${raggiIncantesimo(e, L)} raggi, un tiro per ciascuno` : "", e.nota].filter(Boolean).join(" · ");
+
+/** Come si lancia un incantesimo, in due parole: azione bonus e reazione si leggono dall'inizio del testo,
+    i tempi più lunghi (1 minuto, 1 ora…) dal dato `tempo`; tutto il resto è un'azione. */
+export const comeSiLancia = i => /^azione bonus/i.test(i.t || "") ? "Azione bonus" : /^reazione/i.test(i.t || "") ? "Reazione" : i.tempo || "Azione";
+
+/** La riga piccola sotto il nome di un incantesimo: come si lancia, poi ciò che serve sapere prima di usarlo.
+    nota: da dove viene quando non è della sua classe (i Segreti magici del bardo); classe: di chi è, in una scheda con più classi. */
+export const etichettaIncantesimo = (i, classe) => [comeSiLancia(i), i.conc ? "concentrazione" : "", i.rituale ? "rituale" : "",
+  i.giur ? "sempre pronto" : "", i.nota || "", classe].filter(Boolean).join(" · ");
 
 /** Con un critico raddoppiano i dadi (non i modificatori). t "arma" diventa il tipo dell'arma. */
 export function partiDanno(parti, { critico = false, tipoArma = "", molt = 1 } = {}) {

@@ -1,6 +1,7 @@
 /* Druido (Manuale del Giocatore 2014). Sottoclassi: Circolo della Terra e Circolo della Luna.
-   Incantesimi: trucchetti, 1° e 2° livello (i successivi si aggiungono quando servono). */
+   Incantesimi: trucchetti, 1° e 2° livello scritti qui sotto; dal 3° al 9° vengono dall'elenco comune (incantesimi.js). */
 import { scelta } from "./comune.js";
+import { incantesimiDi } from "./incantesimi.js";
 
 export const TRUCCHETTI_DRUIDO = [
   { n: "Arte druidica", liv: 0, t: "Piccoli effetti naturali: prevedi il tempo, fai sbocciare un fiore, accendi o spegni una piccola fiamma." },
@@ -47,6 +48,8 @@ export const INCANTESIMI_DRUIDO = [
   { n: "Protezione dal veleno", liv: 2, t: "Neutralizza un veleno e protegge dai veleni per 1 ora." },
   { n: "Crescita spinosa", liv: 2, conc: true, t: "Un'area di 6 m diventa terreno difficile che fa 2d4 perforanti ogni 1,5 m percorsi." },
 ];
+/* tutto l'elenco: quelli scritti qui sopra, con il loro testo, più gli altri incantesimi da druido delle regole libere */
+const TUTTI = [...INCANTESIMI_DRUIDO, ...incantesimiDi("druido").filter(i => !INCANTESIMI_DRUIDO.some(d => d.n === i.n))];
 const trucchetti = l => l >= 10 ? 4 : l >= 4 ? 3 : 2;
 
 export default {
@@ -54,6 +57,12 @@ export default {
   armature: ["leggera", "media"], magia: () => true, incantatore: "pieno",
   asi: [4, 8, 12, 16, 19], stileAl: 0,
   attacchi: () => 1,
+  /* per creare un personaggio nuovo: abilità tra cui scegliere, competenze, dotazione di partenza */
+  creazione: {
+    abilita: { quante: 2, tra: ["Addestrare animali", "Arcano", "Intuizione", "Medicina", "Natura", "Percezione", "Religione", "Sopravvivenza"] },
+    competenze: [["Armature", "Leggere e medie, scudi (non di metallo)"], ["Armi", "Bastoni ferrati, dardi, falcetti, fionde, giavellotti, lance, mazze, pugnali, randelli, scimitarre"], ["Strumenti", "Borsa da erborista"]],
+    equip: { armi: ["Scimitarra"], oggetti: ["Armatura di cuoio", "Scudo di legno", "Focus druidico", "Dotazione da esploratore"], indossa: ["Armatura di cuoio", "Scudo di legno"] },
+  },
 
   risorse(L) {
     return L >= 2 ? [{ k: "forma", nome: "Forma selvatica", testo: `Azione: ti trasformi in una bestia (GS ${L >= 8 ? 1 : L >= 4 ? "1/2" : "1/4"}) · riposo breve`, max: 2, riposo: "breve" }] : [];
@@ -63,7 +72,7 @@ export default {
   quantiPreparati: (L, X) => Math.max(1, X.M.sag + L),
   quantiTrucchetti: trucchetti,
   maxLivelloIncantesimi: L => Math.min(9, Math.ceil(L / 2)),
-  incantesimiClasse: () => INCANTESIMI_DRUIDO,
+  incantesimiClasse: () => TUTTI,
   trucchettiClasse: () => TRUCCHETTI_DRUIDO,
 
   novita(l) {

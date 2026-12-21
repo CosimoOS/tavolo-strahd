@@ -84,3 +84,11 @@ export function balzaDardo(d8) {
     si parte dall'arma con quel bersaglio già scelto (il nome sta sotto la domanda, e con "indietro" si torna all'elenco).
     → { fase: "bersaglio" | "arma", bersaglio: id | null } */
 export const primoPasso = bersagli => bersagli.length === 1 ? { fase: "arma", bersaglio: bersagli[0].id } : { fase: "bersaglio", bersaglio: null };
+
+/** Scelto il bersaglio, di solito si chiede "Con cosa attacchi?". A metà di un incantesimo a raggi (raggio = quello in
+    corso, da statoTurno) la risposta è obbligata: si va dritti al tiro con quell'incantesimo già scelto.
+    → { fase: "arma" | "tiro", opI: indice tra le opzioni | null } */
+export function dopoBersaglio(opzioni, raggio) {
+  const i = raggio ? (opzioni || []).findIndex(o => o.n === raggio.nome) : -1;
+  return i >= 0 ? { fase: "tiro", opI: i } : { fase: "arma", opI: null };
+}

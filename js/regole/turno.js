@@ -3,13 +3,16 @@
    Ogni turno: un'Azione, un'Azione bonus (se qualcosa te la dà) e una Reazione per round.
    - Attacco extra: l'azione "Attacca" vale più attacchi con le armi (perAzione).
    - Incantesimi e oggetti costano un'azione intera: non si lanciano a metà di un'azione d'attacco.
+   - Incantesimi a raggi (Deflagrazione occulta dal 5° livello): un'azione sola, ma ogni raggio ha il suo tiro per colpire
+     e il suo bersaglio; finché restano raggi si tirano quelli (dopoRaggio).
    - Incantesimo con l'azione bonus: nello stesso turno, con l'azione solo trucchetti (puoIncantesimo).
    - Azione impetuosa: un'azione in più, una volta per turno. L'app la propone solo quando l'azione è finita.
    L'app conta da sola ma non blocca le eccezioni: il gettone "Azione" si può girare a mano (il master concede).
 
    Sulla scheda (St.az) resta solo il conto del turno in corso:
      { chiave: "idScontro:round:turno", azioni: azioni già cominciate o usate, restano: attacchi che restano
-       dell'azione d'attacco in corso, extra: azioni in più (Azione impetuosa), bonus: azione bonus usata }
+       dell'azione d'attacco in corso, extra: azioni in più (Azione impetuosa), bonus: azione bonus usata,
+       raggi + raggiTot: l'incantesimo a raggi in corso e quanti raggi ha in tutto (restano = quelli ancora da tirare) }
    Un conto con una chiave diversa è di un turno passato: vale come turno nuovo.
    La reazione si ricorda a parte (St.reazione = { scontro, round, turno }) e torna all'inizio del proprio turno. */
 
@@ -28,7 +31,9 @@ export function statoTurno(az, chiave, perAzione = 1) {
   return {
     ...t, perAzione: per, totAzioni: tot, azioniLibere: libere,
     inAttacco: t.restano > 0,                       // un'azione d'attacco cominciata, con attacchi ancora da fare
-    puoAttaccare: t.restano > 0 || libere > 0,      // un attacco con un'arma
+    puoAttaccare: t.restano > 0 || libere > 0,      // un attacco con un'arma (o il prossimo raggio)
+    /* l'incantesimo a raggi in corso: quale, a che raggio si è e quanti sono; null se non ce n'è */
+    raggio: t.restano > 0 && t.raggi ? { nome: t.raggi, n: (t.raggiTot || t.restano + 1) - t.restano + 1, di: t.raggiTot || t.restano + 1 } : null,
     puoAzione: libere > 0,                          // un incantesimo, un oggetto: serve un'azione intera
     prossimoAttacco: t.restano > 0 ? per - t.restano + 1 : 1,
   };
@@ -41,9 +46,16 @@ export function impetuosaPronta(az, chiave, perAzione, usi) {
 
 /** Un attacco con un'arma: continua l'azione d'attacco in corso, oppure ne comincia una (Attacco extra). */
 export function dopoAttacco(az, chiave, perAzione = 1) {
-  const t = contoTurno(az, chiave), per = Math.max(1, perAzione);
-  if (t.restano > 0) return { ...t, restano: t.restano - 1 };
-  return { ...t, azioni: t.azioni + 1, restano: per - 1 };
+  const { raggi, raggiTot, ...t } = contoTurno(az, chiave), per = Math.max(1, perAzione);
+  if (t.restano > 0) return { ...t, restano: t.restano - 1, ...(raggi ? { raggi, raggiTot } : {}) };
+  return { ...t, azioni: t.azioni + 1, restano: per - 1 };   // un'azione nuova: i raggi di prima sono finiti
+}
+/** Un incantesimo a raggi: il primo raggio spende l'azione, gli altri la continuano. Con un raggio solo è un'azione come le altre. */
+export function dopoRaggio(az, chiave, raggi = 1, nome = "") {
+  const t = contoTurno(az, chiave), tot = Math.max(1, raggi);
+  if (t.raggi === nome && t.restano > 0) return { ...t, restano: t.restano - 1 };
+  const { raggi: _r, raggiTot: _t, ...resto } = t;
+  return { ...resto, azioni: t.azioni + 1, restano: tot - 1, ...(tot > 1 ? { raggi: nome, raggiTot: tot } : {}) };
 }
 /** Un incantesimo o un oggetto: un'azione intera. */
 export const dopoAzione = (az, chiave, { livello = null } = {}) => { const t = contoTurno(az, chiave); return { ...t, azioni: t.azioni + 1, ...(livello > 0 ? { incAzione: true } : {}) }; };

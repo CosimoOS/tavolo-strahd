@@ -46,7 +46,7 @@ const secondi = ms => (ms / 1000).toFixed(1).replace(".", ",") + " s";
 export function avviaScontro({ archivio, profilo, datiIniziativa, datiAttacco, spendiSlot, inizioTurno: iniziaTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi: pf, modificaScheda, usaMunizionePg, copia, avvisa }) {
   pfDi = pf || (() => null); copiaFine = copia || (() => {}); modScheda = modificaScheda || (() => {});
   inizioTurno = iniziaTurno || (() => []);
-  arch = archivio; dm = profilo.id === "dm"; miei = dm ? [] : profilo.personaggi.slice();
+  arch = archivio; dm = !!profilo.master; miei = dm ? [] : profilo.personaggi.slice();
   info = datiIniziativa; toast = avvisa; SC = null; TIRATI = {}; rimandato = null; ultimoAvviso = "";
   chiSono = profilo.id; inviando = false; prec = null; apertoPer = ""; clearTimeout(congedo); congedo = null; visti = new Set(); ultimoTimbro = 0;
   ascolti = [
@@ -114,10 +114,13 @@ $("vistaBestiario").addEventListener("change", e => { if (dm && inputNemici(e)) 
 function catalogo() {
   const out = [];
   for (const p of PROFILI) {
-    if (p.id === "dm") continue;
+    if (p.master) continue;
     if (p.personaggi.length) p.personaggi.forEach(k => PERSONAGGI[k] && out.push({ id: k, nome: PERSONAGGI[k].name, tipo: "scheda" }));
     else out.push({ id: p.id, nome: p.nome, tipo: "manuale" });
   }
+  /* le schede che non sono di nessun giocatore (le tiene il master) */
+  const master = PROFILI.find(p => p.master);
+  (master ? master.personaggi : []).forEach(k => { if (PERSONAGGI[k] && !out.some(x => x.id === k)) out.push({ id: k, nome: PERSONAGGI[k].name, tipo: "scheda" }); });
   return out;
 }
 /* il modificatore d'iniziativa: dalla scheda per i personaggi, dal bestiario (solo il master) per nemici e alleati */

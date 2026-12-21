@@ -313,6 +313,20 @@ textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:
 .due-sel select{flex:1 1 10em;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px;font:inherit}
 .nuovo-t{font-family:var(--f-body);color:var(--muted);max-width:60%}
 .choice .lbl small{color:var(--muted);text-transform:none;letter-spacing:0}
+/* scelte con una descrizione: righe da toccare dentro il riquadro della scelta (niente carte dentro carte);
+   la losanga a sinistra dice quali sono prese, il nome diventa oro */
+.opz-righe{display:flex;flex-direction:column}
+.opz-riga{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:48px;padding:11px 2px;border:0;border-top:1px solid var(--line);
+  background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.opz-riga:first-child{border-top:0}
+.opz-riga::before{content:"";flex:none;width:10px;height:10px;margin:6px 3px 0;transform:rotate(45deg);border:1.5px solid var(--gold-deep);transition:background .15s,border-color .15s}
+.opz-riga[aria-pressed="true"]::before{background:var(--gold);border-color:var(--gold)}
+.opz-riga b{display:block;font-size:16px;font-weight:600;transition:color .15s}
+.opz-riga small{display:block;margin-top:2px;color:var(--muted);font-size:14px;line-height:1.45}
+.opz-riga:hover b,.opz-riga[aria-pressed="true"] b{color:var(--gold)}
+.opz-riga:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.choice .seg + .sel-talento,.choice .opz-righe + .sel-talento{margin-top:10px}
+.choice .opz-msg{margin-top:8px;color:#ffb3bf}
 #lvChanges li.new .nuovo-t{font-family:var(--f-body);font-size:14px;text-align:right;line-height:1.4}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
 

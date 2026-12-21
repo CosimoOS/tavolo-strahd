@@ -80,3 +80,25 @@ test("numeri: le resistenze vere si scrivono a mano, senza doppioni; se non camb
   assert.deepEqual(pulisciNumeri(S, { res: [] }), { res: [] });
   assert.deepEqual(pulisciNumeri(S, { res: ["Fulmine"] }), {});
 });
+
+test("maestria messa a mano: solo abilità vere, senza doppioni, e solo dove c'è la competenza", () => {
+  const v = pulisciIdentita({ skills: ["Atletica", "Furtività"], maestrie: ["Furtività", "Furtività", "Storia", "Inventata"] });
+  assert.deepEqual(v.maestrie, ["Furtività"], "Storia non ha più la competenza, Inventata non esiste");
+  assert.deepEqual(pulisciIdentita({ maestrie: ["Atletica", "Boh"] }).maestrie, ["Atletica"], "senza l'elenco delle competenze si controlla solo il nome");
+  assert.equal("maestrie" in pulisciIdentita({ name: "Nyx" }), false, "se non se ne parla, non si tocca");
+});
+
+test("privilegi scritti a mano: titolo e testo ripuliti, le righe vuote o a metà si buttano", async () => {
+  const { pulisciPrivilegi } = await import("../js/regole/identita.js");
+  assert.deepEqual(pulisciPrivilegi([["  Scurovisione ", " Vedi al buio  entro 18 m. "], ["", "solo testo"], ["Solo titolo", "  "], ["  ", ""]]),
+    [["Scurovisione", "Vedi al buio entro 18 m."]]);
+  const lungo = pulisciPrivilegi([["T".repeat(80), "x".repeat(900)]])[0];
+  assert.deepEqual([lungo[0].length, lungo[1].length], [60, 600], "titolo e testo hanno un tetto");
+  assert.deepEqual(pulisciPrivilegi(undefined), []);
+});
+
+test("i privilegi scritti a mano e la maestria messa a mano arrivano sulla scheda", () => {
+  const C = componi(rombo, CLASSI), S = { ...rombo.def, chi: { maestrie: ["Atletica"] }, privilegi: [["Dono oscuro", "Un dono del master."]] };
+  assert.ok(C.maestrie(S).includes("Atletica"));
+  assert.ok(C.feats(S.level, { M: {}, P: 3 }, S).some(f => f[0] === "Dono oscuro"), "il privilegio è in fondo all'elenco");
+});

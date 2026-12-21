@@ -1,7 +1,7 @@
 /* Test dell'attacco: per colpire, vantaggio, critici, danni. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { leggiDado, tiroPerColpire, esito, dadiDanno, sommaDanni, danniFinali, balzaDardo, primoPasso } from "../js/regole/attacco.js";
+import { leggiDado, tiroPerColpire, esito, dadiDanno, sommaDanni, danniFinali, balzaDardo, primoPasso, dopoBersaglio } from "../js/regole/attacco.js";
 
 test("per colpire: dado più bonus, con vantaggio il più alto, con svantaggio il più basso", () => {
   assert.equal(tiroPerColpire({ dadi: [12], bonus: 7 }).tot, 19);
@@ -71,4 +71,12 @@ test("primo passo: un solo bersaglio possibile, si parte subito dall'arma con qu
 test("primo passo: con più bersagli (o nessuno) si chiede chi attaccare", () => {
   assert.deepEqual(primoPasso([{ id: "n1" }, { id: "n2" }]), { fase: "bersaglio", bersaglio: null });
   assert.deepEqual(primoPasso([]), { fase: "bersaglio", bersaglio: null });
+});
+
+/* ---- a metà di un incantesimo a raggi la scelta "Con cosa attacchi?" è obbligata: si salta ---- */
+test("dopo il bersaglio: con un incantesimo a raggi in corso si va dritti al tiro, con quell'incantesimo già scelto", () => {
+  const opzioni = [{ n: "Pugnale", tipo: "arma" }, { n: "Deflagrazione occulta", tipo: "attacco" }];
+  assert.deepEqual(dopoBersaglio(opzioni, { nome: "Deflagrazione occulta", n: 2, di: 3 }), { fase: "tiro", opI: 1 });
+  assert.deepEqual(dopoBersaglio(opzioni, null), { fase: "arma", opI: null }, "senza raggi in corso si sceglie con cosa attaccare");
+  assert.deepEqual(dopoBersaglio(opzioni, { nome: "Raggio rovente", n: 2, di: 3 }), { fase: "arma", opI: null }, "incantesimo che non è tra le opzioni: si chiede");
 });

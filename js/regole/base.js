@@ -3,6 +3,7 @@
 
 export const AB = ["for", "des", "cos", "int", "sag", "car"];
 export const ABN = { for: "For", des: "Des", cos: "Cos", int: "Int", sag: "Sag", car: "Car" };
+export const ABL = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
 
 export { STYLES } from "./stili.js";
 import { talento } from "./talenti.js";
@@ -42,21 +43,27 @@ export function calcola(C, S) {
   const abExtra = tal.flatMap(x => x.a.abilita || []);
   const somma = k => tal.reduce((n, x) => n + ((x.t.effetti || {})[k] || 0), 0);
   /* gli effetti in corso (bonus temporanei, valori messi a mano) si applicano sopra i numeri veri della scheda */
-  const E = conModifiche(S, C.caBonus ? C.caBonus(L) : 0);
+  const E = conModifiche(S, C.caBonus ? C.caBonus(L) : 0, C.caSenza ? C.caSenza(L) : null);
   AB.forEach(k => M[k] = mod(E.scores[k]));
   const half = Math.ceil(P / 2), ath = C.athlete(L);
+  /* maestria: competenza doppia; factotum: metà competenza (per difetto) alle prove senza competenza, iniziativa compresa */
+  const maestrie = C.maestrie ? C.maestrie(S) : [], fact = C.factotum && C.factotum(L) ? Math.floor(P / 2) : 0;
+  const tsClasse = C.tsExtra ? C.tsExtra(L) : [];
   const saves = {};
   const aura = C.saveBonus ? C.saveBonus(L, M) : 0;   // es. Aura di protezione del paladino
-  AB.forEach(k => saves[k] = M[k] + (C.saves.includes(k) || tsExtra.includes(k) ? P : 0) + aura + E.bonus.ts);
+  AB.forEach(k => saves[k] = M[k] + (C.saves.includes(k) || tsExtra.includes(k) || tsClasse.includes(k) ? P : 0) + aura + E.bonus.ts);
   const skills = SK.map(([n, a]) => {
-    const p = C.skills.includes(n) || abExtra.includes(n);
-    let v = M[a] + (p ? P : 0);
-    if (!p && ath && ["for", "des", "cos"].includes(a)) v += half;
-    return { n, a, p, v };
+    const p = C.skills.includes(n) || abExtra.includes(n), m = p && maestrie.includes(n);
+    let v = M[a] + (p ? P : 0) + (m ? P : 0);
+    if (!p && ath && ["for", "des", "cos"].includes(a)) v += half; else if (!p) v += fact;
+    return { n, a, p, m, v };
   });
-  const ini = M.des + (ath ? half : 0) + somma("ini") + E.bonus.ini;
-  const pp = 10 + M.sag + (C.skills.includes("Percezione") || abExtra.includes("Percezione") ? P : 0) + somma("pp");
-  const atk = S.weapons.map(a => {
+  const ini = M.des + (ath ? half : fact) + somma("ini") + E.bonus.ini;
+  const pp = 10 + skills.find(s => s.n === "Percezione").v + somma("pp");
+  /* arti marziali: il colpo senz'armi prende il dado della classe e la migliore tra Forza e Destrezza */
+  const marziale = C.senzArmi ? C.senzArmi(L) : null;
+  const atk = S.weapons.map(a0 => {
+    const a = marziale && /^colpo senz.armi$/i.test((a0.n || "").trim()) ? { ...a0, dice: marziale.dadi.slice(), ab: marziale.ab || a0.ab, note: "arti marziali" } : a0;
     const m = a.ab === "fin" ? Math.max(M.for, M.des) : M[a.ab], g = +a.magic || 0;
     return {
       ...a,

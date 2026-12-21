@@ -1,7 +1,7 @@
 /* Test delle azioni del turno (Manuale del giocatore): Attacco extra, incantesimi, Azione impetuosa, bonus e reazione. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { statoTurno, dopoAttacco, dopoAzione, dopoBonus, conImpetuosa, giraAzione, giraBonus, impetuosaPronta, reazioneTornata, reazioneLibera, chiaveTurno } from "../js/regole/turno.js";
+import { statoTurno, dopoAttacco, dopoAzione, dopoRaggio, dopoBonus, conImpetuosa, giraAzione, giraBonus, impetuosaPronta, reazioneTornata, reazioneLibera, chiaveTurno } from "../js/regole/turno.js";
 
 const K = "s1:2:0", USI = { usate: 0, max: 1 };
 
@@ -91,4 +91,22 @@ test("incantesimo di livello con l'azione: poi niente incantesimi con l'azione b
   assert.equal(puoIncantesimo(az, K, { come: "bonus", livello: 1 }), false);
   assert.equal(puoIncantesimo(dopoAzione(null, K, { livello: 0 }), K, { come: "bonus", livello: 1 }), true, "dopo un trucchetto sì");
   assert.equal(puoIncantesimo(null, K, { come: "bonus", livello: 1 }), true);
+});
+
+test("incantesimi a raggi (Deflagrazione occulta): un'azione sola, un raggio per volta, ognuno con il suo tiro", () => {
+  const EB = "Deflagrazione occulta";
+  let az = dopoRaggio(null, K, 3, EB), s = statoTurno(az, K, 1);
+  assert.deepEqual([s.azioniLibere, s.puoAzione, s.puoAttaccare], [0, false, true], "l'azione è spesa, ma i raggi restano da tirare");
+  assert.deepEqual(s.raggio, { nome: EB, n: 2, di: 3 });
+  az = dopoRaggio(az, K, 3, EB);
+  assert.deepEqual(statoTurno(az, K, 1).raggio, { nome: EB, n: 3, di: 3 });
+  az = dopoRaggio(az, K, 3, EB); s = statoTurno(az, K, 1);
+  assert.equal(s.raggio, null); assert.equal(s.puoAttaccare, false, "finiti i raggi, finita l'azione");
+  assert.equal(statoTurno(dopoRaggio(null, K, 1, EB), K, 1).raggio, null, "un raggio solo è un'azione come le altre");
+  /* un'azione d'attacco con le armi (Azione impetuosa) dopo i raggi non si confonde con loro */
+  az = dopoAttacco(conImpetuosa(az, K), K, 2); s = statoTurno(az, K, 2);
+  assert.equal(s.raggio, null); assert.equal(s.prossimoAttacco, 2);
+  assert.equal(statoTurno(dopoAttacco(null, K, 2), K, 2).raggio, null, "chi attacca con le armi non ha raggi");
+  /* il gettone Azione toccato a mano chiude i raggi rimasti */
+  assert.equal(statoTurno(giraAzione(dopoRaggio(null, K, 3, EB), K), K, 1).raggio, null);
 });

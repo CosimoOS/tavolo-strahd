@@ -2,31 +2,66 @@
 // quindi nessuno le può aggirare modificando l'app. Si incollano nella console di Firebase
 // (Firestore Database → Regole → Pubblica).
 //
-// Chi è chi: ogni profilo è un utente con email <profilo>@example.com e il PIN come password.
+// Chi è chi: ogni accesso è un utente con email <nome>@example.com e il PIN come password.
+// Chi fa parte del gruppo, e di chi è ogni scheda, lo dice il documento campagna/gruppo, che il master
+// cambia dall'app (pagina Campagna). Finché quel documento non c'è valgono i quattro personaggi di partenza.
+//
+// IMPORTANTE, nella console di Firebase: Authentication → Impostazioni → Azioni utente →
+// togliere la spunta a "Abilita creazione (registrazione)". Così gli accessi li crea solo chi gestisce
+// l'app, e nessuno può registrarsi da solo con il nome di un giocatore.
 
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function entrato()      { return request.auth != null; }
-    function profilo()      { return request.auth.token.email.split('@')[0]; }
-    function dm()           { return entrato() && profilo() == 'dm'; }
+    // Un accesso dell'app: entrato con email e PIN, con l'indirizzo fatto come li crea chi gestisce l'app.
+    // Un account con un altro indirizzo (per esempio dm@altro-sito.com) non vale niente.
+    function conto() {
+      return request.auth != null
+        && 'email' in request.auth.token
+        && request.auth.token.email.matches('[a-z0-9-]+@example[.]com');
+    }
+    function profilo()  { return request.auth.token.email.split('@')[0]; }
+    function dm()       { return conto() && profilo() == 'dm'; }
 
-    // Quali schede appartengono a quale profilo. Rombosogliola gioca anche Ireena.
-    function proprietario(scheda) {
-      return entrato() && (
-        profilo() == scheda ||
-        (profilo() == 'rombosogliola' && scheda == 'ireena')
+    function haGruppo() { return exists(/databases/$(database)/documents/campagna/gruppo); }
+    function gruppo()   { return get(/databases/$(database)/documents/campagna/gruppo).data; }
+
+    // Chi può entrare: il master sempre; gli altri solo se il master li ha nel gruppo
+    // (campo "accessi": l'elenco dei nomi con cui si entra, che l'app salva insieme al gruppo).
+    // Un giocatore tolto dal gruppo non legge più niente, anche se il suo accesso esiste ancora.
+    function entrato() {
+      return conto() && (
+        profilo() == 'dm' ||
+        !haGruppo() ||
+        !('accessi' in gruppo()) ||
+        (profilo() in gruppo().accessi)
       );
     }
 
-    // Schede: le leggono tutti quelli entrati; le scrive il proprietario o il DM.
+    // Di chi è una scheda: lo dice il gruppo (personaggi.<scheda>.di = il nome di chi la gioca).
+    // Senza gruppo salvato valgono i personaggi di partenza: ognuno il suo, e Rombosogliola anche Ireena.
+    function proprietario(scheda) {
+      return entrato() && (
+        (haGruppo() && (scheda in gruppo().personaggi) && gruppo().personaggi[scheda].di == profilo()) ||
+        (!haGruppo() && (profilo() == scheda || (profilo() == 'rombosogliola' && scheda == 'ireena')))
+      );
+    }
+
+    // La schermata d'ingresso: il nome della campagna e le tessere (nomi e stemmi, niente schede).
+    // Si legge prima di scrivere il PIN, quindi è aperta a tutti; la tiene aggiornata il telefono del master.
+    match /pubblico/tavolo {
+      allow read:  if true;
+      allow write: if dm();
+    }
+
+    // Schede: le leggono tutti quelli entrati; le scrive chi gioca quel personaggio o il master.
     match /personaggi/{scheda} {
       allow read:  if entrato();
       allow write: if dm() || proprietario(scheda);
     }
 
-    // Dati del master (mostri, PF veri dei nemici): solo il DM, né lettura né scrittura per gli altri.
+    // Dati del master (mostri, PF veri dei nemici): solo il master, né lettura né scrittura per gli altri.
     match /dm/{documento=**} {
       allow read, write: if dm();
     }
@@ -47,7 +82,7 @@ service cloud.firestore {
         );
     }
 
-    // Tiri d'iniziativa: ognuno scrive solo il proprio (Rombosogliola anche quello di Ireena), il master tutti.
+    // Tiri d'iniziativa: ognuno scrive solo quelli dei suoi personaggi, il master tutti.
     match /scontro/attuale/tiri/{scheda} {
       allow read: if entrato();
       allow write: if dm() || proprietario(scheda);
@@ -64,15 +99,16 @@ service cloud.firestore {
       allow delete: if dm();
     }
 
-    // Regole del tavolo (es. opzioni di Tasha): le leggono tutti, le decide il master.
+    // La campagna: il gruppo (chi gioca, i personaggi nati nell'app, di chi sono) e le regole del tavolo
+    // (es. opzioni di Tasha). Le leggono tutti quelli entrati, le decide il master.
     match /campagna/{documento} {
       allow read: if entrato();
       allow write: if dm();
     }
 
-    // Storico: copie delle schede (e del bestiario, "dm-bestiario") che l'app fa da sola.
+    // Storico: copie delle schede (e del bestiario, "dm-bestiario", e del gruppo, "campagna-gruppo") che l'app fa da sola.
     // Si possono solo aggiungere: nessuno le può modificare o cancellare, nemmeno con il PIN giusto.
-    // Le leggono il master e il proprietario della scheda.
+    // Le leggono il master e chi gioca quel personaggio.
     match /storico/{scheda}/versioni/{versione} {
       allow read: if dm() || proprietario(scheda);
       allow create: if dm() || proprietario(scheda);

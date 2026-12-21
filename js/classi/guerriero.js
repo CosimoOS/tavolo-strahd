@@ -13,6 +13,13 @@ export default {
   asi: [4, 6, 8, 12, 14, 16, 19], stileAl: 1,
   attacchi: nAtt, recuperi: () => 1, impetuose: nImp, indomito: nInd, nomeIndomito: "Indomito",
   secondWind: true, surge: true,
+  sottoclasseAl: 3, nomeSottoclasse: "Archetipo marziale",
+  /* per creare un personaggio nuovo: abilità tra cui scegliere, competenze, dotazione di partenza */
+  creazione: {
+    abilita: { quante: 2, tra: ["Acrobazia", "Addestrare animali", "Atletica", "Intimidire", "Intuizione", "Percezione", "Sopravvivenza", "Storia"] },
+    competenze: [["Armature", "Tutte, scudi"], ["Armi", "Semplici e da guerra"]],
+    equip: { armi: ["Spada lunga", "Balestra leggera"], oggetti: ["Cotta di maglia", "Scudo", "Quadrelli ×20", "Dotazione da esploratore"], indossa: ["Cotta di maglia", "Scudo"] },
+  },
 
   novita(l, opz) {
     const f = [];
@@ -44,7 +51,7 @@ export default {
 
   sottoclassi: {
     campione: {
-      nome: "Campione",
+      nome: "Campione", testo: "Critici più facili e un fisico fuori dal comune: semplice e diretto.",
       critMin: l => l >= 15 ? 18 : l >= 3 ? 19 : 20,
       atleta: l => l >= 7,
       stileExtraAl: 10,

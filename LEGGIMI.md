@@ -37,7 +37,8 @@ Poi apri <http://localhost:8080> nel browser. Per fermare il server premi `Ctrl+
 L'app usa Firebase: entri con i PIN veri e i dati sono quelli condivisi col gruppo.
 
 Per provare senza toccare i dati veri apri <http://localhost:8080/?prova>: i dati restano solo in quel browser
-e i PIN sono quelli di prova scritti in `js/config.js`. In prova ogni scheda del browser ha il suo profilo
+e i PIN sono quelli di prova scritti in `js/config.js` (`pinLocali`; per gli accessi aggiunti dal master in prova vale
+`pinProva`). In prova ogni scheda del browser ha il suo profilo
 (sessionStorage) e i dati sono in comune (localStorage): due schede aperte con `?prova` si parlano,
 così puoi fare il master in una e il giocatore nell'altra.
 
@@ -46,6 +47,31 @@ Altri interruttori da aggiungere all'indirizzo, anche insieme (`?misura&robusto`
 - `?misura`: quando un giocatore manda l'iniziativa, il master vede quanto ci ha messo ad arrivare.
 - `?robusto`: Firebase usa un collegamento più vecchio ma più robusto, utile se un browser
   (per esempio Brave con gli scudi attivi) frena quello normale.
+
+## Accessi e regole del database
+
+Chi fa parte del gruppo e di chi è ogni scheda non è più scritto nel codice: sta nel documento `campagna/gruppo`,
+che il master cambia dall'app (*Campagna → Gruppo*). Le regole in `firestore.rules` leggono quel documento:
+
+- entra solo chi è nel gruppo (campo `accessi`, che l'app salva insieme al gruppo); il master sempre;
+- ognuno scrive solo le schede dei personaggi che gioca (`personaggi.<scheda>.di`); il master tutte;
+- `pubblico/tavolo` (nome della campagna e tessere d'ingresso: solo nomi e stemmi) si legge senza PIN; lo aggiorna
+  da solo il telefono del master;
+- finché `campagna/gruppo` non esiste valgono i quattro personaggi di partenza. La prima volta che il master entra
+  dopo l'aggiornamento, il suo telefono salva il gruppo da solo.
+
+Cosa va fatto a mano nella console di Firebase (<https://console.firebase.google.com>, progetto `tavolo-strahd`):
+
+1. **Pubblicare le regole** quando `firestore.rules` cambia: *Firestore Database → Regole*, incollare il file, *Pubblica*.
+   Le regole nuove funzionano anche con la versione vecchia dell'app: si pubblicano **prima** di mandare online l'app.
+2. **Creare l'accesso di un giocatore nuovo:** *Authentication → Users → Add user*, email `<nome d'accesso>@example.com`,
+   password = il suo PIN di sei cifre. Il nome d'accesso è quello che l'app mostra accanto al giocatore.
+3. **Tenere chiuse le registrazioni:** *Authentication → Settings → User actions* → *Enable create (sign-up)* **spento**.
+   Con le registrazioni aperte chiunque potrebbe crearsi da solo un accesso con il nome di un giocatore.
+
+Le regole non si possono provare sul computer senza installare l'emulatore di Firebase: dopo averle pubblicate conviene
+fare un giro con due telefoni (il master e un giocatore). Nella console, accanto alle regole, c'è anche il
+*Playground* per simulare una lettura o una scrittura.
 
 ## Il bestiario del master
 
@@ -70,29 +96,46 @@ npm test
 | `js/app.js` | Avvio: decide quale schermata mostrare |
 | `js/config.js` | Prova locale o Firebase; PIN di prova |
 | `js/archivio.js` | L'unico file che parla col database |
-| `js/accesso.js` | Schermata dei profili e tastierino del PIN |
+| `js/accesso.js` | Schermata d'ingresso (una tessera per personaggio, lette da `pubblico/tavolo`) e tastierino del PIN |
 | `js/scheda.js` | La scheda del personaggio divisa in pagine, il menu in basso, l'avatar e il tastierino dei PF |
 | `js/tavolo.js` | Il Tavolo, la pagina di casa del master: scontro in corso, gruppo, strumenti |
-| `js/altro.js` | La pagina Campagna del master: copie di sicurezza, regole del tavolo, accessi |
-| `js/copie.js` | Storico automatico delle schede e copia su file |
+| `js/altro.js` | La pagina Campagna del master: gruppo, copie di sicurezza, regole del tavolo, accessi |
+| `js/gruppoMaster.js` | La sezione *Gruppo* della pagina Campagna: nome della campagna, giocatori, personaggi (chi li gioca, metterli via, eliminarli) |
+| `js/creazioneGuidata.js` | La creazione guidata di un personaggio, un passo per schermata |
+| `js/copie.js` | Storico automatico delle schede, del bestiario e del gruppo; copia su file |
 | `js/scontro.js` | Iniziativa e turni, condivisi fra i telefoni |
-| `js/classi/` | Le classi come dati (Guerriero, Paladino, Ranger, Seguace): cosa arriva e cosa si sceglie a ogni livello |
+| `js/classi/` | Le dodici classi come dati (più il Seguace): cosa arriva e cosa si sceglie a ogni livello, risorse, incantesimi. `componi.js` le mette insieme (anche in multiclasse); `incantesimi.js` è il catalogo dei 319 incantesimi delle regole libere |
 | `js/regole/talenti.js`, `stili.js` | Talenti (Manuale del Giocatore e Tasha) e stili di combattimento |
 | `js/campagna.js` | Regole del tavolo decise dal master (opzioni di Tasha) |
 | `js/attacco.js` | Attacco dal telefono: bersaglio, d20, esito deciso dal telefono del master, danni da applicare |
 | `js/nemici.js` | Nemici e alleati del master: bestiario, scheda rapida di turno, PF |
 | `privato/` | Il bestiario preparato dai manuali. **Non va su git** (è in `.gitignore`): si carica nell'app dal profilo del master |
-| `js/personaggi/` | Le regole di ogni personaggio e l'elenco dei profili |
+| `js/personaggi/` | I quattro personaggi di partenza e il gruppo in uso (`index.js`: unisce quelli scritti nel codice a quelli nati nell'app) |
+| `js/regole/gruppo.js` | Il gruppo come dato: giocatori, personaggi, di chi sono, le tessere d'ingresso, il gruppo come va nell'archivio (`perArchivio`) |
+| `js/regole/creazione.js` | Razze, background e punteggi della creazione guidata; `creaPersonaggio` costruisce la scheda di partenza |
+| `js/regole/scelte.js`, `salita.js` | Le scelte di un livello (sottoclasse, maestrie, suppliche…) e che cosa mostra la finestra del passaggio di livello |
+| `js/regole/armi.js`, `equipaggiamento.js` | Le armi e le dotazioni di partenza delle classi |
 | `js/regole/` | Conti della 5e, funzioni pure provate dai test |
 | `js/regole/zaino.js` | Zaino: sintonia (massimo tre), quantità, togliere un oggetto |
 | `js/regole/schermo.js`, `js/schermo.js` | iPhone con l'app installata: tiene la pagina alta quanto lo schermo vero (altrimenti la barra in basso resta sollevata nelle pagine corte) e legge le misure dello schermo; decide anche il titolo della finestra |
 | `js/regole/condizioni.js` | Che cosa comporta ogni condizione e ogni livello di indebolimento: i testi che la scheda mostra sotto le condizioni attive |
 | `js/regole/morte.js` | Danni a 0 PF e tiri contro la morte; anche i testi della scheda: l'etichetta *A terra / Stabile / Morto* (`avvisoMorte`), l'avviso unico dopo un danno (`notaDanno`) e la riga sotto il numero nel tastierino dei PF (`anteprimaPf`) |
 | `js/regole/battaglia.js` | Che cosa mostra lo scontro (completo o leggero); `firmaPf` fa seguire subito al master i PF dei personaggi |
-| `js/regole/attacco.js`, `js/regole/nemici.js` | Conti dell'attacco e dei nemici; `primoPasso` salta *Chi attacchi?* se il nemico è uno solo, `nemiciCaduti` conta i nemici davvero sconfitti a fine scontro |
+| `js/regole/attacco.js`, `js/regole/nemici.js` | Conti dell'attacco e dei nemici; `primoPasso` salta *Chi attacchi?* se il nemico è uno solo, `dopoBersaglio` salta *Con cosa attacchi?* a metà di un incantesimo a raggi, `nemiciCaduti` conta i nemici davvero sconfitti a fine scontro |
+| `js/regole/turno.js`, `magia.js` | Le azioni del turno (attacco extra, raggi, azione bonus, reazione) e gli incantesimi: slot, trucchetti d'attacco, quali si usano nell'attacco guidato |
 | `js/passi.js` | La finestra a passi (attacco, iniziativa, moduli). Con `modificata` la × chiede prima di chiudere se c'è qualcosa di non salvato (modifica scheda, editor dei mostri) |
 | `js/regole/tocchi.js` | Avviso quando si tocca un comando spento (il motivo sta sul comando, in `data-perche`) |
 | `js/stemmi.js` | Gli stemmi in SVG |
 | `firestore.rules` | Chi può leggere e scrivere cosa su Firebase |
 | `strumenti/` | Server locale e pagina di importazione |
 | `originali/` | La vecchia scheda e i dati esportati, intatti |
+
+## Crediti e licenze
+
+Le classi, le razze, gli incantesimi e l'equipaggiamento aggiunti dall'app vengono dalle regole libere di D&D 5ª edizione
+(testo ufficiale italiano). I contenuti dei manuali a pagamento non stanno nel progetto pubblico.
+
+Questo lavoro include materiale del System Reference Document 5.1 (“SRD 5.1”) di Wizards of the Coast LLC disponibile
+al sito https://dnd.wizards.com/it/resources/systems-reference-document. L'SRD 5.1 è concesso in licenza sotto
+l'Attribuzione 4.0 Internazionale di Creative Commons disponibile al sito
+https://creativecommons.org/licenses/by/4.0/legalcode.it.

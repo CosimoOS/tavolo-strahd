@@ -15,7 +15,11 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
 
 ## 2. Entrare e uscire
 
-- Si sceglie il proprio **profilo** e si scrive il **PIN a 6 cifre**.
+- All'ingresso c'è una **tessera per ogni personaggio** (più quella del *Master*): tocca la tua e scrivi il **PIN a 6 cifre**.
+  Chi gioca più personaggi ha un PIN solo: una volta dentro passa dall'uno all'altro dall'avatar.
+- Se la tua tessera non c'è ancora, aspetta un momento: appena il master ti dà un personaggio **compare da sola**,
+  senza ricaricare la pagina. In alternativa *Non trovi il tuo personaggio?* ti fa scrivere il **nome d'accesso**
+  che ti ha dato il master.
 - Il telefono **resta dentro**: il PIN serve solo la prima volta.
 - Per uscire o cambiare profilo: tocca il tuo **avatar** (il cerchietto in alto a destra) → *Cambia profilo*.
 - Dopo troppi PIN sbagliati Firebase blocca i tentativi per qualche minuto.
@@ -30,6 +34,8 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
   - **Master:** *Tavolo · Scontro · Bestiario · Campagna*. Il **Tavolo** è la casa del master: lo scontro in corso,
     il gruppo con PF, CA, Percezione passiva e condizioni, gli strumenti. Tocca un personaggio per aprire la sua scheda
     (con le stesse pagine dei giocatori); *‹ Tavolo* riporta indietro.
+  - **Campagna → Gruppo** (solo il master): il nome della campagna, i giocatori, i personaggi e la creazione di
+    quelli nuovi. Vedi il capitolo 5.
   - **Campagna → Regole del tavolo** (solo il master): opzioni del Calderone di Tasha, pozioni da soli come azione bonus,
     *Munizioni comuni infinite* (accesa: è la regola del vostro tavolo), *Scontro leggero: solo iniziativa e turni*
     (spenta: se la accendi, nello scontro l'app tiene solo l'ordine dei turni e ognuno tira i dadi e segna i PF da sé).
@@ -74,7 +80,9 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
   lo stesso vale per i livelli di *Indebolimento*.
 - **Modifica** (la scritta dorata accanto alle etichette sotto il nome): qui cambi **chi è il personaggio** e i suoi
   **numeri veri**: nome, etichette (razza, background…), caratteristiche, PF massimi, CA scritta a mano, velocità,
-  resistenze, abilità con competenza e la tabella *Competenze e altro*. *Salva* resta sempre in fondo allo schermo.
+  resistenze, abilità con competenza, **maestria** (le abilità in cui la competenza vale doppio), la tabella
+  *Competenze e altro* e i **privilegi in più** (un dono, un tratto che l'app non conosce: compare in fondo ai privilegi).
+  *Salva* resta sempre in fondo allo schermo.
   Se tocchi la **×** dopo aver cambiato qualcosa, l'app chiede prima: *Continua a modificare* oppure *Esci senza salvare*.
 - **Effetti in corso** (*Aggiungi un effetto*): per tutto ciò che **va e viene**, cioè un incantesimo, una pozione, un
   malus. Scegli cosa cambia (CA, velocità, una caratteristica, una resistenza), di quanto, e quanto dura:
@@ -87,23 +95,63 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
 - **Ispirazione:** fino a 4 losanghe sotto le statistiche. È l'unica al contrario: piena = ce l'hai.
 - **Salire di livello:** lo decide il **master**. Quando dà il via, sul telefono compare una finestra grande
   (*Il master ti ha concesso un livello*); se scegli *Più tardi*, in cima alla scheda resta la fascia dorata *Sali al livello N*. Mostra cosa cambia e le scelte da fare
-  (classe, punteggi o talento, stile, opzioni). *Annulla l'ultimo* torna indietro di un livello.
+  (classe, punteggi o talento, stile, opzioni). Ogni scelta è una **riga con la sua spiegazione**: la sottoclasse
+  (il dominio del chierico, il collegio del bardo, il patrono del warlock…), le maestrie, le suppliche, le abilità in più.
+  *Conferma* si accende quando non manca niente. *Annulla l'ultimo* torna indietro di un livello.
+  - **Scelte del 1° livello:** un personaggio appena creato che deve ancora scegliere qualcosa (lo stile, il dominio,
+    il patrono…) ha in cima alla scheda la fascia dorata *Fai le scelte*.
   - **Master:** *Tavolo → Livelli → Fai salire di livello*, spunta chi sale e *Dai il via*. Vedi chi deve ancora salire;
     toccando un nome gli togli il via. **Un errore?** *Nome: torna al N* (due tocchi) fa tornare indietro di un livello,
     anche più volte. Dalla scheda di un personaggio puoi sempre farlo salire tu.
     In *Campagna → Regole del tavolo* c'è *I giocatori salgono di livello da soli* (spenta).
   - **Multiclasse:** nel passaggio di livello scegli *Nuova classe…* invece della tua. Serve almeno 13 nelle caratteristiche
-    richieste (anche per la classe che hai già). Per ora ci sono Guerriero, Paladino, Ranger e Druido; le altre compaiono "in arrivo".
+    richieste (anche per la classe che hai già): accanto a ogni classe l'app dice che cosa serve.
+  - **Le classi:** ci sono tutte e dodici (Barbaro, Bardo, Chierico, Druido, Guerriero, Ladro, Mago, Monaco, Paladino,
+    Ranger, Stregone, Warlock), ognuna con una sottoclasse delle regole libere. I privilegi con **usi contati**
+    (Ira, Ki, Ispirazione bardica, Incanalare divinità, il Soffio del dragonide…) hanno la loro losanga tra le *Risorse*.
 - **Incantesimi** (pagina a parte): divisi per livello, con gli **slot accanto al titolo di ogni livello**.
   *Lancia* spende lo slot libero più basso di quel livello (o superiore) e, se serve, segna la concentrazione;
   *Concentrati* per i trucchetti. Se prendi danni mentre ti concentri, l'app ti ricorda il tiro.
+  - **Scegliere gli incantesimi:** in fondo alla pagina, *Cambia gli incantesimi* (o *Cambia i preparati* per chi li
+    prepara ogni giorno: chierico, druido, paladino, mago). L'elenco è quello della classe, dalle regole libere
+    (319 incantesimi); in cima l'app conta quanti trucchetti e quanti incantesimi puoi avere. Quelli che arrivano
+    dalla sottoclasse sono *sempre pronti* e non occupano posto.
+  - **Warlock:** gli slot del patto sono tutti dello stesso livello e tornano con il **riposo breve**; l'Arcanum mistico
+    è una losanga a parte, una volta per riposo lungo.
 - **Equipaggiamento:** gli oggetti con quantità si contano con + e −.
 - **Munizioni:** con la regola del tavolo *Munizioni comuni infinite* (accesa) le frecce normali non si contano.
   Si contano solo le **munizioni speciali**, ognuna con il suo nome (es. *Frecce d'argento*), sotto gli attacchi.
   Ognuna è legata alla sua arma: nello scontro ogni tiro con quell'arma ne toglie una e l'app dice quante ne restano.
   Per un'arma nuova a distanza scegli le munizioni nel modulo *Nuova arma* (anche nuove, con nome e quantità).
 
-## 5. Lo scontro — per il master
+## 5. Il gruppo e i personaggi nuovi — per il master
+
+Tutto sta in **Campagna → Gruppo**.
+
+- **Nome della campagna:** è quello che si legge all'ingresso, sopra le tessere.
+- **Giocatori:** *Aggiungi un giocatore* e scrivi il suo nome. L'app gli dà un **nome d'accesso** (per esempio «luca»,
+  si legge sotto il suo nome: *entra come «luca»*). Perché possa entrare, chi gestisce l'app deve creare anche il suo
+  accesso in Firebase (capitolo 10). Togliere un giocatore non cancella i suoi personaggi: restano senza giocatore.
+- **Personaggi:** tocca un nome per decidere **chi lo gioca** (*Nessuno*: lo apri solo tu, dal Tavolo), aprire la scheda
+  o **metterlo via** (sparisce dall'ingresso e dal Tavolo, la scheda resta salvata; lo rimetti in gioco quando vuoi).
+  Un personaggio nato nell'app si può anche **eliminare** (due tocchi). Almeno un personaggio resta sempre in gioco.
+- **Nuovo personaggio:** una creazione guidata, un passo per schermata.
+  1. *Chi è*: nome, stemma, chi lo gioca, e se nei messaggi l'app ne parla al maschile o al femminile.
+  2. *Razza*: le nove delle regole libere (per il dragonide anche il drago da cui discende), oppure *Un'altra* scritta a mano.
+  3. *Classe*: una delle dodici.
+  4. *Caratteristiche*: la serie fissa (15, 14, 13, 12, 10, 8), i 27 punti, oppure i numeri scritti a mano. I bonus della razza li aggiunge l'app.
+  5. *Background*: Accolito, oppure *Un altro* con il nome e due abilità a scelta.
+  6. *Abilità*: quelle che la classe fa scegliere.
+  7. *Equipaggiamento*: la dotazione di partenza della classe, da togliere o completare.
+  8. *Riepilogo*: PF, CA, attacchi. *Crea il personaggio* lo mette nel gruppo.
+- Il personaggio nasce al **1° livello** e poi sale come gli altri. Nome, numeri e competenze si correggono quando vuoi
+  da *Modifica*, sulla scheda. I tratti di razza con usi contati (il Soffio del dragonide, la Resistenza implacabile
+  del mezzorco, gli incantesimi del tiefling) hanno la loro losanga tra le *Risorse*.
+- **Se sbagli:** prima di ogni modifica il gruppo com'era finisce nello storico (*Campagna → Versioni salvate → Gruppo*).
+  Ogni riga dice che cosa stava per cambiare (per esempio *prima di «Tao: eliminato»*): un personaggio eliminato
+  per errore si riprende da lì, con *Rimetti* (due tocchi).
+
+## 6. Lo scontro — per il master
 
 ### Preparare
 1. Barra in basso → **Scontro**.
@@ -154,7 +202,7 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
   (se stanno arrivando rinforzi). Poi a tutti compare il pannello **Vittoria!** con i danni di ciascuno.
 - *Chiudi lo scontro* lo chiude a mano.
 
-## 6. Lo scontro — per i giocatori
+## 7. Lo scontro — per i giocatori
 
 - La schermata dello scontro **si apre da sola** quando il master chiama l'iniziativa:
   tocca il numero uscito sul d20 (l'app aggiunge il modificatore).
@@ -171,6 +219,12 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
     Finché ti concentri, il d6 in più si accende da solo sul bersaglio marchiato. Se il marchiato cade, al prossimo
     attacco l'app propone di **spostarlo** con la sola azione bonus. Dal gettone *Bonus* puoi lanciarlo scegliendo il bersaglio;
     **Favore divino** accende da solo il suo d4, **Arma magica** dà +1 all'arma che scegli;
+  - **Trucchetti d'attacco** (Dardo di fuoco, Raggio di gelo, Fiamma sacra, Beffa crudele, Deflagrazione occulta…):
+    stanno in *Con cosa attacchi?*, sotto le armi, con i dadi già cresciuti per il tuo livello.
+    La **Deflagrazione occulta** dal 5° livello ha più raggi: è un'azione sola, ma ogni raggio ha il suo tiro e il suo
+    bersaglio. Dopo il primo l'app propone *Raggio 2 di 3* e va dritta al d20; finché restano raggi le armi sono spente.
+    Gli **incantesimi di livello** delle classi nuove (Palla di fuoco, Dardo incantato…) per ora si lanciano dalla pagina
+    *Incantesimi* con *Lancia*, e i danni li applica il master;
   - **Ispirazione**: nel tiro del d20 (attacco e iniziativa) compare *Usa l'ispirazione*: vantaggio, e ne spendi una;
   - nel passo dei danni il **tastierino sta sotto il dado** che stai scrivendo;
   - **Oggetto**: compare solo se nello zaino hai qualcosa da usare in combattimento (pozioni, olio, pergamene, acqua santa…);
@@ -186,6 +240,7 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
 | **Azione** | una per turno |
 | **Attacco extra** | con l'azione d'attacco fai più attacchi con le armi (es. *attacco 1 di 2*) |
 | **Incantesimi e oggetti** | costano un'azione intera: non si lanciano a metà degli attacchi |
+| **Incantesimi a raggi** | un'azione sola, un tiro per colpire per ogni raggio; finché restano raggi si tirano quelli |
 | **Azione impetuosa** | compare quando hai finito l'azione: un'azione in più, una volta per turno, per qualsiasi cosa (anche un secondo Dardo caotico, con un altro uso) |
 | **Incantesimo con l'azione bonus** | nello stesso turno, con l'azione puoi lanciare solo trucchetti; e dopo un incantesimo di livello con l'azione, niente incantesimi bonus |
 | **Azione bonus** | una per turno: menu dal gettone *Bonus* (Recuperare energie, incantesimi da azione bonus) |
@@ -203,19 +258,24 @@ Finite le azioni, *Attacca* si spegne. Se il master concede un'eccezione, tocca 
 - **Punizione divina** (Rex): nel passo dei danni si vedono gli slot di ogni livello; scegli il livello e
   l'app aggiunge i dadi e scala lo slot.
 
-## 7. Copie di sicurezza
+## 8. Copie di sicurezza
 
 - **Storico automatico:** ogni scheda si copia da sola ogni mezz'ora mentre si gioca, prima di salire di livello
-  e a fine scontro (anche il bestiario del master). **Nessuno può cancellare le copie**, nemmeno con il PIN giusto.
-- **Rimettere una versione** (master): *Campagna → Versioni salvate* → scegli la scheda → *Rimetti*
+  e a fine scontro (anche il bestiario del master). Il **gruppo** si copia prima di ogni modifica.
+  **Nessuno può cancellare le copie**, nemmeno con il PIN giusto.
+- **Rimettere una versione** (master): *Campagna → Versioni salvate* → scegli la scheda (o *Bestiario*, o *Gruppo*) → *Rimetti*
   (due tocchi). Lo stato di prima finisce a sua volta nello storico, quindi si può sempre tornare indietro.
 - **Copia su file** (master): *Campagna → Scarica una copia su file*. Tieni il file sul computer o su iCloud,
-  per esempio a fine sessione. *Ripristina da un file* rimette schede, bestiario e regole (non lo scontro in corso).
+  per esempio a fine sessione. *Ripristina da un file* rimette schede, bestiario, gruppo e regole (non lo scontro in corso).
 - **Ultimi accessi** (master): chi è entrato, quando e da che telefono. Se qualcosa non torna,
   cambia il PIN di quel profilo dalla console di Firebase.
 
 ### Cosa è protetto
-- I **dati di gioco** (PF, oggetti, note, scontro) si leggono solo dopo aver messo il PIN.
+- I **dati di gioco** (PF, oggetti, note, scontro) si leggono solo dopo aver messo il PIN, e solo chi il master ha
+  messo nel gruppo: un giocatore tolto dal gruppo non legge più niente.
+- Le **tessere d'ingresso** (nome della campagna, nomi dei personaggi, classe e stemma) si leggono anche senza PIN:
+  servono per scegliere chi sei prima di entrare. Lì non c'è nient'altro.
+- Ognuno può cambiare **solo le schede dei personaggi che gioca**; il master tutte.
 - Il **bestiario e i segreti della campagna** li legge solo il master.
 - Il **codice dell'app** e le **schede di partenza** (nomi e caratteristiche iniziali) oggi sono pubblici su GitHub.
   Si possono nascondere spostando l'app su Firebase Hosting (vedi `LEGGIMI.md`).
@@ -225,21 +285,42 @@ Finite le azioni, *Attacca* si spegne. Se il master concede un'eccezione, tocca 
   "Sola lettura": l'app legge i dati veri ma **non salva niente**, nemmeno le correzioni automatiche.
 - Entra come master con il PIN vero e fai *Campagna → Scarica una copia su file*. Poi chiudi la pagina.
 
-## 8. Provare senza toccare i dati veri
+## 9. Provare senza toccare i dati veri
 
 - Sul computer: nel terminale, nella cartella del progetto, `npm start`, poi apri **http://localhost:8080/?prova**.
 - In prova i PIN sono finti: master `111111`, Rombosogliola `222222`, Petrus `333333`, Rex `444444`.
+  I giocatori che aggiungi tu in prova (*Campagna → Gruppo*) entrano con `000000`.
+- Quello che crei in prova (personaggi, giocatori, scontri) resta solo in quel browser e **non tocca i dati veri**;
+  anche le tessere d'ingresso di prova restano separate da quelle vere.
 - Due schede del browser fanno da due telefoni: in prova **ogni scheda ha il suo profilo** (metti il PIN in ognuna)
   e i dati sono in comune. Per esempio il master in una scheda e Petrus nell'altra, sullo stesso scontro.
 - Dal telefono, sulla stessa Wi-Fi: l'indirizzo che `npm start` scrive nel terminale (es. `http://192.168.1.17:8080/?prova`).
 
-## 9. Dopo un aggiornamento
+## 10. Dopo un aggiornamento
 
 - Il master **reimporta il bestiario** quando ci sono mostri o PNG nuovi: *Bestiario* (barra in basso) → *Importa dal file*
   (`privato/bestiario.json`, che resta solo sul computer).
-- Se l'aggiornamento cambia le **regole di sicurezza** (`firestore.rules`), vanno pubblicate nella console di Firebase.
+- Se l'aggiornamento cambia le **regole di sicurezza** (`firestore.rules`), vanno pubblicate nella console di Firebase:
+  *Firestore Database → Regole*, si incolla il contenuto del file e *Pubblica*.
+- **Un giocatore nuovo** (aggiunto dal master in *Campagna → Gruppo*) ha bisogno del suo accesso. Lo crea chi gestisce
+  l'app, nella console di Firebase: *Authentication → Users → Add user*, con email `<nome d'accesso>@example.com`
+  (il nome d'accesso è quello che l'app mostra: *entra come «luca»* → `luca@example.com`) e, come password, il suo PIN
+  di sei cifre. Finché l'accesso non c'è, quel giocatore non può entrare.
+- **Registrazioni chiuse:** nella console di Firebase, *Authentication → Settings → User actions*, la voce
+  *Enable create (sign-up)* deve restare **spenta**. Così gli accessi li crea solo chi gestisce l'app e nessuno può
+  registrarsi da solo con il nome di un giocatore.
 - Su iPhone, se la barra in alto copre qualcosa: togli e rimetti l'icona dalla schermata Home.
 - **Se sull'iPhone qualcosa finisce nel posto sbagliato** (la barra in basso sollevata, un avviso tagliato): tocca il tuo
   avatar in alto a destra → *Misure dello schermo* e fai una foto dei numeri che compaiono. Con quelli si capisce
   subito che cosa il telefono sta sbagliando. (La barra sollevata nelle pagine corte era questo: l'iPhone contava
   lo schermo più corto di quanto è; ora l'app glielo corregge da sola all'avvio.)
+
+## 11. Crediti
+
+Classi, razze, incantesimi ed equipaggiamento aggiunti dall'app vengono dalle **regole libere** di D&D 5ª edizione.
+Lo stesso credito si legge dentro l'app: tocca l'avatar in alto a destra → *Crediti*.
+
+Questo lavoro include materiale del System Reference Document 5.1 (“SRD 5.1”) di Wizards of the Coast LLC disponibile
+al sito https://dnd.wizards.com/it/resources/systems-reference-document. L'SRD 5.1 è concesso in licenza sotto
+l'Attribuzione 4.0 Internazionale di Creative Commons disponibile al sito
+https://creativecommons.org/licenses/by/4.0/legalcode.it.

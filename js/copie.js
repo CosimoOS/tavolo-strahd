@@ -7,6 +7,7 @@
    2. Copia su file: il master scarica un file con tutto (schede, bestiario, regole) e lo può ripristinare.
    3. Ultimi accessi (accessi/<profilo>): ogni telefono lascia scritto quando è entrato; il master li vede. */
 import { PERSONAGGI, PROFILI } from "./personaggi/index.js";
+import { STORICO_GRUPPO } from "./regole/gruppo.js";
 
 const OGNI = 30 * 60 * 1000;
 const STORICO = id => `storico/${id}/versioni`;
@@ -28,12 +29,12 @@ export async function versione(id, dati, motivo = "uso", forza = false) {
   } catch (_) { /* senza rete riprova alla prossima occasione */ }
 }
 
-/** Le copie di una scheda (o del bestiario: "dm-bestiario"), dalla più recente. */
+/** Le copie di una scheda (o del bestiario: "dm-bestiario", o del gruppo: "campagna-gruppo"), dalla più recente. */
 export async function versioni(id) {
   const l = await arch.leggiRaccolta(STORICO(id));
   return l.map(x => x.dati).filter(v => v && v.t).sort((a, b) => b.t - a.t);
 }
-const percorsoDi = id => id === "dm-bestiario" ? "dm/bestiario" : `personaggi/${id}`;
+const percorsoDi = id => id === "dm-bestiario" ? "dm/bestiario" : id === STORICO_GRUPPO ? "campagna/gruppo" : `personaggi/${id}`;
 /** Rimette una versione: prima copia lo stato di adesso, così anche il ripristino si può annullare. */
 export async function rimetti(id, v) {
   const p = percorsoDi(id), ora = await arch.leggi(p);
@@ -43,7 +44,8 @@ export async function rimetti(id, v) {
 
 /* ---------- copia su file ---------- */
 const SCHEDE = () => Object.keys(PERSONAGGI);
-const DA_COPIARE = () => [...SCHEDE().map(k => `personaggi/${k}`), "dm/bestiario", "dm/png", "campagna/impostazioni", "dm/campo", "scontro/attuale"];
+/* campagna/gruppo: chi gioca e i personaggi nati nell'app (la loro scheda di partenza sta lì) */
+const DA_COPIARE = () => [...SCHEDE().map(k => `personaggi/${k}`), "dm/bestiario", "dm/png", "campagna/impostazioni", "campagna/gruppo", "dm/campo", "scontro/attuale"];
 /* nel ripristino lo scontro non si rimette: tornerebbe uno scontro vecchio */
 const DA_RIPRISTINARE = p => !["dm/campo", "scontro/attuale"].includes(p);
 
@@ -69,7 +71,7 @@ export async function leggiCopia(file) {
 /** Ripristina una copia letta da file. Prima copia nello storico ogni scheda com'è adesso. */
 export async function ripristinaCopia(copia) {
   for (const p of copia.percorsi) {
-    const id = p.startsWith("personaggi/") ? p.slice(11) : p === "dm/bestiario" ? "dm-bestiario" : null;
+    const id = p.startsWith("personaggi/") ? p.slice(11) : p === "dm/bestiario" ? "dm-bestiario" : p === "campagna/gruppo" ? STORICO_GRUPPO : null;
     if (id) { const ora = await arch.leggi(p); if (ora) await versione(id, ora, "prima del ripristino da file", true); }
     await arch.scrivi(p, copia.documenti[p]);
   }

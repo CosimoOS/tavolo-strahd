@@ -33,8 +33,10 @@ export function riconosci(t) {
   return null;
 }
 
-/** La CA da ciò che si indossa. des: il modificatore di Destrezza. voci: da dove viene ogni pezzo del numero. */
-export function caCalcolata({ indossati, des, stili }) {
+/** La CA da ciò che si indossa. des: il modificatore di Destrezza. voci: da dove viene ogni pezzo del numero.
+    senza: la difesa senza armatura di una classe { nome, base, bonus, di, scudo }: vale se non si porta un'armatura
+    (e, per chi la perde con lo scudo, nemmeno lo scudo) e solo se dà più del normale 10 + Destrezza. */
+export function caCalcolata({ indossati, des, stili, senza = null }) {
   const pezzi = (indossati || []).map(riconosci).filter(Boolean);
   const arm = pezzi.find(p => p.tipo === "armatura"), scudo = pezzi.find(p => p.tipo === "scudo");
   const titolo = p => p.nome + (p.bonus ? ` +${p.bonus}` : ""), voci = [];
@@ -42,6 +44,10 @@ export function caCalcolata({ indossati, des, stili }) {
     voci.push([titolo(arm), arm.base + arm.bonus]);
     const d = arm.des === "si" ? des : arm.des === "max2" ? Math.min(des, 2) : 0;
     if (d) voci.push(["Destrezza", d]);
+  } else if (senza && (senza.scudo || !scudo) && senza.base + senza.bonus > 10) {
+    voci.push([senza.nome, senza.base]);
+    if (des) voci.push(["Destrezza", des]);
+    if (senza.bonus) voci.push([senza.di || "Caratteristica", senza.bonus]);
   } else {
     voci.push(["Senza armatura", 10]);
     if (des) voci.push(["Destrezza", des]);

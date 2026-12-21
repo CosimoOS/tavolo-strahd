@@ -1,0 +1,396 @@
+/* Creazione guidata di un personaggio (solo il master, dalla pagina Campagna): una domanda alla volta
+   nella finestra a passi (js/passi.js). Chi è, razza, classe, caratteristiche, background, abilità,
+   equipaggiamento, riepilogo. I conti e i controlli stanno in js/regole/creazione.js, provati dai test:
+   qui ci sono i passi, i tocchi e il salvataggio nel gruppo (campagna/gruppo). */
+import { CLASSI } from "./classi/index.js";
+import { componi } from "./classi/componi.js";
+import { opzioni } from "./campagna.js";
+import { RAZZE, BACKGROUND, SERIE, PUNTI, razzaDi, backgroundDi, costoPunti, punteggiValidi, problemi, creaPersonaggio, conPunteggio, conMetodo } from "./regole/creazione.js";
+import { AB, ABN, ABL, SK, mod, sg, clone, calcola, normalizza } from "./regole/base.js";
+import { ARMI, arma } from "./regole/armi.js";
+import { DOTAZIONI } from "./regole/equipaggiamento.js";
+import { nuovoId, conPersonaggio } from "./regole/gruppo.js";
+import { gruppoAttuale, PERSONAGGI } from "./personaggi/index.js";
+import { salvaGruppo } from "./gruppoMaster.js";
+import { finestra } from "./passi.js";
+import { stemma, avatar, stemmaDi, COLORI_STEMMA, FORME_STEMMA } from "./stemmi.js";
+
+function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
+const $ = id => document.getElementById(id);
+const NOMI = SK.map(s => s[0]);
+const NUMERI = ["nessuna", "una", "due", "tre", "quattro", "cinque", "sei"];
+const unici = v => [...new Set(v)];
+const elenco = v => v.length < 2 ? v.join("") : `${v.slice(0, -1).join(", ")} e ${v.at(-1)}`;
+const articolo = nome => `${/^(s[^aeiou]|z|gn|ps|x)/i.test(nome) ? "uno" : "un"} ${nome.toLowerCase()}`;
+const PASSI = ["chi", "razza", "classe", "punteggi", "background", "abilita", "equip", "riepilogo"];
+
+/* una riga per presentare ogni classe, e le due caratteristiche che le servono di più (i consigli delle regole libere) */
+const GUIDA = {
+  barbaro: ["Furia in battaglia e pelle dura: picchia forte e incassa.", ["for", "cos"]],
+  bardo: ["Musica, parole e magia: sa fare un po' di tutto.", ["car", "des"]],
+  chierico: ["Magia divina: cura, protegge e punisce.", ["sag", "cos"]],
+  druido: ["Magia della natura e, più avanti, forme animali.", ["sag", "cos"]],
+  guerriero: ["Maestro di armi e armature, colpo dopo colpo.", ["for", "cos"]],
+  ladro: ["Furtivo e preciso: colpisce dove fa più male.", ["des", "int"]],
+  mago: ["Studia la magia arcana dal suo libro degli incantesimi.", ["int", "cos"]],
+  monaco: ["Arti marziali e ki, senza armatura.", ["des", "sag"]],
+  paladino: ["Guerriero consacrato: armi, cure e colpi divini.", ["for", "car"]],
+  ranger: ["Cacciatore ed esploratore, con un po' di magia.", ["des", "sag"]],
+  stregone: ["Magia innata, che piega a suo piacere.", ["car", "cos"]],
+  warlock: ["Magia avuta in dono da un patrono potente.", ["car", "cos"]],
+};
+const principali = z => (GUIDA[z.classe] || [])[1] || [];
+const METODI = [
+  ["serie", "Serie fissa", "Sei numeri già pronti (15, 14, 13, 12, 10, 8): decidi a quale caratteristica va ciascuno."],
+  ["punti", "27 punti", "Si parte da 8 dappertutto e si spendono 27 punti: fino al 13 ogni punto costa 1, il 14 e il 15 costano 2."],
+  ["mano", "A mano", "Scrivi i numeri usciti dai dadi (di solito quattro d6, togliendo il più basso): da 3 a 18."],
+];
+
+let D = { archivio: null, avvisa: () => {} };
+let Z = null;   // lo stato della creazione in corso, null se la finestra è chiusa
+
+/* il primo colore che nessun personaggio usa ancora: così gli stemmi si distinguono a colpo d'occhio */
+const VECCHI = { pesce: "cremisi", I: "cremisi", P: "verde", R: "blu" };
+function coloreLibero() {
+  const usati = Object.values(PERSONAGGI).map(C => VECCHI[C.stemma] || (/^.-([a-z]+)-/u.exec(C.stemma || "") || [])[1]);
+  return COLORI_STEMMA.find(c => !usati.includes(c)) || COLORI_STEMMA[0];
+}
+
+/** Apre la creazione guidata. */
+export function apriCreazione(d) {
+  D = { ...D, ...d };
+  Z = { passo: 0, msg: "", salvo: false, nome: "", colore: coloreLibero(), forma: FORME_STEMMA[0], di: "", femminile: false,
+    razza: "", variante: "", altra: { nome: "", bonus: {}, vel: "9" }, liberi: [], abilitaRazza: [],
+    classe: "", metodo: "serie", punteggi: null, toccati: false,
+    background: "", altro: { nome: "", abilita: [] }, abilita: [], equip: null };
+  Z.f = finestra({ chiave: "creazione", titolo: "Nuovo personaggio", onClick: clic, onIndietro: indietro, onChiudi: () => { Z = null; },
+    modificata: () => !!Z && !Z.salvo && (Z.passo > 0 || !!Z.nome.trim()) });
+  disegna(true);
+  if ($("cgNome")) $("cgNome").focus();
+}
+
+/* ---------- dalle scelte ai dati che le regole si aspettano ---------- */
+const numero = t => { const n = parseFloat(String(t).replace(",", ".")); return Number.isFinite(n) && n > 0 ? n : 9; };
+const bonusPuliti = b => Object.fromEntries(AB.map(k => [k, Math.max(-2, Math.min(3, parseInt(b[k], 10) || 0))]).filter(([, n]) => n));
+function scelte(z) {
+  return {
+    id: "", nome: z.nome, stemma: stemmaDi(z.nome, z.colore, z.forma), femminile: z.femminile,
+    razza: z.razza === "altra" ? { id: "altra", nome: z.altra.nome, bonus: bonusPuliti(z.altra.bonus), vel: numero(z.altra.vel) } : z.razza,
+    variante: z.variante, liberi: z.liberi, abilitaRazza: z.abilitaRazza, classe: z.classe, punteggi: z.punteggi || {},
+    background: z.background === "altro" ? { id: "altro", nome: z.altro.nome, abilita: z.altro.abilita } : z.background,
+    abilita: z.abilita, ...(z.equip ? { equip: z.equip } : {}),
+  };
+}
+const razza = z => razzaDi(scelte(z).razza) || { bonus: {} };
+/* le abilità che arrivano da sole: dal background e dalla razza (quelle a scelta della razza no) */
+function fisse(z) { const r = razza(z), b = backgroundDi(scelte(z).background) || {}; return { razza: r.abilita || [], background: b.abilita || [] }; }
+
+/* una scelta ne tocca altre: cambiata la razza, la classe o il background, ciò che non vale più si toglie da solo */
+function ripulisci(z) {
+  const r = razza(z), cl = CLASSI[z.classe];
+  if (!r.varianti) z.variante = "";
+  z.liberi = r.liberi ? z.liberi.filter(k => !(k in r.bonus)).slice(0, r.liberi) : [];
+  z.altro.abilita = z.altro.abilita.filter(n => !(r.abilita || []).includes(n));
+  const f = fisse(z), gia = [...f.razza, ...f.background];
+  z.abilitaRazza = r.abilitaLibere ? z.abilitaRazza.filter(n => !gia.includes(n)).slice(0, r.abilitaLibere) : [];
+  z.abilita = cl ? z.abilita.filter(n => cl.creazione.abilita.tra.includes(n) && !gia.includes(n) && !z.abilitaRazza.includes(n)) : [];
+}
+
+/* cosa manca per passare al passo dopo: una frase, vuota se si può andare avanti */
+function manca(z) {
+  const r = razza(z), cl = CLASSI[z.classe];
+  switch (PASSI[z.passo]) {
+    case "chi": return z.nome.trim() ? "" : "Scrivi il nome del personaggio.";
+    case "razza": return !z.razza ? "Scegli una razza." : r.varianti && !z.variante ? "Scegli da quale drago discende." : "";
+    case "classe": return cl ? "" : "Scegli una classe.";
+    case "punteggi":
+      if (!punteggiValidi(z.metodo, z.punteggi)) return z.metodo === "mano" ? "Scrivi tutti e sei i punteggi: ognuno va da 3 a 18." : "I punteggi non tornano: ricontrollali.";
+      return r.liberi && z.liberi.length !== r.liberi ? `Scegli ${NUMERI[r.liberi]} caratteristiche a cui dare +1.` : "";
+    case "background":
+      if (!z.background) return "Scegli un background.";
+      return z.background === "altro" && z.altro.abilita.length !== 2 ? "Scegli le due abilità del background." : "";
+    case "abilita": {
+      const q = cl.creazione.abilita.quante;
+      if (z.abilita.length !== q) return `Scegli ${NUMERI[q]} abilità tra quelle della classe.`;
+      return r.abilitaLibere && z.abilitaRazza.length !== r.abilitaLibere ? `Scegli le ${NUMERI[r.abilitaLibere]} abilità che dà la razza.` : "";
+    }
+    default: return "";
+  }
+}
+/* i valori di partenza del passo in cui si entra */
+function prepara(z) {
+  const passo = PASSI[z.passo], cl = CLASSI[z.classe];
+  if (passo === "punteggi" && !z.punteggi) z.punteggi = conMetodo(z.metodo, null, principali(z));
+  if (passo === "equip" && !z.equip && cl) z.equip = clone(cl.creazione.equip);
+}
+
+/* ---------- i passi ---------- */
+const fondo = (testo, attr = "data-cg-avanti") => `<div class="fondo colonna"><p class="gr-msg" id="cgMsg" role="alert">${esc(Z.msg)}</p><button class="btn up" type="button" ${attr}>${testo}</button></div>`;
+const carta = (attr, scelta, nome, testo, numero = "") => `<button class="carta" type="button" ${attr} aria-pressed="${scelta}"><span class="c-nome"><b>${esc(nome)}</b><small>${esc(testo)}</small></span>${numero ? `<span class="c-num">${esc(numero)}</span>` : ""}</button>`;
+const tasti = (voci, attr, scelte, spente = []) => voci.map(([id, n]) => `<button type="button" ${attr}="${esc(id)}" aria-pressed="${scelte.includes(id)}"${spente.includes(id) ? " disabled" : ""}>${esc(n)}</button>`).join("");
+const tutte = NOMI.map(n => [n, n]);
+
+const colori = z => COLORI_STEMMA.map(c => `<button type="button" data-cg-colore="${c}" aria-pressed="${z.colore === c}" aria-label="Colore ${c}">${stemma(stemmaDi(z.nome, c, z.forma))}</button>`).join("");
+function passoChi(z) {
+  const g = gruppoAttuale();
+  return `<p class="domanda">Chi è?</p>
+    <div class="cg-chi"><span class="cg-stemma" id="cgStemma">${stemma(stemmaDi(z.nome, z.colore, z.forma), { piena: true })}</span>
+      <label class="campo-m"><span class="lbl">Nome</span><input id="cgNome" data-cg="nome" type="text" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(z.nome)}"></label></div>
+    <p class="lbl-sez">Il suo stemma</p>
+    <div class="cg-colori" id="cgColori">${colori(z)}</div>
+    <div class="seg">${tasti(FORME_STEMMA.map(f => [f, f === "rombo" ? "Rombo" : "Scudo"]), "data-cg-forma", [z.forma])}</div>
+    <p class="lbl-sez">Chi ${z.femminile ? "la" : "lo"} gioca</p>
+    <div class="seg">${tasti([["", "Nessuno"], ...g.giocatori.map(x => [x.id, x.nome])], "data-cg-di", [z.di])}</div>
+    <p class="hint">Chi ${z.femminile ? "la" : "lo"} gioca ${z.femminile ? "la" : "lo"} trova all'ingresso, tra le tessere. Si cambia quando vuoi dalla pagina Campagna.</p>
+    <p class="lbl-sez">Nei messaggi dell'app</p>
+    <div class="seg">${tasti([["0", "Lui"], ["1", "Lei"]], "data-cg-lei", [z.femminile ? "1" : "0"])}</div>
+    ${fondo("Avanti")}`;
+}
+
+function dentroRazza(z, r) {
+  if (r.varianti) return `<div class="cg-dentro"><p class="lbl-sez">${esc(r.titoloVarianti)}</p>
+    <div class="seg ms-abilita">${tasti(r.varianti.map(v => { const n = v.nome.replace(/^Drago /, ""); return [v.id, `${n[0].toUpperCase()}${n.slice(1)} · ${v.res[0].toLowerCase()}`]; }), "data-cg-variante", [z.variante])}</div></div>`;
+  if (r.altra) return `<div class="cg-dentro"><label class="campo-m"><span class="lbl">Nome della razza</span><input data-cg="altra.nome" type="text" maxlength="30" autocomplete="off" value="${esc(z.altra.nome)}"></label>
+    <p class="lbl-sez">Bonus alle caratteristiche</p>
+    <div class="ms-griglia">${AB.map(k => `<label class="campo-m"><span class="lbl">${ABL[k]}</span><input type="text" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="0" data-cg-bonus="${k}" value="${esc(z.altra.bonus[k] ?? "")}"></label>`).join("")}</div>
+    <label class="campo-m"><span class="lbl">Velocità (m)</span><input data-cg="altra.vel" type="text" inputmode="decimal" maxlength="4" autocomplete="off" value="${esc(z.altra.vel)}"></label></div>`;
+  return "";
+}
+function passoRazza(z) {
+  return `<p class="domanda">Di che razza è?</p>
+    <div class="carte">${RAZZE.map(r => carta(`data-cg-razza="${r.id}"`, z.razza === r.id, r.nome, r.testo) + (z.razza === r.id ? dentroRazza(z, r) : "")).join("")}</div>
+    ${fondo("Avanti")}`;
+}
+
+const creabili = () => Object.values(CLASSI).filter(c => c.creazione).sort((a, b) => a.nome.localeCompare(b.nome, "it"));
+function passoClasse(z) {
+  return `<p class="domanda">Qual è la sua classe?</p>
+    <div class="carte">${creabili().map(c => carta(`data-cg-classe="${c.id}"`, z.classe === c.id, c.nome, (GUIDA[c.id] || [""])[0], `d${c.dadoVita}`)).join("")}</div>
+    <p class="hint">Il numero a destra è il dado vita: più è grande, più punti ferita guadagna a ogni livello.</p>
+    ${fondo("Avanti")}`;
+}
+
+const bonusRazza = (z, r, k) => (r.bonus[k] || 0) + (r.liberi && z.liberi.includes(k) && !(k in r.bonus) ? 1 : 0);
+function totale(z, r, k) {
+  const v = z.punteggi[k]; if (!Number.isInteger(v)) return "";
+  const t = v + bonusRazza(z, r, k);
+  return `${t}<small>${sg(mod(t))}</small>`;
+}
+function passoPunteggi(z) {
+  const r = razza(z), cl = CLASSI[z.classe], princ = principali(z), p = z.punteggi;
+  const spesi = costoPunti(p), rimasti = spesi == null ? 0 : PUNTI - spesi;
+  const comando = k => {
+    const v = p[k];
+    if (z.metodo === "serie") return `<select data-cg-serie="${k}" aria-label="${ABL[k]}">${SERIE.map(n => `<option${n === v ? " selected" : ""}>${n}</option>`).join("")}</select>`;
+    if (z.metodo === "mano") return `<input type="text" inputmode="numeric" maxlength="2" autocomplete="off" data-cg-mano="${k}" aria-label="${ABL[k]}" value="${esc(v ?? "")}">`;
+    const puo = n => conPunteggio("punti", p, k, n) !== p;
+    return `<span class="stepper"><button class="btn step" type="button" data-cg-meno="${k}" aria-label="${ABL[k]}: un punto in meno"${puo(v - 1) ? "" : " disabled"}>−</button><b>${v}</b>` +
+      `<button class="btn step" type="button" data-cg-piu="${k}" aria-label="${ABL[k]}: un punto in più"${puo(v + 1) ? "" : " disabled"}>+</button></span>`;
+  };
+  return `<p class="domanda">Le sue caratteristiche</p>
+    <div class="seg">${tasti(METODI, "data-cg-metodo", [z.metodo])}</div>
+    <p class="aiuto">${METODI.find(m => m[0] === z.metodo)[2]}</p>
+    <div class="cg-punteggi">${AB.map(k => { const b = bonusRazza(z, r, k);
+      return `<div class="cg-riga${princ.includes(k) ? " cg-serve" : ""}"><span class="cg-nome"><b>${ABL[k]}</b>${b ? `<small>${sg(b)} dalla razza</small>` : ""}</span>${comando(k)}<span class="cg-tot" data-cg-tot="${k}">${totale(z, r, k)}</span></div>`; }).join("")}</div>
+    ${z.metodo === "punti" ? `<p class="cg-punti">Punti da spendere: <b>${rimasti}</b> su ${PUNTI}</p>` : ""}
+    <p class="hint">A destra il punteggio finale e il suo modificatore, cioè quello che si somma ai tiri.${princ.length && cl ? ` Per ${articolo(cl.nome)} contano soprattutto ${elenco(princ.map(k => ABL[k]))}.` : ""}</p>
+    ${r.liberi ? `<p class="lbl-sez">${esc(r.nome)}: +1 a ${NUMERI[r.liberi]} caratteristiche a scelta</p>
+      <div class="seg">${tasti(AB.filter(k => !(k in r.bonus)).map(k => [k, ABL[k]]), "data-cg-libero", z.liberi)}</div>` : ""}
+    ${fondo("Avanti")}`;
+}
+
+function passoBackground(z) {
+  const diRazza = razza(z).abilita || [];
+  const dentro = () => `<div class="cg-dentro"><label class="campo-m"><span class="lbl">Nome del background</span><input data-cg="altro.nome" type="text" maxlength="30" autocomplete="off" value="${esc(z.altro.nome)}"></label>
+    <p class="lbl-sez">Le sue due abilità</p><div class="seg ms-abilita">${tasti(tutte, "data-cg-bgab", z.altro.abilita, diRazza)}</div>
+    ${diRazza.length ? `<p class="hint">${elenco(diRazza)}: ce l'ha già dalla razza.</p>` : ""}</div>`;
+  return `<p class="domanda">Cosa faceva prima?</p>
+    <p class="aiuto">Il background è la vita del personaggio prima dell'avventura: dà due abilità e qualche oggetto.</p>
+    <div class="carte">${BACKGROUND.map(b => carta(`data-cg-bg="${b.id}"`, z.background === b.id, b.nome, b.testo) + (z.background === b.id && b.altro ? dentro() : "")).join("")}</div>
+    ${fondo("Avanti")}`;
+}
+
+function passoAbilita(z) {
+  const cl = CLASSI[z.classe], r = razza(z), f = fisse(z), gia = unici([...f.background, ...f.razza]);
+  const { quante, tra } = cl.creazione.abilita;
+  const da = [f.background.length ? `${elenco(f.background)} dal background` : "", f.razza.length ? `${elenco(f.razza)} dalla razza` : ""].filter(Boolean);
+  return `<p class="domanda">In cosa è competente?</p>
+    <p class="aiuto">${articolo(cl.nome).replace(/^u/, "U")} ne sceglie ${NUMERI[quante]} tra queste: scelte ${z.abilita.length} su ${quante}.</p>
+    <div class="seg ms-abilita">${tasti(tra.map(n => [n, n]), "data-cg-ab", z.abilita, [...gia, ...z.abilitaRazza])}</div>
+    ${da.length ? `<p class="hint">Ha già ${da.join(" e ")}.</p>` : ""}
+    ${r.abilitaLibere ? `<p class="lbl-sez">${esc(r.nome)}: altre ${NUMERI[r.abilitaLibere]} a scelta (${z.abilitaRazza.length} su ${r.abilitaLibere})</p>
+      <div class="seg ms-abilita">${tasti(tutte, "data-cg-abr", z.abilitaRazza, [...gia, ...z.abilita])}</div>` : ""}
+    ${fondo("Avanti")}`;
+}
+
+const opzioniArmi = () => [["semplice", "Armi semplici"], ["da guerra", "Armi da guerra"]]
+  .map(([cat, t]) => `<optgroup label="${t}">${ARMI.filter(a => a.cat === cat).map(a => `<option>${esc(a.n)}</option>`).join("")}</optgroup>`).join("");
+function passoEquip(z) {
+  const e = z.equip, b = backgroundDi(scelte(z).background) || {};
+  const riga = (testo, sotto, attr) => `<li><span class="riga-t"><b>${esc(testo)}</b>${sotto ? `<small>${esc(sotto)}</small>` : ""}</span><button class="btn link" type="button" ${attr} aria-label="Togli ${esc(testo)}">Togli</button></li>`;
+  const danni = n => { const a = arma(n); return !a ? "" : a.dice[1] === 1 ? a.note : `${a.dice[0]}d${a.dice[1]} ${a.t.toLowerCase()}${a.note ? ` · ${a.note}` : ""}`; };
+  return `<p class="domanda">Cosa porta con sé?</p>
+    <p class="aiuto">La dotazione di partenza della classe: togli o aggiungi quello che serve. Dopo si cambia tutto dalla pagina Zaino.</p>
+    <p class="lbl-sez">Armi</p>
+    ${e.armi.length ? `<ul class="cg-lista">${e.armi.map((n, i) => riga(n, danni(n), `data-cg-via-arma="${i}"`)).join("")}</ul>` : `<p class="hint">Nessun'arma: combatterà a mani nude.</p>`}
+    <label class="campo-m"><span class="lbl">Aggiungi un'arma</span><select data-cg-arma><option value="">Scegli…</option>${opzioniArmi()}</select></label>
+    <p class="lbl-sez">Armature e oggetti</p>
+    ${e.oggetti.length ? `<ul class="cg-lista">${e.oggetti.map((n, i) => riga(n, e.indossa.includes(n) ? "Addosso" : DOTAZIONI[n] ? DOTAZIONI[n].join(", ") : "", `data-cg-via-ogg="${i}"`)).join("")}</ul>` : ""}
+    <div class="cg-aggiungi"><label class="campo-m"><span class="lbl">Aggiungi un oggetto</span><input id="cgOgg" type="text" maxlength="60" autocomplete="off"></label><button class="btn" type="button" data-cg-ogg>Aggiungi</button></div>
+    ${b.oggetti && b.oggetti.length ? `<p class="hint">Dal background riceve anche: ${esc(b.oggetti.join(", "))}.</p>` : ""}
+    ${fondo("Avanti")}`;
+}
+
+/* i numeri come li mostrerà la scheda: la scheda nuova si unisce alla sua classe e si fa il conto vero */
+function anteprima(P) {
+  try {
+    const C = componi(P, CLASSI, opzioni), S = normalizza(C.def, {}), X = calcola(C, S), st = C.passo({ ...S, level: 0 }, P.classe);
+    return { ca: X.ca, attacchi: X.atk.map(a => `${a.n} ${sg(a.hit)}`), daFare: !!(st.stile || (st.scelte && st.scelte.length)) };
+  } catch (_) { return { ca: P.def.ca, attacchi: P.def.weapons.map(w => w.n), daFare: false }; }
+}
+function passoRiepilogo(z) {
+  const s = scelte(z), guai = problemi(s, CLASSI);
+  if (guai.length) return `<p class="domanda">Manca ancora qualcosa</p>
+    <ul class="cg-problemi">${guai.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+    <p class="hint">Torna indietro con la freccia in alto e sistema questi punti.</p>`;
+  const P = creaPersonaggio({ ...s, id: "anteprima" }, CLASSI), d = P.def, a = anteprima(P), g = gruppoAttuale();
+  const chi = g.giocatori.find(x => x.id === z.di);
+  const cella = (t, v, sotto = "") => `<span><small>${t}</small><b>${esc(v)}</b>${sotto ? `<i>${esc(sotto)}</i>` : ""}</span>`;
+  return `<div class="gr-chi">${avatar(P.stemma, { classe: "av" })}<div><p class="domanda">${esc(P.name)}</p><p class="aiuto">${esc([P.tags[0], `${CLASSI[z.classe].nome} 1`, P.tags[1]].join(" · "))}</p></div></div>
+    <div class="cg-numeri">${cella("Punti ferita", d.maxhp)}${cella("Classe armatura", a.ca)}${cella("Velocità", d.speed)}</div>
+    <div class="cg-car">${AB.map(k => cella(ABN[k], d.scores[k], sg(mod(d.scores[k])))).join("")}</div>
+    <p class="lbl-sez">Abilità</p><p class="cg-testo">${esc(P.skills.join(", "))}</p>
+    <p class="lbl-sez">Attacchi</p><p class="cg-testo">${a.attacchi.length ? esc(a.attacchi.join(", ")) : "Nessun'arma"}</p>
+    <p class="lbl-sez">${z.femminile ? "La" : "Lo"} gioca</p><p class="cg-testo">${chi ? esc(chi.nome) : `Nessuno: ${z.femminile ? "la" : "lo"} apri tu dal Tavolo`}</p>
+    <p class="hint">${a.daFare ? "Le scelte di classe del 1° livello si fanno alla prima apertura della sua scheda. " : ""}Nome, numeri e competenze si correggono quando vuoi da «Modifica scheda».</p>
+    ${fondo("Crea il personaggio", "data-cg-crea")}`;
+}
+
+const DISEGNI = { chi: passoChi, razza: passoRazza, classe: passoClasse, punteggi: passoPunteggi, background: passoBackground, abilita: passoAbilita, equip: passoEquip, riepilogo: passoRiepilogo };
+/* il comando su cui si era: dopo un ridisegno dello stesso passo torna lì (chi usa la tastiera non perde il posto) */
+function selettore(el) {
+  if (el.id) return `#${CSS.escape(el.id)}`;
+  const a = [...el.attributes].find(x => x.name.startsWith("data-cg"));
+  return a ? `${el.tagName.toLowerCase()}[${a.name}="${CSS.escape(a.value)}"]` : null;
+}
+function disegna(nuovoPasso = false) {
+  if (!Z) return;
+  const su = document.activeElement, dove = !nuovoPasso && su && su.closest && su.closest("#passi .passi-corpo") ? selettore(su) : null;
+  Z.f.mostra(DISEGNI[PASSI[Z.passo]](Z), { passo: Z.passo + 1, di: PASSI.length, indietro: Z.passo > 0, nuovoPasso });
+  const x = dove && document.querySelector(`#passi .passi-corpo ${dove}`);
+  if (x) x.focus({ preventScroll: true });
+}
+/* scelta una carta che chiede altro (il drago, una razza o un background scritti a mano), quel pezzo si porta in vista da solo */
+function mostraDentro() {
+  const x = document.querySelector("#passi .cg-dentro");
+  if (x) x.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+
+/* ---------- i tocchi ---------- */
+function avanti() {
+  const t = manca(Z);
+  if (t) { Z.msg = t; return disegna(); }
+  Z.passo++; Z.msg = ""; prepara(Z); disegna(true);
+}
+function indietro() { if (Z && Z.passo > 0 && !Z.salvo) { Z.passo--; Z.msg = ""; disegna(true); } }
+/* una scelta tra più voci: si accende e si spegne; oltre il numero concesso spiega come fare */
+function alterna(z, lista, v, max) {
+  if (lista.includes(v)) return lista.filter(x => x !== v);
+  if (max === 1) return [v];
+  if (lista.length >= max) { z.msg = `Ne hai già scelte ${NUMERI[max] || max}: toccane una per toglierla.`; return lista; }
+  return [...lista, v];
+}
+function nuovoOggetto(z) {
+  const t = $("cgOgg") ? $("cgOgg").value.trim().slice(0, 60) : "";
+  if (t) z.equip.oggetti.push(t); else z.msg = "Scrivi il nome dell'oggetto da aggiungere.";
+}
+function clic(e) {
+  if (!Z || Z.salvo) return;
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const z = Z, d = b.dataset, ha = k => k in d;
+  if (ha("cgAvanti")) return avanti();
+  if (ha("cgCrea")) return crea();
+  z.msg = "";
+  if (ha("cgColore")) z.colore = d.cgColore;
+  else if (ha("cgForma")) z.forma = d.cgForma;
+  else if (ha("cgDi")) z.di = d.cgDi;
+  else if (ha("cgLei")) z.femminile = d.cgLei === "1";
+  else if (ha("cgRazza")) { z.razza = d.cgRazza; ripulisci(z); disegna(); return mostraDentro(); }
+  else if (ha("cgVariante")) z.variante = d.cgVariante;
+  else if (ha("cgClasse")) {
+    if (z.classe !== d.cgClasse) { z.classe = d.cgClasse; z.equip = null; if (!z.toccati) z.punteggi = null; ripulisci(z); }
+  }
+  else if (ha("cgMetodo")) { z.metodo = d.cgMetodo; z.punteggi = conMetodo(z.metodo, z.punteggi, principali(z)); }
+  else if (ha("cgMeno")) { z.punteggi = conPunteggio("punti", z.punteggi, d.cgMeno, z.punteggi[d.cgMeno] - 1); z.toccati = true; }
+  else if (ha("cgPiu")) { z.punteggi = conPunteggio("punti", z.punteggi, d.cgPiu, z.punteggi[d.cgPiu] + 1); z.toccati = true; }
+  else if (ha("cgLibero")) z.liberi = alterna(z, z.liberi, d.cgLibero, razza(z).liberi);
+  else if (ha("cgBg")) { z.background = d.cgBg; ripulisci(z); disegna(); return mostraDentro(); }
+  else if (ha("cgBgab")) { z.altro.abilita = alterna(z, z.altro.abilita, d.cgBgab, 2); ripulisci(z); }
+  else if (ha("cgAb")) z.abilita = alterna(z, z.abilita, d.cgAb, CLASSI[z.classe].creazione.abilita.quante);
+  else if (ha("cgAbr")) z.abilitaRazza = alterna(z, z.abilitaRazza, d.cgAbr, razza(z).abilitaLibere);
+  else if (ha("cgViaArma")) z.equip.armi.splice(+d.cgViaArma, 1);
+  else if (ha("cgViaOgg")) { const [via] = z.equip.oggetti.splice(+d.cgViaOgg, 1); if (!z.equip.oggetti.includes(via)) z.equip.indossa = z.equip.indossa.filter(n => n !== via); }
+  else if (ha("cgOgg")) nuovoOggetto(z);
+  else return;
+  disegna();
+}
+
+const nelPasso = e => !!Z && !!e.target.closest && !!e.target.closest("#passi .passi-corpo");
+/* ciò che si scrive entra nello stato senza ridisegnare il passo: il cursore resta dov'è */
+document.addEventListener("input", e => {
+  if (!nelPasso(e)) return;
+  const t = e.target, d = t.dataset, z = Z;
+  if (d.cg === "nome") {
+    z.nome = t.value;
+    z.f.pezzo("#cgStemma", stemma(stemmaDi(z.nome, z.colore, z.forma), { piena: true })); z.f.pezzo("#cgColori", colori(z));
+  } else if (d.cg === "altra.nome") z.altra.nome = t.value;
+  else if (d.cg === "altra.vel") z.altra.vel = t.value;
+  else if (d.cg === "altro.nome") z.altro.nome = t.value;
+  else if (d.cgBonus) z.altra.bonus[d.cgBonus] = t.value;
+  else if (d.cgMano) {
+    const n = parseInt(t.value, 10);
+    z.punteggi = { ...z.punteggi, [d.cgMano]: Number.isInteger(n) ? n : null }; z.toccati = true;
+    z.f.pezzo(`[data-cg-tot="${d.cgMano}"]`, totale(z, razza(z), d.cgMano));
+  } else return;
+  if (z.msg) { z.msg = ""; z.f.pezzo("#cgMsg", ""); }
+});
+document.addEventListener("change", e => {
+  if (!nelPasso(e)) return;
+  const t = e.target, d = t.dataset, z = Z;
+  if (d.cgSerie) { z.punteggi = conPunteggio("serie", z.punteggi, d.cgSerie, +t.value); z.toccati = true; }
+  else if ("cgArma" in d && t.value) z.equip.armi.push(t.value);
+  else return;
+  z.msg = ""; disegna();
+});
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || !nelPasso(e)) return;
+  if (e.target.id === "cgNome") { e.preventDefault(); avanti(); }
+  else if (e.target.id === "cgOgg") { e.preventDefault(); Z.msg = ""; nuovoOggetto(Z); disegna(); }
+});
+
+/* ---------- la nascita ---------- */
+/* Il nome-chiave deve essere libero anche nell'archivio: un personaggio eliminato lascia lì la sua vecchia scheda,
+   e uno nuovo con lo stesso nome se la ritroverebbe addosso. */
+async function crea() {
+  const z = Z, s = scelte(z);
+  if (z.salvo || problemi(s, CLASSI).length) return disegna();
+  z.salvo = true; z.msg = ""; z.f.pezzo("#cgMsg", "");
+  const bottone = document.querySelector("#passi [data-cg-crea]");
+  if (bottone) { bottone.disabled = true; bottone.textContent = "Lo creo…"; }
+  let fatto = false;
+  try {
+    const presi = Object.keys(gruppoAttuale().personaggi);
+    let id = "";
+    for (let i = 0; i < 12 && !id; i++) {
+      const prova = nuovoId(z.nome, presi);
+      if (await D.archivio.leggi(`personaggi/${prova}`) == null) id = prova; else presi.push(prova);
+    }
+    if (id) {
+      const P = creaPersonaggio({ ...s, id }, CLASSI);
+      fatto = await salvaGruppo(conPersonaggio(gruppoAttuale(), id, P, z.di), `${P.name} è nel gruppo`);
+    } else D.avvisa("Non creato: prova con un altro nome", 5000);
+  } catch (_) { D.avvisa("Non creato: controlla la connessione", 5000); }
+  if (Z !== z) return;
+  if (fatto) return z.f.chiudi();
+  z.salvo = false; disegna();
+}

@@ -19,3 +19,5 @@ export const scelteTutte = (S, id) => (S.scelte || []).filter(x => x.id === id).
 
 /** Una scelta da proporre nel passaggio di livello. */
 export const opzione = (id, titolo, opzioni, extra = {}) => ({ id, titolo, opzioni, ...extra });
+/** I valori di una scelta in cui se ne prendono più d'una (es. le due abilità della maestria), tutti in fila. */
+export const scelteElenco = (S, id) => (S.scelte || []).filter(x => x.id === id).flatMap(x => [].concat(x.valore));

@@ -5,6 +5,7 @@ import { avatar } from "./stemmi.js";
 import { htmlBarraPf } from "./barrapf.js";
 import { opzioni, suOpzioni } from "./campagna.js";
 import { concedi, revoca, inAttesa } from "./regole/livelli.js";
+import { gruppoAttuale, suGruppo } from "./personaggi/index.js";
 
 const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
@@ -51,7 +52,7 @@ function cartaLivelli(gruppo) {
 function disegna() {
   const el = $("vistaTavolo"); if (!el || el.hidden) return;
   const gruppo = D.schede().map(D.riepilogo).filter(Boolean);
-  el.innerHTML = `<header class="testa-pagina"><h1>Tavolo</h1><p>La maledizione di Strahd · <b>sei il master</b></p></header>
+  el.innerHTML = `<header class="testa-pagina"><h1>Tavolo</h1><p>${esc(gruppoAttuale().nome)} · <b>sei il master</b></p></header>
     ${cartaScontro(D.scontro())}
     <h2 class="sez">Il gruppo <span>tocca per aprire la scheda</span></h2>
     <div class="tav-gruppo">${gruppo.map(cartaPg).join("")}</div>
@@ -93,5 +94,5 @@ document.addEventListener("click", e => {
 /* le schede cambiano (PF, condizioni) o lo scontro va avanti: il Tavolo si aggiorna da solo */
 document.addEventListener("schede:cambiate", disegna);
 document.addEventListener("scontro:cambiato", disegna);
-suOpzioni(disegna);
+suOpzioni(disegna); suGruppo(disegna);
 document.addEventListener("change", e => { const c = e.target.closest("#vistaTavolo [data-sal]"); if (c && sal) { c.checked ? sal.add(c.dataset.sal) : sal.delete(c.dataset.sal); } });

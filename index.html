@@ -30,9 +30,10 @@
 
 <!-- ============ Schermata dei profili ============ -->
 <main id="vistaProfili" class="profili" hidden>
-  <h1 class="ptitolo">La maledizione di Strahd</h1>
+  <h1 class="ptitolo" id="pTitolo">La maledizione di Strahd</h1>
   <p class="pdomanda">Chi siede al tavolo?</p>
   <div class="pgriglia" id="pGriglia"></div>
+  <button class="btn link paltro" id="pAltro" type="button">Non trovi il tuo personaggio?</button>
   <p class="pmodo" id="pModo"></p>
 </main>
 
@@ -69,6 +70,7 @@
       <p class="eroe-classe"><span id="klassName">Guerriero</span> · <span id="subclass">Campione</span> · <b>Livello <span id="lvV">6</span></b></p>
       <div class="tags" id="tags"></div>
       <button class="salita-fascia" id="salitaFascia" type="button" hidden><span><small>Il master ti ha concesso un livello</small><b id="salitaFasciaTxt">Sali al livello 7</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="salita-fascia" id="primoFascia" type="button" hidden><span><small>Il 1° livello non è completo</small><b>Fai le scelte</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="eroe-az"><button class="bv oro piccolo" id="lvUp" type="button">Sali di livello</button><button class="btn link" id="undoLv" type="button" hidden>Annulla l'ultimo</button></div>
     </header>
 
@@ -230,10 +232,22 @@
 <div class="veil" id="veil" hidden>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
     <h3 id="lvTitle">Livello 7</h3>
-    <p class="intro">Ecco cosa cambia. Conferma e la scheda si aggiorna da sola.</p>
+    <p class="intro" id="lvIntro">Ecco cosa cambia. Conferma e la scheda si aggiorna da sola.</p>
     <ul class="chg" id="lvChanges"></ul>
     <div id="lvChoice"></div>
     <div class="foot"><button class="btn" id="lvCancel">Annulla</button><button class="btn up" id="lvOk" data-perche="Prima completa le scelte qui sopra">Conferma</button></div>
+  </div>
+</div>
+
+<div class="veil" id="nomeVeil" hidden>
+  <div class="sheet pinsheet" role="dialog" aria-modal="true" aria-labelledby="nomeTit">
+    <h3 id="nomeTit">Entra con il tuo nome</h3>
+    <p class="intro">Scrivi il nome d'accesso che ti ha dato il master. Subito dopo ti chiedo il PIN.</p>
+    <form id="nomeForm" novalidate>
+      <label class="campo-m"><span class="lbl">Nome d'accesso</span><input id="nomeAccesso" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24"></label>
+      <p class="pinmsg err" id="nomeMsg" role="alert"></p>
+      <div class="foot"><button class="btn" type="button" id="nomeNo">Annulla</button><button class="btn up" type="submit">Continua</button></div>
+    </form>
   </div>
 </div>
 

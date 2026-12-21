@@ -1,10 +1,14 @@
 /* La terza sezione della barra in basso: "Profilo" per i giocatori, "Campagna" per il master.
-   Qui stanno le cose che non servono durante il gioco: uscire dal profilo, le copie di sicurezza,
-   le regole del tavolo e gli ultimi accessi (solo il master). */
-import { PERSONAGGI } from "./personaggi/index.js";
+   Qui stanno le cose che non servono durante il gioco: il gruppo (personaggi e giocatori, js/gruppoMaster.js),
+   le copie di sicurezza, le regole del tavolo e gli ultimi accessi (solo il master). */
+import { PERSONAGGI, gruppoAttuale, suGruppo } from "./personaggi/index.js";
 import { opzioni, suOpzioni } from "./campagna.js";
 import { versioni, rimetti, scaricaCopia, leggiCopia, ripristinaCopia, elencoAccessi } from "./copie.js";
-import { ricaricaScheda } from "./scheda.js";
+import { ricaricaScheda, riepilogoPg, apriSchedaMaster } from "./scheda.js";
+import { avviaGruppo, htmlGruppo, clicGruppo } from "./gruppoMaster.js";
+import { apriCreazione } from "./creazioneGuidata.js";
+import { CONFIG } from "./config.js";
+import { STORICO_GRUPPO } from "./regole/gruppo.js";
 
 const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
@@ -15,10 +19,15 @@ let arch = null, P = null, dm = false, esci = () => {}, toast = () => {};
 let scheda = null, lista = null, conferma = null, copia = null, accessi = null, occupato = false;
 
 export function avviaAltro({ archivio, profilo, onEsci, avvisa }) {
-  arch = archivio; P = profilo; dm = profilo.id === "dm"; esci = onEsci; toast = avvisa;
+  arch = archivio; P = profilo; dm = !!profilo.master; esci = onEsci; toast = avvisa;
   scheda = null; lista = null; conferma = null; copia = null; accessi = null;
-  suOpzioni(() => { if (!$("vistaAltro").hidden) disegna(); });
+  avviaGruppo({ archivio, avvisa, riepilogo: riepilogoPg, apriScheda: apriSchedaMaster, dominio: CONFIG.dominioEmail, pinProva: CONFIG.pinProva,
+    nuovoPersonaggio: () => apriCreazione({ archivio, avvisa }) });
 }
+/* le regole del tavolo o il gruppo cambiano (anche dal telefono di un altro): la pagina si ridisegna */
+const seAperta = () => { if (P && !$("vistaAltro").hidden) disegna(); };
+suOpzioni(seAperta); suGruppo(seAperta);
+document.addEventListener("schede:cambiate", () => { if (dm && !document.body.classList.contains("passi-aperta")) seAperta(); });
 /** Si apre dalla barra in basso. */
 export function mostraAltro() {
   disegna();
@@ -40,8 +49,9 @@ function htmlGiocatore() {
 }
 
 function htmlMaster() {
-  const voci = [...Object.keys(PERSONAGGI).map(k => [k, PERSONAGGI[k].name]), ["dm-bestiario", "Bestiario"]];
-  return `<header class="testa-pagina"><h1>Campagna</h1><p>Copie di sicurezza, regole del tavolo, accessi</p></header>
+  const voci = [...Object.keys(PERSONAGGI).map(k => [k, PERSONAGGI[k].name]), ["dm-bestiario", "Bestiario"], [STORICO_GRUPPO, "Gruppo"]];
+  return `<header class="testa-pagina"><h1>Campagna</h1><p>Il gruppo, le copie di sicurezza, le regole del tavolo</p></header>
+    ${htmlGruppo()}
     <section class="al-sez"><h2>Copie di sicurezza</h2>
       <p>Ogni scheda si copia da sola: ogni mezz'ora mentre si gioca, prima di salire di livello e a fine scontro. Nessuno può cancellare le copie, nemmeno con il PIN giusto.</p>
       <div class="al-azioni">
@@ -57,8 +67,8 @@ function htmlMaster() {
       ${scheda == null ? `<p class="hint">Tocca una scheda per vedere le sue copie.</p>`
         : lista == null ? `<p class="hint">Carico le copie…</p>`
         : !lista.length ? `<p class="hint">Ancora nessuna copia: si creano da sole mentre si gioca.</p>`
-        : `<ul class="al-versioni">${lista.slice(0, 25).map((v, i) => `<li><span><b>${esc(quando(v.t))}</b><small>${esc(MOTIVI[v.motivo] || v.motivo)}${v.da ? ` · dal telefono di ${esc(v.da === "dm" ? "master" : v.da)}` : ""}${v.dati && v.dati.level ? ` · livello ${v.dati.level}` : ""}${v.dati && v.dati.hp != null ? ` · ${v.dati.hp} PF` : ""}</small></span>
-            <button class="btn${conferma === i ? " rosso" : ""}" data-al="rimetti" data-i="${i}">${conferma === i ? "Tocca di nuovo per rimetterla" : "Rimetti"}</button></li>`).join("")}</ul>`}
+        : `<ul class="al-versioni">${lista.slice(0, 25).map((v, i) => `<li><span><b>${esc(quando(v.t))}</b><small>${esc(MOTIVI[v.motivo] || v.motivo)}${v.da ? ` · dal telefono di ${esc(v.da === gruppoAttuale().master ? "master" : v.da)}` : ""}${v.dati && v.dati.level ? ` · livello ${v.dati.level}` : ""}${v.dati && v.dati.hp != null ? ` · ${v.dati.hp} PF` : ""}</small></span>
+            <button class="btn${conferma === i ? " rosso" : ""}" data-al="rimetti" data-i="${i}"${occupato ? " disabled" : ""}>${conferma === i ? "Tocca di nuovo per rimetterla" : "Rimetti"}</button></li>`).join("")}</ul>`}
     </section>
     <section class="al-sez"><h2>Regole del tavolo</h2>
       <label class="spunta"><input type="checkbox" data-al-reg="salitaLibera"${opzioni().salitaLibera ? " checked" : ""}> I giocatori salgono di livello da soli</label>
@@ -83,6 +93,7 @@ function htmlMaster() {
 
 /* ---------- tocchi ---------- */
 document.addEventListener("click", async e => {
+  if (dm && clicGruppo(e)) return;
   const b = e.target.closest("#vistaAltro [data-al]"); if (!b || b.disabled) return;
   const az = b.dataset.al;
   try {
@@ -90,12 +101,17 @@ document.addEventListener("click", async e => {
     if (az === "scheda") { scheda = b.dataset.k; lista = null; conferma = null; disegna(); lista = await versioni(scheda); return disegna(); }
     if (az === "rimetti") {
       const i = +b.dataset.i;
+      if (!lista || !lista[i]) return;
       if (conferma !== i) { conferma = i; return disegna(); }
+      /* la versione scelta si tiene da parte: rimettere il gruppo può cambiare le schede del master, e allora la pagina
+         si riapre da capo (elenco delle copie compreso) mentre il ripristino è ancora in corso */
+      const quale = scheda, v = lista[i];
       occupato = true; disegna();
-      await rimetti(scheda, lista[i]);
-      if (scheda !== "dm-bestiario") ricaricaScheda(scheda, lista[i].dati);   // anche questo telefono mostra subito la versione rimessa
-      toast(`Rimessa la versione del ${quando(lista[i].t)}`, 5000);
-      conferma = null; lista = await versioni(scheda);
+      await rimetti(quale, v);
+      if (quale !== "dm-bestiario" && quale !== STORICO_GRUPPO) ricaricaScheda(quale, v.dati);   // anche questo telefono mostra subito la versione rimessa
+      toast(`Rimessa la versione del ${quando(v.t)}`, 5000);
+      conferma = null;
+      if (scheda === quale) lista = await versioni(quale);
     }
     if (az === "scarica") {
       occupato = true; disegna();
@@ -104,9 +120,10 @@ document.addEventListener("click", async e => {
     }
     if (az === "annulla-copia") copia = null;
     if (az === "ripristina" && copia) {
+      const c = copia;   // come sopra: se il file rimette anche il gruppo, la pagina può riaprirsi da capo nel frattempo
       occupato = true; disegna();
-      const n = await ripristinaCopia(copia);
-      Object.entries(copia.documenti).forEach(([p, d]) => { if (p.startsWith("personaggi/")) ricaricaScheda(p.slice(11), d); });
+      const n = await ripristinaCopia(c);
+      Object.entries(c.documenti).forEach(([p, d]) => { if (p.startsWith("personaggi/")) ricaricaScheda(p.slice(11), d); });
       copia = null; toast(`Ripristinati ${n} documenti`, 5000);
     }
   } catch (err) {

@@ -19,11 +19,14 @@ export const slotPieno = l => PIENO[Math.max(0, Math.min(20, l))];
 /** Livello da incantatore per gli slot: le classi "piene" contano intere, le "mezze" (paladino, ranger) metà per difetto.
     Con una sola classe che lancia incantesimi si usa la sua tabella; con più di una, quella del multiclasse. */
 export function slotMulticlasse(parti) {
-  const lancia = parti.filter(p => p.cl.incantatore && p.lv > 0 && p.cl.magia(p.lv));
+  const lancia = parti.filter(p => p.cl.incantatore && p.cl.incantatore !== "patto" && p.lv > 0 && p.cl.magia(p.lv));
   if (!lancia.length) return [];
   if (lancia.length === 1) { const p = lancia[0]; return p.cl.incantatore === "pieno" ? slotPieno(p.lv) : slotMezzo(p.lv); }
   return slotPieno(lancia.reduce((n, p) => n + (p.cl.incantatore === "pieno" ? p.lv : Math.floor(p.lv / 2)), 0));
 }
+
+/* la sottoclasse con quel nome-chiave; se non è tra quelle scritte è un nome messo a mano: solo il nome */
+const subDi = (cl, k) => (cl.sottoclassi || {})[k] || (k ? { nome: k } : {});
 
 export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
   const base = P.classi || [{ classe: P.classe, sottoclasse: P.sottoclasse }];
@@ -31,20 +34,25 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
   const prima = CLASSI[base[0].classe];
   let St = P.def;                                          // ultimo stato visto (lo aggiorna calcola)
   const livelli = S => (S && S.livelli) || { [base[0].classe]: (S || St).level };
-  /* una classe presa col multiclasse durante il gioco: se ha una sola sottoclasse scritta, è quella */
-  const nuova = (id, S) => ({ classe: id, sottoclasse: ((S && S.sottoclassi) || {})[id] || (Object.keys(CLASSI[id].sottoclassi || {}).length === 1 ? Object.keys(CLASSI[id].sottoclassi)[0] : undefined) });
+  /* la sottoclasse di una classe: quella scritta nel personaggio o quella scelta salendo di livello (S.sottoclassi).
+     Una classe che non la fa scegliere (sottoclasseAl mancante) e ne ha una sola scritta usa quella.
+     Un nome scritto a mano resta un nome, senza privilegi. */
+  const fissa = id => (base.find(v => v.classe === id) || {}).sottoclasse;
+  const sceltaSub = (id, S) => ((S && S.sottoclassi) || {})[id];
+  const sottoDi = (id, S) => { const cl = CLASSI[id], scritte = Object.keys(cl.sottoclassi || {}); return fissa(id) || sceltaSub(id, S) || (!cl.sottoclasseAl && scritte.length === 1 ? scritte[0] : undefined); };
   /* le classi del personaggio: quelle di partenza più quelle prese salendo di livello (stanno in S.livelli) */
   const vociDi = (S = St) => {
     const altre = Object.keys((S && S.livelli) || {}).filter(id => S.livelli[id] > 0 && CLASSI[id] && !base.some(v => v.classe === id));
-    return altre.length ? [...base, ...altre.map(id => nuova(id, S))] : base;
+    return [...base.map(v => v.classe), ...altre].map(id => ({ classe: id, sottoclasse: sottoDi(id, S) }));
   };
   /* le classi con il loro livello; L (se dato) vale per chi ha una sola classe, come nei calcoli "a quel livello" */
   const parti = (S = St, L = null) => { const voci = vociDi(S); return voci.map(v => {
     const cl = CLASSI[v.classe];
-    return { id: v.classe, cl, sub: (cl.sottoclassi || {})[v.sottoclasse] || {}, lv: L != null && voci.length === 1 ? L : (livelli(S)[v.classe] || 0) };
+    return { id: v.classe, cl, sub: subDi(cl, v.sottoclasse), lv: L != null && voci.length === 1 ? L : (livelli(S)[v.classe] || 0) };
   }).filter(p => p.lv > 0); };
-  const conSub = v => ({ id: v.classe, cl: CLASSI[v.classe], sub: (CLASSI[v.classe].sottoclassi || {})[v.sottoclasse] || {} });
+  const conSub = v => ({ id: v.classe, cl: CLASSI[v.classe], sub: subDi(CLASSI[v.classe], v.sottoclasse) });
   const tutte = (S = St) => vociDi(S).map(conSub);
+  const elenco = (S, re) => ((S && S.scelte) || []).filter(x => re.test(x.id)).flatMap(x => [].concat(x.valore));
   const max = (f, d = 0, L = null) => parti(St, L).reduce((m, p) => Math.max(m, f(p) || 0), d);
   const prima1 = (f, L = null) => { for (const p of parti(St, L)) { const v = f(p); if (v) return v; } return null; };
   const talentiPresi = S => (S.asi || []).filter(a => a.feat).map(a => ({ a, t: talento(a.feat) }));
@@ -54,14 +62,16 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     /* chi è */
     /* nome, tratti, competenze e abilità: vale ciò che è salvato sulla scheda (Modifica scheda), se no quello di partenza */
     id: P.id, get name() { return identita(P, St).name; }, stemma: P.stemma, femminile: !!P.femminile, get tags() { return identita(P, St).tags; }, get kv() { return identita(P, St).kv; }, magic: P.magic || /^$/,
-    def: P.def, get skills() { return identita(P, St).skills; }, correggi: P.correggi, png: !!P.png, incantesimiOggetto: P.incantesimiOggetto || [], armor: !!P.armor, insp: P.insp !== false,
+    def: P.def, get skills() { return [...new Set([...identita(P, St).skills, ...elenco(St, /^abilita/)])]; },
+    /* maestria: abilità in cui la competenza vale doppio (scelte salendo di livello, o messe a mano da Modifica) */
+    maestrie: (S = St) => [...new Set([...(((S && S.chi) || {}).maestrie || []), ...elenco(S, /^maestria/)])], correggi: P.correggi, png: !!P.png, incantesimiOggetto: P.incantesimiOggetto || [], armor: !!P.armor, insp: P.insp !== false,
     classeId: base[0].classe, sottoclasseId: base[0].sottoclasse, get multiclasse() { return vociDi().length > 1; },
     vediStato(S) { St = S; },
     get classe() { const p = parti(); return p.length > 1 ? p.map(x => `${x.cl.nome} ${x.lv}`).join(" · ") : prima.nome; },
-    get sub() { return parti().map(p => p.sub.nome).filter(Boolean).join(" · "); },
+    get sub() { return parti().filter(p => p.lv >= (p.cl.sottoclasseAl || 1)).map(p => p.sub.nome).filter(Boolean).join(" · "); },
     /* numeri */
     hitDie: prima.dadoVita, hpAvg: prima.pfMedia, saves: prima.ts, asi: prima.asi,
-    get armature() { return [...new Set(parti().flatMap(p => p.cl.armature || []))]; },
+    get armature() { return [...new Set(parti().flatMap(p => [...(p.cl.armature || []), ...(p.sub.armature || [])]))]; },
     styleAt: prima.stileAl || 0, stileExtraAl: 0,
     get roleHit() { return max(p => p.sub.bonusColpire); },
     get secondWind() { return parti().some(p => p.cl.secondWind); },
@@ -76,15 +86,27 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     ready: L => parti(St, L).some(p => p.cl.prontezza && p.cl.prontezza(p.lv)),
     caBonus: L => max(p => p.cl.bonusCa && p.cl.bonusCa(p.lv), 0, L),
     saveBonus: (L, M) => max(p => p.cl.bonusTs && p.cl.bonusTs(p.lv, M), 0, L),
+    /* tiri salvezza in più dati da una classe salendo, metà competenza alle prove senza competenza (factotum),
+       CA senza armatura (barbaro, monaco…), danni in più a un colpo (attacco furtivo…) */
+    tsExtra: L => [...new Set(parti(St, L).flatMap(p => p.cl.tsExtra ? p.cl.tsExtra(p.lv) : []))],
+    factotum: L => parti(St, L).some(p => p.cl.factotum && p.cl.factotum(p.lv)),
+    caSenza: L => prima1(p => { const v = p.sub.caSenzaArmatura || p.cl.caSenzaArmatura; return typeof v === "function" ? v(p.lv) : v; }, L),
+    /* arti marziali: il dado (e la caratteristica) del colpo senz'armi, per chi ce l'ha */
+    senzArmi: L => prima1(p => p.cl.colpoSenzArmi && p.cl.colpoSenzArmi(p.lv), L),
+    extraDanni: (L, X, S) => parti(S || St, L).flatMap(p => [...(p.cl.extraDanni ? p.cl.extraDanni(p.lv, X, S || St) : []), ...(p.sub.extraDanni ? p.sub.extraDanni(p.lv, X, S || St) : [])]),
+    /* un numero in più ai danni di un incantesimo d'attacco, dato da un privilegio (la Deflagrazione agonizzante del warlock) */
+    bonusIncantesimo: (nome, X, S) => parti(S || St).reduce((n, p) => n + (p.cl.bonusIncantesimo ? p.cl.bonusIncantesimo(nome, X, S || St, p.lv) : 0), 0),
     magiaDa: L => parti(St, L).some(p => p.cl.magia(p.lv) && (p.cl.incantesimiClasse || p.cl.trucchettiClasse)),
     get punizione() { return parti().some(p => p.cl.punizione && p.lv >= 2); },
 
-    /* risorse: gli slot (sommati se multiclasse) più le risorse di ogni classe al suo livello */
+    /* risorse: gli slot (sommati se multiclasse), le risorse di ogni classe e della sua sottoclasse al loro livello,
+       e quelle scritte nel personaggio (i tratti di razza con usi contati, dal livello che indicano) */
     risorse(L, X, S) {
-      S = S || St; const pp = parti(S, L);
+      S = S || St; const pp = parti(S, L), liv = L != null ? L : S.level;
       const slot = slotMulticlasse(pp).map((n, i) => ({ k: "slot" + (i + 1), nome: `Slot di ${i + 1}° livello`, testo: `${C.punizione ? "Incantesimi e Punizione divina" : "Incantesimi"} · riposo lungo`, max: n, riposo: "lungo" }));
-      const altre = pp.flatMap(p => p.cl.risorse ? p.cl.risorse(p.lv, X, S, opz()) : []).filter(r => !/^slot\d$/.test(r.k));
-      return [...slot, ...altre];
+      const altre = pp.flatMap(p => [...(p.cl.risorse ? p.cl.risorse(p.lv, X, S, opz()) : []).filter(r => p.cl.incantatore === "patto" || !/^slot\d$/.test(r.k)),
+        ...(p.sub.risorse ? p.sub.risorse(p.lv, X, S) : [])]);
+      return [...slot, ...altre, ...(P.risorse || []).filter(r => (r.dal || 1) <= liv)];
     },
     riserva: L => prima1(p => p.cl.riserva && p.cl.riserva(p.lv), L),
     atkNota: L => prima1(p => p.cl.atkNota && p.cl.atkNota(p.lv), L) || "",
@@ -94,12 +116,14 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
       S = S || St;
       return parti(S, L).filter(p => p.cl.magia(p.lv) && (p.cl.incantesimiClasse || p.cl.trucchettiClasse)).map(p => {
         const preparati = !!p.cl.quantiPreparati, tipo = preparati ? "preparati" : "conosciuti";
+        /* la sottoclasse può allargare l'elenco (il patrono del warlock) o dare incantesimi in più (il Collegio della Sapienza) */
+        const sotto = vociDi(S).find(v => v.classe === p.id).sottoclasse, inPiu = p.sub.incantesimiInPiu ? p.sub.incantesimiInPiu(p.lv) : 0;
         return {
           id: p.id, nome: p.cl.nome, testo: p.cl.magiaTesto(p.lv, X), preparati,
           colpire: X.P + X.M[p.cl.carMagia || "sag"], cd: 8 + X.P + X.M[p.cl.carMagia || "sag"],
-          chiave: chiaveInc(p.id, tipo), limite: preparati ? p.cl.quantiPreparati(p.lv, X) : p.cl.quantiConosciuti(p.lv),
-          max: p.cl.maxLivelloIncantesimi(p.lv), lista: p.cl.incantesimiClasse ? p.cl.incantesimiClasse(opz()) : [],
-          fissi: p.cl.incantesimiSottoclasse ? p.cl.incantesimiSottoclasse(vociDi(S).find(v => v.classe === p.id).sottoclasse, p.lv) : [],
+          chiave: chiaveInc(p.id, tipo), limite: (preparati ? p.cl.quantiPreparati(p.lv, X) : p.cl.quantiConosciuti(p.lv)) + inPiu,
+          max: p.cl.maxLivelloIncantesimi(p.lv), lista: p.cl.incantesimiClasse ? p.cl.incantesimiClasse(opz(), sotto, p.lv) : [],
+          fissi: p.cl.incantesimiSottoclasse ? p.cl.incantesimiSottoclasse(sotto, p.lv) : [],
           trucchetti: p.cl.trucchettiClasse ? { chiave: `trucchetti_${p.id}`, limite: p.cl.quantiTrucchetti(p.lv), lista: p.cl.trucchettiClasse() } : null,
         };
       });
@@ -114,13 +138,21 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
       const lv = livelli(S);
       return !S.livelli && id === base[0].classe ? null : { ...lv, [id]: (lv[id] || 0) + 1 };
     },
-    passo(S, id) {
-      const t = tutte(S).find(x => x.id === id) || (CLASSI[id] ? conSub(nuova(id, S)) : tutte(S)[0]), l = (livelli(S)[t.id] || 0) + 1;
+    /* sotto: la sottoclasse che si sta scegliendo in questo passaggio (per vedere subito cosa porta) */
+    passo(S, id, sotto) {
+      const t = tutte(S).find(x => x.id === id) || (CLASSI[id] ? conSub({ classe: id, sottoclasse: sottoDi(id, S) }) : tutte(S)[0]), l = (livelli(S)[t.id] || 0) + 1;
+      const daScegliere = !!t.cl.sottoclasseAl && l === t.cl.sottoclasseAl && !fissa(t.id) && !sceltaSub(t.id, S);
+      const sub = daScegliere ? (sotto && (t.cl.sottoclassi || {})[sotto]) || {} : t.sub;
+      const domanda = daScegliere ? [{ id: "sottoclasse", tipo: "sottoclasse", titolo: t.cl.nomeSottoclasse || "Sottoclasse",
+        opzioni: [...Object.entries(t.cl.sottoclassi || {}).map(([k, s]) => ({ id: k, nome: s.nome, testo: s.testo || "" })),
+          { id: "altra", nome: "Un'altra", testo: "Scrivi il suo nome: i privilegi li aggiungi tu a mano dalla scheda." }] }] : [];
       return {
         id: t.id, nome: t.cl.nome, livello: l, dado: t.cl.dadoVita, pfMedia: t.cl.pfMedia,
-        asi: t.cl.asi.includes(l), stile: (t.cl.stileAl && l === t.cl.stileAl) || (t.sub.stileExtraAl && l === t.sub.stileExtraAl),
-        novita: [...t.cl.novita(l, opz()), ...(t.sub.novita ? t.sub.novita(l, opz()) : [])],
-        scelte: [...(t.cl.scelte ? t.cl.scelte(l, S, opz()) : []), ...(t.sub.scelte ? t.sub.scelte(l, S, opz()) : [])],
+        /* PF massimi in più a ogni livello: dalla razza (scritti nel personaggio) e dalla sottoclasse (Discendenza draconica) */
+        pfExtra: (P.pfPerLivello || 0) + (sub.pfPerLivello || 0),
+        asi: t.cl.asi.includes(l), stile: (t.cl.stileAl && l === t.cl.stileAl) || (sub.stileExtraAl && l === sub.stileExtraAl),
+        novita: [...t.cl.novita(l, opz()), ...(sub.novita ? sub.novita(l, opz()) : [])],
+        scelte: [...domanda, ...(t.cl.scelte ? t.cl.scelte(l, S, opz()) : []), ...(sub.scelte ? sub.scelte(l, S, opz()) : [])],
       };
     },
     /* compatibilità con il passaggio di livello a classe singola */
@@ -133,7 +165,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     feats(L, X, S) {
       const f = parti(S, L).flatMap(p => [...(p.sub.privilegi ? p.sub.privilegi(p.lv, X, S, opz()) : []), ...p.cl.privilegi(p.lv, X, S, opz())]);
       talentiPresi(S).forEach(({ a, t }) => f.push(t ? [`Talento: ${t.nome}`, t.testo] : [`Talento (livello ${a.level})`, a.feat]));
-      return f.concat(P.privilegi || []);
+      return f.concat(P.privilegi || [], ((S || St) && (S || St).privilegi) || []);
     },
     opzioni: opz,
   };
