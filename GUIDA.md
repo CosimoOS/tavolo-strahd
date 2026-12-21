@@ -45,8 +45,8 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
   con una finestra aperta salgono in alto, così non coprono i pulsanti.
 - **Sul telefono lo Zaino è una lista**: nome e quantità. Tocca un oggetto per aprirlo: sotto compaiono la quantità
   (− e +), *Sintonia* e *Togli*. Sul computer i comandi restano tutti in fila.
-- **Sul telefono le monete** sono cinque tessere in fila (oro, argento, rame, electrum, platino) con quante ne hai.
-  Tocca una moneta per cambiarla: sotto compaiono − e +, oppure scrivi il numero. Toccala di nuovo per richiudere.
+- **Le monete** (oro, argento, rame, electrum, platino) hanno ognuna il suo riquadro, con il numero e i pulsanti
+  − e + sempre in vista; puoi anche scrivere il numero a mano.
 - **Sul telefono il Bestiario** ha in cima solo la ricerca, le tre parti e l'ordine (*Per nome* / *Per grado di sfida*:
   si cambia toccandolo). *Nuovo* sta accanto al titolo, *Importa dal file* in fondo alla lista.
 - **Giocatori, durante uno scontro:** il telefono mostra solo lo scontro. La barra in basso sparisce e resta il pulsante
