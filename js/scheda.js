@@ -50,22 +50,12 @@ function showFloat(t, undo, ms) {
 export function toast(t, ms) { showFloat(t, false, ms); }
 function setSync(state, txt) { const el = $("sync"); el.className = "dot " + state; el.title = txt; $("syncTxt").textContent = txt; }
 
-/* le monete: sul computer ogni moneta ha il suo campo e i suoi pulsanti sempre in vista; sul telefono cinque tessere
-   con il numero, e toccandone una compaiono sotto il campo e i pulsanti di quella moneta (css: .coin-testa, .coin-mod) */
-$("purse").innerHTML = COINS.map(([k, name, steps]) => `<div class="coin${k === "mo" ? " big" : ""}" data-moneta="${k}">
-  <button class="coin-testa solo-telefono" type="button" data-coin-apri="${k}" aria-expanded="false"><span class="disc ${k}" aria-hidden="true">${k.toUpperCase()}</span><b class="coin-n" id="cn_${k}">0</b></button>
-  <span class="disc ${k} solo-pc" title="${name}">${k.toUpperCase()}</span>
-  <div class="coin-mod">
+/* le monete: ogni moneta ha il suo riquadro con il campo e i pulsanti sempre in vista, anche sul telefono (scelta di Cosimo:
+   le tessere compatte della v37 nascondevano i pulsanti dietro un tocco in più) */
+$("purse").innerHTML = COINS.map(([k, name, steps]) => `<div class="coin${k === "mo" ? " big" : ""}">
+  <span class="disc ${k}" title="${name}">${k.toUpperCase()}</span>
   <input id="c_${k}" type="number" inputmode="numeric" min="0" aria-label="Monete di ${name.toLowerCase()}">
-  <div class="act">${steps.map(s => `<button class="btn" data-coin="${k}" data-step="${s}" aria-label="${s > 0 ? "Aggiungi" : "Togli"} ${Math.abs(s)} ${name.toLowerCase()}">${s > 0 ? "+" : "−"}${Math.abs(s)}</button>`).join("")}</div></div></div>`).join("");
-let monetaAperta = null;
-function segnaMonete() {
-  document.querySelectorAll("#purse .coin").forEach(c => {
-    const su = c.dataset.moneta === monetaAperta;
-    c.classList.toggle("aperta", su);
-    c.querySelector(".coin-testa").setAttribute("aria-expanded", su);
-  });
-}
+  <div class="act">${steps.map(s => `<button class="btn" data-coin="${k}" data-step="${s}" aria-label="${s > 0 ? "Aggiungi" : "Togli"} ${Math.abs(s)} ${name.toLowerCase()}">${s > 0 ? "+" : "−"}${Math.abs(s)}</button>`).join("")}</div></div>`).join("");
 
 /* ---------- disegno della scheda ---------- */
 function render() {
@@ -175,12 +165,7 @@ function render() {
   $("condSpiega").hidden = !cosaFa.length;
   $("condSpiega").innerHTML = cosaFa.map(x => `<p><b>${esc(x.nome)}</b>${esc(x.testo)}</p>`).join("");
   $("exhTxt").hidden = !cosaInd; $("exhTxt").textContent = cosaInd ? cosaInd.testo : "";
-  COINS.forEach(([k, name]) => {
-    const el = $("c_" + k), n = S.coins[k] || 0;
-    if (document.activeElement !== el) el.value = n;
-    $("cn_" + k).textContent = n; $("cn_" + k).classList.toggle("zero", !n);
-    $("cn_" + k).parentNode.setAttribute("aria-label", `${name}: ${n} monete. Tocca per cambiarle`);
-  });
+  COINS.forEach(([k]) => { const el = $("c_" + k); if (document.activeElement !== el) el.value = S.coins[k] || 0; });
   const full = S.attuned.length >= 3;
   $("attTxt").textContent = `Sintonia ${S.attuned.length}/3`;
   /* Ogni riga ha due vesti. Sul computer i comandi stanno tutti in fila, come sempre. Sul telefono la riga mostra solo
@@ -1271,8 +1256,6 @@ $("vistaScheda").addEventListener("click", e => {
     S.weapons = S.weapons.map(w => w.mun === id ? (({ mun, ...resto }) => ({ ...resto, ammo: true }))(w) : w);
     change(); return;
   }
-  const ca = e.target.closest("[data-coin-apri]");
-  if (ca) { monetaAperta = monetaAperta === ca.dataset.coinApri ? null : ca.dataset.coinApri; segnaMonete(); return; }
   const co = e.target.closest("[data-coin]");
   if (co) { const k = co.dataset.coin; S.coins[k] = Math.max(0, (S.coins[k] || 0) + +co.dataset.step); change(); return; }
   const at = e.target.closest("[data-att]");
