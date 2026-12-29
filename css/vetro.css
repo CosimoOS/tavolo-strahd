@@ -983,8 +983,8 @@ body.senza-barra .tabbar,body.senza-barra .bordo-basso{display:none}
 .sbircia svg{width:20px;height:20px;color:var(--gold)}
 .sbircia:active{transform:translateX(-50%) scale(.97)}
 /* dalla scheda sbirciata si torna con la capsula in alto a sinistra: più evidente, perché è l'unica strada */
-body.modo-scontro:not(.scontro-vista):not(.master) .banda-scontro .bs-torna{color:var(--ink)}
-body.modo-scontro:not(.scontro-vista):not(.master) .banda-scontro{box-shadow:inset 0 0 0 1.5px var(--crimson),0 8px 20px rgba(0,0,0,.4)}
+body.modo-scontro:not(.scontro-vista):not(.master) .banda-scontro:not(.tuo) .bs-torna{color:var(--ink)}
+body.modo-scontro:not(.scontro-vista):not(.master) .banda-scontro:not(.tuo){box-shadow:inset 0 0 0 1.5px var(--crimson),0 8px 20px rgba(0,0,0,.4)}
 
 @media (max-width:899px){
   /* iniziativa: i due comandi del master uno sotto l'altro, a tutta larghezza (prima quello per partire) */
@@ -1026,9 +1026,9 @@ body.modo-scontro:not(.scontro-vista):not(.master) .banda-scontro{box-shadow:ins
 }
 
 /* ---------- a terra nello scontro: il tiro contro la morte al posto delle azioni ---------- */
-.a-terra{display:flex;flex-direction:column;gap:14px}
-.a-terra .mt-stato{margin:0;font-size:17px;line-height:1.35;color:var(--ink)}
-.a-terra .aiuto{margin:0}
+.mt{display:flex;flex-direction:column;gap:14px}
+.mt .mt-stato{margin:0;font-size:17px;line-height:1.35;color:var(--ink)}
+.mt .aiuto{margin:0}
 .mt-conti{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px}
 .mt-conti > div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
 .mt-conti span:first-child{font-family:var(--f-display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}

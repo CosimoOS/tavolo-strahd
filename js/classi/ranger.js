@@ -9,15 +9,15 @@ const NEMICI = ["Aberrazioni", "Bestie", "Celestiali", "Costrutti", "Draghi", "E
 const TERRENI = ["Artico", "Costa", "Deserto", "Foresta", "Montagna", "Palude", "Prateria", "Underdark"].map(n => ({ id: n, nome: n }));
 
 export const INCANTESIMI_RANGER = [
-  { n: "Allarme", liv: 1, rituale: true, t: "Un'area di 6 m ti avvisa per 8 ore se qualcuno entra." },
+  { n: "Allarme", liv: 1, rituale: true, tempo: "1 minuto", t: "Un'area di 6 m ti avvisa per 8 ore se qualcuno entra." },
   { n: "Amicizia con gli animali", liv: 1, t: "Una bestia, tiro salvezza su Saggezza o ti è amica per 24 ore." },
   { n: "Cura ferite", liv: 1, t: "Una creatura toccata recupera 1d8 + Sag PF." },
   { n: "Individuazione del magico", liv: 1, conc: true, rituale: true, t: "Per 10 minuti percepisci la magia entro 9 m." },
   { n: "Individuazione di malattie e veleni", liv: 1, conc: true, rituale: true, t: "Percepisci veleni e malattie entro 9 m." },
-  { n: "Colpo intrappolante", liv: 1, conc: true, t: "Il prossimo colpo avvolge il bersaglio di rovi: trattenuto e 1d6 perforanti a ogni turno." },
+  { n: "Colpo intrappolante", liv: 1, conc: true, t: "Azione bonus: il prossimo colpo con un'arma avvolge il bersaglio di rovi. Tiro salvezza su Forza o trattenuto, con 1d6 danni perforanti a ogni suo turno." },
   { n: "Nube di nebbia", liv: 1, conc: true, t: "Una sfera di nebbia di 6 m che oscura completamente la vista." },
   { n: "Bacche benefiche", liv: 1, t: "Dieci bacche: ognuna cura 1 PF e sfama per un giorno." },
-  { n: "Grandine di spine", liv: 1, conc: true, t: "Il prossimo colpo a distanza esplode in spine: 1d10 perforanti a chi è entro 1,5 m dal bersaglio." },
+  { n: "Grandine di spine", liv: 1, conc: true, t: "Azione bonus: il prossimo colpo a distanza esplode in spine: 1d10 danni perforanti al bersaglio e a chi gli sta entro 1,5 m, la metà con un tiro salvezza su Destrezza." },
   { n: "Marchio del cacciatore", liv: 1, conc: true, t: "Azione bonus: +1d6 danni a ogni colpo con un'arma contro il bersaglio marchiato." },
   { n: "Saltare", liv: 1, t: "Triplica la distanza di salto di una creatura per 1 minuto." },
   { n: "Passo veloce", liv: 1, t: "+3 m di velocità per 1 ora." },
@@ -39,9 +39,9 @@ export const INCANTESIMI_RANGER = [
   { n: "Evoca animali", liv: 3, conc: true, t: "Spiriti in forma di bestie che combattono al tuo fianco." },
   { n: "Raffica evocata", liv: 3, t: "Un cono di 18 m di proiettili: 3d8 danni, tiro salvezza su Destrezza per dimezzare." },
   { n: "Luce diurna", liv: 3, t: "Una sfera di luce intensa di 18 m, come luce del sole." },
-  { n: "Freccia folgorante", liv: 3, conc: true, t: "Il prossimo attacco a distanza diventa un fulmine: 4d8 al bersaglio e 2d8 a chi è vicino." },
+  { n: "Freccia folgorante", liv: 3, conc: true, t: "Azione bonus: il prossimo attacco a distanza diventa un fulmine: 4d8 al bersaglio (la metà se manchi) e 2d8 a chi gli sta entro 3 m." },
   { n: "Anti-individuazione", liv: 3, t: "Un bersaglio non può essere trovato con la divinazione per 8 ore." },
-  { n: "Crescita vegetale", liv: 3, t: "Le piante diventano fittissime (terreno molto difficile) o più rigogliose per un anno." },
+  { n: "Crescita vegetale", liv: 3, tempo: "1 azione o 8 ore", t: "Le piante diventano fittissime (terreno molto difficile) o più rigogliose per un anno." },
   { n: "Protezione dall'energia", liv: 3, conc: true, t: "Resistenza a un tipo di danno elementale." },
   { n: "Parlare con i vegetali", liv: 3, t: "Le piante ti parlano e ti obbediscono un po' per 10 minuti." },
   { n: "Respirare sott'acqua", liv: 3, rituale: true, t: "Fino a 10 creature respirano sott'acqua per 24 ore." },
@@ -49,10 +49,10 @@ export const INCANTESIMI_RANGER = [
   { n: "Muro di vento", liv: 3, conc: true, t: "Un muro di vento che devia frecce e creature piccole volanti." },
   { n: "Evoca creature silvane", liv: 4, conc: true, t: "Creature fatate che combattono al tuo fianco." },
   { n: "Libertà di movimento", liv: 4, t: "Per 1 ora niente terreno difficile, paralisi o trattenimento magico." },
-  { n: "Vite afferrante", liv: 4, conc: true, t: "Una vite che afferra e trascina le creature." },
+  { n: "Vite afferrante", liv: 4, conc: true, t: "Azione bonus: una vite spunta da terra e, subito e poi a ogni tuo turno con l'azione bonus, tira a sé di 6 m una creatura che fallisce un tiro salvezza su Destrezza." },
   { n: "Localizzare creatura", liv: 4, conc: true, t: "Percepisci la direzione di una creatura che conosci entro 300 m." },
   { n: "Pelle di pietra", liv: 4, conc: true, t: "Resistenza ai danni contundenti, perforanti e taglienti non magici." },
-  { n: "Comunione con la natura", liv: 5, rituale: true, t: "Conosci il territorio intorno a te per 4,5 km." },
+  { n: "Comunione con la natura", liv: 5, rituale: true, tempo: "1 minuto", t: "Conosci il territorio intorno a te per 4,5 km." },
   { n: "Raffica di proiettili", liv: 5, t: "Una pioggia di proiettili in un cilindro di 12 m: 8d8 danni, Destrezza per dimezzare." },
   { n: "Faretra veloce", liv: 5, conc: true, t: "Azione bonus: due attacchi in più con un'arma a distanza a ogni turno." },
   { n: "Passo arboreo", liv: 5, conc: true, t: "Entri in un albero ed esci da un altro entro 150 m." },
@@ -74,7 +74,7 @@ export default {
 
   risorse(L, X, S, opz) {
     const r = risorseSlot(L);
-    if (opz.tasha && scelta(S, "nemico-favorito") === "si") r.push({ k: "favorito", nome: "Nemico favorito", testo: "Azione bonus: marchi un bersaglio, +1d4 danni per colpo · riposo lungo", max: X.P, riposo: "lungo" });
+    if (opz.tasha && scelta(S, "nemico-favorito") === "si") r.push({ k: "favorito", nome: "Avversario prescelto", testo: "Quando colpisci: marchi il bersaglio per 1 minuto · riposo lungo", max: X.P, riposo: "lungo" });
     return r;
   },
   carMagia: "sag",
@@ -104,7 +104,7 @@ export default {
   privilegi(L, X, S, opz) {
     const f = [], usaFavorito = opz.tasha && scelta(S, "nemico-favorito") === "si", abile = opz.tasha && scelta(S, "esploratore-abile") === "si";
     const nemici = scelteTutte(S, "nemico-prescelto"), terreni = scelteTutte(S, "terreno");
-    if (usaFavorito) f.push(["Nemico favorito", `Azione bonus quando colpisci: il bersaglio è marchiato per 1 minuto (concentrazione), +1d${L >= 14 ? 8 : L >= 6 ? 6 : 4} danni al primo colpo di ogni turno. ${X.P} usi per riposo lungo.`]);
+    if (usaFavorito) f.push(["Avversario prescelto", `Quando colpisci una creatura puoi marchiarla per 1 minuto (concentrazione), senza spendere azioni: il primo colpo di ogni tuo turno contro di lei fa +1d${L >= 14 ? 8 : L >= 6 ? 6 : 4} danni, compreso quello con cui la marchi. ${X.P} usi per riposo lungo.`]);
     else f.push(["Nemico prescelto", `${nemici.length ? nemici.join(", ") : "da scegliere"}: vantaggio a seguirne le tracce e a ricordare informazioni su di loro.`]);
     if (abile) f.push(["Esploratore abile", `Maestria in un'abilità e due lingue${L >= 6 ? "; +1,5 m di velocità, scalare e nuotare" : ""}${L >= 10 ? "; PF temporanei e meno indebolimento col riposo breve" : ""}.`]);
     else f.push(["Esploratore naturale", `${terreni.length ? terreni.join(", ") : "da scegliere"}: nel terreno prescelto non ti perdi, viaggi più veloce e trovi il doppio del cibo.`]);
@@ -119,7 +119,7 @@ export default {
   },
   scelte(l, S, opz) {
     const c = [];
-    if (opz.tasha && l === 1) c.push({ id: "nemico-favorito", predefinita: "no", titolo: "Nemico favorito (Tasha) al posto di Nemico prescelto?", opzioni: [{ id: "no", nome: "Tieni Nemico prescelto" }, { id: "si", nome: "Usa Nemico favorito" }] });
+    if (opz.tasha && l === 1) c.push({ id: "nemico-favorito", predefinita: "no", titolo: "Avversario prescelto (Tasha) al posto di Nemico prescelto?", opzioni: [{ id: "no", nome: "Tieni Nemico prescelto" }, { id: "si", nome: "Usa Avversario prescelto", testo: "Quando colpisci marchi il bersaglio per 1 minuto: danni in più al primo colpo di ogni turno. Serve la concentrazione." }] });
     if (opz.tasha && l === 1) c.push({ id: "esploratore-abile", predefinita: "no", titolo: "Esploratore abile (Tasha) al posto di Esploratore naturale?", opzioni: [{ id: "no", nome: "Tieni Esploratore naturale" }, { id: "si", nome: "Usa Esploratore abile" }] });
     const favorito = opz.tasha && scelta(S, "nemico-favorito") === "si", abile = opz.tasha && scelta(S, "esploratore-abile") === "si";
     /* al 1° livello l'alternativa di Tasha si sceglie nella stessa finestra: chi la prende non deve scegliere quella di base */

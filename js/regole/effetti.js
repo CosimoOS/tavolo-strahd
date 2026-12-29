@@ -3,11 +3,13 @@
      marchio      Marchio del cacciatore: +1d6 a ogni colpo con un'arma sul bersaglio marchiato { bersaglio, nome };
                   se il bersaglio cade, si sposta su un altro con la sola azione bonus (niente slot)
      favore       Favore divino: +1d4 radianti a ogni colpo con un'arma
+     sortilegio   Sortilegio: +1d6 necrotici alla creatura maledetta { bersaglio, nome }; si sposta come il Marchio
      arma-magica  Arma magica: +1 a colpire e ai danni con l'arma incantata { arma, nome } */
 export const EFFETTI = {
   "Marchio del cacciatore": { id: "marchio", vuole: "bersaglio" },
   "Favore divino": { id: "favore" },
   "Arma magica": { id: "arma-magica", vuole: "arma" },
+  "Sortilegio": { id: "sortilegio", vuole: "bersaglio" },
 };
 const incantesimoDi = id => Object.keys(EFFETTI).find(n => EFFETTI[n].id === id);
 

@@ -3,9 +3,9 @@
 import { AB, ABN, STYLES, CONDS, COINS, mod, prof, sg, clone, calcola, attacchiOrdinati, normalizza, quantita, conQuantita, aggiungiOggetto } from "./regole/base.js";
 import { talento, talentiDisponibili, requisiti } from "./regole/talenti.js";
 import { stiliPer } from "./regole/stili.js";
-import { INCANTESIMI_ATTACCO, extraDisponibili, dadiIncantesimo, raggiIncantesimo, notaIncantesimo, usabileInCombattimento, etichettaIncantesimo } from "./regole/magia.js";
+import { etichettaIncantesimo } from "./regole/magia.js";
 import { opzioni, suOpzioni } from "./campagna.js";
-import { scorte, usaMunizione, munizioneDi, aggiungiScorta } from "./regole/munizioni.js";
+import { scorte, usaMunizione, aggiungiScorta } from "./regole/munizioni.js";
 import { massimo, danno, cura, riduci, dopoRiposoLungo, segmentiBarra } from "./regole/pf.js";
 import { colpo, statoMorte, avvisoMorte, notaDanno, anteprimaPf } from "./regole/morte.js";
 import { pulisciIdentita, pulisciNumeri, pulisciPrivilegi } from "./regole/identita.js";
@@ -18,8 +18,8 @@ import { attive, aElenco, opzioniDi, quanteDi, tocca, raccogli } from "./regole/
 import { mancanti } from "./regole/percorso.js";
 import { conto, daScegliere } from "./regole/magieScelte.js";
 import { sali, completaPrimo, pfDelLivello } from "./regole/salita.js";
-import { effettoAttivo, bonusColpire } from "./regole/effetti.js";
 import { spiega } from "./regole/condizioni.js";
+import { datiTurno } from "./regole/datiTurno.js";
 import { titoloFinestra } from "./regole/schermo.js";
 import { PERSONAGGI, gruppoAttuale, profilo as profiloDi, suGruppo } from "./personaggi/index.js";
 import { elencoNomi, persona } from "./regole/gruppo.js";
@@ -390,60 +390,10 @@ export function datiIniziativa(k) {
   return { mod: X.ini, des: X.scores.des, vantaggio: !!PERSONAGGI[k].ready(X.L), insp: PERSONAGGI[k].insp ? (STATE[k].insp || 0) : 0 };
 }
 
-/** Quello che serve per attaccare dal telefono: armi con bonus e danni, da che numero è critico,
-    e gli slot liberi per la Punizione divina (se il personaggio ce l'ha). */
-export function datiAttacco(k) {
-  if (!STATE[k] || !PERSONAGGI[k]) return null;
-  const P = PERSONAGGI[k], St = STATE[k], X = calcola(P, St), L = X.L;
-  const slot = (P.risorse ? P.risorse(L, X, St) : []).filter(r => /^slot\d$/.test(r.k))
-    .map(r => ({ liv: +r.k.slice(4), max: r.max, liberi: Math.max(0, r.max - (St[r.k] || 0)) }));
-  const liberi = liv => (slot.find(s => s.liv === liv) || {}).liberi || 0;
-  /* 1. le armi */
-  /* Arma magica attiva: +1 a colpire e ai danni con l'arma incantata */
-  const eff = effettoAttivo(St), piu = a => bonusColpire(eff, a.id);
-  const armi = attacchiOrdinati(X).map(a => ({ ...a, hit: a.hit + piu(a), mod: a.mod + piu(a) })).map(a => ({ n: a.n, tipo: "arma", wid: a.id, munizione: munizioneDi(St, a, opzioni().munizioniInfinite), hit: a.hit, t: (a.t || "").toLowerCase(), nota: a.note || "", distanza: !!a.ranged,
-    parti: [{ n: a.dice[0], f: a.dice[1], mod: a.mod, t: (a.t || "").toLowerCase() }], dice: a.dice, mod: a.mod, magic: a.magic }));
-  /* 2. gli incantesimi d'attacco che conosce o ha preparato (trucchetti compresi) */
-  const magie = P.magie ? P.magie(L, X, St) : [], noti = new Set(), schede = {};
-  const incantesimi = [];
-  magie.forEach(m => {
-    const suoi = [...m.scelti, ...m.fissi, ...(m.trucchetti ? m.trucchetti.scelti : [])];
-    suoi.forEach(i => { schede[i.n] = i; });
-    suoi.map(i => i.n).forEach(n => {
-      noti.add(n);
-      const e = INCANTESIMI_ATTACCO[n]; if (!e || incantesimi.some(i => i.n === n)) return;
-      incantesimi.push({ n, tipo: e.tipo, hit: m.colpire + X.bonus.colpire, cd: m.cd, ts: e.ts, meta: !!e.meta, area: !!e.area, slot: e.slot || 0,
-        parti: dadiIncantesimo(e, L, P.bonusIncantesimo ? P.bonusIncantesimo(n, X, St) : 0), raggi: raggiIncantesimo(e, L), nota: notaIncantesimo(e, L),
-        etichetta: e.trucchetto ? "trucchetto" : "incantesimo", disponibile: !e.slot || liberi(e.slot) > 0 });
-    });
-  });
-  /* 3. incantesimi di un oggetto (l'Armatura Cremesi), finché è in sintonia e ha usi */
-  const oggetto = (P.incantesimiOggetto || []).filter(o => !o.richiede || St.attuned.some(a => o.richiede.test(a)))
-    .map(o => ({ ...o, ...(o.hit != null ? { hit: o.hit + X.bonus.colpire } : {}), etichetta: "incantesimo", daOggetto: true, disponibile: !o.uso || (St[o.uso] || 0) < o.max, usiRimasti: o.uso ? o.max - (St[o.uso] || 0) : null }));
-  /* 4. acqua santa da lanciare, se ce l'ha */
-  const acqua = St.inv.some(t => /acqua santa/i.test(t)) ? [{ n: "Acqua santa", tipo: "attacco", hit: X.M.des + X.bonus.colpire, consuma: "Acqua santa", etichetta: "oggetto", armaImprovvisata: true,
-    parti: [{ n: 2, f: 6, t: "radianti" }], nota: "lanciata a 6 m: solo contro non morti e immondi", disponibile: true }] : [];
-  /* gli extra ai danni che può accendere quando colpisce con un'arma */
-  const extra = extraDisponibili({ noti, scelte: St.scelte || [], liberi, diClasse: P.extraDanni ? P.extraDanni(L, X, St) : [] });
-  /* le azioni del turno: quanti attacchi per azione (Attacco extra), Azione impetuosa, azioni bonus e reazioni */
-  const lancio = (i, come) => ({ n: i.n, liv: i.liv || 0, conc: !!i.conc, testo: i.t, tipo: "incantesimo", come,
-    slot: i.liv ? slot.filter(x => x.liv >= i.liv) : [], disponibile: !i.liv || slot.some(x => x.liv >= i.liv && x.liberi > 0) });
-  const incTesti = Object.values(schede);
-  const bonus = [
-    ...(P.secondWind ? [{ n: "Recuperare energie", tipo: "cura", testo: `Recuperi 1d10 + ${L} PF.`, dado: 10, piu: L, uso: "re",
-      disponibile: (St.re || 0) < Math.max(1, P.reUses(L)), usiRimasti: Math.max(0, Math.max(1, P.reUses(L)) - (St.re || 0)) }] : []),
-    ...incTesti.filter(i => /^azione bonus/i.test(i.t || "")).map(i => lancio(i, "bonus")),
-  ];
-  const reazioni = [
-    ...(P.feats ? P.feats(L, X, St) : []).filter(([n, t]) => /\breazion/i.test(t || "")).map(([n, t]) => ({ n: n.replace(/^Talento: /, ""), testo: t, tipo: "privilegio" })),
-    ...(St.styles || []).filter(n => /\breazion/i.test(STYLES[n] || "")).map(n => ({ n, testo: STYLES[n], tipo: "stile" })),
-    ...incTesti.filter(i => /^reazione/i.test(i.t || "")).map(i => lancio(i, "reazione")),
-  ];
-  return { nome: P.name, livello: L, critMin: P.critMin(L), morte: { stato: statoMorte(St), s: St.deathS || 0, f: St.deathF || 0, turno: St.morteTurno || "" }, attacchi: armi, opzioni: [...armi, ...incantesimi, ...oggetto, ...acqua], extra,
-    punizione: !!P.punizione && L >= 2, slot, inv: St.inv.slice(), usabili: St.inv.filter(usabileInCombattimento),
-    perAzione: P.attacks(L), impetuose: P.surge ? { max: P.surges(L), usate: St.ai || 0 } : null,
-    az: St.az || null, reazione: St.reazione || null, bonus, reazioni, conc: St.conc || "", effetto: eff, insp: P.insp ? (St.insp || 0) : 0 };
-}
+/** Tutto ciò che serve a un personaggio di questo telefono per giocare il suo turno (js/regole/datiTurno.js). */
+export const datiAttacco = k => STATE[k] && PERSONAGGI[k] ? datiTurno(PERSONAGGI[k], STATE[k], opzioni()) : null;
+/** La scheda com'è adesso, solo da leggere: la pagina «Tocca a te» la confronta prima e dopo, per poter annullare. */
+export const statoScheda = k => STATE[k] || null;
 /** Una scheda rimessa da una copia (pagina Campagna): questo telefono la ricarica subito. Senza, la prossima modifica
     fatta qui sovrascriverebbe la copia appena rimessa con lo stato vecchio. */
 export function ricaricaScheda(k, dati) {

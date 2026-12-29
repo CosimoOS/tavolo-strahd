@@ -50,3 +50,11 @@ test("lanciare un effetto: quale incantesimo, e il Marchio ricorda il bersaglio"
   assert.deepEqual(attiva("Arma magica", { arma: "w1", nome: "Spada lunga" }), { id: "arma-magica", arma: "w1", nome: "Spada lunga" });
   assert.equal(attiva("Benedizione", {}), null);
 });
+
+test("Sortilegio: segue la creatura maledetta come il Marchio, ma non accende il d6 del Marchio", () => {
+  const e = attiva("Sortilegio", { bersaglio: "n2", nome: "Lupo 2" });
+  assert.deepEqual(e, { id: "sortilegio", bersaglio: "n2", nome: "Lupo 2" });
+  assert.deepEqual(effettoAttivo({ conc: "Sortilegio", effetto: e }), e);
+  assert.deepEqual(extraAccesi(e, { bersaglio: "n2", arma: true }), []);
+  assert.equal(proponiMarchio({ sa: true, effetto: e, bersaglio: "n1", bonusLibero: true, slotLiberi: 0, vivi: ["n1"] }), null);
+});

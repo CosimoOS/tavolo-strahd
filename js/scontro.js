@@ -13,6 +13,7 @@ import { stemma } from "./stemmi.js";
 import { finestra, finestraAperta, tastierino, caselleDadi, vibra } from "./passi.js";
 import { avviaNemici, fermaNemici, htmlPreparazione, statoPreparazione, htmlBestiarioSezione, pannelloAperto, schieraScelte, infoGruppo, htmlTurniMaster, righeCreature, contaGruppo, nomeGruppo, statoNemici, clic as clicNemici, input as inputNemici } from "./nemici.js";
 import { avviaAttacchi, fermaAttacchi, aggiornaScontro, htmlGiocatore, htmlMaster, danniPerGiocatore, apriReazione, clic as clicAttacco, input as inputAttacco } from "./attacco.js";
+import { avviaPossibilita, htmlPossibilita, apriPossibilita, notaPossibilita, aggiornaPossibilita, clicPossibilita } from "./possibilita.js";
 import { sistemaEvocati, puoIniziare, tuttiHannoTirato, nemiciCaduti } from "./regole/nemici.js";
 import { icona } from "./icone.js";
 import { schermoBattaglia, tornaAlloScontro, scontroLeggero, partiScontro, firmaPf, delGruppo } from "./regole/battaglia.js";
@@ -26,7 +27,7 @@ const sg = n => (n >= 0 ? "+" : "−") + Math.abs(n);
 
 let arch = null, dm = false, miei = [], info = () => null, toast = () => {};
 let ascolti = [], SC = null, TIRATI = {}, vista = false, rimandato = null, ultimoAvviso = "", inVolo = false;
-let inizioTurno = () => [], pfDi = () => null, copiaFine = () => {};
+let inizioTurno = () => [], pfDi = () => null, copiaFine = () => {}, passaScheda = () => {};
 /* il master cambia le regole del tavolo (scontro leggero o completo): la schermata si ridisegna */
 suOpzioni(() => { if (SC) { modoScontro(); if (SC.stato === "in corso") disegna(true); } });
 /* la scheda cambia (PF, nome…): la banda in alto si aggiorna */
@@ -43,9 +44,9 @@ let chiSono = "", inviando = false, prec = null, congedo = null, visti = new Set
 const secondi = ms => (ms / 1000).toFixed(1).replace(".", ",") + " s";
 
 /* ---------- avvio e arresto (li chiama app.js) ---------- */
-export function avviaScontro({ archivio, profilo, datiIniziativa, datiAttacco, spendiSlot, inizioTurno: iniziaTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi: pf, modificaScheda, usaMunizionePg, copia, avvisa }) {
+export function avviaScontro({ archivio, profilo, datiIniziativa, datiAttacco, spendiSlot, inizioTurno: iniziaTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi: pf, modificaScheda, statoScheda, usaMunizionePg, passa, copia, avvisa }) {
   pfDi = pf || (() => null); copiaFine = copia || (() => {}); modScheda = modificaScheda || (() => {});
-  inizioTurno = iniziaTurno || (() => []);
+  inizioTurno = iniziaTurno || (() => []); passaScheda = passa || (() => {});
   arch = archivio; dm = !!profilo.master; miei = dm ? [] : profilo.personaggi.slice();
   info = datiIniziativa; toast = avvisa; SC = null; TIRATI = {}; rimandato = null; ultimoAvviso = "";
   chiSono = profilo.id; inviando = false; prec = null; apertoPer = ""; clearTimeout(congedo); congedo = null; visti = new Set(); ultimoTimbro = 0;
@@ -61,6 +62,7 @@ export function avviaScontro({ archivio, profilo, datiIniziativa, datiAttacco, s
   if (dm) avviaNemici({ archivio, aggiorna: () => { disegna(true); if (!$("vistaBestiario").hidden) mostraBestiario(); }, avvisa });
   avviaAttacchi({ archivio, master: dm, avvisa, aggiorna: () => disegna(true), datiAttacco, spendiSlot, bersaglio: bersaglioPg, colpisci: colpisciPg,
     scrivi: campi => arch.aggiorna(DOC, { ...campi, ...timbro() }), usa: usaRisorsa, consuma: consumaOggetto, cura: curaPg, modificaScheda, usaMunizione: usaMunizionePg });
+  avviaPossibilita({ datiAttacco, statoScheda, modificaScheda, usaMunizione: usaMunizionePg, curaPg, consumaOggetto, avvisa, aggiorna: () => disegna(true) });
 }
 export function fermaScontro() {
   ascolti.forEach(stop => stop()); ascolti = [];
@@ -154,6 +156,7 @@ function aggiorna() {
 
   /* inizio dello scontro e "tocca a te" */
   const a = attivo();
+  aggiornaPossibilita(SC, !!(a && mio(a.id)));
   if (a) {
     const chiave = `${SC.id}:${SC.round}:${SC.turno}`;
     if (chiave !== ultimoAvviso) {
@@ -162,9 +165,12 @@ function aggiorna() {
       if (primo && !vista) mostraVista(true);
       if (mio(a.id) && !vista) mostraVista(true);   // al tuo turno l'app torna da sola allo scontro
       if (mio(a.id)) {
+        passaScheda(a.id);   // chi ha due personaggi: i PF in alto e «Scheda» sono di quello che gioca adesso
         /* sul telefono di chi gioca: le condizioni con durata scendono di un round */
         const finite = inizioTurno(a.id, chiave);
-        toast(`Tocca a te: ${a.nome}${finite.length ? ` · finito: ${finite.join(", ").toLowerCase()}` : ""}`, 6000); try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (_) {} }
+        /* con la pagina «Tocca a te» (scontro leggero) lo dice già il titolo: si parte dall'alto, e l'avviso resta per le condizioni finite */
+        const pagina = scontroLeggero(opzioni()) && vista; if (pagina) window.scrollTo({ top: 0 });
+        if (!pagina || finite.length) toast(pagina ? `Finito: ${finite.join(", ").toLowerCase()}` : `Tocca a te: ${a.nome}${finite.length ? ` · finito: ${finite.join(", ").toLowerCase()}` : ""}`, 6000); try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch (_) {} }
     }
   }
   disegna();
@@ -631,7 +637,8 @@ function vistaTurni() {
   const miei = (SC.ordine || []).filter(v => mio(v.id));
   let testa;
   if (mioTurno) {
-    testa = `<div class="mio-turno"><h2>${esc(a.nome)}, tocca a te</h2>${parti.azioni ? htmlGiocatore(a) : `<p class="aiuto leggero-nota">Tira i tuoi dadi e segna i punti ferita sulla scheda. Quando hai finito, passa il turno.</p>`}
+    /* scontro leggero: la pagina con tutto ciò che si può fare. Senza scheda (chi gioca "a mano") resta una nota e il pulsante */
+    testa = (!parti.azioni && htmlPossibilita(a, SC, { passando: inVolo })) || `<div class="mio-turno"><h2>${esc(a.nome)}, tocca a te</h2>${parti.azioni ? htmlGiocatore(a) : `<p class="aiuto leggero-nota">Tira i tuoi dadi e segna i punti ferita sulla scheda. Quando hai finito, passa il turno.</p>`}
       <button class="btn fine-t" data-az="fine"${inVolo ? ` disabled data-perche="Un attimo: sto passando il turno"` : ""}>Fine turno</button></div>`;
   } else if (dm) {
     /* un branco gioca un membro alla volta: "Avanti: Lupo 2", e solo l'ultimo chiude il turno del branco */
@@ -644,7 +651,7 @@ function vistaTurni() {
     const quando = quandoTocca();
     testa = `<div class="ora-testa lato-${a && visibile(a) ? latoA : "nemico"}"><h2><span class="segno" aria-hidden="true"></span>${a && !visibile(a) ? "Turno del master" : `Turno di ${nomeA}`}</h2>
       ${quando ? `<p>${quando}</p>` : ""}
-      ${miei.length && parti.reazione ? `<div class="riga-az"><button class="btn reazione-btn" data-az="reazione"><span class="rz-testo"><b>Reazione</b><small>attacco di opportunità e altro</small></span>${icona("giu", "rz-freccia")}</button></div>` : ""}</div>`;
+      ${miei.length ? `<div class="riga-az"><button class="btn reazione-btn" data-az="${parti.reazione ? "reazione" : "possibilita"}"><span class="rz-testo">${parti.reazione ? `<b>Reazione</b><small>attacco di opportunità e altro</small>` : `<b>Che cosa puoi fare</b><small>${notaPossibilita(miei, SC)}</small>`}</span>${icona("giu", "rz-freccia")}</button></div>` : ""}</div>`;
   }
   /* quando tocca a me il mio riquadro sta in cima: la coda parte da chi viene dopo */
   const lista = mioTurno ? coda(SC.turno, true) : coda();
@@ -698,8 +705,12 @@ $("vistaScontro").addEventListener("click", async e => {
     catch (_) { toast("Non salvato: controlla la connessione", 4000); }
     return;
   }
+  const tt = e.target.closest("[data-tt]");
+  if (tt) { if (!tt.disabled) clicPossibilita(tt); return; }
   const b = e.target.closest("[data-az]"); if (!b || b.disabled) return;
   const az = b.dataset.az;
+  if (az === "scheda") { mostraVista(false); window.scrollTo({ top: 0 }); return; }
+  if (az === "possibilita") { apriPossibilita((SC.ordine || []).filter(v => mio(v.id)).map(v => ({ id: v.id, nome: v.nome })), SC); return; }
   try {
     if (az === "prep-1" || az === "prep-2") { passoPrep = az === "prep-2" && nelGruppo().length ? 2 : 1; window.scrollTo({ top: 0 }); disegna(); return; }
     if (az === "chiedi") {

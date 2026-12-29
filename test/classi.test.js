@@ -57,7 +57,7 @@ test("ranger cacciatore: le scelte arrivano ai livelli giusti", () => {
   assert.ok(petrus.feats(3, calcola(petrus, conPreda), conPreda).some(f => f[0] === "Uccisore di colossi"));
 });
 
-test("Tasha acceso: compaiono Versatilità marziale e Nemico favorito", () => {
+test("Tasha acceso: compare Versatilità marziale", () => {
   const rombo = tasha => componi({ ...rombosogliola, classe: "guerriero", sottoclasse: "campione", def: rombosogliola.def }, CLASSI, () => ({ tasha }));
   assert.ok(rombo(true).scelte(8, rombosogliola.def).some(c => c.tipo === "cambio-stile"));
   assert.equal(rombo(false).scelte(8, rombosogliola.def).length, 0);

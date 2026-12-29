@@ -98,11 +98,11 @@ export function htmlGiocatore(pg) {
    A 0 PF il turno è solo questo tiro (un d20 senza modificatori), una volta per turno. Le regole stanno in regole/morte.js. */
 const losanghe = (n, tipo) => `<span class="mt-pips ${tipo}" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`;
 const contiMorte = m => `<div class="mt-conti"><div aria-label="Successi: ${m.s} su 3"><span>Successi</span>${losanghe(m.s, "ok")}</div><div aria-label="Fallimenti: ${m.f} su 3"><span>Fallimenti</span>${losanghe(m.f, "ko")}</div></div>`;
-function htmlATerra(pg, m) {
+export function htmlATerra(pg, m) {
   const tirato = m.turno === chiaveTurno(SC);
-  if (m.stato === "morto") return `<div class="a-terra"><p class="mt-stato">Tre fallimenti: ${esc(pg.nome)} è morto.</p>${contiMorte(m)}<p class="aiuto">Parla con il master. Passa il turno.</p></div>`;
-  if (m.stato === "stabile") return `<div class="a-terra"><p class="mt-stato">Sei stabile, ma ancora a terra con 0 PF.</p>${contiMorte(m)}<p class="aiuto">Niente più tiri: ti rialzi quando qualcuno ti cura. Passa il turno.</p></div>`;
-  return `<div class="a-terra"><p class="mt-stato">Sei a terra con 0 PF.</p>${contiMorte(m)}
+  if (m.stato === "morto") return `<div class="mt"><p class="mt-stato">Tre fallimenti: ${esc(pg.nome)} è morto.</p>${contiMorte(m)}<p class="aiuto">Parla con il master. Passa il turno.</p></div>`;
+  if (m.stato === "stabile") return `<div class="mt"><p class="mt-stato">Sei stabile, ma ancora a terra con 0 PF.</p>${contiMorte(m)}<p class="aiuto">Niente più tiri: ti rialzi quando qualcuno ti cura. Passa il turno.</p></div>`;
+  return `<div class="mt"><p class="mt-stato">Sei a terra con 0 PF.</p>${contiMorte(m)}
     ${tirato ? `<p class="aiuto">Hai già tirato in questo turno: passa il turno.</p>`
       : `<button class="az-grande prima mt-tira" data-at="morte">${icona("clessidra", "az-icona")}<span><b>Tiro contro la morte</b><small>un d20 senza modificatori: 10 o più è un successo</small></span></button>`}</div>`;
 }
@@ -165,7 +165,7 @@ function apriAttacco(pg, reazione = false) {
   P.f = finestra({ chiave: "attacco", titolo: reazione ? "Attacco di opportunità" : "Attacco", onClick: clicFinestraGiocatore, onIndietro: indietroGiocatore, onChiudi: () => { P = null; ridisegna(); } });
   disegnaGiocatore();
 }
-const bersagliGiocatore = () => (SC.campo || []).filter(c => c.tipo !== "alleato" && c.ferite !== "sconfitto");
+export const bersagliGiocatore = () => (SC.campo || []).filter(c => c.tipo !== "alleato" && c.ferite !== "sconfitto");
 /* l'incantesimo a raggi in corso nel proprio turno (statoTurno.raggio), o null */
 const raggioInCorso = d => mioTurno(P.pg.id) && !P.reazione ? statoTurno(d.az, chiaveTurno(SC), d.perAzione).raggio : null;
 /* scelto il bersaglio: "Con cosa attacchi?", oppure dritti al tiro se si stanno tirando i raggi di un incantesimo */
@@ -438,7 +438,7 @@ async function inviaTs(d, op) {
   } catch (_) { toast("Non inviato: controlla la connessione", 5000); P.fase = "arma"; P.id = null; disegnaGiocatore(); }
 }
 
-/* gli slot di un livello come losanghe: piene quelle libere, vuote quelle usate */
+/* gli slot di un livello come losanghe, con la regola della scheda: vuote quelle libere, piene quelle usate */
 const pips = s => `<span class="pips-slot" role="img" aria-label="${s.liberi} su ${s.max} liberi">${Array.from({ length: s.max }, (_, i) => `<i${i < s.liberi ? "" : ' class="pieno"'}></i>`).join("")}</span>`;
 const pgDi = id => ({ id, nome: (dati(id) || {}).nome || id });
 

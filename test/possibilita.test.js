@@ -1,0 +1,280 @@
+/* Test della pagina «Tocca a te»: che cosa può fare un personaggio nel suo turno, diviso per momento (prima di attaccare,
+   quando colpisci, azione bonus, reazioni…), e che cosa cambia sulla scheda quando lo si usa. */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { CLASSI } from "../js/classi/index.js";
+import { ELENCO } from "../js/classi/incantesimi.js";
+import { INCANTESIMI_RANGER } from "../js/classi/ranger.js";
+import { INCANTESIMI_PALADINO } from "../js/classi/paladino.js";
+import { TALENTI } from "../js/regole/talenti.js";
+import { PERSONAGGI } from "../js/personaggi/index.js";
+import { normalizza } from "../js/regole/base.js";
+import { comeSiLancia } from "../js/regole/magia.js";
+import { statoTurno, conImpetuosa } from "../js/regole/turno.js";
+import { datiTurno } from "../js/regole/datiTurno.js";
+import { momento, possibilita, usa, conAttacco, senzaAttacco, attacchiDelTurno, senzaCosto, differenze, annulla, daAprire, restaDaFare } from "../js/regole/possibilita.js";
+
+const TASHA = { tasha: true, munizioniInfinite: true };
+const X20 = { L: 20, P: 6, M: { for: 4, des: 3, cos: 2, int: 1, sag: 2, car: 3 }, scores: { for: 18, des: 16, cos: 14, int: 12, sag: 14, car: 16 }, bonus: { colpire: 0 } };
+const scheda = (id, extra = {}) => normalizza(PERSONAGGI[id].def, extra);
+const di = (id, extra = {}, opz = {}) => { const S = scheda(id, extra); return { S, d: datiTurno(PERSONAGGI[id], S, TASHA), p: possibilita(datiTurno(PERSONAGGI[id], S, TASHA), { chiave: "s:1:0", ...opz }) }; };
+const nomi = l => l.map(v => v.nome);
+const voce = (p, nome) => ["prima", "colpisci", "incantesimi", "altri", "bonus", "azioni", "reazioni", "sempre"].flatMap(k => p[k]).find(v => v.nome === nome);
+
+/* ---------- in che momento serve ogni cosa ---------- */
+test("Ogni privilegio di classe finisce nel momento giusto del turno", () => {
+  const S = { styles: [], scelte: [{ id: "nemico-favorito", valore: "si" }, { id: "preda", valore: "colosso" }], attuned: [], inv: [], conds: [], asi: [], sottoclassi: {} };
+  const tutti = new Map();
+  for (const C of Object.values(CLASSI)) for (const l of [11, 20]) {
+    [C, ...Object.values(C.sottoclassi || {})].forEach(c => (c.privilegi ? c.privilegi(l, X20, S, TASHA) : []).forEach(([n, t]) => tutti.set(n.replace(/ \(.*\)$/, ""), momento(n, t))));
+  }
+  const attesi = {
+    prima: ["Ira", "Attacco irruento", "Voto di inimicizia"],
+    colpisci: ["Colpo divino", "Attacco furtivo", "Colpo stordente", "Palmo tremante", "Tecnica della Mano Aperta", "Uccisore di colossi", "Avversario prescelto", "Scagliare all'inferno", "Colpo di fortuna"],
+    bonus: ["Frenesia", "Ispirazione bardica", "Forma selvatica da combattimento", "Forma siderale", "Diffusione di spore", "Spirito totem", "Recuperare energie", "Azione scaltra", "Mani veloci", "Arti marziali", "Raffica di colpi", "Difesa paziente", "Potere divino", "Svanire", "Fonte di magia", "Ali di drago"],
+    azione: ["Presenza intimidatoria", "Controfascino", "Scacciare non morti", "Intervento divino", "Forma selvatica", "Spirito della Fiamma", "Entità simbiotica", "Mente lucida", "Corpo vuoto", "Integrità del corpo", "Abiura nemico", "Tocco purificatore", "Presenza draconica", "Compagno del ranger"],
+    reazione: ["Ritorsione", "Parole taglienti", "Alone di spore", "Infestazione fungina", "Profezia cosmica", "Fiamme cauterizzanti", "Schivata prodigiosa", "Deviare proiettili", "Caduta lenta", "Vendicatore implacabile", "Anima della vendetta", "Parry"],
+  };
+  for (const [m, lista] of Object.entries(attesi)) for (const n of lista) assert.equal(tutti.get(n), m, n);
+  for (const n of ["Attacco extra", "Azione impetuosa", "Critico superiore", "Evocatore possente", "Santuario della natura", "Aura di protezione", "Inafferrabile", "Gergo ladresco", "Tranquillità"]) assert.equal(tutti.get(n), null, n);
+});
+
+test("Le suppliche e i doni del warlock: al loro posto solo quelli che si usano in un turno", () => {
+  const S = { styles: [], attuned: [], inv: [], conds: [], asi: [], sottoclassi: {}, scelte: [{ classe: "warlock", id: "dono-patto", valore: "catena" }, { classe: "warlock", id: "suppliche", valore: "tuttuno-ombre" }, { classe: "warlock", id: "suppliche", valore: "respingente" }, { classe: "warlock", id: "suppliche", valore: "vista-diavolo" }] };
+  const m = new Map(CLASSI.warlock.privilegi(6, X20, S, TASHA).map(([n, t]) => [n, momento(n, t)]));
+  assert.equal(m.get("Supplica: Tutt'uno con le ombre"), "azione", "diventare invisibile costa l'azione: la reazione è ciò che lo interrompe");
+  assert.equal(m.get("Supplica: Deflagrazione respingente"), "colpisci"); assert.equal(m.get("Supplica: Vista del diavolo"), null);
+  assert.equal(m.get("Dono del patto: Patto della Catena"), null, "la reazione è del famiglio, non sua");
+});
+
+test("I talenti: quelli che si usano in un turno stanno al loro posto, gli altri non compaiono", () => {
+  const m = id => { const t = TALENTI.find(x => x.id === id); return momento(`Talento: ${t.nome}`, t.testo); };
+  assert.equal(m("maestro-armi-asta"), "bonus"); assert.equal(m("sentinella"), "reazione"); assert.equal(m("attaccante-selvaggio"), "colpisci");
+  assert.equal(m("squartatore"), "colpisci"); assert.equal(m("duellante-difensivo"), "reazione");
+  assert.equal(m("maestro-armi-possenti"), "prima", "si decide prima di tirare"); assert.equal(m("tiratore-scelto"), "prima");
+  assert.equal(m("fortunato"), "sempre"); assert.equal(m("robusto"), null); assert.equal(m("linguista"), null);
+});
+
+test("Gli incantesimi che preparano i colpi vanno prima degli attacchi; gli altri bonus no", () => {
+  const m = n => { const i = [...INCANTESIMI_PALADINO, ...INCANTESIMI_RANGER, ...ELENCO].find(x => x.n === n); return momento(i.n, i.t, i); };
+  for (const n of ["Marchio del cacciatore", "Sortilegio", "Favore divino", "Arma magica", "Punizione tonante", "Punizione accecante", "Colpo intrappolante", "Grandine di spine", "Freccia folgorante", "Colpo di zefiro", "Randello incantato", "Sudario spirituale", "Lama infuocata"]) assert.equal(m(n), "prima", n);
+  for (const n of ["Scudo della fede", "Parola guaritrice", "Passo velato", "Arma spirituale", "Santuario", "Duello obbligato"]) assert.equal(m(n), "bonus", n);
+  assert.equal(m("Scudo"), "reazione"); assert.equal(m("Benedizione"), "azione"); assert.equal(m("Lentezza"), "azione", "parla di azione bonus ma è un'azione");
+  assert.equal(m("Allarme"), null, "ci vuole un minuto: in un turno non si lancia");
+});
+
+test("Gli incantesimi a freccia del ranger si lanciano con l'azione bonus, come nel manuale", () => {
+  for (const n of ["Colpo intrappolante", "Grandine di spine", "Freccia folgorante"]) assert.equal(comeSiLancia(INCANTESIMI_RANGER.find(i => i.n === n)), "Azione bonus", n);
+});
+
+test("Gli elenchi scritti a mano di ranger e paladino hanno gli stessi tempi di lancio dell'elenco comune", () => {
+  for (const i of [...INCANTESIMI_RANGER, ...INCANTESIMI_PALADINO]) {
+    const e = ELENCO.find(x => x.n === i.n); if (!e) continue;
+    assert.equal(comeSiLancia(i), comeSiLancia(e), i.n);
+    assert.deepEqual([!!i.conc, !!i.rituale], [!!e.conc, !!e.rituale], i.n);
+  }
+});
+
+/* ---------- Rex: il Marchio prima di attaccare ---------- */
+test("Rex: prima di attaccare c'è il Marchio del cacciatore, in cima, con i suoi slot", () => {
+  const { p } = di("rex");
+  assert.equal(p.prima[0].nome, "Marchio del cacciatore");
+  assert.ok(nomi(p.prima).includes("Voto di inimicizia")); assert.ok(nomi(p.prima).includes("Arma magica"));
+  const m = p.prima[0];
+  assert.equal(m.costo, "bonus"); assert.equal(m.conc, true); assert.equal(m.vuole, "bersaglio"); assert.equal(m.disponibile, true);
+  assert.deepEqual(m.slot.map(s => [s.liv, s.liberi]), [[1, 4], [2, 2]]);
+  assert.equal(voce(p, "Voto di inimicizia").uso.k, "canale");
+  assert.deepEqual(nomi(p.armi), ["Spada lunga"]); assert.equal(p.attacchi.tot, 2); assert.equal(p.attacchi.fatti, 0);
+  assert.ok(nomi(p.colpisci).includes("Punizione divina"));
+  assert.ok(nomi(p.bonus).includes("Scudo della fede")); assert.ok(!nomi(p.bonus).includes("Marchio del cacciatore"), "ogni cosa sta in un posto solo");
+  assert.ok(nomi(p.reazioni).includes("Attacco di opportunità"));
+  assert.ok(nomi(p.azioni).includes("Imposizione delle mani")); assert.ok(nomi(p.azioni).includes("Abiura nemico"));
+});
+
+test("Usare il Marchio: uno slot, l'azione bonus e la concentrazione, sul bersaglio scelto", () => {
+  const { S, p } = di("rex");
+  const c = usa(S, p.prima[0], { chiave: "s:1:0", liv: 1, dove: { bersaglio: "g1-2", nome: "Lupo 2" } });
+  assert.equal(c.slot1, 1); assert.equal(c.conc, "Marchio del cacciatore");
+  assert.deepEqual(c.effetto, { id: "marchio", bersaglio: "g1-2", nome: "Lupo 2" });
+  assert.equal(c.az.bonus, true); assert.equal(c.az.incBonus, true);
+  const dopo = di("rex", c).p;
+  assert.equal(dopo.attivo.nome, "Marchio del cacciatore"); assert.equal(dopo.attivo.su, "Lupo 2");
+  assert.equal(dopo.armi[0].piu, "+1d6 Marchio del cacciatore");
+  assert.ok(!nomi(dopo.prima).includes("Marchio del cacciatore"), "è già attivo: non si propone più");
+  assert.equal(voce(dopo, "Voto di inimicizia").disponibile, false); assert.match(voce(dopo, "Voto di inimicizia").perche, /azione bonus/i);
+  assert.equal(voce(dopo, "Arma magica").interrompe, "Marchio del cacciatore", "due concentrazioni insieme non si tengono");
+});
+
+test("Il marchiato è caduto: il Marchio si sposta con l'azione bonus, senza spendere slot", () => {
+  const S = { conc: "Marchio del cacciatore", effetto: { id: "marchio", bersaglio: "g1-2", nome: "Lupo 2" }, slot1: 1 };
+  const { S: St, p } = di("rex", S, { vivi: ["g1-1", "g1-3"] });
+  const m = p.prima[0];
+  assert.equal(m.nome, "Marchio del cacciatore"); assert.equal(m.sposta, true); assert.equal(m.slot, null);
+  const c = usa(St, m, { chiave: "s:1:0", dove: { bersaglio: "g1-1", nome: "Lupo 1" } });
+  assert.equal(c.slot1, undefined); assert.equal(c.effetto.nome, "Lupo 1"); assert.equal(c.az.bonus, true);
+  assert.ok(!nomi(di("rex", S, { vivi: ["g1-2"] }).p.prima).includes("Marchio del cacciatore"), "finché è in piedi resta su di lui");
+});
+
+test("Quello che non si può usare lo dice: slot finiti, usi finiti, azione già spesa", () => {
+  const { p } = di("rex", { slot1: 4, slot2: 2, canale: 1 });
+  assert.equal(p.prima.find(v => v.nome === "Marchio del cacciatore").perche, "Slot finiti");
+  assert.equal(voce(p, "Voto di inimicizia").perche, "Usi finiti");
+  const speso = di("rex", { az: { chiave: "s:1:0", azioni: 1, restano: 0, extra: 0, bonus: false } }).p;
+  assert.equal(speso.attacchi.tot, 0); assert.equal(voce(speso, "Imposizione delle mani").disponibile, false);
+});
+
+test("Un incantesimo con l'azione bonus: poi con l'azione solo trucchetti (e viceversa)", () => {
+  const bonus = di("rex", { az: { chiave: "s:1:0", azioni: 0, restano: 0, extra: 0, bonus: true, incBonus: true } }).p;
+  assert.equal(voce(bonus, "Benedizione").disponibile, false); assert.match(voce(bonus, "Benedizione").perche, /trucchetti/);
+  const azione = di("rex", { az: { chiave: "s:1:0", azioni: 1, restano: 0, extra: 0, bonus: false, incAzione: true } }).p;
+  assert.equal(azione.prima.find(v => v.nome === "Marchio del cacciatore").disponibile, false);
+  assert.equal(voce(azione, "Voto di inimicizia").disponibile, true, "non è un incantesimo");
+});
+
+test("Potere divino: si sceglie quale slot riavere tra quelli spesi", () => {
+  assert.equal(voce(di("rex").p, "Potere divino").perche, "Nessuno slot da recuperare");
+  const { S, p } = di("rex", { slot1: 2, slot2: 1 }), v = voce(p, "Potere divino");
+  assert.deepEqual(v.rende.map(s => s.liv), [1, 2]); assert.equal(v.slot, null, "non ne spende");
+  const c = usa(S, v, { chiave: "s:1:0", liv: 2 });
+  assert.equal(c.slot2, 0); assert.equal(c.canale, 1); assert.equal(c.az.bonus, true); assert.equal(c.slot1, undefined);
+});
+
+test("Un privilegio che costa uno slot lo chiede", () => {
+  const { S, p } = di("petrus"), v = voce(p, "Consapevolezza primeva");
+  assert.deepEqual(v.slot.map(s => s.liv), [1, 2]);
+  assert.equal(usa(S, v, { chiave: "s:1:0", liv: 1 }).slot1, 1);
+});
+
+test("Punizione divina: si spende lo slot e basta, con i danni di ogni livello", () => {
+  const { S, p } = di("rex"), v = voce(p, "Punizione divina");
+  assert.deepEqual(v.slot.map(s => s.danni), ["2d8", "3d8"]);
+  const c = usa(S, v, { chiave: "s:1:0", liv: 2 });
+  assert.deepEqual(c, { slot2: 1 });
+});
+
+/* ---------- gli attacchi del turno ---------- */
+test("Gli attacchi si contano uno alla volta e un tocco sbagliato si annulla", () => {
+  const k = "s:1:0"; let az = null;
+  az = conAttacco(az, k, 2); assert.deepEqual(attacchiDelTurno(az, k, 2), { fatti: 1, tot: 2 });
+  az = conAttacco(az, k, 2); assert.deepEqual(attacchiDelTurno(az, k, 2), { fatti: 2, tot: 2 });
+  assert.equal(statoTurno(az, k, 2).puoAttaccare, false);
+  az = conImpetuosa(az, k); assert.deepEqual(attacchiDelTurno(az, k, 2), { fatti: 2, tot: 4 });
+  az = conAttacco(az, k, 2); az = senzaAttacco(az, k, 2);
+  assert.deepEqual(attacchiDelTurno(az, k, 2), { fatti: 2, tot: 4 });
+  az = senzaAttacco(senzaAttacco(az, k, 2), k, 2);
+  assert.deepEqual(attacchiDelTurno(az, k, 2), { fatti: 0, tot: 4 });
+  assert.equal(statoTurno(az, k, 2).azioniLibere, 2);
+  assert.deepEqual(attacchiDelTurno(az, "s:2:0", 2), { fatti: 0, tot: 2 }, "nel turno dopo si riparte");
+});
+
+/* ---------- Rombosogliola, Petrus ---------- */
+test("Rombosogliola: Recuperare energie una volta sola, gli incantesimi dell'armatura con i loro usi", () => {
+  const { S, p } = di("rombosogliola");
+  assert.equal(p.bonus.filter(v => /Recuperare energie/.test(v.nome)).length, 1);
+  const r = p.bonus.find(v => /Recuperare energie/.test(v.nome));
+  assert.equal(r.uso.k, "re"); assert.equal(r.cura, true, "apre la finestra del dado");
+  const dardo = p.incantesimi.find(v => v.nome === "Dardo caotico");
+  assert.deepEqual([dardo.uso.k, dardo.uso.restano, dardo.uso.max], ["dardo", 3, 3]);
+  assert.equal(dardo.num.danni, "2d8+1d6"); assert.equal(dardo.num.colpire, 5);
+  assert.deepEqual(usa(S, dardo, { chiave: "s:1:0" }).dardo, 1);
+  assert.equal(p.incantesimi.find(v => v.nome === "Fulmine").num.cd, 13);
+  assert.equal(di("rombosogliola", { insp: 2 }).p.sempre[0].nome, "Ispirazione");
+  assert.equal(di("rombosogliola", { attuned: [] }).p.incantesimi.length, 0, "senza l'armatura non ci sono");
+});
+
+test("Azione impetuosa: si propone quando l'azione è finita e resta un uso", () => {
+  const fine = { chiave: "s:1:0", azioni: 1, restano: 0, extra: 0, bonus: false };
+  assert.equal(di("rombosogliola").p.impetuosa, null);
+  assert.equal(di("rombosogliola", { az: fine }).p.impetuosa.restano, 1);
+  assert.equal(di("rombosogliola", { az: fine, ai: 1 }).p.impetuosa, null);
+});
+
+test("Petrus: l'Uccisore di colossi si segna una volta per turno", () => {
+  const { S, p } = di("petrus", { scelte: [{ livello: 3, classe: "ranger", id: "preda", valore: "colosso" }] });
+  const v = voce(p, "Uccisore di colossi");
+  assert.equal(v.costo, null); assert.equal(v.unaVolta, true); assert.equal(v.disponibile, true);
+  const c = usa(S, v, { chiave: "s:1:0" });
+  const dopo = di("petrus", { scelte: S.scelte, ...c }).p;
+  assert.equal(voce(dopo, "Uccisore di colossi").disponibile, false);
+  assert.equal(possibilita(datiTurno(PERSONAGGI.petrus, { ...S, ...c }, TASHA), { chiave: "s:2:0" }).colpisci.find(x => x.nome === "Uccisore di colossi").disponibile, true, "il turno dopo torna");
+});
+
+/* ---------- condizioni, movimento, reazione ---------- */
+test("Le condizioni che cambiano il turno si vedono; da stordito non si fa niente", () => {
+  const v = di("rex", { conds: ["Avvelenato", "Assordato"] }).p;
+  assert.deepEqual(v.avvisi.map(a => a.nome), ["Avvelenato"]); assert.equal(v.fermo, null);
+  assert.equal(di("rex", { conds: ["Stordito"] }).p.fermo, "Stordito");
+  assert.equal(di("rex", { exh: 3 }).p.avvisi[0].nome, "Indebolimento 3");
+});
+
+test("Il movimento: quello della scheda, zero se sei trattenuto, metà per rialzarti", () => {
+  assert.deepEqual(di("rex").p.movimento, { metri: "9 m", nota: "" });
+  assert.deepEqual(di("rex", { conds: ["Trattenuto"] }).p.movimento, { metri: "0 m", nota: "sei trattenuto" });
+  assert.deepEqual(di("rex", { conds: ["Prono"] }).p.movimento, { metri: "9 m", nota: "rialzarti ne costa la metà" });
+});
+
+test("La reazione usata si segna con il momento, e finché non torna le reazioni sono spente", () => {
+  const { S, p } = di("rex"), v = voce(p, "Attacco di opportunità");
+  assert.deepEqual(usa(S, v, { chiave: "s:1:0", ora: { scontro: "s", round: 1, turno: 2 } }), { reazione: { scontro: "s", round: 1, turno: 2 } });
+  assert.equal(di("rex", {}, { reazione: false }).p.reazioni.every(r => !r.disponibile), true);
+});
+
+/* ---------- la pagina: che cosa si apre da solo, che cosa resta, l'Annulla ---------- */
+test("Il Marchio si apre da solo a inizio turno, finché serve; mai se farebbe perdere un'altra concentrazione", () => {
+  assert.equal(daAprire(di("rex").p), "marchio-del-cacciatore");
+  const k = "s:1:0", conBonus = { az: { chiave: k, azioni: 0, restano: 0, extra: 0, bonus: true } }, finiti = { az: conAttacco(conAttacco(null, k, 2), k, 2) };
+  assert.equal(daAprire(di("rex", conBonus).p), null, "l'azione bonus è spesa");
+  assert.equal(daAprire(di("rex", finiti).p), null, "gli attacchi sono finiti: non è più il momento");
+  assert.equal(daAprire(di("rex", { conc: "Scudo della fede" }).p), null);
+  assert.equal(daAprire(di("rex", { conc: "Marchio del cacciatore", effetto: { id: "marchio", bersaglio: "a", nome: "Lupo 1" } }, { vivi: ["a"] }).p), null, "è già attivo");
+  assert.equal(daAprire(di("rex", { conc: "Marchio del cacciatore", effetto: { id: "marchio", bersaglio: "a", nome: "Lupo 1" } }, { vivi: ["b"] }).p), "sposta-marchio-del-cacciatore");
+  assert.equal(daAprire(di("rombosogliola").p), null, "chi non ha niente da preparare non trova niente aperto");
+});
+
+test("Prima di passare il turno: che cosa resta da fare", () => {
+  const k = "s:1:0";
+  assert.deepEqual(restaDaFare(di("rex").p), ["azione", "azione bonus"]);
+  assert.deepEqual(restaDaFare(di("rex", { az: conAttacco(null, k, 2) }).p), ["1 attacco", "azione bonus"]);
+  assert.deepEqual(restaDaFare(di("rex", { az: { ...conAttacco(conAttacco(null, k, 2), k, 2), bonus: true } }).p), []);
+  assert.deepEqual(restaDaFare(di("rex", { conds: ["Stordito"] }).p), [], "da stordito non resta niente");
+  assert.deepEqual(restaDaFare(di("rombosogliola", { re: 1 }).p), ["azione"], "senza niente da fare con l'azione bonus non si nomina");
+});
+
+test("Annulla: rimette com'erano solo i campi cambiati, e solo se nel frattempo nessuno li ha toccati", () => {
+  const prima = { slot1: 1, conc: "", effetto: null, hp: 30 };
+  const dopo = { slot1: 2, conc: "Marchio del cacciatore", effetto: { id: "marchio" }, hp: 30, az: { chiave: "s:1:0", bonus: true } };
+  const d = differenze(prima, dopo);
+  assert.deepEqual(Object.keys(d.prima).sort(), ["az", "conc", "effetto", "slot1"]);
+  assert.equal(d.prima.az, null, "un campo che non c'era torna vuoto: l'archivio non accetta campi senza valore");
+  assert.deepEqual(annulla(dopo, d), { slot1: 1, conc: "", effetto: null, az: null });
+  assert.deepEqual(annulla({ ...dopo, conc: "" }, d), { slot1: 1, effetto: null, az: null }, "la concentrazione l'ha già tolta dalla scheda");
+  assert.equal(differenze(prima, { ...prima }), null, "se non è cambiato niente non c'è niente da annullare");
+});
+
+test("Nessuna voce compare due volte, in nessuna scheda", () => {
+  for (const id of Object.keys(PERSONAGGI)) {
+    const { p } = di(id, { insp: 1 });
+    const ids = ["prima", "colpisci", "incantesimi", "altri", "bonus", "azioni", "reazioni", "sempre"].flatMap(k => p[k].map(v => v.id));
+    assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), [], id);
+  }
+});
+
+test("Il testo non ripete il costo, che si legge già nel titolo della sezione", () => {
+  assert.equal(senzaCosto("Azione bonus: +1d6 danni a ogni colpo."), "+1d6 danni a ogni colpo.");
+  assert.equal(senzaCosto("Reazione, quando subisci danni: un attacco."), "Quando subisci danni: un attacco.");
+  assert.equal(senzaCosto("1 ki, azione bonus: Schivata."), "1 ki, azione bonus: Schivata.");
+  assert.equal(senzaCosto("Azione · celestiali, immondi e non morti entro 18 m"), "Celestiali, immondi e non morti entro 18 m");
+  const { p } = di("rex");
+  assert.match(voce(p, "Voto di inimicizia").testo, /^Vantaggio ai tiri per colpire/, "né il costo né la risorsa: si leggono accanto");
+  assert.match(voce(p, "Abiura nemico").testo, /^Una creatura entro 18 m/);
+});
+
+test("Il testo non dice ogni quanto torna un uso: nel turno conta solo quanti ne restano", () => {
+  assert.equal(senzaCosto("Azione: ti teletrasporti · riposo breve"), "Ti teletrasporti");
+  assert.equal(senzaCosto("Azione: curi 1d8. Riposo lungo."), "Curi 1d8.");
+  for (const id of Object.keys(PERSONAGGI)) {
+    const { p } = di(id, { insp: 1 });
+    for (const k of ["prima", "colpisci", "incantesimi", "altri", "bonus", "azioni", "reazioni", "sempre"])
+      for (const v of p[k]) assert.doesNotMatch(v.testo, /riposo (breve|lungo)\.?$/i, `${id}: ${v.nome}`);
+  }
+});

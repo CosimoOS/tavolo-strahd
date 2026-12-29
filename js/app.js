@@ -10,7 +10,7 @@ import { apriChiSei, avviaChiSei, chiSeiAperto, chiudiChiSei } from "./chiSei.js
 import { avviaGruppo, motivoCongedo, PERCORSO_GRUPPO, richiamaPg } from "./gruppo.js";
 import { apriPg } from "./gruppoMaster.js";
 import { apriCreazione } from "./creazioneGuidata.js";
-import { apriScheda, chiudiScheda, passaA, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast } from "./scheda.js";
+import { apriScheda, chiudiScheda, passaA, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast } from "./scheda.js";
 import { avviaTavolo, mostraTavolo } from "./tavolo.js";
 import { avviaCopie, registraAccesso } from "./copie.js";
 import { avviaAltro, mostraAltro } from "./altro.js";
@@ -167,8 +167,8 @@ function apri(id, dove = {}) {
   apriScheda({ archivio: A, personaggi: p.personaggi, master: p.master, profilo: p, sezione: dove.sezione === "scontro" ? null : dove.sezione,
     scontro: { apri: () => mostraVista(true), chiudi: () => mostraVista(false) }, altro: { apri: mostraAltro },
     tavolo: { apri: mostraTavolo }, bestiario: { apri: mostraBestiario } });
-  avviaScontro({ archivio: A, profilo: p, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, usaMunizionePg,
-    copia: () => salvaVersioni("fine scontro"), avvisa: toast });
+  avviaScontro({ archivio: A, profilo: p, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg,
+    passa: passaA, copia: () => salvaVersioni("fine scontro"), avvisa: toast });
   aperta = true;
   if (dove.sezione === "scontro") vaiSezione("scontro");
   if (dove.scorri) requestAnimationFrame(() => scrollTo(0, dove.scorri));
