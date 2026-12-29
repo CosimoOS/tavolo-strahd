@@ -2,12 +2,18 @@
    quando la scelta è completa e che valore finisce sulla scheda. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aElenco, opzioniDi, quanteDi, tocca, completa, daSalvare, raccogli, attive } from "../js/regole/scelte.js";
+import { aElenco, opzioniDi, quanteDi, tocca, completa, daSalvare, raccogli, attive, piuAvanti } from "../js/regole/scelte.js";
 
 const chi = { abilita: ["Acrobazia", "Arcano", "Atletica", "Furtività", "Inganno", "Percezione"], competenti: ["Acrobazia", "Furtività", "Inganno"], maestrie: ["Furtività"] };
 const una = { id: "preda", titolo: "Preda", opzioni: [{ id: "colosso", nome: "Uccisore di colossi" }, { id: "orde", nome: "Distruttore di orde" }] };
 const due = { id: "metamagia", titolo: "Metamagia", quante: 2, opzioni: [{ id: "a", nome: "A" }, { id: "b", nome: "B" }, { id: "c", nome: "C" }] };
 const maestria = { id: "maestria-1", tipo: "maestria", titolo: "Maestria", quante: 2 };
+
+test("ciò che una sottoclasse porterà più avanti: un nome una volta sola, con tutti i suoi livelli", () => {
+  const v = (nome, livello) => ({ nome, livello });
+  assert.equal(piuAvanti([v("Magia meccanica", 3), v("Magia meccanica", 5), v("Bastione della legge", 6), v("Magia meccanica", 7)]), "Magia meccanica (3°, 5° e 7°), Bastione della legge (6°)");
+  assert.equal(piuAvanti([v("Aura", 7)]), "Aura (7°)"); assert.equal(piuAvanti([v("Aura", 7), v("Aura", 7)]), "Aura (7°)"); assert.equal(piuAvanti([]), "");
+});
 
 test("una scelta semplice: un tocco la prende, un altro la cambia", () => {
   assert.equal(aElenco(una), false);

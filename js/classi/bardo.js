@@ -1,10 +1,11 @@
-/* Bardo (regole libere: SRD 5.1). Sottoclasse: Collegio della Sapienza.
+/* Bardo (regole libere: SRD 5.1). Sottoclasse: Collegio della Sapienza; gli altri collegi stanno in sottoclassi/bardo.js.
    Gli incantesimi vengono dall'elenco comune (incantesimi.js). Con i Segreti magici il bardo impara incantesimi di
    qualsiasi classe: da quel livello l'elenco tra cui sceglie li comprende tutti (segnati «Segreti magici»).
    Factotum (metà competenza alle prove senza competenza) e la Maestria li calcola la scheda. */
 import { sg, SK } from "../regole/base.js";
 import { scelteElenco } from "./comune.js";
 import { ELENCO, incantesimiDi, trucchettiDi } from "./incantesimi.js";
+import { BARDO } from "./sottoclassi/bardo.js";
 
 const CONOSCIUTI = [4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 15, 16, 18, 19, 19, 20, 22, 22, 22];   // i Segreti magici sono già contati
 const conosciuti = l => CONOSCIUTI[Math.max(1, Math.min(20, l)) - 1];
@@ -43,18 +44,20 @@ export default {
   incantesimiClasse: (opz, sotto, L = 1) => { const suoi = incantesimiDi("bardo", opz); return segreti(L, sotto) ? [...suoi, ...DEGLI_ALTRI(suoi, (opz || {}).tasha)] : suoi; },
   trucchettiClasse: opz => trucchettiDi("bardo", opz),
 
-  novita(l) {
+  novita(l, opz = {}) {
     const f = [];
     if (l === 1) f.push(["Incantesimi", "Due trucchetti e quattro incantesimi conosciuti, lanciati con il Carisma: non si preparano, li conosci e basta. Uno strumento musicale ti fa da focus."],
       ["Ispirazione bardica", "Azione bonus: dai un d6 a una creatura entro 18 m; entro 10 minuti lo aggiunge a una prova, un tiro per colpire o un tiro salvezza. Tante volte quant'è il tuo Carisma, per riposo lungo."]);
     if (l === 2) f.push(["Factotum", "Metà del bonus di competenza a tutte le prove in cui non hai competenza: lo aggiunge la scheda."],
       ["Canto di riposo", "Durante un riposo breve, chi ti ascolta e spende dadi vita recupera 1d6 PF in più."]);
+    if (l === 2 && opz.tasha) f.push(["Ispirazione magica (Tasha)", "Chi ha un tuo dado di Ispirazione bardica può aggiungerlo anche alle cure o ai danni di un incantesimo che lancia."]);
     if (l === 3) f.push(["Collegio bardico", "Scegli il collegio di cui segui la tradizione, qui sotto."]);
     if (l === 3 || l === 10) f.push(["Maestria", "Scegli qui sotto due abilità in cui hai competenza: il bonus vale doppio."]);
     if (l % 2 && l >= 3 && l <= 17) f.push([`Slot di ${(l + 1) / 2}° livello`, "Puoi imparare incantesimi fino a questo livello."]);
     if ([10, 14, 18].includes(l)) f.push(["Segreti magici", "Due incantesimi di qualsiasi classe, di un livello che puoi lanciare: da adesso li trovi nell'elenco insieme a quelli da bardo."]);
     else if (l > 1 && conosciuti(l) > conosciuti(l - 1)) f.push(["Un incantesimo conosciuto in più", "Lo scegli tra quelli da bardo dei livelli di slot che hai; puoi anche cambiarne uno che conosci già."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
+    if (opz.tasha && this.asi.includes(l)) f.push(["Versatilità bardica (Tasha)", "Puoi cambiare un'abilità della Maestria con un'altra in cui sei competente (da «Le tue scelte»), oppure un trucchetto da bardo con un altro."]);
     if (l === 4 || l === 10) f.push(["Un trucchetto in più", `Il ${l === 4 ? "terzo" : "quarto"} trucchetto da bardo.`]);
     if ([5, 10, 15].includes(l)) f.push([`Ispirazione bardica: d${dadoIsp(l)}`, "Cresce il dado che regali."]);
     if (l === 5) f.push(["Fonte di ispirazione", "L'Ispirazione bardica torna già con un riposo breve."]);
@@ -63,11 +66,12 @@ export default {
     if (l === 20) f.push(["Ispirazione superiore", "Quando tiri l'iniziativa senza usi di Ispirazione bardica, ne recuperi uno."]);
     return f;
   },
-  privilegi(L, X, S) {
+  privilegi(L, X, S, opz = {}) {
     const maestrie = [...new Set([...scelteElenco(S, "maestria"), ...((S.chi || {}).maestrie || [])])];
     const f = [["Ispirazione bardica", `Azione bonus: dai un d${dadoIsp(L)} a una creatura entro 18 m che ti sente (non a te). Entro 10 minuti può tirarlo, una volta, e aggiungerlo a una prova di caratteristica, un tiro per colpire o un tiro salvezza, anche dopo aver visto il d20. ${Math.max(1, X.M.car)} ${Math.max(1, X.M.car) > 1 ? "usi" : "uso"} per riposo ${riposo(L)}.`]];
     if (L >= 2) f.push(["Factotum", `Metà del bonus di competenza (${sg(Math.floor(X.P / 2))}) a tutte le prove di caratteristica in cui non hai competenza, iniziativa compresa: già incluso.`],
       ["Canto di riposo", `Durante un riposo breve, tu e gli alleati che ti ascoltate e recuperate PF spendendo dadi vita recuperate 1d${dadoCanto(L)} PF in più.`]);
+    if (L >= 2 && opz.tasha) f.push(["Ispirazione magica", "Chi ha un tuo dado di Ispirazione bardica e lancia un incantesimo che cura o ferisce può tirarlo e aggiungerlo ai PF o ai danni di un bersaglio."]);
     if (L >= 3) f.push(["Maestria", maestrie.length ? `Competenza doppia, già inclusa, in: ${maestrie.join(", ")}.` : "Due abilità con competenza doppia: ancora da scegliere (da Modifica scheda)."]);
     if (L >= 6) f.push(["Controfascino", "Azione: cominci un'esibizione che dura fino alla fine del tuo prossimo turno. Intanto tu e le creature amiche entro 9 m che ti sentono avete vantaggio ai tiri salvezza contro paura e charme."]);
     if (L >= 10) f.push(["Segreti magici", `${L >= 18 ? "Sei" : L >= 14 ? "Quattro" : "Due"} dei tuoi incantesimi conosciuti possono venire da qualsiasi classe: nell'elenco sono segnati «Segreti magici». Contano come incantesimi da bardo.`]);
@@ -100,5 +104,6 @@ export default {
         return f;
       },
     },
+    ...BARDO,
   },
 };

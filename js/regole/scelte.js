@@ -4,20 +4,31 @@
    Una scelta la dichiara la classe (js/classi/…): { id, titolo, opzioni?, quante?, tipo?, tra?, anche?, segnaposto? }
      senza tipo      una tra le opzioni scritte, o `quante` insieme
      "maestria"      `quante` abilità tra quelle in cui si ha competenza e non ancora la maestria (`anche`: voci in più)
-     "abilita"       `quante` abilità tra quelle senza competenza (`tra` restringe l'elenco, finché basta)
+     "abilita"       `quante` abilità tra quelle senza competenza (`tra` restringe l'elenco, finché basta; con `comunque` si offrono
+                     tutte quelle di `tra`, anche se la competenza c'è già: chi la raddoppia, come il Dominio della Conoscenza)
      "sottoclasse"   una tra le opzioni; «altra» chiede il nome a mano
      "testo"         si scrive a mano
      "cambio-stile"  facoltativa: la disegna e la applica la finestra del livello
-   `senza: [id, valore]` lega una scelta a un'altra dello stesso passaggio: sparisce quando quell'altra vale così.
-   `predefinita: valore` è ciò che vale se non si è mai scelto (le alternative facoltative di Tasha: "no").
+   `senza: [id, valore]` lega una scelta a un'altra dello stesso passaggio: sparisce quando quell'altra vale così;
+   `con: [id, valore]` al contrario: compare solo quando quell'altra vale così.
+   `predefinita: valore` è ciò che vale se non si è mai scelto (le alternative facoltative di Tasha: "no");
+   `dopo: true`: salendo non si chiede, si cambia quando si vuole da «Le tue scelte» (gli incantesimi dell'origine dello stregone).
 
    Chi sceglie: { abilita: tutte le abilità, competenti: quelle in cui ha competenza, maestrie: quelle già raddoppiate } */
 
 const pulito = t => String(t || "").replace(/\s+/g, " ").trim();
 const voce = n => ({ id: n, nome: n });
 
+/** Ciò che una sottoclasse porterà più avanti, in una riga: ogni nome una volta sola, con i suoi livelli tra parentesi.
+    voci: [{ nome, livello }], in ordine di livello. */
+export function piuAvanti(voci) {
+  const per = new Map(); voci.forEach(v => per.set(v.nome, [...new Set([...(per.get(v.nome) || []), `${v.livello}°`])]));
+  return [...per].map(([nome, l]) => `${nome} (${l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l.at(-1)}` : l[0]})`).join(", ");
+}
+
 /** Le scelte da fare davvero, con ciò che si è già scelto in questo passaggio. */
-export const attive = (scelte, valori = {}) => scelte.filter(c => !c.senza || valori[c.senza[0]] !== c.senza[1]);
+export const siChiede = (c, valori) => (!c.senza || valori[c.senza[0]] !== c.senza[1]) && (!c.con || valori[c.con[0]] === c.con[1]);
+export const attive = (scelte, valori = {}) => scelte.filter(c => siChiede(c, valori));
 
 /** La scelta si salva come elenco (più valori insieme)? */
 export const aElenco = c => c.quante != null || c.tipo === "maestria" || c.tipo === "abilita";
@@ -28,6 +39,7 @@ export function opzioniDi(c, { abilita = [], competenti = [], maestrie = [] } = 
     const tra = (c.tra || competenti).filter(n => competenti.includes(n));
     return [...tra, ...(c.anche || [])].filter(n => !maestrie.includes(n)).map(voce);
   }
+  if (c.tipo === "abilita" && c.comunque) return (c.tra || abilita).map(voce);
   if (c.tipo === "abilita") {
     const libere = abilita.filter(n => !competenti.includes(n)), strette = c.tra ? libere.filter(n => c.tra.includes(n)) : libere;
     return (strette.length >= (c.quante || 1) ? strette : libere).map(voce);

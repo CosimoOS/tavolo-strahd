@@ -87,6 +87,7 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
   resistenze, abilità con competenza, **maestria** (le abilità in cui la competenza vale doppio), la tabella
   *Competenze e altro* e i **privilegi in più** (un dono, un tratto che l'app non conosce: compare in fondo ai privilegi).
   Ognuno cambia liberamente la sua scheda; il master può cambiarle tutte. *Salva* resta sempre in fondo allo schermo.
+  Le abilità con il **contorno d'oro** arrivano dalla classe o da una scelta di livello: qui non si toccano, si cambiano in *Le tue scelte*.
   Se tocchi la **×** dopo aver cambiato qualcosa, l'app chiede prima: *Continua a modificare* oppure *Esci senza salvare*.
 - **Effetti in corso** (*Aggiungi un effetto*): per tutto ciò che **va e viene**, cioè un incantesimo, una pozione, un
   malus. Scegli cosa cambia (CA, velocità, una caratteristica, una resistenza), di quanto, e quanto dura:
@@ -102,7 +103,7 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
   (*Il master ti ha concesso un livello*); se scegli *Più tardi*, in cima alla scheda resta la fascia dorata *Sali al livello N*. Mostra cosa cambia e le scelte da fare
   (classe, punteggi o talento, stile, opzioni). Ogni scelta è una **riga con la sua spiegazione**: la sottoclasse
   (il dominio del chierico, il circolo del druido, il patrono del warlock…), le maestrie, le suppliche, le abilità in più.
-  *Conferma* resta sempre in vista e si accende quando non manca niente. *Annulla l'ultimo* torna indietro di un livello.
+  *Conferma* resta sempre in vista e si accende quando non manca niente. *Annulla l'ultimo livello* torna indietro di uno.
   - **Se resta qualcosa da scegliere** (lo stile, il dominio, il circolo, un trucchetto…) l'app lo dice: in cima alla scheda
     con la fascia *Ti resta una scelta da fare*, e nella finestra del livello con *Ti resta da scegliere: 1 trucchetto e 4 incantesimi*.
   - **Master:** *Tavolo → Livelli → Fai salire di livello*, spunta chi sale e *Dai il via*. Vedi chi deve ancora salire;
@@ -115,6 +116,15 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
   - **Le classi:** ci sono tutte e dodici (Barbaro, Bardo, Chierico, Druido, Guerriero, Ladro, Mago, Monaco, Paladino,
     Ranger, Stregone, Warlock). I privilegi con **usi contati**
     (Ira, Ki, Ispirazione bardica, Incanalare divinità, il Soffio del dragonide…) hanno la loro losanga tra le *Risorse*.
+  - **Le sottoclassi:** ci sono tutte quelle del *Manuale del Giocatore* e del *Calderone di Tasha*, più due circoli druidici della
+    *Guida di Xanathar* (Sogni e Pastore, da controllare con il master). Toccandone una leggi che cosa porta subito e, in *Più avanti*,
+    che cosa arriva dopo e a che livello. Sono **riassunti** scritti per l'app: per la regola intera si apre il manuale.
+    Se quella che vuoi non c'è, *Un'altra* la aggiunge con il suo nome, e i privilegi li scrivi tu da *Modifica*.
+  - **Le tue scelte** (pagina *Abilità*, sotto l'elenco delle abilità; sul computer in cima a *Privilegi*): tutto quello che hai
+    scelto salendo, livello per livello.
+    *Cambia* corregge una scelta senza dover tornare indietro di livello. In fondo, *Alternative facoltative* raccoglie le opzioni di
+    Tasha che prendono il posto di un privilegio (per il ranger: *Avversario prescelto*, *Esploratore esperto*, *Consapevolezza primitiva*…)
+    e gli incantesimi della sottoclasse che si possono scambiare.
 - **Incantesimi** (pagina a parte): divisi per livello, con gli **slot accanto al titolo di ogni livello**.
   *Lancia* spende lo slot libero più basso di quel livello (o superiore) e, se serve, segna la concentrazione;
   *Concentrati* per i trucchetti. Se prendi danni mentre ti concentri, l'app ti ricorda il tiro.
@@ -223,6 +233,7 @@ Quando è il tuo turno si apre da sola (sugli Android il telefono vibra) la pagi
 6. **Non adesso:** quello che in questo momento non puoi fare, **con il perché** (slot finiti, concentrazione, già usato…).
 
 Tocca una voce per leggere che cosa fa; il pulsante **segna quello che spendi** (azione, slot, usi, concentrazione) sulla scheda.
+Quando si paga a **punti** (ki, stregoneria, imposizione delle mani) scegli quanti con − e +: il prezzo è scritto sul pulsante.
 In fondo resta l'ultima cosa segnata, con **Annulla** che rimette tutto com'era. *Fine turno* ricorda che cosa ti resta
 da usare. Se il master concede un'eccezione, tocca il gettone usato e torna libero.
 

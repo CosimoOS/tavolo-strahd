@@ -16,10 +16,12 @@ const FILE = [
   "js/classi/ranger.js", "js/classi/seguace-guerriero.js", "js/classi/druido.js", "js/personaggi/petrus.js", "js/regole/talenti.js", "js/regole/morte.js", "js/regole/modifiche.js", "js/regole/identita.js", "js/regole/armature.js", "js/regole/stili.js", "js/regole/magia.js", "js/regole/turno.js", "js/regole/datiTurno.js", "js/regole/possibilita.js", "js/regole/pf.js", "js/regole/effetti.js", "js/regole/livelli.js", "js/regole/multiclasse.js", "js/regole/munizioni.js", "js/regole/zaino.js", "js/regole/schermo.js", "js/regole/tocchi.js", "js/regole/battaglia.js", "js/regole/annidati.js", "js/schermo.js", "js/computer.js", "js/ricerca.js", "js/regole/tastiera.js", "js/regole/cerca.js", "js/barrapf.js", "js/icone.js", "js/copie.js", "js/altro.js", "js/tavolo.js", "js/personaggi/index.js", "js/personaggi/rombosogliola.js", "js/personaggi/ireena.js",
   "js/personaggi/rex.js", "js/regole/base.js", "js/regole/combattimento.js", "js/regole/nemici.js", "js/regole/attacco.js", "js/regole/condizioni.js",
   "js/gruppo.js", "js/gruppoMaster.js", "js/chiSei.js", "js/campagne.js", "js/creazioneGuidata.js", "js/regole/gruppo.js", "js/regole/campagne.js", "js/regole/campi.js", "js/regole/creazione.js", "js/regole/scelte.js", "js/regole/salita.js",
-  "js/regole/armi.js", "js/regole/equipaggiamento.js", "js/classi/incantesimi.js", "js/classi/incantesimiManuali.js", "js/classi/circoli.js",
+  "js/regole/armi.js", "js/regole/equipaggiamento.js", "js/classi/incantesimi.js", "js/classi/incantesimiManuali.js", "js/classi/terzi.js",
   "js/regole/magieScelte.js", "js/regole/percorso.js", "js/sceltaIncantesimi.js", "js/scelteFinestra.js",
   "js/classi/barbaro.js", "js/classi/bardo.js", "js/classi/chierico.js",
   "js/classi/ladro.js", "js/classi/mago.js", "js/classi/monaco.js", "js/classi/stregone.js", "js/classi/warlock.js",
+  "js/classi/sottoclassi/barbaro.js", "js/classi/sottoclassi/bardo.js", "js/classi/sottoclassi/chierico.js", "js/classi/sottoclassi/druido.js", "js/classi/sottoclassi/guerriero.js", "js/classi/sottoclassi/ladro.js",
+  "js/classi/sottoclassi/mago.js", "js/classi/sottoclassi/monaco.js", "js/classi/sottoclassi/paladino.js", "js/classi/sottoclassi/ranger.js", "js/classi/sottoclassi/stregone.js", "js/classi/sottoclassi/warlock.js",
   "icone/icona-192.png", "icone/icona-512.png", "icone/apple-touch-icon.png",
 ];
 

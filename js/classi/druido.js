@@ -1,8 +1,8 @@
-/* Druido (Manuale del Giocatore 2014, con le opzioni del Calderone di Tasha). I circoli stanno in circoli.js.
+/* Druido (Manuale del Giocatore 2014, con le opzioni del Calderone di Tasha). I circoli stanno in sottoclassi/druido.js.
    Incantesimi: trucchetti, 1° e 2° livello scritti qui sotto; gli altri vengono dall'elenco comune (incantesimi.js). */
 import { scelta } from "./comune.js";
 import { incantesimiDi } from "./incantesimi.js";
-import { CIRCOLI, gradoForma } from "./circoli.js";
+import { CIRCOLI, gradoForma } from "./sottoclassi/druido.js";
 
 export const TRUCCHETTI_DRUIDO = [
   { n: "Arte druidica", liv: 0, t: "Piccoli effetti naturali: prevedi il tempo, fai sbocciare un fiore, accendi o spegni una piccola fiamma." },

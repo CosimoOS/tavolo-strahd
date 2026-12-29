@@ -1,8 +1,9 @@
 /* Ranger (Manuale del Giocatore 2014) con i privilegi opzionali del Calderone di Tasha.
-   Sottoclassi: Cacciatore e Signore delle bestie. Pronta per Petrus: quando arriva la sua scheda si completa. */
+   Sottoclasse in uso: Cacciatore (Petrus); gli altri archetipi stanno in sottoclassi/ranger.js. */
 import { STYLES } from "../regole/stili.js";
-import { risorseSlot, slotMezzo, scelta, scelteTutte } from "./comune.js";
+import { risorseSlot, slotMezzo, scelta, scelteTutte, scelteElenco, perRiposo, almeno1 } from "./comune.js";
 import { incantesimiDi } from "./incantesimi.js";
+import { RANGER } from "./sottoclassi/ranger.js";
 
 const NEMICI = ["Aberrazioni", "Bestie", "Celestiali", "Costrutti", "Draghi", "Elementali", "Folletti", "Giganti", "Immondi",
   "Melme", "Mostruosità", "Non morti", "Vegetali", "Due razze di umanoidi"].map(n => ({ id: n, nome: n }));
@@ -59,6 +60,13 @@ export const INCANTESIMI_RANGER = [
 ];
 const conosciuti = l => l < 2 ? 0 : 1 + Math.ceil(l / 2);   // 2 al 2°, 3 al 3°… 11 al 19°
 
+/* le alternative di Tasha: valgono se il tavolo le usa e chi gioca le ha scelte */
+const presa = (S, opz, id) => !!(opz && opz.tasha) && scelta(S || {}, id) === "si";
+const dadoAvversario = l => l >= 14 ? 8 : l >= 6 ? 6 : 4;
+/* gli incantesimi della Consapevolezza primitiva: sempre conosciuti, e uno alla volta senza slot */
+const PRIMITIVA = [[3, "Parlare con gli animali"], [5, "Sensi animali"], [9, "Parlare con i vegetali"], [13, "Localizzare creatura"], [17, "Comunione con la natura"]];
+const primitivi = l => PRIMITIVA.filter(([al]) => al <= l).map(([, n]) => n);
+
 export default {
   id: "ranger", nome: "Ranger", dadoVita: 10, pfMedia: 6, ts: ["for", "des"],
   armature: ["leggera", "media"], magia: l => l >= 2, incantatore: "mezzo",
@@ -74,9 +82,14 @@ export default {
 
   risorse(L, X, S, opz) {
     const r = risorseSlot(L);
-    if (opz.tasha && scelta(S, "nemico-favorito") === "si") r.push({ k: "favorito", nome: "Avversario prescelto", testo: "Quando colpisci: marchi il bersaglio per 1 minuto · riposo lungo", max: X.P, riposo: "lungo" });
+    if (presa(S, opz, "nemico-favorito")) r.push({ k: "favorito", nome: "Avversario prescelto", testo: "Quando colpisci: marchi il bersaglio per 1 minuto · riposo lungo", max: X.P, riposo: "lungo" });
+    if (L >= 3 && presa(S, opz, "primordiale")) r.push({ k: "primitiva", nome: "Consapevolezza primitiva", testo: `Una volta senza slot${L >= 5 ? " ciascuno" : ""}: ${primitivi(L).join(", ")} · riposo lungo`, max: primitivi(L).length, riposo: "lungo" });
+    if (L >= 10 && presa(S, opz, "esploratore-abile")) r.push({ k: "instancabile", nome: "Instancabile", testo: "Azione: PF temporanei · riposo lungo", max: X.P, riposo: "lungo" });
+    if (L >= 10 && presa(S, opz, "velo-natura")) r.push({ k: "veloNatura", nome: "Velo della natura", testo: "Azione bonus: invisibile fino al tuo prossimo turno · riposo lungo", max: X.P, riposo: "lungo" });
     return r;
   },
+  extraDanni: (l, X, S, opz) => presa(S, opz, "nemico-favorito") ? [{ id: "favorito", nome: "Avversario prescelto", parti: [{ n: 1, f: dadoAvversario(l), t: "arma" }], volte: "turno", nota: "il primo colpo del turno contro chi hai marchiato" }] : [],
+  incantesimiPronti: (l, S, opz) => presa(S, opz, "primordiale") ? primitivi(l) : [],
   carMagia: "sag",
   magiaTesto: (L, X) => `CD ${8 + X.P + X.M.sag} · ${X.P + X.M.sag >= 0 ? "+" : ""}${X.P + X.M.sag} per colpire`,
   quantiConosciuti: conosciuti,
@@ -87,46 +100,58 @@ export default {
   novita(l, opz) {
     const f = [];
     if (l === 1) f.push(["Nemico prescelto", "Scegli un tipo di creatura: vantaggio a seguirne le tracce e a ricordare informazioni su di loro."],
-      ["Esploratore naturale", "Scegli un terreno: lì non ti perdi, viaggi più veloce e trovi il doppio del cibo."]);
-    if (l === 2) f.push(["Incantesimi", "Slot di 1° livello e due incantesimi conosciuti."]);
-    if (l === 3) f.push([opz.tasha ? "Consapevolezza primordiale (Tasha) o Consapevolezza primeva" : "Consapevolezza primeva", opz.tasha ? "Puoi sostituire la versione del manuale con quella di Tasha." : "Spendi uno slot per percepire certi tipi di creature entro 1,5 km."]);
+      ["Esploratore nato", "Scegli un terreno: lì non ti perdi, viaggi più veloce e trovi il doppio del cibo."]);
+    if (l === 2) f.push(["Incantesimi", `Slot di 1° livello e due incantesimi conosciuti.${opz.tasha ? " Puoi lanciarli con un focus druidico." : ""}`]);
+    if (l === 3) f.push(["Consapevolezza primordiale", "Spendi uno slot per percepire certi tipi di creature entro 1,5 km."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
-    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco. Slot di 2° livello."]);
-    if (l === 6) f.push(["Nemico prescelto ed Esploratore naturale migliorati", "Un nemico prescelto e un terreno prescelto in più."]);
+    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco. Slot di 2° livello."]);
+    if (l === 6) f.push(["Nemico prescelto ed Esploratore nato migliorati", `Un nemico prescelto e un terreno prescelto in più.${opz.tasha ? " Con le alternative di Tasha: l'Avversario prescelto fa 1d6 danni, e l'Esploratore esperto si muove, si arrampica e nuota meglio." : ""}`]);
     if (l === 8) f.push(["Andatura sul territorio", "Il terreno difficile non magico non ti rallenta; vantaggio contro le piante magiche."]);
-    if (l === 10) f.push([opz.tasha ? "Velo della natura (Tasha) o Nascondersi in piena vista" : "Nascondersi in piena vista", "Ti nascondi meglio nella natura."]);
-    if (l === 14) f.push(["Svanire", "Ti nascondi come azione bonus e non lasci tracce non magiche."]);
+    if (l === 10) f.push(["Nascondersi in piena vista", "In un minuto ti mimetizzi con fango e foglie: +10 a Furtività finché resti fermo."],
+      ["Esploratore nato migliorato", `Un terreno prescelto in più.${opz.tasha ? " L'Esploratore esperto di Tasha diventa invece Instancabile." : ""}`]);
+    if (l === 14) f.push(["Svanire", "Ti nascondi come azione bonus e non lasci tracce non magiche."],
+      ["Nemico prescelto migliorato", `Un nemico prescelto in più.${opz.tasha ? " L'Avversario prescelto di Tasha fa invece 1d8 danni." : ""}`]);
     if (l === 18) f.push(["Sensi ferini", "Combatti senza svantaggio contro chi non vedi entro 9 m."]);
     if (l === 20) f.push(["Sterminatore di nemici", "Una volta per turno +Sag al tiro per colpire o ai danni contro un nemico prescelto."]);
     if (conosciuti(l) > conosciuti(l - 1)) f.push(["Un incantesimo conosciuto in più", "Lo scegli tra quelli dei livelli di slot che hai."]);
     return f;
   },
   privilegi(L, X, S, opz) {
-    const f = [], usaFavorito = opz.tasha && scelta(S, "nemico-favorito") === "si", abile = opz.tasha && scelta(S, "esploratore-abile") === "si";
+    const f = [], usaFavorito = presa(S, opz, "nemico-favorito"), esperto = presa(S, opz, "esploratore-abile");
     const nemici = scelteTutte(S, "nemico-prescelto"), terreni = scelteTutte(S, "terreno");
-    if (usaFavorito) f.push(["Avversario prescelto", `Quando colpisci una creatura puoi marchiarla per 1 minuto (concentrazione), senza spendere azioni: il primo colpo di ogni tuo turno contro di lei fa +1d${L >= 14 ? 8 : L >= 6 ? 6 : 4} danni, compreso quello con cui la marchi. ${X.P} usi per riposo lungo.`]);
+    if (usaFavorito) f.push(["Avversario prescelto", `Quando colpisci una creatura puoi marchiarla per 1 minuto (concentrazione), senza spendere azioni: il primo colpo di ogni tuo turno contro di lei fa +1d${dadoAvversario(L)} danni, compreso quello con cui la marchi. ${X.P} usi per riposo lungo.`]);
     else f.push(["Nemico prescelto", `${nemici.length ? nemici.join(", ") : "da scegliere"}: vantaggio a seguirne le tracce e a ricordare informazioni su di loro.`]);
-    if (abile) f.push(["Esploratore abile", `Maestria in un'abilità e due lingue${L >= 6 ? "; +1,5 m di velocità, scalare e nuotare" : ""}${L >= 10 ? "; PF temporanei e meno indebolimento col riposo breve" : ""}.`]);
-    else f.push(["Esploratore naturale", `${terreni.length ? terreni.join(", ") : "da scegliere"}: nel terreno prescelto non ti perdi, viaggi più veloce e trovi il doppio del cibo.`]);
+    if (esperto) {
+      f.push(["Esploratore esperto", `Maestria in ${scelteElenco(S, "maestria-esploratore")[0] || "un'abilità"} e due lingue in più.`]);
+      if (L >= 6) f.push(["Girovago", "+1,5 m di velocità (da aggiungere a mano a quella della scheda), e ti arrampichi e nuoti con la stessa velocità."]);
+      if (L >= 10) f.push(["Instancabile", `Azione: ricevi 1d8+${almeno1(X.M.sag)} PF temporanei. ${perRiposo(X.P)} Un riposo breve ti toglie anche un livello di indebolimento.`]);
+    } else f.push(["Esploratore nato", `${terreni.length ? terreni.join(", ") : "da scegliere"}: nel terreno prescelto non ti perdi, viaggi più veloce e trovi il doppio del cibo.`]);
     S.styles.forEach(s => f.push([`Stile di combattimento: ${s}`, STYLES[s] || ""]));
-    if (L >= 3) f.push(opz.tasha && scelta(S, "primordiale") === "si"
-      ? ["Consapevolezza primordiale", "Incantesimi extra conosciuti (Parlare con gli animali al 3°, poi Sensi animali, Parlare con i vegetali…), una volta gratis per riposo lungo."]
-      : ["Consapevolezza primeva", "Azione e uno slot: per 1 minuto per slot percepisci aberrazioni, celestiali, draghi, elementali, folletti, immondi e non morti entro 1,5 km (9 km nel terreno prescelto)."]);
-    if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."]);
+    if (L >= 3) f.push(presa(S, opz, "primordiale")
+      ? ["Consapevolezza primitiva", `Conosci ${primitivi(L).join(", ")}, senza contare tra gli altri: ${L >= 5 ? "ognuno lo lanci" : "lo lanci"} una volta senza slot per riposo lungo.`]
+      : ["Consapevolezza primordiale", "Azione e uno slot: per 1 minuto per livello dello slot percepisci aberrazioni, celestiali, draghi, elementali, folletti, immondi e non morti entro 1,5 km (9 km nel terreno prescelto)."]);
+    if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco."]);
     if (L >= 8) f.push(["Andatura sul territorio", "Il terreno difficile non magico non ti rallenta."]);
+    if (L >= 10) f.push(presa(S, opz, "velo-natura")
+      ? ["Velo della natura", `Azione bonus: diventi invisibile, con ciò che porti addosso, fino all'inizio del tuo prossimo turno. ${perRiposo(X.P)}`]
+      : ["Nascondersi in piena vista", "In 1 minuto ti mimetizzi con fango, foglie e fuliggine: contro un albero o un muro hai +10 a Furtività finché resti fermo e non fai niente."]);
     if (L >= 14) f.push(["Svanire", "Ti nascondi come azione bonus e non lasci tracce."]);
+    if (L >= 18) f.push(["Sensi ferini", "Attacchi senza svantaggio anche chi non vedi, e senti dove sono le creature invisibili entro 9 m, se non si nascondono."]);
+    if (L >= 20) f.push(["Sterminatore di nemici", `Una volta per turno: +${almeno1(X.M.sag)} al tiro per colpire o ai danni contro ${usaFavorito ? "chi hai marchiato" : "un tuo nemico prescelto"}. Puoi deciderlo anche dopo aver tirato.`]);
     return f;
   },
   scelte(l, S, opz) {
     const c = [];
     if (opz.tasha && l === 1) c.push({ id: "nemico-favorito", predefinita: "no", titolo: "Avversario prescelto (Tasha) al posto di Nemico prescelto?", opzioni: [{ id: "no", nome: "Tieni Nemico prescelto" }, { id: "si", nome: "Usa Avversario prescelto", testo: "Quando colpisci marchi il bersaglio per 1 minuto: danni in più al primo colpo di ogni turno. Serve la concentrazione." }] });
-    if (opz.tasha && l === 1) c.push({ id: "esploratore-abile", predefinita: "no", titolo: "Esploratore abile (Tasha) al posto di Esploratore naturale?", opzioni: [{ id: "no", nome: "Tieni Esploratore naturale" }, { id: "si", nome: "Usa Esploratore abile" }] });
-    const favorito = opz.tasha && scelta(S, "nemico-favorito") === "si", abile = opz.tasha && scelta(S, "esploratore-abile") === "si";
+    if (opz.tasha && l === 1) c.push({ id: "esploratore-abile", predefinita: "no", titolo: "Esploratore esperto (Tasha) al posto di Esploratore nato?", opzioni: [{ id: "no", nome: "Tieni Esploratore nato" }, { id: "si", nome: "Usa Esploratore esperto", testo: "Maestria in un'abilità e due lingue; dal 6° livello +1,5 m di velocità, dal 10° PF temporanei con un'azione." }] });
+    const favorito = presa(S, opz, "nemico-favorito"), esperto = presa(S, opz, "esploratore-abile");
     /* al 1° livello l'alternativa di Tasha si sceglie nella stessa finestra: chi la prende non deve scegliere quella di base */
     const senza = id => opz.tasha && l === 1 ? { senza: [id, "si"] } : {};
     if ([1, 6, 14].includes(l) && !favorito) c.push({ id: "nemico-prescelto", titolo: "Nemico prescelto", opzioni: NEMICI.filter(n => !scelteTutte(S, "nemico-prescelto").includes(n.id)), ...senza("nemico-favorito") });
-    if ([1, 6, 10].includes(l) && !abile) c.push({ id: "terreno", titolo: "Terreno prescelto", opzioni: TERRENI.filter(n => !scelteTutte(S, "terreno").includes(n.id)), ...senza("esploratore-abile") });
-    if (opz.tasha && l === 3) c.push({ id: "primordiale", predefinita: "no", titolo: "Consapevolezza primordiale (Tasha) al posto di Consapevolezza primeva?", opzioni: [{ id: "no", nome: "Tieni Consapevolezza primeva" }, { id: "si", nome: "Usa Consapevolezza primordiale" }] });
+    if ([1, 6, 10].includes(l) && !esperto) c.push({ id: "terreno", titolo: "Terreno prescelto", opzioni: TERRENI.filter(n => !scelteTutte(S, "terreno").includes(n.id)), ...senza("esploratore-abile") });
+    if (opz.tasha && l === 3) c.push({ id: "primordiale", predefinita: "no", titolo: "Consapevolezza primitiva (Tasha) al posto di Consapevolezza primordiale?", opzioni: [{ id: "no", nome: "Tieni Consapevolezza primordiale" }, { id: "si", nome: "Usa Consapevolezza primitiva", testo: "Incantesimi in più che conosci sempre (Parlare con gli animali, poi altri quattro), ognuno una volta senza slot per riposo lungo." }] });
+    if (opz.tasha && l === 1) c.push({ id: "maestria-esploratore", tipo: "maestria", quante: 1, titolo: "Esploratore esperto: maestria in un'abilità", con: ["esploratore-abile", "si"] });
+    if (opz.tasha && l === 10) c.push({ id: "velo-natura", predefinita: "no", titolo: "Velo della natura (Tasha) al posto di Nascondersi in piena vista?", opzioni: [{ id: "no", nome: "Tieni Nascondersi in piena vista" }, { id: "si", nome: "Usa Velo della natura", testo: "Azione bonus: invisibile fino al tuo prossimo turno, tante volte per riposo lungo quanto la tua competenza." }] });
     if (opz.tasha && this.asi.includes(l) && S.styles.length) c.push({ id: "versatilita", titolo: "Versatilità marziale: cambiare lo stile?", tipo: "cambio-stile" });
     return c;
   },
@@ -156,20 +181,6 @@ export default {
           .map(v => [nomi[v], this.scelte({ colosso: 3, giganti: 3, orde: 3, orda: 7, multi: 7, volonta: 7, raffica: 11, turbine: 11, eludere: 15, marea: 15, schivata: 15 }[v])[0].opzioni.find(o => o.id === v).testo]);
       },
     },
-    "signore-bestie": {
-      nome: "Signore delle bestie", testo: "Un compagno animale che combatte ai tuoi ordini.",
-      novita(l) {
-        return { 3: [["Compagno del ranger", "Una bestia Media o più piccola (GS 1/4 al massimo) combatte ai tuoi ordini."]],
-          7: [["Addestramento eccezionale", "Il compagno può Scattare, Disimpegnarsi o Aiutare come azione bonus; i suoi attacchi sono magici."]],
-          11: [["Furia bestiale", "Il compagno attacca due volte."]], 15: [["Condividere incantesimi", "I tuoi incantesimi su di te colpiscono anche il compagno entro 9 m."]] }[l] || [];
-      },
-      privilegi(L) {
-        const f = [["Compagno del ranger", "Una bestia che agisce al tuo turno ai tuoi ordini e aggiunge il tuo bonus di competenza."]];
-        if (L >= 7) f.push(["Addestramento eccezionale", "Azione bonus del compagno: Scatto, Disimpegno o Aiuto; attacchi magici."]);
-        if (L >= 11) f.push(["Furia bestiale", "Il compagno attacca due volte."]);
-        if (L >= 15) f.push(["Condividere incantesimi", "Gli incantesimi su di te valgono anche per il compagno vicino."]);
-        return f;
-      },
-    },
+    ...RANGER,
   },
 };

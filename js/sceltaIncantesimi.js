@@ -37,8 +37,8 @@ export function apriIncantesimi(ctx, classe, parte) {
   function nota(mm) {
     const p = pezzo(mm), c = conto(p.scelti.length, p.limite), tr = z.parte === "trucchetti";
     if (c.inPiu) return `${c.inPiu === 1 ? "Uno" : c.inPiu} in più di quelli previsti: va bene se te ${c.inPiu === 1 ? "lo dà" : "li danno"} un oggetto, un talento o il master.`;
-    if (c.mancano) return `Ne puoi scegliere ancora ${c.mancano === 1 ? "uno" : c.mancano}.`;
-    return tr ? "Si lanciano a volontà. Se ne impara uno nuovo solo salendo di livello." : mm.preparati ? "Si possono cambiare dopo ogni riposo lungo." : "Se ne imparano di nuovi salendo di livello: in quel momento puoi anche cambiarne uno.";
+    if (c.mancano) return `Ne puoi scegliere ancora ${c.mancano === 1 ? "uno" : c.mancano}.${!tr && mm.regola ? ` ${esc(mm.regola)}` : ""}`;
+    return tr ? "Si lanciano a volontà. Se ne impara uno nuovo solo salendo di livello." : mm.regola ? `${esc(mm.regola)} Se ne imparano di nuovi salendo di livello.` : mm.preparati ? "Si possono cambiare dopo ogni riposo lungo." : "Se ne imparano di nuovi salendo di livello: in quel momento puoi anche cambiarne uno.";
   }
   const scelti = mm => { const p = pezzo(mm);
     return p.scelti.length ? p.scelti.map(i => `<button type="button" class="mag-scelto" data-mag-n="${esc(i.n)}" aria-pressed="true" aria-label="Togli ${esc(i.n)}">${esc(i.n)}${icona("chiudi")}</button>`).join("")

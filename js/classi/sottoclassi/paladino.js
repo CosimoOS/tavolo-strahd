@@ -1,0 +1,80 @@
+/* I giuramenti del paladino oltre a quello di Vendetta: Devozione e Antichi (Manuale del Giocatore), Sentinelle e Gloria
+   (Calderone di Tasha).
+   Riassunti con parole nostre, non il testo dei manuali. Provati da test/sottoclassi.test.js. */
+import { compatta, conPronti, cdDi, perRiposo, almeno1 } from "../comune.js";
+
+const PHB = "Manuale del Giocatore", TASHA = "Calderone di Tasha";
+const conGiuramento = (pronti, per) => conPronti("Incantesimi del giuramento", pronti, per);
+const canale = nome => `Incanalare divinità: ${nome}`, cd = X => cdDi(X, "car"), car = X => almeno1(X.M.car);
+const raggio = L => L >= 18 ? "9 m" : "3 m";                       // fin dove arrivano le aure
+/* chi viene scacciato scappa: vale per tutti i giuramenti che scacciano qualcuno */
+const SCACCIATO = "è scacciato per 1 minuto o finché non subisce danni: deve allontanarsi da te più che può, senza reazioni, e con l'azione può solo scattare o liberarsi.";
+const unaVolta = (k, nome, testo) => ({ k, nome, testo: `${testo} · riposo lungo`, max: 1, riposo: "lungo" });
+
+const devozione = { fonte: PHB, ...compatta({
+  nome: "Giuramento di Devozione", testo: "Il cavaliere dall'armatura splendente: onesto, coraggioso, una luce contro immondi e non morti.",
+  ...conGiuramento({ 3: ["Protezione dal bene e dal male", "Santuario"], 5: ["Ristorare inferiore", "Zona di verità"], 9: ["Faro di speranza", "Dissolvi magie"], 13: ["Libertà di movimento", "Guardiano della fede"], 17: ["Comunione", "Colpo infuocato"] }, {
+    3: [[canale("Arma sacra"), "Azione: per 1 minuto un'arma che impugni ha il tuo Carisma in più ai tiri per colpire, fa luce e conta come magica.",
+        (L, X) => `Azione: per 1 minuto un'arma che impugni ha +${car(X)} ai tiri per colpire, conta come magica e fa luce intensa per 6 m e fioca per altri 6. Finisce se la lasci o perdi i sensi.`],
+      [canale("Scacciare i sacrileghi"), "Azione: immondi e non morti entro 9 m che non superano un tiro salvezza su Saggezza scappano da te.",
+        (L, X) => `Azione: ogni immondo o non morto entro 9 m che ti vede o ti sente fa un tiro salvezza su Saggezza CD ${cd(X)}. Chi fallisce ${SCACCIATO}`]],
+    7: [["Aura di devozione", "Finché sei cosciente, tu e gli alleati entro 3 m non potete essere affascinati; dal 18° livello entro 9 m.",
+      L => `Finché sei cosciente, tu e gli alleati entro ${raggio(L)} non potete essere affascinati.`]],
+    15: [["Purezza dello spirito", "Sei sempre sotto l'effetto di Protezione dal bene e dal male."]],
+    20: [["Nimbo sacro", "Azione: per 1 minuto emani luce del sole, intensa per 9 m e fioca per altri 9. I nemici che cominciano il turno nella luce intensa subiscono 10 danni radianti, e tu hai vantaggio ai tiri salvezza contro gli incantesimi di immondi e non morti. Una volta per riposo lungo."]],
+  }),
+  risorse: L => L >= 20 ? [unaVolta("nimboSacro", "Nimbo sacro", "Azione: luce del sole per 1 minuto")] : [],
+}) };
+
+const antichi = { fonte: PHB, ...compatta({
+  nome: "Giuramento degli Antichi", testo: "Il cavaliere verde: difende la vita, la gioia e la luce del mondo, con la forza dei boschi.",
+  ...conGiuramento({ 3: ["Colpo intrappolante", "Parlare con gli animali"], 5: ["Raggio di luna", "Passo velato"], 9: ["Crescita vegetale", "Protezione dall'energia"], 13: ["Tempesta di ghiaccio", "Pelle di pietra"], 17: ["Comunione con la natura", "Passo arboreo"] }, {
+    3: [[canale("Ira della natura"), "Azione: rampicanti spettrali trattengono una creatura vicina.",
+        (L, X) => `Azione: una creatura che vedi entro 3 m fa un tiro salvezza su Forza o Destrezza, a sua scelta, CD ${cd(X)}. Se fallisce resta trattenuta dai rampicanti, e ripete il tiro alla fine di ogni suo turno.`],
+      [canale("Scacciare gli infedeli"), "Azione: folletti e immondi entro 9 m che non superano un tiro salvezza su Saggezza scappano da te, e mostrano il loro vero aspetto.",
+        (L, X) => `Azione: ogni folletto o immondo entro 9 m che ti sente fa un tiro salvezza su Saggezza CD ${cd(X)}. Chi fallisce mostra il suo vero aspetto ed ${SCACCIATO}`]],
+    7: [["Aura di interdizione", "Tu e gli alleati entro 3 m resistete ai danni degli incantesimi; dal 18° livello entro 9 m.",
+      L => `Tu e gli alleati entro ${raggio(L)} resistete ai danni degli incantesimi.`]],
+    15: [["Sentinella imperitura", "Quando scendi a 0 PF senza morire sul colpo puoi restare a 1 PF. Una volta per riposo lungo. Non risenti della vecchiaia, e la magia non può invecchiarti."]],
+    20: [["Campione antico", "Azione: per 1 minuto diventi una forza della natura.",
+      "Azione: per 1 minuto diventi una forza della natura. Recuperi 10 PF all'inizio di ogni tuo turno; gli incantesimi da paladino che costano un'azione li lanci con l'azione bonus; i nemici entro 3 m hanno svantaggio ai tiri salvezza contro i tuoi incantesimi da paladino e contro Incanalare divinità. Una volta per riposo lungo."]],
+  }),
+  risorse: L => [...(L >= 15 ? [unaVolta("sentinellaImperitura", "Sentinella imperitura", "A 0 PF resti a 1")] : []), ...(L >= 20 ? [unaVolta("campioneAntico", "Campione antico", "Azione: una forza della natura per 1 minuto")] : [])],
+}) };
+
+/* ---------- Calderone di Tasha ---------- */
+const sentinelle = { fonte: TASHA, bonusIni: (l, P) => l >= 7 ? P : 0, ...compatta({
+  nome: "Giuramento delle Sentinelle", testo: "Vigili contro ciò che arriva dagli altri piani: pronti prima di tutti, e difficili da ingannare.",
+  ...conGiuramento({ 3: ["Allarme", "Individuazione del magico"], 5: ["Raggio di luna", "Vedere invisibilità"], 9: ["Anti-individuazione", "Controincantesimo"], 13: ["Aura di purezza", "Esilio"], 17: ["Blocca mostri", "Scrutare"] }, {
+    3: [[canale("Volontà della sentinella"), "Azione: per 1 minuto tu e alcuni compagni avete vantaggio ai tiri salvezza su Intelligenza, Saggezza e Carisma.",
+        (L, X) => `Azione: per 1 minuto tu e ${car(X) === 1 ? "una creatura che vedi" : `fino a ${car(X)} creature che vedi`} entro 9 m avete vantaggio ai tiri salvezza su Intelligenza, Saggezza e Carisma.`],
+      [canale("Abiurare creature extraplanari"), "Azione: aberrazioni, celestiali, elementali, folletti e immondi entro 9 m che non superano un tiro salvezza su Saggezza scappano da te.",
+        (L, X) => `Azione: ogni aberrazione, celestiale, elementale, folletto o immondo entro 9 m che ti sente fa un tiro salvezza su Saggezza CD ${cd(X)}. Chi fallisce ${SCACCIATO}`]],
+    7: [["Aura della sentinella", "Tu e chi vuoi tu entro 3 m sommate la tua competenza all'iniziativa; dal 18° livello entro 9 m.",
+      (L, X) => `Se non sei incapacitato, tu e chi vuoi tu entro ${raggio(L)} avete +${X.P} all'iniziativa. Nella tua è già nei numeri.`]],
+    15: [["Punizione solerte", "Reazione, quando tu o un compagno superate un tiro salvezza della mente: chi ve l'ha imposto subisce danni da forza.",
+      (L, X) => `Reazione, quando tu o una creatura che vedi entro 9 m superate un tiro salvezza su Intelligenza, Saggezza o Carisma: chi l'ha imposto subisce 2d8${X.M.car > 0 ? `+${X.M.car}` : ""} danni da forza.`]],
+    20: [["Baluardo dei mortali", "Azione bonus: per 1 minuto vedi il vero, colpisci meglio le creature extraplanari e puoi rimandarle a casa.",
+      (L, X) => `Azione bonus: per 1 minuto hai la vista pura entro 36 m e vantaggio ai tiri per colpire contro le creature extraplanari. Quando ne ferisci una puoi farle fare un tiro salvezza su Carisma CD ${cd(X)}, o torna sul suo piano; se riesce, per 24 ore non puoi riprovare su di lei. Una volta per riposo lungo, poi spendendo uno slot di 5° livello.`]],
+  }),
+  risorse: L => L >= 20 ? [unaVolta("baluardoMortali", "Baluardo dei mortali", "Azione bonus: 1 minuto contro le creature degli altri piani")] : [],
+}) };
+
+const gloria = { fonte: TASHA, ...compatta({
+  nome: "Giuramento di Gloria", testo: "Nati per diventare leggenda, insieme ai compagni: atletici, veloci, sempre d'esempio.",
+  ...conGiuramento({ 3: ["Dardo tracciante", "Eroismo"], 5: ["Arma magica", "Potenziare caratteristica"], 9: ["Protezione dall'energia", "Velocità"], 13: ["Compulsione", "Libertà di movimento"], 17: ["Colpo infuocato", "Comunione"] }, {
+    3: [[canale("Atleta impareggiabile"), "Azione bonus: per 10 minuti hai vantaggio alle prove di Atletica e di Acrobazia, sposti e sollevi il doppio del peso e salti 3 m più lontano e più in alto."],
+      [canale("Punizione ispiratrice"), "Azione bonus, subito dopo i danni di una Punizione divina: dai PF temporanei a chi vuoi tu entro 9 m.",
+        L => `Azione bonus, subito dopo i danni di una Punizione divina: 2d8+${L} PF temporanei da dividere come vuoi tra le creature entro 9 m, te compreso.`]],
+    7: [["Aura di alacrità", "La tua velocità cresce di 3 m, e un alleato che comincia il turno accanto a te ne ha 3 in più fino alla fine del turno.",
+      L => `+3 m di velocità (da aggiungere a mano a quella della scheda). Se non sei incapacitato, un alleato che comincia il turno entro ${L >= 18 ? "3 m" : "1,5 m"} da te ne ha 3 in più fino alla fine di quel turno.`]],
+    15: [["Difesa gloriosa", "Reazione, quando tu o un compagno vicino venite attaccati: più CA contro quel colpo, e se manca contrattacchi.",
+      (L, X) => `Reazione, quando tu o una creatura che vedi entro 3 m venite attaccati: +${car(X)} alla CA contro quel colpo. Se manca, fai subito un attacco con un'arma contro chi ha attaccato, se è alla tua portata. ${perRiposo(car(X))}`]],
+    18: [["Aura di alacrità più ampia", "L'aura arriva a 3 m da te.", null]],
+    20: [["Leggenda vivente", "Azione bonus: per 1 minuto le storie che raccontano di te diventano vere.",
+      "Azione bonus: per 1 minuto hai vantaggio alle prove di Carisma, una volta per turno uno dei tuoi attacchi mancati va a segno lo stesso, e con la reazione ritiri un tiro salvezza fallito, tenendo il nuovo risultato. Una volta per riposo lungo, poi spendendo uno slot di 5° livello."]],
+  }),
+  risorse: (L, X) => [...(L >= 15 ? [{ k: "difesaGloriosa", nome: "Difesa gloriosa", testo: "Reazione: più CA contro un colpo · riposo lungo", max: car(X), riposo: "lungo" }] : []), ...(L >= 20 ? [unaVolta("leggendaVivente", "Leggenda vivente", "Azione bonus: 1 minuto da leggenda")] : [])],
+}) };
+
+export const PALADINO = { devozione, antichi, sentinelle, gloria };

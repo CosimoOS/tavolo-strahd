@@ -7,7 +7,7 @@
 
    Quando non è il proprio turno la stessa pagina si apre in una finestra: si usano le reazioni e si prepara il turno dopo.
    Sul computer non serve la finestra: sta già nella pagina, accanto all'ordine dei turni. */
-import { possibilita, usa, conAttacco, senzaAttacco, differenze, annulla, daAprire, restaDaFare } from "./regole/possibilita.js";
+import { possibilita, usa, conAttacco, senzaAttacco, differenze, annulla, daAprire, restaDaFare, tettoPunti, prezzo, spendeAnche } from "./regole/possibilita.js";
 import { chiaveTurno, reazioneLibera, giraAzione, giraBonus, conImpetuosa } from "./regole/turno.js";
 import { htmlATerra, bersagliGiocatore } from "./attacco.js";
 import { finestra, tastierino, vibra } from "./passi.js";
@@ -16,7 +16,8 @@ import { icona } from "./icone.js";
 import { sg } from "./regole/base.js";
 
 const CAR = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
-const PUNTI = { ki: "ki", stregoneria: "punti stregoneria" };
+/* i punti che si spendono, detti in breve: «3 punti», «2 ki» */
+const unita = (uso, n) => uso.k === "ki" ? "ki" : n === 1 ? "punto" : "punti";
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
 const attr = t => esc(t).replace(/"/g, "&quot;");
 
@@ -44,7 +45,8 @@ const pips = (restano, max, detto) => `<span class="pips-slot" role="img" aria-l
 function quanto(x) {
   if (x.slot) { const s = x.slot.find(s => s.liberi > 0) || x.slot[0]; return s ? `<span class="tt-dx"><small>${s.liv}°</small>${pips(s.liberi, s.max, `${s.liberi} slot liberi su ${s.max} di ${s.liv}° livello`)}</span>` : ""; }
   const u = x.uso; if (!u) return "";
-  if (PUNTI[u.k] && !u.punti) return `<span class="tt-dx num">${u.costo} <small>${u.k === "ki" ? "ki" : "punti"}</small></span>`;
+  if (u.tetto) return `<span class="tt-dx num">${u.costo}–${u.tetto} <small>${unita(u, u.tetto)}</small></span>`;
+  if (prezzo(u) && !u.una) return `<span class="tt-dx num">${u.costo} <small>${unita(u, u.costo)}</small></span>`;
   return u.punti || u.max > 6 ? `<span class="tt-dx num">${u.restano}<small>/${u.max}</small></span>` : `<span class="tt-dx">${pips(u.restano, u.max, `${u.restano} su ${u.max}`)}</span>`;
 }
 /* i numeri di un attacco: per colpire (o la CD) e i danni */
@@ -59,7 +61,8 @@ function voce(x, v, puo, motivo = true) {
     ${su ? `<div class="tt-corpo">${corpo(x, v, puo)}</div>` : ""}</div>`;
 }
 function corpo(x, v, puo) {
-  const dett = [x.tipo === "incantesimo" && !x.sposta ? (x.liv ? `${x.liv}° livello` : "Trucchetto") : "", x.conc ? "concentrazione" : "", x.nota].filter(Boolean).join(" · ");
+  const dett = [x.tipo === "incantesimo" && !x.sposta ? (x.liv ? `${x.liv}° livello` : "Trucchetto") : "", x.conc ? "concentrazione" : "",
+    x.slot && x.uso ? x.uso.restano === 1 ? "resta 1 uso" : `restano ${x.uso.restano} usi` : "", spendeAnche(x.uso), x.nota].filter(Boolean).join(" · ");
   /* l'attacco di opportunità si fa nel turno di un altro: i numeri delle armi da mischia servono lì, senza cercarli */
   const mischia = x.id === "opportunita" ? conta(v.pg).armi.filter(a => !a.distanza).map(a => `<div class="tt-breve"><b>${esc(a.nome)}</b><span class="tt-num"><b class="oro">${sg(a.colpire)}</b><b>${a.danni}</b><em>${esc(a.tipoDanni)}${/^\+/.test(a.piu) ? ` ${esc(a.piu)}` : ""}</em></span></div>`).join("") : "";
   return (x.testo ? `<p>${esc(x.testo)}</p>` : "") + (dett ? `<p class="tt-dett">${esc(dett)}</p>` : "") + mischia
@@ -94,14 +97,14 @@ function comandi(x, v) {
     return `<div class="tt-comandi"><button class="btn up" type="button" data-tt="usa" data-liv="${primo.liv}"${spento}>${scritta(primo)}</button></div>
       ${altri.length ? `<div class="tt-altri"><span>${x.rende ? "Oppure" : "Con uno slot più alto"}</span>${altri.map(s => `<button class="btn gold" type="button" data-tt="usa" data-liv="${s.liv}"${spento} aria-label="${fa} con uno slot di ${s.liv}° livello">${s.liv}°${s.danni ? ` <small>${s.danni}</small>` : ""}</button>`).join("")}</div>` : ""}`;
   }
-  if (x.uso && x.uso.punti) {   /* una riserva a punti (Imposizione delle mani): quanti, e su chi */
-    const n = Math.min(v.punti, x.uso.restano), cura = /\bcura/i.test(x.testo);
-    return `<div class="tt-punti"><button class="btn step" type="button" data-tt="meno" aria-label="Un punto in meno"${n <= 1 ? " disabled" : ""}>−</button><output><b>${n}</b> ${n === 1 ? "punto" : "punti"}</output><button class="btn step" type="button" data-tt="piu" aria-label="Un punto in più"${n >= x.uso.restano ? " disabled" : ""}>+</button>${x.uso.restano > 5 ? `<button class="btn step" type="button" data-tt="piu5" aria-label="Cinque punti in più"${n + 5 > x.uso.restano ? " disabled" : ""}>+5</button>` : ""}</div>
-      <div class="tt-comandi${cura ? " due" : ""}">${cura ? `<button class="btn up" type="button" data-tt="usa">Su un compagno</button><button class="btn gold" type="button" data-tt="usa" data-me="1">Su di me</button>` : `<button class="btn up" type="button" data-tt="usa">Usa ${n} ${n === 1 ? "punto" : "punti"}</button>`}</div>`;
+  if (x.uso && x.uso.punti) {   /* una riserva a punti (Imposizione delle mani), o un privilegio «da 1 a 5 punti»: quanti, e su chi */
+    const fin = tettoPunti(x.uso), n = Math.min(v.punti, fin), cura = /\bcura/i.test(x.testo), detti = unita(x.uso, n);
+    return `<div class="tt-punti"><button class="btn step" type="button" data-tt="meno" aria-label="Un punto in meno"${n <= 1 ? " disabled" : ""}>−</button><output><b>${n}</b> ${detti}</output><button class="btn step" type="button" data-tt="piu" aria-label="Un punto in più"${n >= fin ? " disabled" : ""}>+</button>${fin > 5 ? `<button class="btn step" type="button" data-tt="piu5" aria-label="Cinque punti in più"${n + 5 > fin ? " disabled" : ""}>+5</button>` : ""}</div>
+      <div class="tt-comandi${cura ? " due" : ""}">${cura ? `<button class="btn up" type="button" data-tt="usa">Su un compagno</button><button class="btn gold" type="button" data-tt="usa" data-me="1">Su di me</button>` : `<button class="btn up" type="button" data-tt="usa">Usa ${n} ${detti}</button>`}</div>`;
   }
-  const prezzo = x.uso && PUNTI[x.uso.k] ? ` <small>${x.uso.costo} ${x.uso.costo === 1 && x.uso.k === "stregoneria" ? "punto stregoneria" : PUNTI[x.uso.k]}</small>` : "";
+  const costa = prezzo(x.uso);
   const fa = x.sposta ? "Sposta" : x.tipo === "incantesimo" || x.num ? "Lancia" : { azione: "Usa l'azione", bonus: "Usa l'azione bonus", reazione: "Usa la reazione" }[x.costo] || (x.uso ? "Usa" : "Fatto");
-  return `<div class="tt-comandi"><button class="btn up" type="button" data-tt="usa"${spento}>${fa}${prezzo}</button></div>`;
+  return `<div class="tt-comandi"><button class="btn up" type="button" data-tt="usa"${spento}>${fa}${costa ? ` <small>${costa}</small>` : ""}</button></div>`;
 }
 
 /* ---------- le sezioni ---------- */
@@ -236,7 +239,7 @@ function clic(b, v) {
     case "arma": v.arma = ds.id; break;
     case "dado": v.dado = +ds.n; break;
     case "meno": v.punti = Math.max(1, v.punti - 1); break;
-    case "piu": case "piu5": v.punti = Math.min(trova(conta(v.pg), v.aperta).uso.restano, v.punti + (ds.tt === "piu5" ? 5 : 1)); break;
+    case "piu": case "piu5": v.punti = Math.min(tettoPunti(trova(conta(v.pg), v.aperta).uso), v.punti + (ds.tt === "piu5" ? 5 : 1)); break;
     /* i gettoni: un tocco per segnarli usati o per riaverli (il master concede un'eccezione) */
     case "azione": return esegui(v, "Azione", k => modifica(k, St => { St.az = giraAzione(St.az, ch); }));
     case "bonus": return esegui(v, "Azione bonus", k => modifica(k, St => { St.az = giraBonus(St.az, ch); }));
@@ -250,9 +253,9 @@ function clic(b, v) {
       return esegui(v, `${x.nome}: +${n} PF`, k => { cura(k, n, v.pg.nome); scrivi(k, usa(stato(k), x, { chiave: ch })); }, x.id); }
     case "usa": {
       const x = trova(conta(v.pg), v.aperta); if (!x || !x.disponibile) return;
-      const liv = +ds.liv || 0, quanto = Math.min(v.punti, x.uso ? x.uso.restano : 1), c = suChi(v), w = qualeArma(v);
+      const liv = +ds.liv || 0, quanto = x.uso ? Math.min(v.punti, tettoPunti(x.uso)) : 1, c = suChi(v), w = qualeArma(v);
       const dove = x.vuole === "bersaglio" && c ? { bersaglio: c.id, nome: c.nome } : x.vuole === "arma" && w ? { arma: w.wid, nome: w.n } : {};
-      const nome = [x.nome + (dove.nome ? ` su ${dove.nome}` : ""), x.rende ? `slot di\u00a0${liv}° recuperato` : liv ? `slot\u00a0di\u00a0${liv}°` : "", x.uso && x.uso.punti ? (ds.me ? `+${quanto} PF` : `${quanto} ${quanto === 1 ? "punto" : "punti"}`) : ""].filter(Boolean).join(" · ");
+      const nome = [x.nome + (dove.nome ? ` su ${dove.nome}` : ""), x.rende ? `slot di\u00a0${liv}° recuperato` : liv ? `slot\u00a0di\u00a0${liv}°` : "", x.uso && x.uso.punti ? (ds.me ? `+${quanto} PF` : `${quanto} ${unita(x.uso, quanto)}`) : ""].filter(Boolean).join(" · ");
       if (x.costo === "reazione") toast("Reazione segnata: dillo al master", 4000);
       return esegui(v, nome, k => { if (ds.me) cura(k, quanto, v.pg.nome); scrivi(k, usa(stato(k), x, { chiave: ch, liv, dove, quanto, ora })); if (x.consuma) consuma(k, x.consuma); }, x.id);
     }

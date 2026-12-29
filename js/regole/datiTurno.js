@@ -57,11 +57,13 @@ export function datiTurno(P, St, opz = {}) {
     ...incTesti.filter(i => /^reazione/i.test(i.t || "")).map(i => lancio(i, "reazione")),
   ];
   /* tutto ciò che ha usi contati, slot a parte: le risorse di classe, le riserve a punti (ki, imposizione delle mani) e quelle
-     del guerriero, che la scheda tiene a parte. S[k] conta gli usi già spesi. */
-  const usi = (k, nome, max, testo = "", punti = false) => ({ k, nome, testo, max, restano: Math.max(0, max - (St[k] || 0)), ...(punti ? { punti: true } : {}) });
+     del guerriero, che la scheda tiene a parte. S[k] conta gli usi già spesi. una: come si chiama un uso solo («dado di
+     superiorità»); poi: { k, costo } con che cosa si paga quando sono finiti; insieme: la chiave di un'altra risorsa di cui ogni
+     uso ne spende uno (Imbrigliare il potere divino consuma anche Incanalare divinità), o { k, costo } se ne spende di più. */
+  const usi = (k, nome, max, testo = "", { punti, una, poi, insieme } = {}) => ({ k, nome, testo, max, restano: Math.max(0, max - (St[k] || 0)), ...(punti ? { punti } : {}), ...(una ? { una } : {}), ...(poi ? { poi } : {}), ...(insieme ? { insieme } : {}) });
   const risorse = [
-    ...contate.filter(r => !/^slot\d$/.test(r.k)).map(r => usi(r.k, r.nome, r.max, r.testo)),
-    ...(P.riserve ? P.riserve(L) : []).map(r => usi(r.k, r.nome, r.max, r.testo, true)),
+    ...contate.filter(r => !/^slot\d$/.test(r.k)).map(r => usi(r.k, r.nome, r.max, r.testo, r)),
+    ...(P.riserve ? P.riserve(L, X, St) : []).map(r => usi(r.k, r.nome, r.max, r.testo, { punti: true })),
     ...(volte ? [usi("re", "Recuperare energie", volte)] : []),
     ...(P.indom && P.indom(L) ? [usi("ind", P.indName || "Indomito", P.indom(L))] : []),
   ];

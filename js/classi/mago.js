@@ -1,8 +1,10 @@
-/* Mago (regole libere: SRD 5.1). Sottoclasse: Scuola di Invocazione.
+/* Mago (regole libere: SRD 5.1). Sottoclasse: Scuola di Invocazione; le altre tradizioni, dai manuali del gruppo, stanno in
+   sottoclassi/mago.js.
    Gli incantesimi vengono dall'elenco comune (incantesimi.js). Il libro degli incantesimi lo tiene il giocatore:
    la scheda conta quanti incantesimi si preparano, non quali sono scritti nel libro. */
 import { sg } from "../regole/base.js";
 import { incantesimiDi, trucchettiDi } from "./incantesimi.js";
+import { MAGO } from "./sottoclassi/mago.js";
 
 const trucchetti = l => l >= 10 ? 5 : l >= 4 ? 4 : 3;
 const recupero = l => Math.ceil(l / 2);   // Recupero arcano: quanti livelli di slot tornano, in tutto
@@ -34,7 +36,7 @@ export default {
   incantesimiClasse: opz => incantesimiDi("mago", opz),
   trucchettiClasse: opz => trucchettiDi("mago", opz),
 
-  novita(l) {
+  novita(l, opz) {
     const f = [];
     if (l === 1) f.push(["Incantesimi", "Tre trucchetti e un libro con sei incantesimi di 1° livello: ogni giorno prepari quelli che vuoi usare (Intelligenza + livello da mago)."],
       ["Recupero arcano", "Una volta al giorno, dopo un riposo breve, recuperi slot per un totale di livelli pari a metà del livello da mago (per eccesso), nessuno sopra il 5°."]);
@@ -42,14 +44,16 @@ export default {
     if (l % 2 && l >= 3 && l <= 17) f.push([`Slot di ${(l + 1) / 2}° livello`, "Incantesimi più potenti da scrivere nel libro e preparare."]);
     if (l >= 2) f.push(["Due incantesimi nuovi nel libro", "Li scegli tra quelli da mago dei livelli di slot che hai."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
+    if (l === 3 && opz && opz.tasha) f.push(["Formule dei trucchetti", "Dopo un riposo lungo, studiando il libro, puoi cambiare un trucchetto da mago con un altro."]);
     if (l === 4 || l === 10) f.push(["Un trucchetto in più", `Il ${l === 4 ? "quarto" : "quinto"} trucchetto da mago.`]);
     if (l === 18) f.push(["Maestria negli incantesimi", "Scegli dal libro un incantesimo di 1° e uno di 2° livello: quando li hai preparati li lanci senza spendere slot."]);
     if (l === 20) f.push(["Incantesimi personali", "Scegli dal libro due incantesimi di 3° livello: sono sempre preparati e li lanci una volta ciascuno senza slot, poi serve un riposo breve."]);
     return f;
   },
-  privilegi(L, X) {
+  privilegi(L, X, S, opz) {
     const f = [["Libro degli incantesimi", `Ogni giorno prepari ${Math.max(1, X.M.int + L)} incantesimi tra quelli scritti nel libro; quelli con «rituale» li lanci dal libro anche senza averli preparati. A ogni livello ne scrivi due nuovi; copiarne uno trovato costa 2 ore e 50 mo per livello dell'incantesimo.`],
       ["Recupero arcano", `Una volta al giorno, dopo un riposo breve: recuperi slot per ${recupero(L)} ${recupero(L) > 1 ? "livelli" : "livello"} in tutto, nessuno sopra il 5°.`]];
+    if (L >= 3 && opz && opz.tasha) f.push(["Formule dei trucchetti", "Dopo un riposo lungo, studiando il libro, puoi cambiare un trucchetto da mago con un altro dell'elenco."]);
     if (L >= 18) f.push(["Maestria negli incantesimi", "Un incantesimo di 1° e uno di 2° livello del libro, a tua scelta: finché li hai preparati li lanci al loro livello senza spendere slot. Li cambi con 8 ore di studio."]);
     if (L >= 20) f.push(["Incantesimi personali", "Due incantesimi di 3° livello del libro, a tua scelta: sono sempre preparati, non contano nel totale e li lanci una volta ciascuno al 3° livello senza slot; tornano con un riposo breve o lungo."]);
     return f;
@@ -75,5 +79,6 @@ export default {
         return f;
       },
     },
+    ...MAGO,
   },
 };

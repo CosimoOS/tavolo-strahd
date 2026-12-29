@@ -1094,6 +1094,8 @@ body.scontro-leggero [data-at="m-nuovo"]{display:none}
 .ms-griglia input{text-align:center;font-family:var(--f-num);font-size:18px;width:100%;min-width:0}
 .ms-abilita{margin:12px 0 0}
 .ms-abilita button{min-height:40px;padding:6px 14px;font-size:15px}
+/* accese ma ferme (arrivano dalla classe o da una scelta): contorno e scritta d'oro, senza il pieno di quelle che si possono spegnere */
+.ms-abilita button:disabled[aria-pressed="true"]{opacity:1;background:none;border-color:var(--gold-deep);color:var(--gold)}
 .ms-kv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;margin-top:10px}
 .ms-kv input{min-height:48px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit}
 /* un privilegio scritto a mano: il nome sopra, il testo sotto */

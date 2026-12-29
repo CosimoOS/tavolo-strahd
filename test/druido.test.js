@@ -7,7 +7,7 @@ import { componi } from "../js/classi/componi.js";
 import { calcola, normalizza } from "../js/regole/base.js";
 import { PERSONAGGI } from "../js/personaggi/index.js";
 import { ELENCO } from "../js/classi/incantesimi.js";
-import { CIRCOLI, TERRITORI } from "../js/classi/circoli.js";
+import { CIRCOLI, TERRITORI } from "../js/classi/sottoclassi/druido.js";
 
 const P = { id: "prova", name: "Prova", classe: "druido", stemma: "P", tags: [], kv: [], skills: [],
   def: { level: 1, maxhp: 10, hp: 10, ca: 10, speed: "9 m", scores: { for: 10, des: 14, cos: 14, int: 10, sag: 16, car: 10 },

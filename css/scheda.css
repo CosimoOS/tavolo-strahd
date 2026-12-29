@@ -309,7 +309,6 @@ textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:
 .desc-talento small{display:block;color:var(--muted);margin-top:4px}
 .due-sel{display:flex;gap:8px;flex-wrap:wrap}
 .due-sel select{flex:1 1 10em;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px;font:inherit}
-.nuovo-t{font-family:var(--f-body);color:var(--muted);max-width:60%}
 .choice .lbl small{color:var(--muted);text-transform:none;letter-spacing:0}
 /* scelte con una descrizione: righe da toccare dentro il riquadro della scelta (niente carte dentro carte);
    la losanga a sinistra dice quali sono prese, il nome diventa oro */
@@ -325,7 +324,9 @@ textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:
 .opz-riga:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
 .choice .seg + .sel-talento,.choice .opz-righe + .sel-talento{margin-top:10px}
 .choice .opz-msg{margin-top:8px;color:#ffb3bf}
-#lvChanges li.new .nuovo-t{font-family:var(--f-body);font-size:14px;text-align:right;line-height:1.4}
+/* un privilegio nuovo si legge come un testo: il nome sopra, che cosa fa sotto. I numeri restano una riga sola, a destra */
+#lvChanges li.new{display:block}
+#lvChanges li.new .nuovo-t{display:block;margin:2px 0 0 14px;font-family:var(--f-body);font-size:15px;text-align:left;line-height:1.45;color:var(--muted)}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
 
 /* durata delle condizioni e concentrazione */

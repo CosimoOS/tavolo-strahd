@@ -1,9 +1,10 @@
-/* Monaco (regole libere: SRD 5.1). Sottoclasse: Via della Mano Aperta.
+/* Monaco (regole libere: SRD 5.1). Sottoclasse: Via della Mano Aperta; le altre, dai manuali del gruppo, stanno in sottoclassi/monaco.js.
    La CA senza armatura, il dado dei colpi senz'armi e i tiri salvezza dell'Anima adamantina li calcola la scheda.
    Il Movimento senza armatura resta un testo: la velocità della scheda si aggiorna a mano. */
 import { sg } from "../regole/base.js";
+import { dadoArti as dado, conMod } from "./comune.js";
+import { MONACO } from "./sottoclassi/monaco.js";
 
-const dado = l => l >= 17 ? 10 : l >= 11 ? 8 : l >= 5 ? 6 : 4;                             // Arti marziali
 const metri = l => l >= 18 ? "9" : l >= 14 ? "7,5" : l >= 10 ? "6" : l >= 6 ? "4,5" : "3";   // Movimento senza armatura
 const cdKi = X => 8 + X.P + X.M.sag;
 
@@ -30,18 +31,22 @@ export default {
   riserva: L => L >= 2 ? { k: "ki", nome: "Ki", testo: `Raffica di colpi, Difesa paziente, Passo del vento${L >= 5 ? ", Colpo stordente" : ""} · tornano con un riposo breve`, max: L, riposo: "breve" } : null,
   atkNota: L => `Arti marziali: con i colpi senz'armi e le armi da monaco puoi usare la Destrezza e tirare 1d${dado(L)} per i danni; dopo l'azione di attacco, un colpo senz'armi come azione bonus${L >= 2 ? " (due con 1 ki: Raffica di colpi)" : ""}.${L >= 5 ? " Colpo stordente: 1 ki quando colpisci in mischia." : ""}`,
 
-  novita(l) {
-    const f = [];
+  novita(l, opz) {
+    const f = [], tasha = opz && opz.tasha;
     if (l === 1) f.push(["Difesa senza armatura", "Senza armatura né scudo la CA è 10 + Destrezza + Saggezza."],
       ["Arti marziali", "Colpi senz'armi e armi da monaco con la Destrezza e 1d4 di danno; dopo l'azione di attacco, un colpo senz'armi come azione bonus."]);
     if (l === 2) f.push(["Ki", "Un punto ki per livello da monaco, per Raffica di colpi, Difesa paziente e Passo del vento; tornano con un riposo breve."],
       ["Movimento senza armatura", "+3 m di velocità senza armatura né scudo: aggiungili alla velocità della scheda."]);
+    if (l === 2 && tasha) f.push(["Arma personalizzata", "Dopo un riposo scegli un'arma che sai usare, né pesante né speciale: per te diventa un'arma da monaco."]);
     if (l === 3) f.push(["Tradizione monastica", "Scegli la via che segui, qui sotto."],
       ["Deviare proiettili", "Reazione: riduci i danni di un attacco con arma a distanza che ti colpisce; se arrivano a 0 afferri il proiettile e con 1 ki lo rilanci."]);
+    if (l === 3 && tasha) f.push(["Attacco infuso di ki", "Se nel turno la tua azione ti è costata ki, un colpo in più con l'azione bonus."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
     if (l === 4) f.push(["Caduta lenta", "Reazione: riduci i danni da caduta di 5 × il livello da monaco."]);
+    if (l === 4 && tasha) f.push(["Guarigione accelerata", "Azione e 2 ki: recuperi un dado delle arti marziali più la competenza in PF."]);
     if (l === 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."],
       ["Colpo stordente", "Quando colpisci in mischia, 1 ki: tiro salvezza su Costituzione o stordito fino alla fine del tuo prossimo turno."]);
+    if (l === 5 && tasha) f.push(["Mira focalizzata", "Quando manchi un colpo spendi da 1 a 3 ki: +2 al tiro per ognuno."]);
     if ([5, 11, 17].includes(l)) f.push([`Arti marziali: 1d${dado(l)}`, "Cresce il dado dei colpi senz'armi e delle armi da monaco."]);
     if (l === 6) f.push(["Colpi ki potenziati", "I colpi senz'armi contano come magici."]);
     if ([6, 10, 14, 18].includes(l)) f.push([`Movimento senza armatura: +${metri(l)} m`, "La velocità senza armatura né scudo cresce ancora: aggiorna quella della scheda."]);
@@ -56,8 +61,8 @@ export default {
     if (l === 20) f.push(["Perfezione interiore", "Quando tiri l'iniziativa senza punti ki, ne recuperi 4."]);
     return f;
   },
-  privilegi(L, X) {
-    const cd = cdKi(X);
+  privilegi(L, X, S, opz) {
+    const cd = cdKi(X), tasha = opz && opz.tasha;
     const f = [["Difesa senza armatura", `Senza armatura né scudo la CA è 10 + Destrezza + Saggezza (${10 + X.M.des + X.M.sag}), già inclusa.`],
       ["Arti marziali", `Senza armatura né scudo, con i colpi senz'armi e le armi da monaco (spada corta e armi semplici da mischia né pesanti né a due mani) puoi usare la Destrezza al posto della Forza e tirare 1d${dado(L)} al posto del dado dell'arma; dopo l'azione di attacco, un colpo senz'armi come azione bonus.`]];
     if (L >= 2) f.push(["Ki", `${L} punti, che tornano con un riposo breve o lungo. CD dei tiri salvezza contro i tuoi privilegi ki: ${cd}.`],
@@ -69,6 +74,12 @@ export default {
     if (L >= 4) f.push(["Caduta lenta", `Reazione quando cadi: riduci i danni da caduta di ${5 * L}.`]);
     if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."],
       ["Colpo stordente", `Quando colpisci in mischia, anche senz'armi, 1 ki: tiro salvezza su Costituzione CD ${cd} o stordito fino alla fine del tuo prossimo turno.`]);
+    if (tasha) {
+      if (L >= 2) f.push(["Arma personalizzata", "Dopo un riposo breve o lungo tocchi un'arma semplice o da guerra che sai usare, né pesante né speciale: diventa un'arma da monaco finché non ne scegli un'altra."]);
+      if (L >= 3) f.push(["Attacco infuso di ki", "Azione bonus, se in questo turno hai speso ki con la tua azione: un colpo senz'armi o con un'arma da monaco."]);
+      if (L >= 4) f.push(["Guarigione accelerata", `2 ki, azione: recuperi ${conMod(`1d${dado(L)}`, X.P)} PF.`]);
+      if (L >= 5) f.push(["Mira focalizzata", "1 ki, quando un tuo tiro per colpire manca: +2 al tiro. Puoi spenderne fino a 3, +2 per ognuno."]);
+    }
     if (L >= 6) f.push(["Colpi ki potenziati", "I colpi senz'armi contano come magici contro resistenze e immunità."]);
     if (L >= 7) f.push(["Elusione", "Contro gli effetti che dimezzano i danni con un tiro salvezza su Destrezza: nessun danno se lo superi, metà se lo fallisci."],
       ["Mente lucida", "Azione: termina un effetto che ti rende affascinato o spaventato."]);
@@ -101,5 +112,6 @@ export default {
         return f;
       },
     },
+    ...MONACO,
   },
 };

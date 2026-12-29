@@ -17,7 +17,7 @@ test("un livello in più: PF dalla media del dado più la Costituzione, e la sch
   assert.equal(pfDelLivello(S, passo()), 8, "l'anteprima dice lo stesso numero");
 });
 
-test("lo storico ricorda com'era la scheda, e «Annulla l'ultimo» la riporta lì", () => {
+test("lo storico ricorda com'era la scheda, e «Annulla l'ultimo livello» la riporta lì", () => {
   const S = scheda(), { stato } = sali(S, passo(), { stile: "Duellare", voci: [{ id: "preda", valore: "orde" }], sottoclasse: "campione" });
   assert.equal(stato.history.length, 1);
   assert.deepEqual(stato.history[0], { level: 3, maxhp: 28, scores: S.scores, styles: ["Difesa"], asi: [], scelte: S.scelte, livelli: null, sottoclassi: null });

@@ -4,7 +4,7 @@
    Una riga: { classe, nomeClasse, livello (di quella classe), def (la scelta com'è scritta nella classe),
                valore (null se manca), etichetta (come si legge), indice (dove sta sulla scheda), sotto (viene dalla sottoclasse) } */
 import { calcola, clone, SK } from "./base.js";
-import { opzioniDi, daSalvare } from "./scelte.js";
+import { opzioniDi, daSalvare, siChiede } from "./scelte.js";
 import { STILI, stiliPer } from "./stili.js";
 
 const STILE = { id: "stile", tipo: "stile", titolo: "Stile di combattimento" };
@@ -38,7 +38,7 @@ export function righe(parti, S, opz = {}) {
     /* le scelte della classe e della sottoclasse vedono solo quelle dei livelli prima, come quando si è saliti */
     const S0 = { ...S, scelte: scelte.filter((_, i) => usate.has(i)) }, qui = {};
     [[p.cl, false], [p.sub, true]].forEach(([da, sotto]) => (da.scelte ? da.scelte(l, S0, opz) : []).forEach(def => {
-      if (def.tipo === "cambio-stile" || (def.senza && qui[def.senza[0]] === def.senza[1])) return;
+      if (def.tipo === "cambio-stile" || !siChiede(def, qui)) return;
       const v = voce(p.id, l, def.id), val = v ? v.x.valore : def.predefinita;
       qui[def.id] = val;
       const nomi = [].concat(val ?? []).map(id => ((def.opzioni || []).find(o => o.id === id) || { nome: id }).nome);

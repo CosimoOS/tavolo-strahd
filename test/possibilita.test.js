@@ -12,7 +12,7 @@ import { normalizza } from "../js/regole/base.js";
 import { comeSiLancia } from "../js/regole/magia.js";
 import { statoTurno, conImpetuosa } from "../js/regole/turno.js";
 import { datiTurno } from "../js/regole/datiTurno.js";
-import { momento, possibilita, usa, conAttacco, senzaAttacco, attacchiDelTurno, senzaCosto, differenze, annulla, daAprire, restaDaFare } from "../js/regole/possibilita.js";
+import { momento, possibilita, usa, conAttacco, senzaAttacco, attacchiDelTurno, senzaCosto, differenze, annulla, daAprire, restaDaFare, tettoPunti, prezzo, spendeAnche } from "../js/regole/possibilita.js";
 
 const TASHA = { tasha: true, munizioniInfinite: true };
 const X20 = { L: 20, P: 6, M: { for: 4, des: 3, cos: 2, int: 1, sag: 2, car: 3 }, scores: { for: 18, des: 16, cos: 14, int: 12, sag: 14, car: 16 }, bonus: { colpire: 0 } };
@@ -31,7 +31,7 @@ test("Ogni privilegio di classe finisce nel momento giusto del turno", () => {
   const attesi = {
     prima: ["Ira", "Attacco irruento", "Voto di inimicizia"],
     colpisci: ["Colpo divino", "Attacco furtivo", "Colpo stordente", "Palmo tremante", "Tecnica della Mano Aperta", "Uccisore di colossi", "Avversario prescelto", "Scagliare all'inferno", "Colpo di fortuna"],
-    bonus: ["Frenesia", "Ispirazione bardica", "Forma selvatica da combattimento", "Forma siderale", "Diffusione di spore", "Spirito totem", "Recuperare energie", "Azione scaltra", "Mani veloci", "Arti marziali", "Raffica di colpi", "Difesa paziente", "Potere divino", "Svanire", "Fonte di magia", "Ali di drago"],
+    bonus: ["Frenesia", "Ispirazione bardica", "Forma selvatica da combattimento", "Forma siderale", "Diffusione di spore", "Spirito totem", "Recuperare energie", "Azione scaltra", "Mani veloci", "Arti marziali", "Raffica di colpi", "Difesa paziente", "Imbrigliare il potere divino", "Svanire", "Fonte di magia", "Ali di drago"],
     azione: ["Presenza intimidatoria", "Controfascino", "Scacciare non morti", "Intervento divino", "Forma selvatica", "Spirito della Fiamma", "Entità simbiotica", "Mente lucida", "Corpo vuoto", "Integrità del corpo", "Abiura nemico", "Tocco purificatore", "Presenza draconica", "Compagno del ranger"],
     reazione: ["Ritorsione", "Parole taglienti", "Alone di spore", "Infestazione fungina", "Profezia cosmica", "Fiamme cauterizzanti", "Schivata prodigiosa", "Deviare proiettili", "Caduta lenta", "Vendicatore implacabile", "Anima della vendetta", "Parry"],
   };
@@ -45,6 +45,12 @@ test("Le suppliche e i doni del warlock: al loro posto solo quelli che si usano 
   assert.equal(m.get("Supplica: Tutt'uno con le ombre"), "azione", "diventare invisibile costa l'azione: la reazione è ciò che lo interrompe");
   assert.equal(m.get("Supplica: Deflagrazione respingente"), "colpisci"); assert.equal(m.get("Supplica: Vista del diavolo"), null);
   assert.equal(m.get("Dono del patto: Patto della Catena"), null, "la reazione è del famiglio, non sua");
+});
+
+test("Le azioni di tutti non si chiamano come un incantesimo: nell'elenco non ci sono due voci con lo stesso nome", () => {
+  const comuni = di("petrus").p.azioni.filter(v => v.tipo === "comune").map(v => v.nome);
+  assert.deepEqual(comuni, ["Scatto", "Disimpegno", "Schivata", "Aiutare", "Nascondersi", "Prepararsi"]);
+  assert.deepEqual(comuni.filter(n => ELENCO.some(i => i.n === n)), []);
 });
 
 test("I talenti: quelli che si usano in un turno stanno al loro posto, gli altri non compaiono", () => {
@@ -134,16 +140,19 @@ test("Un incantesimo con l'azione bonus: poi con l'azione solo trucchetti (e vic
   assert.equal(voce(azione, "Voto di inimicizia").disponibile, true, "non è un incantesimo");
 });
 
-test("Potere divino: si sceglie quale slot riavere tra quelli spesi", () => {
-  assert.equal(voce(di("rex").p, "Potere divino").perche, "Nessuno slot da recuperare");
-  const { S, p } = di("rex", { slot1: 2, slot2: 1 }), v = voce(p, "Potere divino");
+test("Imbrigliare il potere divino: si sceglie quale slot riavere tra quelli spesi, una volta per riposo lungo fino al 6° livello", () => {
+  const nome = "Imbrigliare il potere divino";
+  assert.equal(voce(di("rex").p, nome).perche, "Nessuno slot da recuperare");
+  assert.equal(voce(di("rex", { slot1: 2, imbrigliarePaladino: 1 }).p, nome).perche, "Usi finiti");
+  assert.equal(voce(di("rex", { slot1: 2, canale: 1 }).p, nome).perche, "Incanalare divinità finito");
+  const { S, p } = di("rex", { slot1: 2, slot2: 1 }), v = voce(p, nome);
   assert.deepEqual(v.rende.map(s => s.liv), [1, 2]); assert.equal(v.slot, null, "non ne spende");
   const c = usa(S, v, { chiave: "s:1:0", liv: 2 });
-  assert.equal(c.slot2, 0); assert.equal(c.canale, 1); assert.equal(c.az.bonus, true); assert.equal(c.slot1, undefined);
+  assert.equal(c.slot2, 0); assert.equal(c.canale, 1); assert.equal(c.imbrigliarePaladino, 1); assert.equal(c.az.bonus, true); assert.equal(c.slot1, undefined);
 });
 
 test("Un privilegio che costa uno slot lo chiede", () => {
-  const { S, p } = di("petrus"), v = voce(p, "Consapevolezza primeva");
+  const { S, p } = di("petrus"), v = voce(p, "Consapevolezza primordiale");
   assert.deepEqual(v.slot.map(s => s.liv), [1, 2]);
   assert.equal(usa(S, v, { chiave: "s:1:0", liv: 1 }).slot1, 1);
 });
@@ -260,6 +269,31 @@ test("Nessuna voce compare due volte, in nessuna scheda", () => {
     const ids = ["prima", "colpisci", "incantesimi", "altri", "bonus", "azioni", "reazioni", "sempre"].flatMap(k => p[k].map(v => v.id));
     assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), [], id);
   }
+});
+
+/* ---------- i punti da spendere e il prezzo ---------- */
+test("Quanti punti si possono spendere in una volta: quelli che restano, entro il massimo del privilegio", () => {
+  assert.equal(tettoPunti({ restano: 14, tetto: 5 }), 5); assert.equal(tettoPunti({ restano: 3, tetto: 5 }), 3);
+  assert.equal(tettoPunti({ restano: 35 }), 35, "l'Imposizione delle mani non ha un massimo per volta");
+  const v = { uso: { k: "stregoneria", punti: true, tetto: 5, restano: 14, max: 14, costo: 1 } };
+  assert.equal(usa({ stregoneria: 0 }, v, { quanto: 9 }).stregoneria, 5, "anche se la pagina ne chiedesse di più");
+  assert.equal(usa({ stregoneria: 1 }, v, { quanto: 2 }).stregoneria, 3);
+  assert.equal(usa({ mani: 30 }, { uso: { k: "mani", punti: true, restano: 5, max: 35, costo: 1 } }, { quanto: 8 }).mani, 35);
+});
+
+test("Il prezzo di una voce si legge accanto al nome e sul pulsante", () => {
+  assert.equal(prezzo({ k: "ki", costo: 2 }), "2 ki"); assert.equal(prezzo({ k: "stregoneria", costo: 1 }), "1 punto stregoneria"); assert.equal(prezzo({ k: "stregoneria", costo: 3 }), "3 punti stregoneria");
+  assert.equal(prezzo({ k: "stregoneria", costo: 1, punti: true, tetto: 5 }), "da 1 a 5 punti stregoneria"); assert.equal(prezzo({ k: "ki", costo: 1, punti: true, tetto: 3 }), "da 1 a 3 ki");
+  assert.equal(prezzo({ k: "psi", costo: 1, una: "dado di energia psionica" }), "1 dado"); assert.equal(prezzo({ k: "psi", costo: 3, una: "dado di energia psionica" }), "3 dadi");
+  assert.equal(prezzo({ k: "canale", costo: 1 }), "", "un uso qualunque non ha un prezzo da scrivere"); assert.equal(prezzo({ k: "mani", costo: 1, punti: true }), "", "dell'Imposizione delle mani si sceglie quanto, e si vede quanto resta"); assert.equal(prezzo(null), "");
+});
+
+test("Chi spende due cose insieme lo dice prima", () => {
+  assert.equal(spendeAnche({ k: "imbrigliare", costo: 1, insieme: { k: "canale", nome: "Incanalare divinità", costo: 1 } }), "spende anche un uso di Incanalare divinità");
+  assert.equal(spendeAnche({ k: "suprema", costo: 1, insieme: { k: "ki", nome: "Ki", costo: 5 } }), "spende anche 5 ki");
+  assert.equal(spendeAnche({ k: "x", costo: 1, insieme: { k: "stregoneria", nome: "Punti stregoneria", costo: 1 } }), "spende anche 1 punto stregoneria");
+  assert.equal(spendeAnche({ k: "ki", costo: 1 }), ""); assert.equal(spendeAnche(null), "");
+  assert.equal(spendeAnche(voce(di("rex").p, "Imbrigliare il potere divino")?.uso), "spende anche un uso di Incanalare divinità", "Rex");
 });
 
 test("Il testo non ripete il costo, che si legge già nel titolo della sezione", () => {

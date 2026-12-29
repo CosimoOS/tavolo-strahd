@@ -1,7 +1,9 @@
-/* Ladro (regole libere: SRD 5.1). Sottoclasse: Furfante.
+/* Ladro (regole libere: SRD 5.1), con la Mira ferma del Calderone di Tasha. Qui il Furfante; gli altri archetipi stanno in
+   sottoclassi/ladro.js.
    L'Attacco furtivo si accende nella finestra dell'attacco (una volta per turno, dadi che crescono col livello).
    La Maestria si sceglie al 1° e al 6° livello: vale anche per gli arnesi da scasso. */
 import { scelteElenco } from "./comune.js";
+import { LADRO } from "./sottoclassi/ladro.js";
 
 const furtivo = l => Math.ceil(l / 2);   // d6 dell'attacco furtivo: 1 al 1°, 10 al 19°
 const QUANDO = "una volta per turno, con un'arma accurata o a distanza: ti serve vantaggio, oppure un alleato entro 1,5 m dal bersaglio (e niente svantaggio)";
@@ -32,13 +34,14 @@ export default {
     return l === 1 || l === 6 ? [{ id: "maestria", tipo: "maestria", titolo: l === 1 ? "Maestria: due competenze" : "Maestria: altre due competenze", quante: 2, anche: ["Arnesi da scasso"] }] : [];
   },
 
-  novita(l) {
+  novita(l, opz) {
     const f = [];
     if (l === 1) f.push(["Maestria", "Scegli due tue competenze, tra le abilità e gli arnesi da scasso: lì il bonus di competenza raddoppia."],
       ["Attacco furtivo", "Una volta per turno, +1d6 danni con un'arma accurata o a distanza, se hai vantaggio o se un alleato è entro 1,5 m dal bersaglio."],
       ["Gergo ladresco", "Il linguaggio in codice dei ladri: messaggi nascosti in una conversazione, simboli e segni segreti."]);
     if (l === 2) f.push(["Azione scaltra", "A ogni turno un'azione bonus per Disimpegno, Nascondersi o Scatto."]);
     if (l === 3) f.push(["Archetipo ladresco", "Scegli l'archetipo che dà forma alle tue doti, qui sotto."]);
+    if (l === 3 && opz.tasha) f.push(["Mira ferma (Tasha)", "Azione bonus: se in questo turno non ti sei mosso, vantaggio al prossimo attacco; poi resti fermo fino alla fine del turno."]);
     if (l % 2 && l >= 3) f.push([`Attacco furtivo: ${furtivo(l)}d6`, "Un dado in più sui danni dell'attacco furtivo."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
     if (l === 5) f.push(["Schivata prodigiosa", "Reazione: quando un attaccante che vedi ti colpisce con un attacco, dimezzi i danni."]);
@@ -51,13 +54,14 @@ export default {
     if (l === 20) f.push(["Colpo di fortuna", "Una volta per riposo breve: un attacco mancato va a segno, oppure una prova fallita vale come un 20 sul d20."]);
     return f;
   },
-  privilegi(L, X, S) {
+  privilegi(L, X, S, opz) {
     const maestrie = [...new Set([...scelteElenco(S, "maestria"), ...((S.chi || {}).maestrie || [])])];
     const f = [["Maestria", maestrie.length ? `Competenza doppia in: ${maestrie.join(", ")}. Nelle abilità è già inclusa${maestrie.includes("Arnesi da scasso") ? "; con gli arnesi da scasso il bonus di competenza si conta due volte nella prova" : ""}.`
         : `${L >= 6 ? "Quattro" : "Due"} competenze con il bonus doppio, tra le abilità e gli arnesi da scasso: ancora da scegliere.`],
       ["Attacco furtivo", `Una volta per turno, +${furtivo(L)}d6 danni a una creatura che colpisci con un'arma accurata o a distanza, se hai vantaggio al tiro per colpire. Il vantaggio non serve se un altro nemico del bersaglio, non incapacitato, è entro 1,5 m da lui e tu non hai svantaggio. Si accende nella finestra dell'attacco.`],
       ["Gergo ladresco", "Sai nascondere un messaggio in una conversazione normale: lo capisce solo chi conosce il gergo, e dirlo richiede il quadruplo del tempo. Capisci anche i simboli e i segni segreti dei ladri."]];
     if (L >= 2) f.push(["Azione scaltra", "In ogni tuo turno, un'azione bonus per Disimpegno, Nascondersi o Scatto."]);
+    if (L >= 3 && opz.tasha) f.push(["Mira ferma", "Azione bonus, solo se in questo turno non ti sei mosso: vantaggio al prossimo attacco di questo turno; poi, fino alla fine del turno, la tua velocità è 0."]);
     if (L >= 5) f.push(["Schivata prodigiosa", "Reazione, quando un attaccante che vedi ti colpisce con un attacco: dimezzi i danni che subiresti."]);
     if (L >= 7) f.push(["Elusione", "Quando un effetto ti fa fare un tiro salvezza su Destrezza per dimezzare i danni: nessun danno se lo superi, la metà se lo fallisci."]);
     if (L >= 11) f.push(["Dote affidabile", "In ogni prova di caratteristica a cui aggiungi il bonus di competenza, un tiro del d20 di 9 o meno vale come un 10."]);
@@ -87,5 +91,6 @@ export default {
         return f;
       },
     },
+    ...LADRO,
   },
 };

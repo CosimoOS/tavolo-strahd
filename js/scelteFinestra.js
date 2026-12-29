@@ -5,7 +5,7 @@
 import { finestra, vibra } from "./passi.js";
 import { invito } from "./schermo.js";
 import { icona } from "./icone.js";
-import { aElenco, completa, quanteDi, tocca } from "./regole/scelte.js";
+import { aElenco, completa, quanteDi, tocca, piuAvanti } from "./regole/scelte.js";
 import { mancanti, opzioniRiga, applica } from "./regole/percorso.js";
 import { daScegliere, fraseMancanti } from "./regole/magieScelte.js";
 
@@ -34,7 +34,7 @@ export function portaHtml(C, S, classe, chiave, lv) {
   const voci = C.cosaPorta(S, classe, chiave, lv); if (!voci.length) return "";
   const ora = voci.filter(v => v.ora), poi = voci.filter(v => !v.ora);
   return `<div class="porta">${ora.map(v => `<p><b>${esc(v.nome)}</b> ${esc(v.testo)}</p>`).join("")}
-    ${poi.length ? `<p class="poi"><b>Più avanti</b> ${poi.map(v => `${esc(v.nome)} (${v.livello}°)`).join(", ")}</p>` : ""}</div>`;
+    ${poi.length ? `<p class="poi"><b>Più avanti</b> ${esc(piuAvanti(poi))}</p>` : ""}</div>`;
 }
 /** Ciò che si dice a chi tocca un'opzione in più quando le ha già scelte tutte. */
 export const giaTutte = n => invito(`Ne hai già scelte ${NUMERI[n] || n}: toccane una per toglierla.`);

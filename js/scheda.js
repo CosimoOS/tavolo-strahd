@@ -3,7 +3,7 @@
 import { AB, ABN, STYLES, CONDS, COINS, mod, prof, sg, clone, calcola, attacchiOrdinati, normalizza, quantita, conQuantita, aggiungiOggetto } from "./regole/base.js";
 import { talento, talentiDisponibili, requisiti } from "./regole/talenti.js";
 import { stiliPer } from "./regole/stili.js";
-import { etichettaIncantesimo } from "./regole/magia.js";
+import { etichettaIncantesimo, vantaggioConcentrazione } from "./regole/magia.js";
 import { opzioni, suOpzioni } from "./campagna.js";
 import { scorte, usaMunizione, aggiungiScorta } from "./regole/munizioni.js";
 import { massimo, danno, cura, riduci, dopoRiposoLungo, segmentiBarra } from "./regole/pf.js";
@@ -74,7 +74,12 @@ $("purse").innerHTML = COINS.map(([k, name, steps]) => `<div class="coin${k === 
 /* ---------- disegno della scheda ---------- */
 const losanga = piena => `<i class="losanga${piena ? " piena" : ""}" aria-hidden="true"></i>`;
 /* sul computer, dopo il disegno, il fuoco della tastiera torna sul comando premuto. Il «change» qui passa: il nome delle munizioni si salva così */
-function render() { if (S) tieniPosto($("vistaScheda"), disegnaScheda, { fermaChange: false }); }
+function render() {
+  if (!S) return;
+  tieniPosto($("vistaScheda"), disegnaScheda, { fermaChange: false });
+  /* un livello, o un'altra sottoclasse, può far entrare o uscire gli incantesimi: la voce nella barra segue subito, senza cambiare pagina */
+  if (magiaInBarra !== null && magiaInBarra !== haMagia()) { if (sezione() === "magia" && magiaInBarra) vaiA("scheda"); else segnaBarra(); }
+}
 function disegnaScheda() {
   const X = D(), L = X.L;
   segnaTitolo();
@@ -114,7 +119,7 @@ function disegnaScheda() {
   /* gli slot degli incantesimi stanno nella pagina Incantesimi, accanto al loro livello */
   $("extraRes").innerHTML = (C.risorse ? C.risorse(L, X, S) : []).filter(r => r.max > 0 && !/^slot\d$/.test(r.k)).map(r => `<div class="res">
       <div class="what"><div>${esc(r.nome)}</div><small>${esc(r.testo)}</small></div>
-      <div class="act"><div class="pips" data-res="${r.k}" data-max="${r.max}"></div></div></div>`).join("") + (C.riserve ? C.riserve(L) : []).map(r => {
+      <div class="act"><div class="pips" data-res="${r.k}" data-max="${r.max}"></div></div></div>`).join("") + (C.riserve ? C.riserve(L, X, S) : []).map(r => {
       const resto = Math.max(0, r.max - (S[r.k] || 0));
       return `<div class="res riserva"><div class="what"><div>${esc(r.nome)} <b class="num">${resto}</b><small class="di"> / ${r.max}</small></div><small>${esc(r.testo)}</small></div>
         <div class="act">${[-5, -1, 1].map(n => `<button class="btn step" data-pool="${r.k}" data-n="${n}" data-max="${r.max}" aria-label="${n < 0 ? "Spendi" : "Restituisci"} ${Math.abs(n)}">${n < 0 ? "−" : "+"}${Math.abs(n)}</button>`).join("")}</div></div>`;
@@ -154,7 +159,7 @@ function disegnaScheda() {
   $("abil").innerHTML = AB.map(k => `<div class="ab${X.segni[k] ? " cambiato" : ""}" data-eff-cosa="${k}" role="button" tabindex="0" aria-label="${ABN[k]}: tocca per cambiarla"><div class="shield"><div class="lbl">${ABN[k]}</div><div class="mod">${sg(X.M[k])}</div><div class="sc">${X.scores[k]}</div></div><div class="ts${C.saves.includes(k) ? " p" : ""}">TS ${sg(X.saves[k])}</div></div>`).join("");
   $("skills").innerHTML = X.skills.map(s => `<div class="sk${s.p ? " p" : ""}"><span class="n">${s.n} <small>${ABN[s.a]}</small></span><span class="num">${sg(s.v)}</span></div>`).join("");
   $("atkBody").innerHTML = attacchiOrdinati(X).map(a => `<div class="att-riga${editW ? " modifica" : ""}"><span class="riga-t"><b>${esc(a.n)}${a.magic ? `<span class="plus">+${a.magic}</span>` : ""}</b><small>${esc(a.d)}</small></span>
-    <span class="att-num"><span class="oro" title="Per colpire">${sg(a.hit)}</span><span title="Danni">${a.dice[0]}d${a.dice[1]}${a.mod ? sg(a.mod) : ""}</span></span>${editW ? `<button class="btn link" type="button" data-da-parte-arma="${a.id}" aria-label="Metti da parte ${esc(a.n)}">Da parte</button><button class="x" data-wdel="${a.id}" aria-label="Togli ${esc(a.n)}">${icona("chiudi")}</button>` : ""}</div>`).join("");
+    <span class="att-num"><span class="oro" title="Per colpire">${sg(a.hit)}</span><span title="Danni">${a.dice[0]}d${a.dice[1]}${a.mod ? sg(a.mod) : ""}</span></span>${editW && !a.propria ? `<button class="btn link" type="button" data-da-parte-arma="${a.id}" aria-label="Metti da parte ${esc(a.n)}">Da parte</button><button class="x" data-wdel="${a.id}" aria-label="Togli ${esc(a.n)}">${icona("chiudi")}</button>` : ""}</div>`).join("");
   $("wEdit").textContent = editW ? "Fatto" : "Modifica armi e munizioni"; $("munNuova").hidden = !editW; $("wForm").hidden = !editW;
 
   $("feats").innerHTML = C.gruppiPrivilegi(L, X, S).map(g => `<h3 class="feat-da">${esc(g.titolo)}</h3>${g.voci.map(([t, p]) => `<div class="feat"><b>${esc(t)}</b><p>${esc(p)}</p></div>`).join("")}`).join("");
@@ -482,6 +487,7 @@ const PAGINE = [["scheda", "Scheda"], ["magia", "Incantesimi"], ["abilita", "Abi
 const TITOLI = { scheda: "", magia: "Incantesimi", abilita: "Abilità", zaino: "Zaino", scontro: "Scontro", tavolo: "Tavolo", bestiario: "Bestiario", altro: "Campagna" };
 /* la pagina Incantesimi serve a chi lancia incantesimi (o ha l'Armatura Cremesi) */
 const haMagia = () => !!(C && (C.armor || (C.magie && C.magie(S.level, D(), S).length)));
+let magiaInBarra = null;   // che cosa dice adesso la barra: la voce Incantesimi è accesa o spenta
 /* sul computer i vitali restano sempre in vista (e, se la finestra è larga, anche le abilità): la pagina prende il nome da ciò che aggiunge */
 const NOME_PC = { scheda: ["grande", "Azioni"], abilita: ["largo", "Privilegi"] };
 const nomePagina = (sez, nome) => { const pc = NOME_PC[sez]; return pc ? `<span class="non-${pc[0]}">${nome}</span><span class="solo-${pc[0]}">${pc[1]}</span>` : nome; };
@@ -532,7 +538,8 @@ function segnaBarra() {
   voci.forEach(b => b.dataset.sez === qui ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const i = voci.findIndex(b => b.dataset.sez === qui), barra = $("barra");
   barra.style.setProperty("--n", voci.length); barra.style.setProperty("--i", Math.max(0, i));
-  const magia = document.querySelector('#barra [data-sez="magia"]'); if (magia) magia.classList.toggle("spenta", !haMagia());
+  magiaInBarra = haMagia();
+  const magia = document.querySelector('#barra [data-sez="magia"]'); if (magia) magia.classList.toggle("spenta", !magiaInBarra);
   /* il master che guarda una scheda: intestazione e pagine della scheda in alto */
   const inScheda = perMaster && PAGINE.some(([k]) => k === sez);
   $("vistaMaster").hidden = !inScheda; $("segScheda").hidden = !inScheda;
@@ -705,13 +712,18 @@ let MS = null;
 const rigaKv = (a = "", b = "") => `<div class="ms-kv"><input type="text" data-ms-kv="a" maxlength="30" autocomplete="off" placeholder="Titolo" aria-label="Titolo" value="${attr(a)}"><input type="text" data-ms-kv="b" maxlength="160" autocomplete="off" placeholder="Testo" aria-label="Testo" value="${attr(b)}"></div>`;
 /* un privilegio scritto a mano: il nome e, sotto, cosa fa */
 const rigaPriv = (a = "", b = "") => `<div class="ms-kv ms-priv"><input type="text" data-ms-priv="a" maxlength="60" autocomplete="off" placeholder="Nome del privilegio" aria-label="Nome del privilegio" value="${attr(a)}"><textarea data-ms-priv="b" maxlength="600" rows="2" placeholder="Cosa fa" aria-label="Cosa fa">${esc(b)}</textarea></div>`;
-/* maestria: si sceglie tra le abilità con competenza; quelle prese salendo di livello restano accese e non si toccano da qui */
-function maestrieHtml(competenti, accese) {
-  const salendo = C.maestrie({ ...S, chi: { ...(S.chi || {}), maestrie: [] } });
+/* ciò che arriva da una scelta di livello, dalla classe o dalla sottoclasse resta acceso e non si tocca da qui: se la scelta cambia, cambia da solo */
+const data = n => `<button type="button" aria-pressed="true" disabled title="Arriva dalla classe o da una scelta di livello">${esc(n)}</button>`;
+function abilitaHtml() {
+  const date = C.abilitaDate(S), scritte = C.abilitaScritte(S);
+  return `<div class="seg ms-abilita">${SK.map(([n]) => date.includes(n) ? data(n) : `<button type="button" data-ms-sk="${esc(n)}" aria-pressed="${scritte.includes(n)}">${esc(n)}</button>`).join("")}</div>
+    ${date.length ? `<p class="hint">${esc(date.join(", "))}: ${date.length === 1 ? "arriva" : "arrivano"} dalla classe o da una scelta di livello, e ${date.length === 1 ? "si cambia" : "si cambiano"} in «Le tue scelte».</p>` : ""}`;
+}
+/* maestria: si sceglie tra le abilità con competenza, da qualunque parte venga. scritte: quelle accese qui sopra */
+function maestrieHtml(scritte, accese) {
+  const salendo = C.maestrie({ ...S, chi: { ...(S.chi || {}), maestrie: [] } }), date = C.abilitaDate(S), competenti = SK.map(x => x[0]).filter(n => scritte.includes(n) || date.includes(n));
   if (!competenti.length) return `<span class="hint">Prima accendi un'abilità qui sopra.</span>`;
-  return competenti.map(n => salendo.includes(n)
-    ? `<button type="button" aria-pressed="true" disabled title="Scelta salendo di livello">${esc(n)}</button>`
-    : `<button type="button" data-ms-ma="${attr(n)}" aria-pressed="${accese.includes(n)}">${esc(n)}</button>`).join("");
+  return competenti.map(n => salendo.includes(n) ? data(n) : `<button type="button" data-ms-ma="${attr(n)}" aria-pressed="${accese.includes(n)}">${esc(n)}</button>`).join("");
 }
 function apriModifica() {
   if (!S) return;
@@ -731,9 +743,9 @@ function apriModifica() {
     <div class="seg ms-abilita">${[...new Set([...TIPI_DANNO, ...S.res])].map(t => `<button type="button" data-ms-res="${esc(t)}" aria-pressed="${S.res.includes(t)}">${esc(t)}</button>`).join("")}</div>
     <p class="hint">Quelle che il personaggio ha di suo. Se una viene da un oggetto, segnala in Effetti in corso con «Finché porto un oggetto».</p>
     <h3 class="ms-tit">Abilità con competenza</h3>
-    <div class="seg ms-abilita">${SK.map(([n]) => `<button type="button" data-ms-sk="${esc(n)}" aria-pressed="${C.skills.includes(n)}">${esc(n)}</button>`).join("")}</div>
+    ${abilitaHtml()}
     <h3 class="ms-tit">Maestria</h3>
-    <div class="seg ms-abilita" id="msMaestrie">${maestrieHtml(SK.map(x => x[0]).filter(n => C.skills.includes(n)), (S.chi || {}).maestrie || [])}</div>
+    <div class="seg ms-abilita" id="msMaestrie">${maestrieHtml(C.abilitaScritte(S), (S.chi || {}).maestrie || [])}</div>
     <p class="hint">Nelle abilità con la maestria la competenza vale doppio.</p>
     <h3 class="ms-tit">Competenze e altro</h3>
     <div id="msKv">${C.kv.map(([a, b]) => rigaKv(a, b)).join("")}</div>
@@ -754,7 +766,7 @@ function leggiModifica() {
       name: $("msNome").value, tags: $("msTags").value, skills: premuti("data-ms-sk").map(x => x.dataset.msSk),
       maestrie: premuti("data-ms-ma").map(x => x.dataset.msMa),
       kv: [...corpo.querySelectorAll("#msKv .ms-kv")].map(r => [r.querySelector('[data-ms-kv="a"]').value, r.querySelector('[data-ms-kv="b"]').value]),
-    }),
+    }, { date: C.abilitaDate(S), prima: C.abilitaScritte(S) }),
     privilegi: pulisciPrivilegi([...corpo.querySelectorAll("#msPriv .ms-priv")].map(r => [r.querySelector('[data-ms-priv="a"]').value, r.querySelector('[data-ms-priv="b"]').value])),
     numeri: pulisciNumeri(S, {
       scores: Object.fromEntries([...corpo.querySelectorAll("[data-ms-sc]")].map(i => [i.dataset.msSc, i.value])),
@@ -768,7 +780,7 @@ function clicModifica(e) {
   if (b.dataset.msSk || b.dataset.msRes || b.dataset.msMa) {
     b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
     /* cambiata una competenza: la maestria si sceglie solo tra quelle accese */
-    if (b.dataset.msSk) { const v = leggiModifica().chi; $("msMaestrie").innerHTML = maestrieHtml(SK.map(x => x[0]).filter(n => v.skills.includes(n)), v.maestrie); }
+    if (b.dataset.msSk) { const v = leggiModifica().chi; $("msMaestrie").innerHTML = maestrieHtml(v.skills, v.maestrie); }
     return;
   }
   if (b.hasAttribute("data-ms-riga")) { $("msKv").insertAdjacentHTML("beforeend", rigaKv()); $("msKv").lastElementChild.querySelector("input").focus(); return; }
@@ -861,10 +873,10 @@ function controllaConcentrazione(n, { muto = false } = {}) {
   if (!S || !S.conc || n <= 0) return "";
   if (S.hp === 0) { const era = S.conc; S.conc = ""; change(); if (!muto) toast(`A 0 PF: concentrazione su ${era} persa`, 5000); return era; }
   const X = D(), cd = Math.max(10, Math.floor(n / 2));
-  const guerra = (S.asi || []).some(a => a.feat === "incantatore-guerra");
+  const conVantaggio = vantaggioConcentrazione(S);
   $("concTxt").textContent = `${C.name} ha subito ${n} danni mentre si concentra su ${S.conc}.`;
   $("concCd").textContent = `CD ${cd}`;
-  $("concTs").textContent = `il tuo tiro: d20 ${sg(X.saves.cos)}${guerra ? ", con vantaggio (Incantatore da guerra)" : ""}`;
+  $("concTs").textContent = `il tuo tiro: d20 ${sg(X.saves.cos)}${conVantaggio.length ? `, con vantaggio (${conVantaggio.join(", ")})` : ""}`;
   $("concVeil").hidden = false; $("concTenuta").focus();
   return "";
 }
@@ -933,12 +945,13 @@ function openLevel(primo) {
   riepilogoLivello(); renderChoice(); $("veil").hidden = false; $("lvOk").focus();
 }
 function riepilogoLivello() {
-  const st = passo(), rows = []; let nuove = st.novita;
+  const st = passo(), rows = [];
+  /* ciò che porta la sottoclasse scelta in questa finestra si legge sotto il suo nome, non una seconda volta in cima */
+  const senza = st.scelte.some(c => c.tipo === "sottoclasse") ? C.passo(daDove(), pick.classe) : st;
+  const nuove = pick.primo ? [] : st.novita.slice(0, senza.novita.length);
   if (pick.primo) {
-    /* al 1° livello da completare cambia solo ciò che porta la sottoclasse scelta qui */
-    const base = C.passo(daDove(), pick.classe), pf = Math.max(0, st.pfExtra - base.pfExtra);
+    const pf = Math.max(0, st.pfExtra - senza.pfExtra);
     if (pf) rows.push(["Punti ferita massimi", `${S.maxhp} → ${S.maxhp + pf}`]);
-    nuove = st.novita.slice(base.novita.length);
   } else {
     const L = S.level + 1, X = D(), P2 = prof(L), dopo = C.livelliDopo(S, st.id);
     const dadi = dopo ? [C.dadiVita(S), C.dadiVita({ ...S, livelli: dopo })] : [`${S.level}d${st.dado}`, `${L}d${st.dado}`];
@@ -1088,8 +1101,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("veil")
 $("lvOk").onclick = confirmLevel;
 $("undoLv").onclick = () => {
   const u = $("undoLv"), b = S.history[S.history.length - 1]; if (!b) return;
-  if (u.dataset.armed) { delete u.dataset.armed; u.textContent = "Annulla l'ultimo"; undoLevel(); }
-  else { u.dataset.armed = "1"; u.textContent = invito(`Tocca di nuovo per tornare al ${b.level}`); setTimeout(() => { delete u.dataset.armed; u.textContent = "Annulla l'ultimo"; }, 4000); }
+  if (u.dataset.armed) { delete u.dataset.armed; u.textContent = "Annulla l'ultimo livello"; undoLevel(); }
+  else { u.dataset.armed = "1"; u.textContent = invito(`Tocca di nuovo per tornare al ${b.level}`); setTimeout(() => { delete u.dataset.armed; u.textContent = "Annulla l'ultimo livello"; }, 4000); }
 };
 $("lvChoice").addEventListener("change", e => {
   if (e.target.id === "clNuova") { pick = { ...pick, classe: e.target.value, style: null, scelte: {}, testi: {}, msg: {}, togli: "", metti: "" }; pick.mode = passo().asi ? (pick.mode || "two") : null; riepilogoLivello(); renderChoice(); }

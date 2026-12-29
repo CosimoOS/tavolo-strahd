@@ -6,7 +6,7 @@
    (per chi ha una sola classe può mancare: vale tutto per la prima).
    opzioni() dà le regole del tavolo, per ora { tasha: true/false } (opzioni del Calderone di Tasha). */
 import { talento } from "../regole/talenti.js";
-import { slotMezzo } from "./comune.js";
+import { slotMezzo, slotTerzo } from "./comune.js";
 import { classiPrendibili } from "../regole/multiclasse.js";
 import { identita } from "../regole/identita.js";
 import { ELENCO, semprePronti, perNome, trucchettiDi } from "./incantesimi.js";
@@ -18,13 +18,17 @@ const PIENO = [[], [2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1],
   [4, 3, 3, 3, 2, 1, 1, 1, 1], [4, 3, 3, 3, 3, 1, 1, 1, 1], [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1]];
 export const slotPieno = l => PIENO[Math.max(0, Math.min(20, l))];
 
-/** Livello da incantatore per gli slot: le classi "piene" contano intere, le "mezze" (paladino, ranger) metà per difetto.
-    Con una sola classe che lancia incantesimi si usa la sua tabella; con più di una, quella del multiclasse. */
+/** Chi sa lanciare gli incantesimi: la classe, o la sottoclasse quando la classe da sola non ne lancia (Cavaliere Mistico,
+    Mistificatore Arcano: le loro voci stanno in `lancia`, scritte come quelle di una classe). null se a quel livello nessuna delle due. */
+const chiLancia = p => p.cl.magia(p.lv) ? p.cl : p.sub && p.sub.lancia && p.sub.lancia.magia(p.lv) ? p.sub.lancia : null;
+
+/** Livello da incantatore per gli slot: le classi "piene" contano intere, le "mezze" (paladino, ranger) metà e chi lancia per un
+    terzo un terzo, per difetto. Con una sola classe che lancia incantesimi si usa la sua tabella; con più di una, quella del multiclasse. */
+const TABELLE = { pieno: [slotPieno, 1], mezzo: [slotMezzo, 2], terzo: [slotTerzo, 3] };
 export function slotMulticlasse(parti) {
-  const lancia = parti.filter(p => p.cl.incantatore && p.cl.incantatore !== "patto" && p.lv > 0 && p.cl.magia(p.lv));
-  if (!lancia.length) return [];
-  if (lancia.length === 1) { const p = lancia[0]; return p.cl.incantatore === "pieno" ? slotPieno(p.lv) : slotMezzo(p.lv); }
-  return slotPieno(lancia.reduce((n, p) => n + (p.cl.incantatore === "pieno" ? p.lv : Math.floor(p.lv / 2)), 0));
+  const lancia = parti.filter(p => p.lv > 0).map(p => [p.lv, TABELLE[(chiLancia(p) || {}).incantatore]]).filter(([, t]) => t);
+  if (lancia.length === 1) { const [lv, [tabella]] = lancia[0]; return tabella(lv); }
+  return slotPieno(lancia.reduce((n, [lv, [, parte]]) => n + Math.floor(lv / parte), 0));
 }
 
 /* la sottoclasse con quel nome-chiave; se non è tra quelle scritte è un nome messo a mano: solo il nome */
@@ -75,8 +79,8 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
   /* i trucchetti di una classe; paladino e ranger li hanno solo con uno stile di Tasha (Guerriero benedetto, Guerriero druidico) */
   const DA_STILE = { paladino: ["Guerriero benedetto", "chierico"], ranger: ["Guerriero druidico", "druido"] };
   const trucchettiDelle = (p, S) => {
-    const chiave = `trucchetti_${p.id}`;
-    if (p.cl.trucchettiClasse) return { chiave, limite: p.cl.quantiTrucchetti(p.lv) + (p.sub.trucchettiInPiu ? p.sub.trucchettiInPiu(p.lv) : 0), lista: p.cl.trucchettiClasse(opz()) };
+    const chiave = `trucchetti_${p.id}`, da = chiLancia(p);
+    if (da.trucchettiClasse) return { chiave, limite: da.quantiTrucchetti(p.lv) + (p.sub.trucchettiInPiu ? p.sub.trucchettiInPiu(p.lv) : 0), lista: da.trucchettiClasse(opz()) };
     const [stile, di] = DA_STILE[p.id] || [];
     return stile && (S.styles || []).includes(stile) ? { chiave, limite: 2, lista: trucchettiDi(di, opz()) } : null;
   };
@@ -85,9 +89,14 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     /* chi è */
     /* nome, tratti, competenze e abilità: vale ciò che è salvato sulla scheda (Modifica scheda), se no quello di partenza */
     id: P.id, get name() { return identita(P, St).name; }, stemma: P.stemma, femminile: !!P.femminile, get tags() { return identita(P, St).tags; }, get kv() { return identita(P, St).kv; }, magic: P.magic || /^$/,
-    def: P.def, get skills() { return [...new Set([...identita(P, St).skills, ...elenco(St, /^abilita/)])]; },
+    def: P.def,
+    /* le abilità con competenza: quelle scritte sulla scheda (le sceglie chi crea il personaggio, si cambiano da Modifica) e quelle
+       date da una scelta di livello, dalla classe o dalla sottoclasse, che ci sono finché c'è ciò che le dà */
+    abilitaScritte: (S = St) => identita(P, S).skills,
+    abilitaDate: (S = St) => [...new Set([...elenco(S, /^abilita/), ...parti(S).flatMap(p => [p.cl, p.sub].flatMap(da => da.abilita ? da.abilita(p.lv, S) : []))])],
+    get skills() { return [...new Set([...C.abilitaScritte(), ...C.abilitaDate()])]; },
     /* maestria: abilità in cui la competenza vale doppio (scelte salendo di livello, o messe a mano da Modifica) */
-    maestrie: (S = St) => [...new Set([...(((S && S.chi) || {}).maestrie || []), ...elenco(S, /^maestria/)])], correggi: P.correggi, png: !!P.png, incantesimiOggetto: P.incantesimiOggetto || [], resOggetto: P.resOggetto || [], armor: !!P.armor, insp: P.insp !== false,
+    maestrie: (S = St) => [...new Set([...(((S && S.chi) || {}).maestrie || []), ...elenco(S, /^(maestria|abilita-doppia)/)])], correggi: P.correggi, png: !!P.png, incantesimiOggetto: P.incantesimiOggetto || [], resOggetto: P.resOggetto || [], armor: !!P.armor, insp: P.insp !== false,
     /* fin dove può salire da sola una scheda nata nell'app (js/regole/livelli.js: viaFino) */
     finoAl: P.finoAl || 0,
     classeId: base[0].classe, sottoclasseId: base[0].sottoclasse, get multiclasse() { return vociDi().length > 1; },
@@ -101,7 +110,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     get roleHit() { return max(p => p.sub.bonusColpire); },
     get secondWind() { return parti().some(p => p.cl.secondWind); },
     get surge() { return parti().some(p => p.cl.surge); },
-    attacks: L => max(p => p.cl.attacchi(p.lv), 1, L),
+    attacks: L => max(p => Math.max(p.cl.attacchi(p.lv, St), p.sub.attacchi ? p.sub.attacchi(p.lv) : 0), 1, L),
     reUses: L => max(p => p.cl.recuperi && p.cl.recuperi(p.lv), 0, L),
     surges: L => max(p => p.cl.impetuose && p.cl.impetuose(p.lv), 0, L),
     indom: L => max(p => p.cl.indomito && p.cl.indomito(p.lv), 0, L),
@@ -118,10 +127,17 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     caSenza: L => prima1(p => { const v = p.sub.caSenzaArmatura || p.cl.caSenzaArmatura; return typeof v === "function" ? v(p.lv) : v; }, L),
     /* arti marziali: il dado (e la caratteristica) del colpo senz'armi, per chi ce l'ha */
     senzArmi: L => prima1(p => p.cl.colpoSenzArmi && p.cl.colpoSenzArmi(p.lv), L),
-    extraDanni: (L, X, S) => parti(S || St, L).flatMap(p => [...(p.cl.extraDanni ? p.cl.extraDanni(p.lv, X, S || St) : []), ...(p.sub.extraDanni ? p.sub.extraDanni(p.lv, X, S || St) : [])]),
+    extraDanni: (L, X, S) => parti(S || St, L).flatMap(p => [p.cl, p.sub].flatMap(da => da.extraDanni ? da.extraDanni(p.lv, X, S || St, opz()) : [])),
+    /* le armi che dà la sottoclasse (la lama psichica, gli artigli della Forma bestiale): stanno tra gli attacchi da sole */
+    armiProprie: (L, S) => parti(S || St, L).flatMap(p => p.sub.armi ? p.sub.armi(p.lv, S || St) : []),
     /* un numero in più ai danni di un incantesimo d'attacco, dato da un privilegio (la Deflagrazione agonizzante del warlock) */
-    bonusIncantesimo: (nome, X, S) => parti(S || St).reduce((n, p) => n + (p.cl.bonusIncantesimo ? p.cl.bonusIncantesimo(nome, X, S || St, p.lv) : 0), 0),
-    magiaDa: L => parti(St, L).some(p => p.cl.magia(p.lv) && (p.cl.incantesimiClasse || p.cl.trucchettiClasse)),
+    bonusIncantesimo: (nome, X, S) => parti(S || St).flatMap(p => [p.cl, p.sub].map(da => da.bonusIncantesimo ? da.bonusIncantesimo(nome, X, S || St, p.lv, opz()) : 0)).reduce((a, b) => a + b, 0),
+    /* ciò che una sottoclasse aggiunge ai numeri della scheda: resistenze che non se ne vanno, un tanto a tutte le prove di una
+       caratteristica ({ car: 2 }), l'iniziativa */
+    resistenze: (L, S) => [...new Set(parti(S || St, L).flatMap(p => p.sub.resiste ? p.sub.resiste(p.lv, S || St) : []))],
+    bonusProve: (L, M) => parti(St, L).reduce((t, p) => { Object.entries(p.sub.bonusProve ? p.sub.bonusProve(p.lv, M) : {}).forEach(([k, n]) => { t[k] = (t[k] || 0) + n; }); return t; }, {}),
+    bonusIni: (L, P, M) => parti(St, L).reduce((n, p) => n + (p.sub.bonusIni ? p.sub.bonusIni(p.lv, P, M) : 0), 0),
+    magiaDa: L => parti(St, L).some(p => { const da = chiLancia(p); return !!da && !!(da.incantesimiClasse || da.trucchettiClasse); }),
     get punizione() { return parti().some(p => p.cl.punizione && p.lv >= 2); },
 
     /* risorse: gli slot (sommati se multiclasse), le risorse di ogni classe e della sua sottoclasse al loro livello,
@@ -130,38 +146,41 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
       S = S || St; const pp = parti(S, L), liv = L != null ? L : S.level;
       const slot = slotMulticlasse(pp).map((n, i) => ({ k: "slot" + (i + 1), nome: `Slot di ${i + 1}° livello`, testo: `${C.punizione ? "Incantesimi e Punizione divina" : "Incantesimi"} · riposo lungo`, max: n, riposo: "lungo" }));
       const altre = pp.flatMap(p => [...(p.cl.risorse ? p.cl.risorse(p.lv, X, S, opz()) : []).filter(r => p.cl.incantatore === "patto" || !/^slot\d$/.test(r.k)),
-        ...(p.sub.risorse ? p.sub.risorse(p.lv, X, S) : [])]);
+        ...(p.sub.risorse ? p.sub.risorse(p.lv, X, S, opz()) : [])]);
       return [...slot, ...altre, ...(P.risorse || []).filter(r => (r.dal || 1) <= liv)];
     },
-    /* le riserve (punti ki, imposizione delle mani, dadi del balsamo…): una per ogni classe o sottoclasse che ne ha */
-    riserve: L => parti(St, L).flatMap(p => [p.cl.riserva && p.cl.riserva(p.lv), p.sub.riserva && p.sub.riserva(p.lv)]).filter(Boolean),
+    /* le riserve (punti ki, imposizione delle mani, dadi del balsamo…): una per ogni classe o sottoclasse che ne ha.
+       X, i numeri della scheda, serve a quelle che non dipendono solo dal livello (l'interdizione dell'abiuratore),
+       S a quelle che dipendono da una scelta (i PF del compagno del ranger) */
+    riserve: (L, X, S) => parti(S || St, L).flatMap(p => [p.cl, p.sub].map(da => da.riserva && da.riserva(p.lv, X, S || St, opz()))).filter(Boolean),
     riserva: L => C.riserve(L)[0] || null,
     /* le chiavi di ciò che torna con un riposo ("breve" o "lungo"); il lungo ricarica anche quello che torna con il breve */
-    tornaCon: (riposo, L, X, S) => [...C.risorse(L, X, S), ...C.riserve(L)].filter(r => r.riposo === "breve" || (riposo === "lungo" && r.riposo === "lungo")).map(r => r.k),
+    tornaCon: (riposo, L, X, S) => [...C.risorse(L, X, S), ...C.riserve(L, X, S)].filter(r => r.riposo === "breve" || (riposo === "lungo" && r.riposo === "lungo")).map(r => r.k),
     atkNota: L => prima1(p => p.cl.atkNota && p.cl.atkNota(p.lv), L) || "",
 
     /* incantesimi: una sezione per ogni classe che li lancia.
          lista   quelli tra cui scegliere (l'elenco della classe, senza quelli già sempre pronti)
          scelti  quelli che ha sulla scheda, anche se presi da un altro elenco (fuori: true) o scritti a mano (mio: true)
-         fissi   quelli sempre pronti, che non contano */
+         fissi   quelli sempre pronti, che non contano
+         regola  da dove vanno presi, se non basta l'elenco (le due scuole del Cavaliere Mistico e del Mistificatore Arcano) */
     magie(L, X, S) {
       S = S || St;
-      return parti(S, L).filter(p => p.cl.magia(p.lv) && (p.cl.incantesimiClasse || p.cl.trucchettiClasse)).map(p => {
-        const preparati = !!p.cl.quantiPreparati, tipo = preparati ? "preparati" : "conosciuti", car = p.cl.carMagia || "sag";
+      return parti(S, L).filter(p => { const da = chiLancia(p); return da && (da.incantesimiClasse || da.trucchettiClasse); }).map(p => {
+        const da = chiLancia(p), preparati = !!da.quantiPreparati, tipo = preparati ? "preparati" : "conosciuti", car = da.carMagia || "sag";
         /* la sottoclasse può allargare l'elenco (il patrono del warlock), dare incantesimi sempre pronti (il circolo del druido)
            o incantesimi e trucchetti in più da scegliere (il Collegio della Sapienza, il Circolo della Terra) */
         const sotto = vociDi(S).find(v => v.classe === p.id).sottoclasse, inPiu = p.sub.incantesimiInPiu ? p.sub.incantesimiInPiu(p.lv) : 0;
-        const fissi = [...(p.cl.incantesimiSottoclasse ? p.cl.incantesimiSottoclasse(sotto, p.lv) : []), ...(p.sub.incantesimiPronti ? semprePronti(p.sub.incantesimiPronti(p.lv, S)) : [])];
+        const fissi = [...(da.incantesimiSottoclasse ? da.incantesimiSottoclasse(sotto, p.lv) : []), ...[p.cl, p.sub].flatMap(x => x.incantesimiPronti ? semprePronti(x.incantesimiPronti(p.lv, S, opz())) : [])];
         const eFisso = i => fissi.some(f => f.n === i.n);
-        const dellaClasse = p.cl.incantesimiClasse ? p.cl.incantesimiClasse(opz(), sotto, p.lv) : [], dellaSotto = p.sub.elencoInPiu ? perNome(p.sub.elencoInPiu(p.lv)) : [];
+        const dellaClasse = da.incantesimiClasse ? da.incantesimiClasse(opz(), sotto, p.lv) : [], dellaSotto = p.sub.elencoInPiu ? perNome(p.sub.elencoInPiu(p.lv, S)) : [];
         const lista = [...dellaClasse, ...dellaSotto.filter(i => !dellaClasse.some(c => c.n === i.n))].filter(i => !eFisso(i));
         const scelti = (chiave, tra) => ((S[chiave]) || []).filter(n => !fissi.some(f => f.n === n)).map(n => trovaInc(S, n, tra));
-        const chiave = chiaveInc(p.id, tipo), tr = trucchettiDelle(p, S);
+        const chiave = chiaveInc(p.id, tipo), tr = trucchettiDelle(p, S), presi = scelti(chiave, lista);
         return {
-          id: p.id, nome: p.cl.nome, testo: p.cl.magiaTesto(p.lv, X), preparati,
+          id: p.id, nome: p.cl.nome, testo: da.magiaTesto(p.lv, X), preparati,
           colpire: X.P + X.M[car], cd: 8 + X.P + X.M[car],
-          chiave, limite: (preparati ? p.cl.quantiPreparati(p.lv, X) : p.cl.quantiConosciuti(p.lv)) + inPiu,
-          max: p.cl.maxLivelloIncantesimi(p.lv), lista, fissi, scelti: scelti(chiave, lista),
+          chiave, limite: (preparati ? da.quantiPreparati(p.lv, X) : da.quantiConosciuti(p.lv)) + inPiu,
+          max: da.maxLivelloIncantesimi(p.lv), lista, fissi, scelti: presi, regola: da.regola ? da.regola(p.lv, presi) : "",
           trucchetti: tr && { ...tr, lista: tr.lista.filter(i => !eFisso(i)), scelti: scelti(tr.chiave, tr.lista) },
         };
       });
@@ -188,7 +207,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
         pfExtra: (P.pfPerLivello || 0) + (sub.pfPerLivello || 0),
         asi: t.cl.asi.includes(l), stile: (t.cl.stileAl && l === t.cl.stileAl) || (sub.stileExtraAl && l === sub.stileExtraAl),
         novita: [...t.cl.novita(l, opz()), ...(sub.novita ? sub.novita(l, opz()) : [])],
-        scelte: [...domanda, ...(t.cl.scelte ? t.cl.scelte(l, S, opz()) : []), ...(sub.scelte ? sub.scelte(l, S, opz()) : [])],
+        scelte: [...domanda, ...(t.cl.scelte ? t.cl.scelte(l, S, opz()) : []), ...(sub.scelte ? sub.scelte(l, S, opz()) : [])].filter(c => !c.dopo),
       };
     },
     /* tutto quello che si è scelto finora e ciò che manca, da rivedere e correggere (regole/percorso.js) */

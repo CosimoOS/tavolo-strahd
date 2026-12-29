@@ -1,7 +1,7 @@
 /* I circoli del druido: tutti quelli dei manuali del gruppo (Manuale del Giocatore e Calderone di Tasha), più i due della
    Guida di Xanathar, che il gruppo non ha dato: scritti a memoria delle regole, il master li controlli prima di usarli.
    Riassunti con parole nostre, non il testo dei manuali. Provati da test/druido.test.js. */
-import { compatta, scelta } from "./comune.js";
+import { compatta, scelta } from "../comune.js";
 
 const cd = X => 8 + X.P + X.M.sag, colpire = X => `${X.P + X.M.sag >= 0 ? "+" : ""}${X.P + X.M.sag}`;
 const sagMin1 = X => Math.max(1, X.M.sag);

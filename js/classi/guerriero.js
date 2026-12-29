@@ -1,6 +1,7 @@
 /* Guerriero (Manuale del Giocatore 2014) con il privilegio opzionale del Calderone di Tasha.
-   Sottoclasse in uso: Campione. Le altre si aggiungono qui quando arriva un personaggio che le usa. */
+   Qui il Campione; gli altri archetipi stanno in sottoclassi/guerriero.js. */
 import { STYLES } from "../regole/stili.js";
+import { GUERRIERO } from "./sottoclassi/guerriero.js";
 
 const nAtt = l => l >= 20 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1;
 const nImp = l => l >= 17 ? 2 : 1;
@@ -72,5 +73,6 @@ export default {
         return f;
       },
     },
+    ...GUERRIERO,
   },
 };

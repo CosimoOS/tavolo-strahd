@@ -88,6 +88,24 @@ test("maestria messa a mano: solo abilità vere, senza doppioni, e solo dove c'�
   assert.equal("maestrie" in pulisciIdentita({ name: "Nyx" }), false, "se non se ne parla, non si tocca");
 });
 
+/* ---------- le abilità che arrivano da una scelta, dalla classe o dalla sottoclasse ---------- */
+test("un'abilità data da una scelta di livello non si scrive sulla scheda: se la scelta cambia se ne va", () => {
+  const date = ["Storia", "Religione"];
+  assert.deepEqual(pulisciIdentita({ skills: ["Atletica", "Storia"] }, { date, prima: ["Atletica"] }).skills, ["Atletica"]);
+  assert.deepEqual(pulisciIdentita({ skills: ["Atletica"] }, { date, prima: ["Storia", "Atletica", "Furtività"] }).skills, ["Atletica", "Storia"], "Storia era già sua: resta scritta; Furtività è stata spenta adesso");
+  assert.deepEqual(pulisciIdentita({ skills: ["Atletica"], maestrie: ["Storia", "Furtività"] }, { date }).maestrie, ["Storia"], "la maestria si può mettere anche lì");
+});
+
+test("la scheda composta distingue le abilità scritte da quelle date da scelte e privilegi", () => {
+  const C = componi(rombo, CLASSI), S = { ...rombo.def, chi: { skills: ["Atletica", "Storia"] }, scelte: [{ livello: 7, classe: "guerriero", id: "abilita-prova", valore: ["Storia", "Persuasione"] }] };
+  C.vediStato(S);
+  assert.deepEqual(C.abilitaScritte(S), ["Atletica", "Storia"]); assert.deepEqual(C.abilitaDate(S), ["Storia", "Persuasione"]);
+  assert.deepEqual(C.skills, ["Atletica", "Storia", "Persuasione"], "sulla scheda valgono tutte, una volta sola");
+  const W = componi({ ...rombo, id: "prova", classe: "warlock", sottoclasse: undefined, classi: undefined }, CLASSI), w = { ...rombo.def, level: 5, scelte: [{ livello: 2, classe: "warlock", id: "suppliche", valore: ["influenza"] }] };
+  W.vediStato(w);
+  assert.deepEqual(W.abilitaDate(w).sort(), ["Inganno", "Persuasione"], "date da un privilegio");
+});
+
 test("privilegi scritti a mano: titolo e testo ripuliti, le righe vuote o a metà si buttano", async () => {
   const { pulisciPrivilegi } = await import("../js/regole/identita.js");
   assert.deepEqual(pulisciPrivilegi([["  Scurovisione ", " Vedi al buio  entro 18 m. "], ["", "solo testo"], ["Solo titolo", "  "], ["  ", ""]]),

@@ -12,15 +12,17 @@ export function identita(P, S) {
   return Object.fromEntries(VOCI.map(k => [k, chi[k] != null ? chi[k] : P[k]]));
 }
 
-/** Ripulisce ciò che arriva dalla finestra "Modifica scheda"; restituisce solo le voci valide. */
-export function pulisciIdentita(v) {
+/** Ripulisce ciò che arriva dalla finestra "Modifica scheda"; restituisce solo le voci valide.
+    date: le abilità che danno già una scelta di livello, la classe o la sottoclasse. Non si scrivono (se la scelta cambia se ne
+    vanno), a meno che non fossero già scritte: prima, le abilità scritte sulla scheda fin qui. */
+export function pulisciIdentita(v, { date = [], prima = [] } = {}) {
   const out = {};
   if (v.name != null) { const n = String(v.name).trim().slice(0, 30); if (n) out.name = n; }
   if (v.tags != null) out.tags = (Array.isArray(v.tags) ? v.tags : String(v.tags).split(",")).map(t => String(t).trim()).filter(Boolean);
-  if (v.skills != null) { const note = SK.map(s => s[0]); out.skills = [...new Set(v.skills)].filter(n => note.includes(n)); }
+  if (v.skills != null) { const scritte = n => date.includes(n) ? prima.includes(n) : v.skills.includes(n); out.skills = SK.map(s => s[0]).filter(scritte); }
   if (v.kv != null) out.kv = v.kv.map(([a, b]) => [String(a || "").trim(), String(b || "").trim()]).filter(([a, b]) => a && b);
-  /* maestria messa a mano (la competenza vale doppio): solo abilità vere, e solo dove la competenza c'è */
-  if (v.maestrie != null) { const note = SK.map(s => s[0]); out.maestrie = [...new Set(v.maestrie)].filter(n => note.includes(n) && (!out.skills || out.skills.includes(n))); }
+  /* maestria messa a mano (la competenza vale doppio): solo abilità vere, e solo dove la competenza c'è, da qualunque parte venga */
+  if (v.maestrie != null) { const note = SK.map(s => s[0]); out.maestrie = [...new Set(v.maestrie)].filter(n => note.includes(n) && (!out.skills || out.skills.includes(n) || date.includes(n))); }
   return out;
 }
 

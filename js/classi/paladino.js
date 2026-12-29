@@ -1,7 +1,8 @@
 /* Paladino (Manuale del Giocatore 2014) con i privilegi opzionali del Calderone di Tasha.
-   Sottoclasse in uso: Giuramento di Vendetta. */
+   Sottoclasse in uso: Giuramento di Vendetta; gli altri giuramenti stanno in sottoclassi/paladino.js. */
 import { STYLES } from "../regole/stili.js";
-import { slotMezzo, risorseSlot } from "./comune.js";
+import { slotMezzo, risorseSlot, perRiposo } from "./comune.js";
+import { PALADINO } from "./sottoclassi/paladino.js";
 
 /* incantesimi da paladino, riassunti. tasha: aggiunti dal Calderone (solo se il master usa le opzioni di Tasha) */
 export const INCANTESIMI_PALADINO = [
@@ -75,6 +76,8 @@ const EXTRA = {
   "Scrutare": { liv: 5, conc: true, tempo: "10 minuti", t: "Spii una creatura a distanza attraverso un sensore invisibile." },
 };
 
+const imbrigliare = l => l >= 15 ? 3 : l >= 7 ? 2 : 1;   // Imbrigliare il potere divino (Tasha): quante volte per riposo lungo
+
 export default {
   id: "paladino", nome: "Paladino", dadoVita: 10, pfMedia: 6, ts: ["sag", "car"],
   armature: ["leggera", "media", "pesante"], magia: l => l >= 2, incantatore: "mezzo",
@@ -90,10 +93,12 @@ export default {
   /* Aura di protezione: dal 6° livello +Car (minimo +1) a tutti i tiri salvezza */
   bonusTs: (l, M) => l >= 6 ? Math.max(1, M.car) : 0,
 
-  risorse(L, X, S, opz) {
+  risorse(L, X, S, opz = {}) {
     const r = risorseSlot(L, "Incantesimi e Punizione divina · riposo lungo");
-    if (L >= 3) r.push({ k: "canale", nome: "Incanalare divinità", testo: `Le opzioni del giuramento${opz.tasha ? " o Potere divino" : ""} · riposo breve`, max: 1, riposo: "breve" });
+    if (L >= 3) r.push({ k: "canale", nome: "Incanalare divinità", testo: "Le opzioni del giuramento · riposo breve", max: 1, riposo: "breve" });
+    if (L >= 3 && opz.tasha) r.push({ k: "imbrigliarePaladino", nome: "Imbrigliare il potere divino", testo: "Azione bonus: uno slot in cambio di un uso di Incanalare divinità · riposo lungo", max: imbrigliare(L), riposo: "lungo", insieme: "canale" });
     r.push({ k: "senso", nome: "Percezione del divino", testo: "Azione · celestiali, immondi e non morti entro 18 m · riposo lungo", max: 1 + Math.max(0, X.M.car), riposo: "lungo" });
+    if (L >= 14) r.push({ k: "toccoPurificatore", nome: "Tocco purificatore", testo: "Azione: termini un incantesimo su chi tocchi · riposo lungo", max: Math.max(1, X.M.car), riposo: "lungo" });
     return r;
   },
   riserva: L => ({ k: "mani", nome: "Imposizione delle mani", testo: "Azione · tocca e cura; 5 punti curano una malattia o un veleno · riposo lungo", max: 5 * L, riposo: "lungo" }),
@@ -116,29 +121,29 @@ export default {
       ["Imposizione delle mani", "Una riserva di PF pari a 5 × il livello da paladino, per curare con il tocco."]);
     if (l === 2) f.push(["Incantesimi e Punizione divina", "Slot di 1° livello; dopo un colpo in mischia uno slot diventa +2d8 radianti."]);
     if (l === 3) f.push(["Salute divina", "Immune alle malattie."]);
-    if (l === 3 && opz.tasha) f.push(["Potere divino (Tasha)", "Incanalare divinità: recuperi uno slot di livello pari a metà del bonus di competenza."]);
+    if (l === 3 && opz.tasha) f.push(["Imbrigliare il potere divino (Tasha)", "Azione bonus: spendi un uso di Incanalare divinità e recuperi uno slot, non oltre metà del tuo bonus di competenza. Una volta per riposo lungo; due dal 7° livello, tre dal 15°."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
     if (opz.tasha && this.asi.includes(l)) f.push(["Versatilità marziale (Tasha)", "Puoi cambiare lo stile di combattimento."]);
-    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco. Slot di 2° livello."]);
-    if (l === 6) f.push(["Aura di protezione", "Lui e gli alleati entro 3 m aggiungono il Carisma ai tiri salvezza."]);
+    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco. Slot di 2° livello."]);
+    if (l === 6) f.push(["Aura di protezione", "Tu e gli alleati entro 3 m aggiungete il tuo Carisma ai tiri salvezza."]);
     if (l === 9) f.push(["Slot di 3° livello", "Nuovi incantesimi tra cui scegliere i preparati."]);
-    if (l === 10) f.push(["Aura di coraggio", "Lui e gli alleati entro 3 m non possono essere spaventati."]);
+    if (l === 10) f.push(["Aura di coraggio", "Tu e gli alleati entro 3 m non potete essere spaventati."]);
     if (l === 11) f.push(["Punizione divina migliorata", "+1d8 danni radianti a ogni colpo in mischia."]);
     if (l === 13) f.push(["Slot di 4° livello", "Nuovi incantesimi tra cui scegliere i preparati."]);
-    if (l === 14) f.push(["Tocco purificatore", "Azione: termina un incantesimo su sé o su una creatura consenziente, Car volte per riposo lungo."]);
+    if (l === 14) f.push(["Tocco purificatore", "Azione: termini un incantesimo su di te o su una creatura consenziente che tocchi, tante volte per riposo lungo quanto il tuo Carisma."]);
     if (l === 17) f.push(["Slot di 5° livello", "Nuovi incantesimi tra cui scegliere i preparati."]);
     if (l === 18) f.push(["Aure migliorate", "Le aure arrivano a 9 m."]);
     return f;
   },
   privilegi(L, X, S, opz) {
     const car = Math.max(1, X.M.car), f = [];
-    if (L >= 6) f.push(["Aura di protezione", `Lui e gli alleati entro ${L >= 18 ? 9 : 3} m aggiungono +${car} a tutti i tiri salvezza (già incluso nei suoi).`]);
-    if (L >= 10) f.push(["Aura di coraggio", `Lui e gli alleati entro ${L >= 18 ? 9 : 3} m non possono essere spaventati.`]);
-    if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."]);
+    if (L >= 6) f.push(["Aura di protezione", `Tu e gli alleati entro ${L >= 18 ? 9 : 3} m aggiungete +${car} a tutti i tiri salvezza (già incluso nei tuoi).`]);
+    if (L >= 10) f.push(["Aura di coraggio", `Tu e gli alleati entro ${L >= 18 ? 9 : 3} m non potete essere spaventati.`]);
+    if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco."]);
     S.styles.forEach(s => f.push([`Stile di combattimento: ${s}`, `${STYLES[s] || ""}${s === "Difesa" ? " Già incluso." : ""}`]));
     if (L >= 3) f.push(["Salute divina", "Immune alle malattie."]);
-    if (L >= 3 && opz.tasha) f.push(["Potere divino", `Incanalare divinità, azione bonus: recuperi uno slot fino al ${Math.ceil(X.P / 2)}° livello.`]);
-    if (L >= 14) f.push(["Tocco purificatore", `Azione: termina un incantesimo, ${car} volte per riposo lungo.`]);
+    if (L >= 3 && opz.tasha) f.push(["Imbrigliare il potere divino", `Azione bonus e un uso di Incanalare divinità: recuperi uno slot fino al ${Math.ceil(X.P / 2)}° livello. ${perRiposo(imbrigliare(L))}`]);
+    if (L >= 14) f.push(["Tocco purificatore", `Azione: termini un incantesimo su di te o su una creatura consenziente che tocchi. ${perRiposo(car)}`]);
     return f;
   },
   scelte(l, S, opz) {
@@ -153,23 +158,25 @@ export default {
         const f = [];
         if (l === 3) f.push(["Giuramento di Vendetta", "Voto di inimicizia e Abiura nemico; Anatema e Marchio del cacciatore sempre preparati."]);
         if (l === 5) f.push(["Incantesimi del giuramento", "Blocca persone e Passo velato sempre preparati."]);
-        if (l === 7) f.push(["Vendicatore implacabile", "Dopo un attacco di opportunità riuscito, si muove di metà velocità senza provocare attacchi di opportunità."]);
+        if (l === 7) f.push(["Vendicatore implacabile", "Dopo un attacco di opportunità riuscito ti muovi di metà velocità, senza provocare attacchi di opportunità."]);
         if (l === 9) f.push(["Incantesimi del giuramento", "Velocità e Protezione dall'energia sempre preparati."]);
         if (l === 13) f.push(["Incantesimi del giuramento", "Esilio e Porta dimensionale sempre preparati."]);
         if (l === 15) f.push(["Anima della vendetta", "Reazione: attacco in mischia contro il bersaglio del Voto di inimicizia quando attacca."]);
         if (l === 17) f.push(["Incantesimi del giuramento", "Blocca mostri e Scrutare sempre preparati."]);
-        if (l === 20) f.push(["Angelo vendicatore", "Ali e aura di terrore per 1 ora, una volta per riposo lungo."]);
+        if (l === 20) f.push(["Angelo vendicatore", "Azione: ali e aura di terrore per 1 ora, una volta per riposo lungo."]);
         return f;
       },
       privilegi(L, X) {
         const f = [];
         if (L >= 3) f.push(["Voto di inimicizia", "Incanalare divinità, azione bonus: vantaggio ai tiri per colpire contro una creatura entro 3 m per 1 minuto."]);
         if (L >= 3) f.push(["Abiura nemico", `Incanalare divinità, azione: una creatura entro 18 m, tiro salvezza su Saggezza CD ${8 + X.P + X.M.car} o spaventata per 1 minuto con velocità 0 (svantaggio al tiro per immondi e non morti). Se riesce, velocità dimezzata.`]);
-        if (L >= 7) f.push(["Vendicatore implacabile", "Dopo un attacco di opportunità riuscito, si muove di metà velocità senza provocare attacchi di opportunità."]);
-        if (L >= 15) f.push(["Anima della vendetta", "Reazione: attacca in mischia il bersaglio del Voto quando questo attacca."]);
-        if (L >= 20) f.push(["Angelo vendicatore", "Ali (volo 18 m) e aura di terrore per 1 ora, una volta per riposo lungo."]);
+        if (L >= 7) f.push(["Vendicatore implacabile", "Dopo un attacco di opportunità riuscito ti muovi di metà velocità, senza provocare attacchi di opportunità."]);
+        if (L >= 15) f.push(["Anima della vendetta", "Reazione, quando attacca il bersaglio del tuo Voto di inimicizia: lo attacchi in mischia."]);
+        if (L >= 20) f.push(["Angelo vendicatore", `Azione: per 1 ora hai le ali (volo 18 m), e la prima volta che un nemico entra a 9 m da te o vi comincia il turno fa un tiro salvezza su Saggezza CD ${8 + X.P + X.M.car}, o per 1 minuto (o finché non subisce danni) è spaventato, e chi lo attacca ha vantaggio. Una volta per riposo lungo.`]);
         return f;
       },
+      risorse: L => L >= 20 ? [{ k: "angeloVendicatore", nome: "Angelo vendicatore", testo: "Azione: ali e terrore per 1 ora · riposo lungo", max: 1, riposo: "lungo" }] : [],
     },
+    ...PALADINO,
   },
 };

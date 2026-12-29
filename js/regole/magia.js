@@ -107,6 +107,12 @@ export const comeSiLancia = i => /^azione bonus/i.test(i.t || "") ? "Azione bonu
 export const etichettaIncantesimo = (i, classe) => [comeSiLancia(i), i.conc ? "concentrazione" : "", i.rituale ? "rituale" : "",
   i.giur ? "sempre pronto" : "", i.nota || "", classe].filter(Boolean).join(" · ");
 
+/** Che cosa dà vantaggio al tiro per mantenere la concentrazione: un talento, una supplica del warlock. Vuoto se non c'è niente. */
+export const vantaggioConcentrazione = S => [
+  (S.asi || []).some(a => a.feat === "incantatore-guerra") && "Incantatore da guerra",
+  (S.scelte || []).some(x => x.id === "suppliche" && [].concat(x.valore).includes("mente-occulta")) && "Mente occulta",
+].filter(Boolean);
+
 /** Con un critico raddoppiano i dadi (non i modificatori). t "arma" diventa il tipo dell'arma. */
 export function partiDanno(parti, { critico = false, tipoArma = "", molt = 1 } = {}) {
   return parti.map(p => ({ n: p.n * molt * (critico ? 2 : 1), f: p.f, mod: p.mod || 0, t: p.t === "arma" ? tipoArma : p.t }));
@@ -125,6 +131,7 @@ export const curaDi = nome => CURE.find(c => c.re.test(nome)) || null;
 export const danniTs = (tot, riuscito, meta) => riuscito ? (meta ? Math.floor(tot / 2) : 0) : tot;
 
 /* quello che in uno scontro si usa davvero dallo zaino: pozioni e cose da bere, lanciare o leggere.
-   Razioni, abiti, corde e armi (che stanno tra gli attacchi) non si propongono. */
+   Razioni, abiti, corde e armi (che stanno tra gli attacchi) non si propongono; e nemmeno i fogli bianchi, il profumo e gli astucci. */
 const DA_USARE = /pozion|elisir|filtro|olio\b|unguento|antidoto|antitossina|pergamena|acqua santa|fuoco dell'alchimista|acido|fiala|ampolla|bomba|granata|bacchetta|verga/i;
-export const usabileInCombattimento = nome => !!curaDi(nome) || DA_USARE.test(nome || "");
+const DA_LASCIARE = /^(fogli|custodi)|profumo/i;
+export const usabileInCombattimento = nome => !!curaDi(nome) || (DA_USARE.test(nome || "") && !DA_LASCIARE.test(nome));

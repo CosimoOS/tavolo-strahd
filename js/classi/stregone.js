@@ -1,16 +1,18 @@
-/* Stregone (regole libere: SRD 5.1). Sottoclasse: Discendenza Draconica.
+/* Stregone (regole libere: SRD 5.1), con le alternative di Tasha. Sottoclassi: Discendenza Draconica qui sotto, le altre in
+   sottoclassi/stregone.js.
    Gli incantesimi vengono dall'elenco comune (incantesimi.js); i punti stregoneria sono la riserva della scheda.
    La Resilienza draconica (CA 13 + Destrezza senza armatura, un punto ferita in più a ogni livello) la calcola la scheda. */
 import { sg } from "../regole/base.js";
 import { scelta, scelteElenco } from "./comune.js";
 import { incantesimiDi, trucchettiDi } from "./incantesimi.js";
+import { STREGONE } from "./sottoclassi/stregone.js";
 
 const CONOSCIUTI = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 13, 13, 14, 14, 15, 15, 15, 15];
 const conosciuti = l => CONOSCIUTI[Math.max(1, Math.min(20, l)) - 1];
 const trucchetti = l => l >= 10 ? 6 : l >= 4 ? 5 : 4;
 const nMetamagia = l => l === 3 ? 2 : l === 10 || l === 17 ? 1 : 0;   // quante opzioni si scelgono arrivando a quel livello
 
-/* Metamagia: [nome-chiave, nome, quanto costa, cosa fa]. X sono i numeri della scheda: mentre si sceglie non ci sono, e restano le parole. */
+/* Metamagia: [nome-chiave, nome, quanto costa, cosa fa, solo con Tasha]. X sono i numeri della scheda: mentre si sceglie non ci sono, e restano le parole. */
 const carisma = X => X ? Math.max(1, X.M.car) : "il modificatore di Carisma (minimo 1)";
 const METAMAGIA = [
   ["accurato", "Incantesimo accurato", "1 punto stregoneria", X => `Quando l'incantesimo impone un tiro salvezza ad altre creature, alcune a tua scelta lo superano da sole: al massimo ${carisma(X)}.`],
@@ -20,7 +22,9 @@ const METAMAGIA = [
   ["intensificato", "Incantesimo intensificato", "3 punti stregoneria", () => "Un bersaglio dell'incantesimo ha svantaggio al primo tiro salvezza per resistergli."],
   ["rapido", "Incantesimo rapido", "2 punti stregoneria", () => "Un incantesimo che richiede 1 azione lo lanci con l'azione bonus."],
   ["celato", "Incantesimo celato", "1 punto stregoneria", () => "Lanci l'incantesimo senza componenti verbali né somatiche."],
-  ["raddoppiato", "Incantesimo raddoppiato", "Punti stregoneria pari al livello dell'incantesimo (1 per un trucchetto)", () => "Un incantesimo che può bersagliare una sola creatura, e non ha gittata «sé», ne colpisce anche una seconda entro gittata."],
+  ["raddoppiato", "Incantesimo raddoppiato", "Da 1 a 9 punti stregoneria, quanto il livello dell'incantesimo (1 per un trucchetto)", () => "Un incantesimo che può bersagliare una sola creatura, e non ha gittata «sé», ne colpisce anche una seconda entro gittata."],
+  ["mirato", "Incantesimo mirato", "2 punti stregoneria", () => "Il tiro per colpire di un tuo incantesimo va a vuoto: ritiri il d20 e tieni il nuovo risultato. Vale anche insieme a un'altra opzione.", true],
+  ["trasmutato", "Incantesimo trasmutato", "1 punto stregoneria", () => "Un incantesimo che fa danni da acido, freddo, fulmine, fuoco, tuono o veleno li fa di un altro tipo tra questi.", true],
 ];
 /* Antenato draconico: [nome-chiave, drago, tipo di danno] */
 const DRAGHI = [["nero", "Nero", "acido"], ["blu", "Blu", "fulmine"], ["ottone", "Ottone", "fuoco"], ["bronzo", "Bronzo", "fulmine"], ["rame", "Rame", "acido"],
@@ -51,7 +55,7 @@ export default {
   incantesimiClasse: opz => incantesimiDi("stregone", opz),
   trucchettiClasse: opz => trucchettiDi("stregone", opz),
 
-  novita(l) {
+  novita(l, opz = {}) {
     const f = [];
     if (l === 1) f.push(["Origine stregonesca", "Scegli da dove viene la tua magia, qui sotto."],
       ["Incantesimi", "Quattro trucchetti e due incantesimi conosciuti, lanciati con il Carisma: non si preparano, li conosci e basta."]);
@@ -62,22 +66,25 @@ export default {
     if (l > 1 && conosciuti(l) > conosciuti(l - 1)) f.push(["Un incantesimo conosciuto in più", "Lo scegli tra quelli da stregone dei livelli di slot che hai; puoi anche cambiarne uno che conosci già."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
     if (l === 4 || l === 10) f.push(["Un trucchetto in più", `Il ${l === 4 ? "quinto" : "sesto"} trucchetto da stregone.`]);
+    if (opz.tasha && this.asi.includes(l)) f.push(["Stregoneria versatile (Tasha)", "Puoi cambiare un'opzione di Metamagia con un'altra (da «Le tue scelte»), oppure un trucchetto da stregone con un altro."]);
+    if (opz.tasha && l === 5) f.push(["Guida magica (Tasha)", "Quando fallisci una prova, con 1 punto stregoneria ritiri il d20 e tieni il nuovo risultato."]);
     if (l === 20) f.push(["Ripristino stregonesco", "Con un riposo breve recuperi 4 punti stregoneria."]);
     return f;
   },
-  privilegi(L, X, S) {
+  privilegi(L, X, S, opz = {}) {
     const f = [], prese = scelteElenco(S, "metamagia");
     if (L >= 2) f.push(["Fonte di magia", `${L} punti stregoneria, che tornano con un riposo lungo. Incantesimi flessibili, azione bonus: crei uno slot spendendo punti (1° livello: 2 punti, 2°: 3, 3°: 5, 4°: 6, 5°: 7; lo slot svanisce al riposo lungo) oppure consumi uno slot e ottieni punti pari al suo livello, senza mai superare ${L}.`]);
     if (L >= 3) f.push(["Metamagia", `Mentre lanci un incantesimo spendi punti stregoneria per cambiarlo: una sola opzione per incantesimo, salvo dove è scritto altrimenti.${prese.length ? "" : " Le opzioni sono ancora da scegliere."}`],
       ...METAMAGIA.filter(m => prese.includes(m[0])).map(([, nome, costo, testo]) => [`Metamagia: ${nome}`, `${costo}. ${testo(X)}`]));
+    if (L >= 5 && opz.tasha) f.push(["Guida magica", "1 punto stregoneria, quando fallisci una prova di caratteristica: ritiri il d20 e tieni il nuovo risultato."]);
     if (L >= 20) f.push(["Ripristino stregonesco", "Con un riposo breve recuperi 4 punti stregoneria."]);
     return f;
   },
   /* Metamagia: due opzioni al 3° livello, un'altra al 10° e al 17°, tra quelle non ancora prese */
-  scelte(l, S) {
+  scelte(l, S, opz = {}) {
     const n = nMetamagia(l), prese = scelteElenco(S, "metamagia");
     return n ? [{ id: "metamagia", titolo: n > 1 ? "Metamagia: due opzioni" : "Metamagia: un'altra opzione", quante: n,
-      opzioni: METAMAGIA.filter(m => !prese.includes(m[0])).map(([id, nome, costo, testo]) => ({ id, nome, testo: `${costo}. ${testo()}` })) }] : [];
+      opzioni: METAMAGIA.filter(m => !prese.includes(m[0]) && (opz.tasha || !m[4])).map(([id, nome, costo, testo]) => ({ id, nome, testo: `${costo}. ${testo()}` })) }] : [];
   },
 
   sottoclassi: {
@@ -106,5 +113,6 @@ export default {
         return f;
       },
     },
+    ...STREGONE,
   },
 };

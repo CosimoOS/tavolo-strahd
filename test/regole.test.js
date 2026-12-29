@@ -103,7 +103,9 @@ test("Rex: slot del paladino e risorse al 6° livello", () => {
   assert.deepEqual(slotPaladino(6), [4, 2]);
   assert.deepEqual(slotPaladino(9), [4, 3, 2]);
   const X = calcola(rex, rex.def), r = rex.risorse(6, X);
-  assert.deepEqual(r.map(x => [x.k, x.max]), [["slot1", 4], ["slot2", 2], ["canale", 1], ["senso", 4]]);
+  assert.deepEqual(r.map(x => [x.k, x.max]), [["slot1", 4], ["slot2", 2], ["canale", 1], ["imbrigliarePaladino", 1], ["senso", 4]]);
+  /* Imbrigliare il potere divino (Tasha): una volta per riposo lungo, due dal 7° livello, tre dal 15° */
+  assert.deepEqual([7, 14, 15].map(l => rex.risorse(l, X).find(x => x.k === "imbrigliarePaladino").max), [2, 2, 3]);
   assert.equal(rex.riserva(6).max, 30);
 });
 

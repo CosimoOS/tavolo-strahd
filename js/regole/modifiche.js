@@ -31,8 +31,9 @@ const uguale = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toL
 /** I numeri della scheda con gli effetti applicati. caClasse: il bonus alla CA che dà la classe.
     senza: la difesa senza armatura della classe, se ce l'ha: { nome, car: caratteristica che si somma, base (10), scudo: false se con lo scudo si perde }.
     legate: le resistenze scritte sulla scheda che vengono da un oggetto [{ res, richiede }]: valgono solo finché lo si porta.
+    diClasse: le resistenze che dà la sottoclasse: si aggiungono da sole, senza scriverle sulla scheda.
     segni: le cose che in questo momento sono diverse dal normale. */
-export function conModifiche(S, caClasse = 0, senza = null, legate = []) {
+export function conModifiche(S, caClasse = 0, senza = null, legate = [], diClasse = []) {
   const addosso = portati(S), segni = {};
   const eff = (S.effetti || []).filter(e => e.dura !== "oggetto" || addosso.includes(e.oggetto));
   const applica = (cosa, normale) => {
@@ -48,6 +49,7 @@ export function conModifiche(S, caClasse = 0, senza = null, legate = []) {
   const ca = applica("ca", (arm ? arm.ca : S.ca) + caClasse), vel = `${num(Math.max(0, applica("vel", metri(S.speed))))} m`;
   const bonus = { ts: applica("ts", 0), colpire: applica("colpire", 0), danni: applica("danni", 0), ini: applica("ini", 0) };
   let res = (S.res || []).filter(r => legate.every(l => !uguale(l.res, r) || addosso.some(k => l.richiede.test(k))));
+  res = [...res, ...diClasse.filter(d => !res.some(r => uguale(r, d)))];
   eff.forEach(e => {
     if (e.cosa === "res" && e.testo && !res.some(r => uguale(r, e.testo))) res.push(e.testo);
     if (e.cosa === "nores" && e.testo) res = res.filter(r => !uguale(r, e.testo));

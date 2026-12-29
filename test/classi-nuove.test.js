@@ -205,7 +205,7 @@ test("ranger al 1° livello con il Calderone di Tasha: chi prende l'alternativa 
   const ids = v => attive(scelte, v).map(c => c.id);
   assert.deepEqual(ids({}), ["nemico-favorito", "esploratore-abile", "nemico-prescelto", "terreno"]);
   assert.deepEqual(ids({ "nemico-favorito": "si" }), ["nemico-favorito", "esploratore-abile", "terreno"]);
-  assert.deepEqual(ids({ "nemico-favorito": "no", "esploratore-abile": "si" }), ["nemico-favorito", "esploratore-abile", "nemico-prescelto"]);
+  assert.deepEqual(ids({ "nemico-favorito": "no", "esploratore-abile": "si" }), ["nemico-favorito", "esploratore-abile", "nemico-prescelto", "maestria-esploratore"]);
   assert.ok(cl.scelte(1, { scelte: [], styles: [] }, { tasha: false }).every(c => !c.senza), "senza Tasha non c'è niente da nascondere");
 });
 

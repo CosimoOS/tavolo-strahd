@@ -14,8 +14,9 @@
      tipo         "incantesimo" | "privilegio" | "oggetto" | "comune"
      costo        "azione" | "bonus" | "reazione" | "attacco" | null (non costa niente)
      vuole        "bersaglio" | "arma": prima di usarla bisogna dire su chi, o su che cosa
-     slot         [{ liv, max, liberi, danni? }] gli slot con cui si può lanciare · uso: { k, nome, restano, max, costo, punti? }
-     rende        [{ liv, … }] gli slot spesi tra cui sceglierne uno che torna libero (Potere divino)
+     slot         [{ liv, max, liberi, danni? }] gli slot con cui si può lanciare · uso: { k, nome, restano, max, costo, punti?, tetto? }
+     uso.insieme  { k, nome, restano, costo } un'altra risorsa che la voce spende nello stesso momento
+     rende        [{ liv, … }] gli slot spesi tra cui sceglierne uno che torna libero (Imbrigliare il potere divino)
      interrompe   la concentrazione che finirebbe usandola · sposta: il Marchio passa a un altro bersaglio, senza slot
      segna        usandola si scrive qualcosa sulla scheda (se no è solo un promemoria) */
 import { comeSiLancia } from "./magia.js";
@@ -27,6 +28,9 @@ import { quantita } from "./base.js";
 /** Il nome senza «Talento: », «Stile di combattimento: », «Supplica: »… e senza gli usi tra parentesi in fondo. */
 export const nomePulito = n => String(n || "").replace(/^(Talento|Stile di combattimento|Supplica|Dono del patto): /, "").replace(/ \([^)]*\)$/, "").trim();
 
+/* la concentrazione si chiama con il nome dell'effetto, senza «Incanalare divinità: » davanti */
+const senzaCanale = n => n.replace(/^Incanalare divinità: /, "");
+
 /* dove il testo non basta a capirlo, lo si dice qui. null: vale sempre da solo, o la pagina lo conta già da un'altra parte */
 const A_MANO = {
   "Attacco irruento": "prima", "Lama infuocata": "prima", "Abito ultraterreno": "prima", "Avvelenatore": "prima",
@@ -34,19 +38,31 @@ const A_MANO = {
   "Colpo di fortuna": "colpisci",
   "Compagno del ranger": "azione", "Guaritore": "azione", "Raffica": "azione", "Attacco turbinante": "azione",
   "Vendicatore implacabile": "reazione", "Incantatore da guerra": "reazione",
-  "Fortunato": "sempre", "Indomito": "sempre", "Indomabile": "sempre", "Fortuna dell'Oscuro": "sempre",
+  "Fortunato": "sempre", "Indomito": "sempre", "Indomabile": "sempre", "Fortuna dell'Oscuro": "sempre", "Carica arcana": "sempre",
   "Tutt'uno con le ombre": "azione", "Patto della Lama": "azione",
   "Attacco extra": null, "Azione impetuosa": null, "Patto della Catena": null,
+  /* chierico: ciò che cambia un tiro già in corso, o che è un altro a fare */
+  "Incanalare divinità: Ira distruttiva": "sempre", "Incanalare divinità: Colpo guidato": "sempre", "Colpo fulminante": "sempre", "Voce dell'autorità": "sempre",
+  "Chiamata alla caccia": "prima",                       // quando si entra in ira
+  "Portento": "sempre", "Incantesimi dalla mente": "sempre", "Calamo incantato": null,   // mago
+  "Mira focalizzata": "sempre", "Sintonia elementale": null,   // monaco: il ki dopo un colpo mancato, i giochi con gli elementi
+  "Ispirazione da combattimento": null, "Ispirazione magica": null,   // sono di chi ha il dado
+  "Imboscata": null, "Presenza imponente": null, "Valutazione tattica": null,   // manovre per le prove e per l'iniziativa
+  "Maree del caos": "sempre", "Guida magica": "sempre", "Stregoneria psionica": "sempre",   // stregone: cambiano un tiro, o il prezzo di un incantesimo
+  "Patto del Talismano": "sempre", "Protezione del talismano": "sempre", "Dono del protettore": "sempre", "Santuario del recipiente": null,   // warlock: servono a chi porta il talismano, o quando si è nel recipiente
 };
 /* un'azione bonus che cambia i colpi va fatta prima di tirare: farla dopo l'attacco la spreca */
 const PREPARA = /prossimo (colpo|attacco)|ogni (tuo )?(colpo|attacco)|tiri per colpire|i tuoi (colpi|attacchi)|per colpire e per i danni|danni con (le |un')arm|vantaggio a un attacco con arma/i;
 const COLPISCI = /quando colpisci|una volta per turno|chi colpisci|con danni (perforanti|taglienti|contundenti)/i;
 
+/* i modi di fare che si sono scelti uno per uno e si pagano (metamagia, manovre, discipline): se il testo non dice quando, valgono quando servono */
+const SCELTI = /^(Metamagia|Manovra|Disciplina): /;
+
 /** In che momento del turno serve: "prima" | "colpisci" | "bonus" | "azione" | "reazione" | "sempre", o null se in un turno
     non c'è niente da fare. inc: l'incantesimo, se lo è (il suo tempo di lancio è un dato, non si legge dal testo). */
 export function momento(nome, testo = "", inc = null) {
-  const n = nomePulito(nome), t = String(testo || "");
-  if (n in A_MANO) return A_MANO[n];
+  const n = nomePulito(nome), corto = n.replace(SCELTI, ""), t = String(testo || "");
+  if (corto in A_MANO) return A_MANO[corto];
   if (inc) {
     const come = comeSiLancia(inc);
     if (come === "Azione bonus") return PREPARA.test(t) ? "prima" : "bonus";
@@ -56,11 +72,12 @@ export function momento(nome, testo = "", inc = null) {
   if (/\breazione\b/i.test(inTesta)) return "reazione";
   if (/\bazione bonus\b/i.test(inTesta)) return PREPARA.test(t) ? "prima" : "bonus";
   if (/^azione\b|, azione\b/i.test(inTesta)) return "azione";
+  if (/^prima di\b/i.test(inTesta)) return "prima";
   if (COLPISCI.test(inTesta)) return "colpisci";
   if (/\bazione bonus\b/i.test(t)) return "bonus";
   if (/\breazione\b/i.test(t)) return "reazione";
   if (COLPISCI.test(t)) return "colpisci";
-  return /^Metamagia: /.test(n) ? "sempre" : null;
+  return SCELTI.test(n) ? "sempre" : null;
 }
 
 /** Il testo senza il costo in testa, che si legge già dalla sezione, e senza «· riposo lungo» in fondo: nel turno conta quanti
@@ -68,10 +85,13 @@ export function momento(nome, testo = "", inc = null) {
 export const senzaCosto = testo => maiuscola(String(testo || "").replace(/^(azione bonus|reazione|azione)( e\b|\s*[:,·]|\.)\s*/i, "")
   .replace(/(\.|\s*·)\s*riposo (?:breve|lungo)\.?$/i, (_, prima) => prima === "." ? "." : "").trim());
 const maiuscola = t => t.charAt(0).toUpperCase() + t.slice(1);
-/* se prima dei due punti c'è soltanto il prezzo (la risorsa, l'azione, uno slot, i punti ki) si toglie anche quello: sta accanto al nome */
-function senzaPrezzo(testo, risorsa = "") {
-  const t = senzaCosto(testo), i = t.indexOf(":"); if (i < 0) return t;
-  const resto = t.slice(0, i).toLowerCase().replace(risorsa.toLowerCase(), "").replace(/azione bonus|reazione|azione|uno slot|\d+ (ki|punt[oi] stregoneria)|\be\b|[,\s]/g, "");
+/* se prima dei due punti c'è soltanto il prezzo (la risorsa, l'azione, uno slot, i punti ki) si toglie anche quello: sta accanto al nome.
+   «un dado di superiorità» si toglie sempre, anche in mezzo ad altro; «3 volte per riposo lungo.» in fondo, se gli usi sono contati */
+function senzaPrezzo(testo, { nome: risorsa = "", una = "" } = {}) {
+  const intero = senzaCosto(risorsa ? String(testo || "").replace(/ (una volta|\d+ volte) per riposo (breve|lungo)\.$/i, "") : testo), fin = intero.indexOf(":"); if (fin < 0) return intero;
+  const testa = una ? intero.slice(0, fin).replace(new RegExp(`(^|, | e )una? ${una}`, "i"), "") : intero.slice(0, fin);
+  const t = maiuscola((testa ? testa + intero.slice(fin) : intero.slice(fin + 1)).trim()), i = testa ? testa.length : -1; if (i < 0) return t;
+  const resto = t.slice(0, i).toLowerCase().replace(/(da \d+ a )?\d+ (ki|punt[oi] stregoneria)/g, "").replace(risorsa.toLowerCase(), "").replace(/azione bonus|reazione|azione|uno slot|\be\b|[,\s]/g, "");
   return resto ? t : maiuscola(t.slice(i + 1).trim());
 }
 
@@ -113,7 +133,7 @@ const COMUNI = [
   ["Scatto", "Il tuo movimento raddoppia per questo turno."],
   ["Disimpegno", "Per questo turno, allontanandoti dai nemici, non provochi attacchi di opportunità."],
   ["Schivata", "Fino al tuo prossimo turno chi ti attacca e che vedi ha svantaggio; tu hai vantaggio ai tiri salvezza su Destrezza."],
-  ["Aiuto", "Un compagno ha vantaggio alla sua prossima prova, o al prossimo tiro per colpire contro un nemico entro 1,5 m da te."],
+  ["Aiutare", "Un compagno ha vantaggio alla sua prossima prova, o al prossimo tiro per colpire contro un nemico entro 1,5 m da te."],
   ["Nascondersi", "Una prova di Furtività, se c'è dove nascondersi."],
   ["Prepararsi", "Decidi un'azione e che cosa la fa scattare: quando succede la fai con la reazione, prima del tuo prossimo turno."],
 ];
@@ -125,11 +145,17 @@ const SENZA_CONTO = ["Fonte di magia"];   // crea o consuma slot: quanto costa l
 function risorsaDi(nome, testo, risorse) {
   const n = nomePulito(nome); if (SENZA_CONTO.includes(n)) return null;
   const min = n.toLowerCase(), tutto = String(testo || "").toLowerCase(), inTesta = tutto.split(/[:.]/)[0];
+  /* finito l'uso gratis si paga con altro, se il privilegio lo permette (il Movimento telecinetico: un dado psionico) */
+  const oppure = r => { const a = r.poi && !r.restano && risorse.find(x => x.k === r.poi.k); if (a) return { ...a, costo: r.poi.costo };
+    const con = r.insieme && (r.insieme.k ? r.insieme : { k: r.insieme, costo: 1 }), altra = con && risorse.find(x => x.k === con.k);
+    return { ...r, costo: 1, insieme: altra ? { ...altra, costo: con.costo } : null }; };
+  const uguale = risorse.find(r => nomePulito(r.nome).toLowerCase() === min); if (uguale) return oppure(uguale);   // prima chi si chiama proprio così
   for (const r of risorse) {
     const punti = { ki: "ki", stregoneria: "punt[oi] stregoneria" }[r.k];
-    if (punti) { const m = inTesta.match(new RegExp(`(\\d+) ${punti}\\b`)); if (m) return { ...r, costo: +m[1], punti: false }; continue; }
+    /* «2 punti stregoneria» è il prezzo; «da 1 a 5 punti stregoneria»: quanti spenderne lo sceglie chi gioca, entro il massimo */
+    if (punti) { const m = inTesta.match(new RegExp(`(?:da (\\d+) a )?(\\d+) ${punti}\\b`)); if (m) return m[1] ? { ...r, costo: +m[1], punti: true, tetto: +m[2] } : { ...r, costo: +m[2], punti: false }; continue; }
     const suo = nomePulito(r.nome).toLowerCase();
-    if (min === suo || min.startsWith(suo) || inTesta.includes(suo) || tutto.includes(`uso di ${suo}`)) return { ...r, costo: 1 };
+    if (min.startsWith(suo) || inTesta.includes(suo) || (r.una && inTesta.includes(r.una)) || tutto.includes(`uso di ${suo}`)) return oppure(r);
   }
   return null;
 }
@@ -152,10 +178,13 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
       return v.costo === "bonus" ? "Hai già lanciato un incantesimo con l'azione" : "Dopo un incantesimo con l'azione bonus, con l'azione solo trucchetti";
     if (v.slot && !v.slot.some(s => s.liberi > 0)) return "Slot finiti";
     if (v.rende && !v.rende.length) return "Nessuno slot da recuperare";
+    if (v.uso && v.uso.insieme && v.uso.insieme.restano < v.uso.insieme.costo) return `${v.uso.insieme.nome} finito`;
     if (v.uso && v.uso.restano < (v.uso.costo || 1)) return v.uso.k === "ki" ? "Ki finito" : v.uso.k === "stregoneria" ? "Punti stregoneria finiti" : "Usi finiti";
     return v.unaVolta && fatte.includes(v.id) ? "Già fatto in questo turno" : "";
   };
-  const chiudi = v => {
+  const presi = new Map();   // un privilegio può chiamarsi come un incantesimo (Legame protettivo): restano due voci diverse
+  const chiudi = voce => {
+    const n = (presi.get(voce.id) || 0) + 1, v = n > 1 ? { ...voce, id: `${voce.id}-${n}` } : voce; presi.set(voce.id, n);
     const no = perche(v);
     return { slot: null, uso: null, conc: false, liv: 0, ...v, segna: !!(v.costo || v.slot || v.uso || v.unaVolta || v.conc),
       ...(v.conc && d.conc && d.conc !== v.nome ? { interrompe: d.conc } : {}), disponibile: !no, perche: no };
@@ -188,15 +217,15 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
   const privilegio = (nome, testo) => {
     const n = nomePulito(nome), m = momento(nome, testo), r = risorsaDi(nome, testo, d.risorse);
     if (r) legate.add(r.k);
-    if (!m || n === d.conc) return;
+    if (!m || senzaCanale(n) === d.conc) return;
     /* «prima» senza un'azione bonus è una scelta sul tiro, o l'azione bonus la nomina il testo stesso */
     const costo = m === "prima" && !/azione bonus/i.test(String(testo).split(/[:.]/)[0]) && n !== "Avvelenatore" ? null : COSTO[m];
     const unaVolta = /una volta per turno|al primo attacco del turno|primo colpo di ogni/i.test(testo || "");
-    const rende = +(String(testo).match(/recuperi uno slot fino al (\d)° livello/i) || [])[1] || 0;   // Potere divino: uno slot torna libero
-    S[DOVE[m]].push(chiudi({ id: chiaveDi(n), nome: n.replace(/^Metamagia: /, ""), testo: senzaPrezzo(testo, r ? r.nome : ""), tipo: "privilegio", costo, conc: /\(concentrazione\)/i.test(testo || ""),
+    const rende = +(String(testo).match(/recuperi uno slot fino al (\d)° livello/i) || [])[1] || 0;   // Imbrigliare il potere divino: uno slot torna libero
+    S[DOVE[m]].push(chiudi({ id: chiaveDi(n), nome: n.replace(SCELTI, ""), testo: senzaPrezzo(testo, r || {}), tipo: "privilegio", costo, conc: /\(concentrazione\)/i.test(testo || ""),
       ...(rende ? { rende: d.slot.filter(s => s.liv <= rende && s.liberi < s.max).map(s => ({ ...s })) } : {}),
       ...(/\buno slot\b/i.test(String(testo).split(/[:.]/)[0]) ? { slot: d.slot.map(s => ({ ...s })) } : {}),
-      uso: r ? { k: r.k, nome: r.nome, restano: r.restano, max: r.max, costo: r.costo, ...(r.punti ? { punti: true } : {}) } : null,
+      uso: r ? { k: r.k, nome: r.nome, restano: r.restano, max: r.max, costo: r.costo, ...(r.punti ? { punti: true } : {}), ...(r.tetto ? { tetto: r.tetto } : {}), ...(r.una ? { una: r.una } : {}), ...(r.insieme ? { insieme: { k: r.insieme.k, nome: r.insieme.nome, restano: r.insieme.restano, costo: r.insieme.costo } } : {}) } : null,
       ...(unaVolta ? { unaVolta: true } : {}), ...(r && r.k === "re" ? { cura: true, dado: 10, piu: d.livello } : {}) }));
   };
   const visti = new Set();
@@ -242,6 +271,25 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
     impetuosa: !fermo && impetuosaPronta(d.az, chiave, d.perAzione, d.impetuose) ? { restano: d.impetuose.max - d.impetuose.usate } : null };
 }
 
+/* ---------- quanto costa ---------- */
+/* come si dicono i punti: uno, più di uno */
+const PUNTI = { ki: ["ki", "ki"], stregoneria: ["punto stregoneria", "punti stregoneria"] };
+const contati = (n, [uno, tanti]) => `${n} ${n === 1 ? uno : tanti}`;
+/** Quanti punti si possono spendere in una volta: quelli che restano, entro il massimo del privilegio («da 1 a 5 punti»). */
+export const tettoPunti = uso => Math.min(uso.restano, uso.tetto || Infinity);
+/** Il prezzo in breve: «2 ki», «da 1 a 5 punti stregoneria», «3 dadi». Vuoto se è un uso qualunque, o una riserva da cui si prende quanto serve. */
+export function prezzo(uso) {
+  if (!uso) return "";
+  const punti = PUNTI[uso.k], n = uso.costo || 1;
+  if (uso.punti) return punti && uso.tetto ? `da ${n} a ${contati(uso.tetto, punti)}` : "";
+  return punti ? contati(n, punti) : uso.una ? contati(n, ["dado", "dadi"]) : "";
+}
+/** Ciò che la voce spende anche di un'altra risorsa, da dire prima di usarla. */
+export function spendeAnche(uso) {
+  const i = uso && uso.insieme; if (!i) return "";
+  return `spende anche ${PUNTI[i.k] ? contati(i.costo, PUNTI[i.k]) : i.costo === 1 ? `un uso di ${i.nome}` : `${i.costo} usi di ${i.nome}`}`;
+}
+
 /* ---------- usare una voce ---------- */
 /** Che cosa cambia sulla scheda S usando la voce v: solo i campi da scrivere. liv: lo slot scelto; dove: il bersaglio o l'arma
     ({ bersaglio, nome } | { arma, nome }); quanto: i punti spesi da una riserva; ora: { scontro, round, turno }, per la reazione. */
@@ -250,11 +298,12 @@ export function usa(S, v, { chiave, liv = 0, dove = {}, quanto = 1, ora = null }
   if (v.slot && liv) c[`slot${liv}`] = (S[`slot${liv}`] || 0) + 1;
   if (v.rende && liv) c[`slot${liv}`] = Math.max(0, (S[`slot${liv}`] || 0) - 1);
   if (v.uso) {
-    const n = v.uso.punti ? quanto : v.uso.costo || 1;
+    const n = v.uso.punti ? Math.min(quanto, tettoPunti(v.uso)) : v.uso.costo || 1;
+    if (v.uso.insieme) c[v.uso.insieme.k] = (S[v.uso.insieme.k] || 0) + v.uso.insieme.costo;
     c[v.uso.k] = v.uso.k === "insp" ? Math.max(0, (S.insp || 0) - n) : (S[v.uso.k] || 0) + n;   // l'ispirazione conta quella che hai, il resto gli usi spesi
   }
   if (v.sposta) c.effetto = attiva(v.nome, dove);
-  else if (v.conc) { c.conc = v.nome; c.effetto = attiva(v.nome, dove); }
+  else if (v.conc) { c.conc = senzaCanale(v.nome); c.effetto = attiva(v.nome, dove); }
   if (v.costo === "azione") c.az = dopoAzione(S.az, chiave, { livello: v.tipo === "incantesimo" ? v.liv : null });
   if (v.costo === "bonus") c.az = dopoBonus(S.az, chiave, { incantesimo: v.tipo === "incantesimo" && !v.sposta });
   if (v.costo === "reazione") c.reazione = ora;

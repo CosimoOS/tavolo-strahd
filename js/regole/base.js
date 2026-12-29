@@ -43,7 +43,7 @@ export function calcola(C, S) {
   const abExtra = tal.flatMap(x => x.a.abilita || []);
   const somma = k => tal.reduce((n, x) => n + ((x.t.effetti || {})[k] || 0), 0);
   /* gli effetti in corso (bonus temporanei, valori messi a mano) si applicano sopra i numeri veri della scheda */
-  const E = conModifiche(S, C.caBonus ? C.caBonus(L) : 0, C.caSenza ? C.caSenza(L) : null, C.resOggetto);
+  const E = conModifiche(S, C.caBonus ? C.caBonus(L) : 0, C.caSenza ? C.caSenza(L) : null, C.resOggetto, C.resistenze ? C.resistenze(L, S) : []);
   AB.forEach(k => M[k] = mod(E.scores[k]));
   const half = Math.ceil(P / 2), ath = C.athlete(L);
   /* maestria: competenza doppia; factotum: metà competenza (per difetto) alle prove senza competenza, iniziativa compresa */
@@ -52,19 +52,22 @@ export function calcola(C, S) {
   const saves = {};
   const aura = C.saveBonus ? C.saveBonus(L, M) : 0;   // es. Aura di protezione del paladino
   AB.forEach(k => saves[k] = M[k] + (C.saves.includes(k) || tsExtra.includes(k) || tsClasse.includes(k) ? P : 0) + aura + E.bonus.ts);
+  const prove = C.bonusProve ? C.bonusProve(L, M) : {};   // es. il Viandante Fatato: la Saggezza a tutte le prove di Carisma
   const skills = SK.map(([n, a]) => {
     const p = C.skills.includes(n) || abExtra.includes(n), m = p && maestrie.includes(n);
-    let v = M[a] + (p ? P : 0) + (m ? P : 0);
+    let v = M[a] + (p ? P : 0) + (m ? P : 0) + (prove[a] || 0);
     if (!p && ath && ["for", "des", "cos"].includes(a)) v += half; else if (!p) v += fact;
     return { n, a, p, m, v };
   });
-  const ini = M.des + (ath ? half : fact) + somma("ini") + E.bonus.ini;
+  const ini = M.des + (ath ? half : fact) + (prove.des || 0) + somma("ini") + (C.bonusIni ? C.bonusIni(L, P, M) : 0) + E.bonus.ini;
   /* prove passive: 10 più il bonus dell'abilità. Il +5 di Osservatore vale per Percezione e Indagare */
   const passiva = (n, extra = 0) => 10 + skills.find(s => s.n === n).v + extra;
   const passive = { percezione: passiva("Percezione", somma("pp")), indagare: passiva("Indagare", somma("pp")), intuizione: passiva("Intuizione") }, pp = passive.percezione;
   /* arti marziali: il colpo senz'armi prende il dado della classe e la migliore tra Forza e Destrezza */
   const marziale = C.senzArmi ? C.senzArmi(L) : null;
-  const atk = S.weapons.map(a0 => {
+  /* le armi della scheda e quelle che dà la sottoclasse; chi se ne era già scritta una con lo stesso nome tiene la sua */
+  const nomeArma = a => (a.n || "").trim().toLowerCase(), proprie = (C.armiProprie ? C.armiProprie(L, S) : []).filter(a => !S.weapons.some(w => nomeArma(w) === nomeArma(a)));
+  const atk = [...S.weapons, ...proprie.map(a => ({ ...a, propria: true }))].map(a0 => {
     const a = marziale && /^colpo senz.armi$/i.test((a0.n || "").trim()) ? { ...a0, dice: marziale.dadi.slice(), ab: marziale.ab || a0.ab, note: "arti marziali" } : a0;
     const m = a.ab === "fin" ? Math.max(M.for, M.des) : M[a.ab], g = +a.magic || 0;
     return {

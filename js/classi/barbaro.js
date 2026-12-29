@@ -1,6 +1,7 @@
-/* Barbaro (regole libere: SRD 5.1). Sottoclasse: Cammino del Berserker.
+/* Barbaro (regole libere: SRD 5.1). Sottoclasse: Cammino del Berserker; gli altri cammini stanno in sottoclassi/barbaro.js.
    La Difesa senza armatura (10 + Destrezza + Costituzione, anche con lo scudo) la calcola la scheda.
    I danni dell'ira e il Movimento veloce restano un testo: si aggiungono a mano. */
+import { BARBARO } from "./sottoclassi/barbaro.js";
 
 const ire = l => l >= 17 ? 6 : l >= 12 ? 5 : l >= 6 ? 4 : l >= 3 ? 3 : 2;   // al 20° livello non hanno più limite
 const danni = l => l >= 16 ? 4 : l >= 9 ? 3 : 2;                            // danni in più mentre è in ira
@@ -28,13 +29,18 @@ export default {
   },
   atkNota: L => `In ira: +${danni(L)} ai danni con le armi da mischia che usano la Forza.${L >= 2 ? " Attacco irruento: vantaggio ai tuoi attacchi in mischia con la Forza per questo turno; fino al tuo prossimo turno chi ti attacca ha vantaggio." : ""}${brutale(L) ? ` Critico brutale: ${dadi(brutale(L))} sui critici in mischia.` : ""}`,
 
-  novita(l) {
+  /* Conoscenza primordiale (Tasha): un'altra abilità da barbaro al 3° e al 10° livello */
+  scelte(l, S, opz) { return opz.tasha && (l === 3 || l === 10) ? [{ id: "abilita-primordiale", tipo: "abilita", quante: 1, tra: this.creazione.abilita.tra, titolo: "Conoscenza primordiale (Tasha): un'altra abilità" }] : []; },
+
+  novita(l, opz = {}) {
     const f = [];
     if (l === 1) f.push(["Ira", "Azione bonus: per 1 minuto +2 ai danni in mischia con la Forza, vantaggio a prove e tiri salvezza su Forza, resistenza ai danni contundenti, perforanti e taglienti. Due volte per riposo lungo."],
       ["Difesa senza armatura", "Senza armatura la CA è 10 + Destrezza + Costituzione, anche con lo scudo."]);
     if (l === 2) f.push(["Attacco irruento", "Vantaggio ai tuoi attacchi in mischia con la Forza per un turno; in cambio chi ti attacca ha vantaggio fino al tuo prossimo turno."],
       ["Percezione del pericolo", "Vantaggio ai tiri salvezza su Destrezza contro ciò che vedi arrivare: trappole, incantesimi."]);
     if (l === 3) f.push(["Cammino primordiale", "Scegli il cammino che dà forma alla tua ira, qui sotto."]);
+    if (opz.tasha && (l === 3 || l === 10)) f.push(["Conoscenza primordiale (Tasha)", "Competenza in un'altra abilità da barbaro: sceglila qui sotto."]);
+    if (opz.tasha && l === 7) f.push(["Balzo istintivo (Tasha)", "Quando entri in ira ti muovi subito, fino a metà della tua velocità, con la stessa azione bonus."]);
     if ([3, 6, 12, 17].includes(l)) f.push([`Ira: ${ire(l)} volte`, "Un uso in più tra un riposo lungo e l'altro."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
     if (l === 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."],
@@ -48,7 +54,7 @@ export default {
     if (l === 20) f.push(["Campione primordiale", "Forza e Costituzione aumentano di 4, fino a un massimo di 24: aggiornale da Modifica scheda. L'ira non ha più un limite di usi."]);
     return f;
   },
-  privilegi(L, X) {
+  privilegi(L, X, S, opz = {}) {
     const f = [["Ira", `Azione bonus, ${L >= 20 ? "senza limite di usi" : `${ire(L)} volte per riposo lungo`}. Per 1 minuto, se non indossi un'armatura pesante: vantaggio a prove e tiri salvezza su Forza, +${danni(L)} ai danni con le armi da mischia che usano la Forza, resistenza ai danni contundenti, perforanti e taglienti. Niente incantesimi né concentrazione. Finisce prima se perdi i sensi${L >= 15 ? " o se la termini tu (azione bonus)" : ", se chiudi un turno senza aver attaccato un nemico o subito danni dal turno precedente, o se la termini tu (azione bonus)"}.`],
       ["Difesa senza armatura", `Senza armatura la CA è 10 + Destrezza + Costituzione (${10 + X.M.des + X.M.cos}), già inclusa; lo scudo si può tenere.`]];
     if (L >= 2) f.push(["Attacco irruento", "Al primo attacco del turno puoi attaccare senza badare alla difesa: vantaggio ai tiri per colpire in mischia con la Forza per questo turno, ma fino al tuo prossimo turno i tiri per colpire contro di te hanno vantaggio."],
@@ -56,6 +62,7 @@ export default {
     if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."],
       ["Movimento veloce", "+3 m di velocità se non indossi un'armatura pesante (da aggiungere a mano alla velocità della scheda)."]);
     if (L >= 7) f.push(["Istinto ferino", "Vantaggio ai tiri di iniziativa. Se all'inizio di uno scontro sei sorpreso e non incapacitato, nel primo turno agisci normalmente, purché per prima cosa entri in ira."]);
+    if (L >= 7 && opz.tasha) f.push(["Balzo istintivo", "Nell'azione bonus con cui entri in ira è compreso un movimento fino a metà della tua velocità."]);
     if (L >= 9) f.push(["Critico brutale", `Sui colpi critici in mischia tiri ${dadi(brutale(L))}.`]);
     if (L >= 11) f.push(["Ira implacabile", "Se scendi a 0 PF mentre sei in ira e non muori sul colpo: tiro salvezza su Costituzione CD 10; se riesci resti a 1 PF. La CD sale di 5 a ogni uso e torna a 10 dopo un riposo breve o lungo."]);
     if (L >= 15) f.push(["Ira persistente", "L'ira finisce prima del tempo solo se perdi i sensi o se decidi tu di terminarla."]);
@@ -81,5 +88,6 @@ export default {
         return f;
       },
     },
+    ...BARBARO,
   },
 };

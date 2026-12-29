@@ -1,7 +1,7 @@
 /* Test di incantesimi d'attacco, extra ai danni e pozioni. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { INCANTESIMI_ATTACCO, EXTRA_DANNI, moltTrucchetto, partiDanno, dadiIncantesimo, raggiIncantesimo, notaIncantesimo, curaDi, danniTs, comeSiLancia, etichettaIncantesimo } from "../js/regole/magia.js";
+import { INCANTESIMI_ATTACCO, EXTRA_DANNI, moltTrucchetto, partiDanno, dadiIncantesimo, raggiIncantesimo, notaIncantesimo, curaDi, danniTs, comeSiLancia, etichettaIncantesimo, vantaggioConcentrazione } from "../js/regole/magia.js";
 
 test("trucchetti: i dadi crescono col livello del personaggio", () => {
   assert.deepEqual([1, 4, 5, 10, 11, 17].map(moltTrucchetto), [1, 1, 2, 2, 3, 4]);
@@ -29,6 +29,8 @@ test("in combattimento si propongono solo gli oggetti che si usano davvero: pozi
   const { usabileInCombattimento } = await import("../js/regole/magia.js");
   for (const si of ["Pozione di guarigione", "2 pozioni di guarigione maggiore", "Olio", "Fuoco dell'alchimista", "Pergamena di Benedizione", "Antidoto", "Acqua santa"]) assert.equal(usabileInCombattimento(si), true, si);
   for (const no of ["Razioni da viaggio", "Abito pregiato", "Spadone", "Corda di canapa", "Armatura Cremesi", "Focus druidico"]) assert.equal(usabileInCombattimento(no), false, no);
+  /* dalle dotazioni di partenza: carta da scrivere, profumo e astucci hanno nel nome una parola buona, ma non servono a combattere */
+  for (const no of ["Fogli di pergamena ×10", "Fogli di pergamena", "Fiala di profumo", "Custodia per pergamena"]) assert.equal(usabileInCombattimento(no), false, no);
 });
 
 test("gli extra ai danni: quelli degli incantesimi noti e delle scelte, più quelli che dà la classe", async () => {
@@ -48,6 +50,13 @@ test("come si lancia un incantesimo: azione bonus e reazione dal testo, i tempi 
   assert.equal(comeSiLancia({ t: "Scopri le proprietà di un oggetto.", tempo: "1 minuto" }), "1 minuto");
   assert.equal(comeSiLancia({ t: "Sfera di 6 m." }), "Azione");
   assert.equal(comeSiLancia({}), "Azione");
+});
+
+test("chi ha vantaggio a mantenere la concentrazione, e da che cosa gli viene", () => {
+  assert.deepEqual(vantaggioConcentrazione({}), []);
+  assert.deepEqual(vantaggioConcentrazione({ asi: [{ feat: "incantatore-guerra" }] }), ["Incantatore da guerra"]);
+  assert.deepEqual(vantaggioConcentrazione({ asi: [], scelte: [{ classe: "warlock", id: "suppliche", valore: ["vista-diavolo", "mente-occulta"] }] }), ["Mente occulta"]);
+  assert.deepEqual(vantaggioConcentrazione({ asi: [{ feat: "robusto" }], scelte: [{ id: "suppliche", valore: "vista-diavolo" }] }), []);
 });
 
 test("l'etichetta di un incantesimo sulla scheda: come si lancia, poi concentrazione, rituale, sempre pronto, nota e classe", () => {
