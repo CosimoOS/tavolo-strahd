@@ -8,17 +8,19 @@
    3. Ultimi accessi (accessi/<profilo>): ogni telefono lascia scritto quando è entrato; il master li vede. */
 import { PERSONAGGI, PROFILI } from "./personaggi/index.js";
 import { STORICO_GRUPPO } from "./regole/gruppo.js";
+import { CAMPAGNA_BASE } from "./regole/campagne.js";
 
 const OGNI = 30 * 60 * 1000;
 const STORICO = id => `storico/${id}/versioni`;
 let arch = null, chi = "";
+const qui = () => (arch && arch.campagna) || CAMPAGNA_BASE;   // la campagna aperta
 
 export function avviaCopie({ archivio, profilo }) { arch = archivio; chi = profilo.id; }
 
 /** Una copia nello storico. forza: subito; altrimenti solo se l'ultima di questo telefono ha più di mezz'ora. */
 export async function versione(id, dati, motivo = "uso", forza = false) {
   if (!arch || !dati) return;
-  const k = `dnd-versione:${id}`;
+  const k = `dnd-versione:${qui() === CAMPAGNA_BASE ? "" : qui() + ":"}${id}`;
   let ultima = 0;
   try { ultima = +localStorage.getItem(k) || 0; } catch (_) {}
   if (!forza && Date.now() - ultima < OGNI) return;
@@ -55,7 +57,7 @@ export async function scaricaCopia() {
   for (const p of DA_COPIARE()) { const d = await arch.leggi(p); if (d) documenti[p] = d; }
   const ora = new Date(), due = n => String(n).padStart(2, "0");
   const nome = `tavolo-copia-${ora.getFullYear()}-${due(ora.getMonth() + 1)}-${due(ora.getDate())}-${due(ora.getHours())}${due(ora.getMinutes())}.json`;
-  const testo = JSON.stringify({ app: "tavolo", versione: 1, creata: ora.toISOString(), documenti }, null, 1);
+  const testo = JSON.stringify({ app: "tavolo", versione: 1, campagna: qui(), creata: ora.toISOString(), documenti }, null, 1);
   const url = URL.createObjectURL(new Blob([testo], { type: "application/json" }));
   const a = document.createElement("a"); a.href = url; a.download = nome; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
@@ -66,6 +68,7 @@ export async function leggiCopia(file) {
   let c;
   try { c = JSON.parse(await file.text()); } catch (_) { throw new Error("Questo file non è una copia del tavolo"); }
   if (!c || c.app !== "tavolo" || !c.documenti) throw new Error("Questo file non è una copia del tavolo");
+  if ((c.campagna || CAMPAGNA_BASE) !== qui()) throw new Error("Questa copia è di un'altra campagna: aprila, poi ripristina da lì");
   return { creata: c.creata, documenti: c.documenti, percorsi: Object.keys(c.documenti).filter(DA_RIPRISTINARE) };
 }
 /** Ripristina una copia letta da file. Prima copia nello storico ogni scheda com'è adesso. */

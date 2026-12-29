@@ -32,18 +32,20 @@
 <!-- ============ Schermata dei profili ============ -->
 <main id="vistaProfili" class="profili" hidden>
   <h1 class="ptitolo" id="pTitolo">La maledizione di Strahd</h1>
-  <p class="pdomanda">Chi siede al tavolo?</p>
+  <p class="psotto" id="pSotto" hidden></p>
+  <p class="pdomanda" id="pDomanda">Chi sei?</p>
   <div class="pgriglia" id="pGriglia"></div>
-  <button class="btn link paltro" id="pAltro" type="button">Non trovi il tuo personaggio?</button>
+  <div class="plink"><button class="btn link paltro" id="pCampagne" type="button" hidden>Cambia campagna</button><button class="btn link paltro" id="pAltro" type="button">Non trovi il tuo nome?</button></div>
   <p class="pmodo" id="pModo"></p>
 </main>
 
-<!-- ============ In attesa della scheda (Petrus, Rex) ============ -->
+<!-- ============ Entrati, ma senza un personaggio in gioco (o in attesa del gruppo) ============ -->
 <main id="vistaAttesa" class="profili" hidden>
   <div class="pcrest" id="aStemma"></div>
   <h1 class="ptitolo" id="aNome"></h1>
   <p class="intro" id="aTesto"></p>
-  <button class="btn" id="aEsci">Cambia profilo</button>
+  <div class="a-azioni" id="aAzioni"></div>
+  <button class="btn link" id="aEsci" type="button">Cambia profilo</button>
 </main>
 
 <!-- ============ Scheda ============ -->
@@ -69,8 +71,9 @@
       <div id="crest" class="eroe-stemma"></div>
       <h1 id="charName">Rombosogliola</h1>
       <p class="eroe-classe"><span id="klassName">Guerriero</span> · <span id="subclass">Campione</span> · <b>Livello <span id="lvV">6</span></b></p>
+      <p class="eroe-chi" id="eroeChi" hidden></p>
       <div class="tags" id="tags"></div>
-      <button class="salita-fascia" id="salitaFascia" type="button" hidden><span><small>Il master ti ha concesso un livello</small><b id="salitaFasciaTxt">Sali al livello 7</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="salita-fascia" id="salitaFascia" type="button" hidden><span><small id="salitaFasciaSu">Il master ti ha concesso un livello</small><b id="salitaFasciaTxt">Sali al livello 7</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button class="salita-fascia" id="primoFascia" type="button" hidden><span><small>Il 1° livello non è completo</small><b>Fai le scelte</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button class="salita-fascia scelte-fascia" id="scelteFascia" type="button" hidden></button>
       <div class="eroe-az"><button class="bv oro piccolo" id="lvUp" type="button">Sali di livello</button><button class="btn link" id="undoLv" type="button" hidden>Annulla l'ultimo</button></div>
@@ -230,9 +233,9 @@
 <div class="toast vetro" id="float" hidden aria-live="polite"><span id="floatTxt"></span><button class="btn link" id="undoHp" type="button" hidden>Annulla</button></div>
 </div>
 
-<!-- chi sei: si apre dall'avatar in alto a destra -->
+<!-- chi sei: si apre al centro, dall'avatar in alto a destra (js/chiSei.js) -->
 <div class="veil-conto" id="contoVeil"></div>
-<section class="foglio-conto vetro" id="contoFoglio" aria-label="Chi sei" aria-hidden="true"></section>
+<section class="foglio-conto vetro" id="contoFoglio" role="dialog" aria-modal="true" aria-label="Chi sei" aria-hidden="true" tabindex="-1"></section>
 
 <!-- ============ Finestre ============ -->
 <div class="veil" id="veil" hidden>
@@ -288,14 +291,6 @@
     <p class="intro" id="concTxt"></p>
     <div class="conc-cd"><span>Tiro salvezza su Costituzione</span><b id="concCd">CD 10</b><small id="concTs"></small></div>
     <div class="foot"><button class="btn" id="concPersa">Persa</button><button class="btn up" id="concTenuta">Mantenuta</button></div>
-  </div>
-</div>
-
-<div class="veil" id="esciVeil" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="esciTit">
-    <h3 id="esciTit">Cambiare profilo?</h3>
-    <p class="intro" id="esciTxt">Le modifiche sono già salvate. Per rientrare servirà di nuovo il PIN.</p>
-    <div class="foot"><button class="btn" id="esciNo">Resta</button><button class="btn up" id="esciSi">Cambia profilo</button></div>
   </div>
 </div>
 

@@ -188,3 +188,13 @@ test("i tratti di razza con usi contati diventano risorse da segnare, come quell
   const C = componi(crea({ razza: "mezzorco" }), CLASSI), S = normalizza(C.def, {});
   C.risorse(1, calcola(C, S), S).forEach(r => assert.ok(r.nome && r.testo, JSON.stringify(r)));
 });
+
+test("livello di partenza: la scheda nasce al 1° e ricorda fin dove può salire da sola", () => {
+  const P = crea({ finoAl: 6 });
+  assert.equal(P.def.level, 1); assert.equal(P.finoAl, 6);
+  assert.equal(componi(P, CLASSI).finoAl, 6, "lo legge anche la scheda");
+  assert.equal("finoAl" in crea(), false, "dal 1° livello non c'è niente da ricordare");
+  assert.equal(componi(crea(), CLASSI).finoAl, 0);
+  assert.equal(crea({ finoAl: 40 }).finoAl, 20, "mai oltre il 20");
+  assert.equal("finoAl" in crea({ finoAl: 1 }), false);
+});

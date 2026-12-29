@@ -197,26 +197,7 @@ body.con-pf .nav-tit{opacity:0!important}
 .avatar-btn:active{transform:scale(.94)}
 .nav-conto{display:flex;align-items:center;gap:6px}
 
-/* il pannello "chi sei": sale dal basso */
-.veil-conto{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s}
-.veil-conto.aperto{opacity:1;pointer-events:auto}
-.foglio-conto{position:fixed;z-index:41;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));
-  max-width:520px;margin:0 auto;border-radius:38px;padding:10px 18px 22px;transform:translateY(115%);transition:transform .42s cubic-bezier(.32,.72,0,1)}
-.foglio-conto.aperto{transform:none}
-.maniglia{width:40px;height:5px;border-radius:3px;background:rgba(255,240,220,.35);margin:2px auto 16px}
-.fc-chi{display:flex;align-items:center;gap:14px;margin:0 4px 4px}
-.fc-chi svg{width:56px;height:56px;flex:none}
-.fc-chi b{display:block;font-family:var(--f-display);font-size:22px;font-weight:700}
-.fc-chi small{color:var(--muted);font-size:15px}
-.fc-lista{margin:18px 0 0;padding:0 0 0 4px}
-.fc-lista button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 6px 8px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left}
-.fc-lista button:first-child{border-top:0}
-.fc-lista svg.av{width:34px;height:34px;flex:none}
-.fc-lista .riga-t b{font-size:16px}
-.fc-spunta{width:22px;height:22px;flex:none;color:var(--gold);margin-left:auto}
-.foglio-conto .bv.largo{margin-top:18px;color:#ffb3bf}
-.foglio-conto .nota{margin:10px 6px 0;font-size:14px;line-height:1.45;color:var(--muted-2)}
-@media (prefers-reduced-motion:reduce){.foglio-conto,.veil-conto{transition:none}}
+/* il pannello «chi sei» sta in css/finestre.css */
 
 /* avvisi: una capsula di vetro sopra la barra in basso */
 .toast{position:fixed;z-index:30;left:50%;bottom:calc(var(--barra-h) + 26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 32px);
@@ -800,9 +781,6 @@ body.scorso .vista-master span{opacity:0}
 /* lo spazio per la tacca si contava due volte (sul corpo della pagina e sulle pagine): il titolo partiva a metà schermo */
 body.in-scheda{padding-top:0}
 body.in-scheda::before{display:none}
-/* il pannello del profilo, da chiuso, esce del tutto dallo schermo e non si vede più spuntare in basso */
-.foglio-conto{transform:translateY(calc(100% + 90px));visibility:hidden;transition:transform .42s cubic-bezier(.32,.72,0,1),visibility 0s linear .42s}
-.foglio-conto.aperto{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.32,.72,0,1),visibility 0s}
 /* la barra sta più in basso, vicino al bordo come nelle app dell'iPhone; dove non c'è la riga di casa resta a 12px */
 :root{--barra-giu:max(12px,calc(env(safe-area-inset-bottom,0px) - 14px))}
 .toast{bottom:calc(var(--barra-h) + var(--barra-giu) + 14px)}
@@ -858,9 +836,6 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 }
 /* gli avvisi stanno sopra a tutto, anche alle finestre dei tiri: altrimenti chi tocca un comando spento non li vede */
 .toast{z-index:70}
-.fc-misure{display:block;margin:14px auto 0;min-height:40px;padding:0 12px;border:0;background:none;color:var(--muted-2);font-size:14px;text-decoration:underline;text-underline-offset:3px}
-.fc-crediti a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.fc-numeri{margin:6px 6px 0;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--line);font-family:var(--f-num);font-size:12.5px;line-height:1.6;color:var(--ink);white-space:pre-wrap;user-select:text;-webkit-user-select:text}
 
 @media (max-width:899px){
   .solo-pc{display:none!important}
@@ -953,13 +928,8 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .pips-slot i.pieno{background:var(--gold-deep)}
 /* le quattro cifre in cima alla scheda hanno tutte la stessa altezza, anche con "10,5 m" */
 .stat b{white-space:nowrap}
-.fc-domanda{display:none}
-.fc-scelte{display:block}
-.fc-scelte [data-resta-conto]{display:none}
-.fc-scelte [data-esci-conto]{width:100%;min-height:54px;margin-top:18px;color:#ffb3bf}
 @media (max-width:899px){
   .stat b{font-size:19px;letter-spacing:-.03em}
-  /* "chi sei": una finestra al centro con la domanda e le due risposte, non più un pannello che sale dal fondo */
 }
 /* telefono: tenendo premuto non si seleziona il testo dell'interfaccia (succedeva scorrendo piano); nei campi si scrive e si seleziona come sempre */
 @media (hover:none) and (pointer:coarse){
@@ -995,12 +965,6 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .passo .fondo{gap:10px}
   .passo .fondo .btn{flex:1 1 0;min-width:0;padding-left:10px;padding-right:10px}
   .passo .fondo .btn.up,.passo .fondo .btn.impetuosa{order:-1;flex:1 1 100%;min-height:58px}
-  /* il pannello "chi sei" resta basso: solo chi sei, le tue schede e Cambia profilo */
-  .foglio-conto{padding-bottom:16px}
-  .foglio-conto .nota{margin-top:10px;text-align:center}
-  .fc-lista{margin-top:10px}
-  .fc-lista button{min-height:52px}
-  .fc-scelte [data-esci-conto]{margin-top:14px;min-height:52px}
 }
 
 /* ---- scontro a tutto schermo per i giocatori ---- */

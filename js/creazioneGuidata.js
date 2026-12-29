@@ -1,6 +1,6 @@
-/* Creazione guidata di un personaggio (solo il master, dalla pagina Campagna): una domanda alla volta
-   nella finestra a passi (js/passi.js). Chi è, razza, classe, caratteristiche, background, abilità,
-   equipaggiamento, riepilogo. I conti e i controlli stanno in js/regole/creazione.js, provati dai test:
+/* Creazione guidata di un personaggio: una domanda alla volta nella finestra a passi (js/passi.js).
+   La apre il master dalla pagina Campagna (e sceglie chi lo gioca), o un giocatore dal pannello «Chi sei» (è suo).
+   Chi è, razza, classe, caratteristiche, background, abilità, equipaggiamento, riepilogo (con il livello da cui parte). I conti e i controlli stanno in js/regole/creazione.js, provati dai test:
    qui ci sono i passi, i tocchi e il salvataggio nel gruppo (campagna/gruppo). */
 import { CLASSI } from "./classi/index.js";
 import { componi } from "./classi/componi.js";
@@ -9,9 +9,10 @@ import { RAZZE, BACKGROUND, SERIE, PUNTI, razzaDi, backgroundDi, costoPunti, pun
 import { AB, ABN, ABL, SK, mod, sg, clone, calcola, normalizza } from "./regole/base.js";
 import { ARMI, arma } from "./regole/armi.js";
 import { DOTAZIONI } from "./regole/equipaggiamento.js";
-import { nuovoId, conPersonaggio } from "./regole/gruppo.js";
-import { gruppoAttuale, PERSONAGGI } from "./personaggi/index.js";
-import { salvaGruppo } from "./gruppoMaster.js";
+import { nuovoId, conPersonaggio, persona } from "./regole/gruppo.js";
+import { livelloGruppo } from "./regole/livelli.js";
+import { gruppoAttuale, nomeDi, PERSONAGGI } from "./personaggi/index.js";
+import { salvaGruppo } from "./gruppo.js";
 import { finestra } from "./passi.js";
 import { stemma, avatar, stemmaDi, COLORI_STEMMA, FORME_STEMMA } from "./stemmi.js";
 
@@ -46,7 +47,8 @@ const METODI = [
   ["mano", "A mano", "Scrivi i numeri usciti dai dadi (di solito quattro d6, togliendo il più basso): da 3 a 18."],
 ];
 
-let D = { archivio: null, avvisa: () => {} };
+/* di: chi lo crea è un giocatore, e il personaggio è suo (null = è il master, che sceglie) · dopo(id): appena è nato */
+let D = { archivio: null, avvisa: () => {}, di: null, dopo: () => {} };
 let Z = null;   // lo stato della creazione in corso, null se la finestra è chiusa
 
 /* il primo colore che nessun personaggio usa ancora: così gli stemmi si distinguono a colpo d'occhio */
@@ -56,16 +58,25 @@ function coloreLibero() {
   return COLORI_STEMMA.find(c => !usati.includes(c)) || COLORI_STEMMA[0];
 }
 
+/* a che livello è il gruppo: si guardano le schede di chi gioca adesso */
+async function guardaGruppo(z) {
+  const g = gruppoAttuale(), ids = Object.keys(g.personaggi).filter(k => !g.personaggi[k].congedo && PERSONAGGI[k]);
+  const livelli = await Promise.all(ids.map(k => D.archivio.leggi(`personaggi/${k}`).then(d => (d && d.level) || PERSONAGGI[k].def.level, () => PERSONAGGI[k].def.level)));
+  if (Z !== z || !livelli.length) return;
+  z.gruppo = livelloGruppo(livelli); if (!z.livelloToccato) z.livello = z.gruppo;
+  if (PASSI[z.passo] === "riepilogo" && !z.salvo) disegna();
+}
 /** Apre la creazione guidata. */
 export function apriCreazione(d) {
-  D = { ...D, ...d };
-  Z = { passo: 0, msg: "", salvo: false, nome: "", colore: coloreLibero(), forma: FORME_STEMMA[0], di: "", femminile: false,
+  D = { archivio: null, avvisa: () => {}, di: null, dopo: () => {}, ...d };
+  Z = { passo: 0, msg: "", salvo: false, nome: "", colore: coloreLibero(), forma: FORME_STEMMA[0], di: D.di || "", femminile: false,
+    livello: 1, gruppo: 0, livelloToccato: false,
     razza: "", variante: "", altra: { nome: "", bonus: {}, vel: "9" }, liberi: [], abilitaRazza: [],
     classe: "", metodo: "serie", punteggi: null, toccati: false,
     background: "", altro: { nome: "", abilita: [] }, abilita: [], equip: null };
   Z.f = finestra({ chiave: "creazione", titolo: "Nuovo personaggio", onClick: clic, onIndietro: indietro, onChiudi: () => { Z = null; },
     modificata: () => !!Z && !Z.salvo && (Z.passo > 0 || !!Z.nome.trim()) });
-  disegna(true);
+  disegna(true); guardaGruppo(Z);
   if ($("cgNome")) $("cgNome").focus();
 }
 
@@ -78,7 +89,7 @@ function scelte(z) {
     razza: z.razza === "altra" ? { id: "altra", nome: z.altra.nome, bonus: bonusPuliti(z.altra.bonus), vel: numero(z.altra.vel) } : z.razza,
     variante: z.variante, liberi: z.liberi, abilitaRazza: z.abilitaRazza, classe: z.classe, punteggi: z.punteggi || {},
     background: z.background === "altro" ? { id: "altro", nome: z.altro.nome, abilita: z.altro.abilita } : z.background,
-    abilita: z.abilita, ...(z.equip ? { equip: z.equip } : {}),
+    abilita: z.abilita, ...(z.equip ? { equip: z.equip } : {}), finoAl: z.livello,
   };
 }
 const razza = z => razzaDi(scelte(z).razza) || { bonus: {} };
@@ -139,9 +150,9 @@ function passoChi(z) {
     <p class="lbl-sez">Il suo stemma</p>
     <div class="cg-colori" id="cgColori">${colori(z)}</div>
     <div class="seg">${tasti(FORME_STEMMA.map(f => [f, f === "rombo" ? "Rombo" : "Scudo"]), "data-cg-forma", [z.forma])}</div>
-    <p class="lbl-sez">Chi ${z.femminile ? "la" : "lo"} gioca</p>
-    <div class="seg">${tasti([["", "Nessuno"], ...g.giocatori.map(x => [x.id, x.nome])], "data-cg-di", [z.di])}</div>
-    <p class="hint">Chi ${z.femminile ? "la" : "lo"} gioca ${z.femminile ? "la" : "lo"} trova all'ingresso, tra le tessere. Si cambia quando vuoi dalla pagina Campagna.</p>
+    ${D.di ? "" : `<p class="lbl-sez">Chi ${z.femminile ? "la" : "lo"} gioca</p>
+    <div class="seg">${tasti([["", "Nessuno"], ...g.giocatori.map(x => [x.id, persona(g, x.id) || x.id])], "data-cg-di", [z.di])}</div>
+    <p class="hint">Chi ${z.femminile ? "la" : "lo"} gioca se ${z.femminile ? "la" : "lo"} ritrova tra le sue schede. Si cambia quando vuoi dalla pagina Campagna.</p>`}
     <p class="lbl-sez">Nei messaggi dell'app</p>
     <div class="seg">${tasti([["0", "Lui"], ["1", "Lei"]], "data-cg-lei", [z.femminile ? "1" : "0"])}</div>
     ${fondo("Avanti")}`;
@@ -254,15 +265,17 @@ function passoRiepilogo(z) {
     <ul class="cg-problemi">${guai.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
     <p class="hint">Torna indietro con la freccia in alto e sistema questi punti.</p>`;
   const P = creaPersonaggio({ ...s, id: "anteprima" }, CLASSI), d = P.def, a = anteprima(P), g = gruppoAttuale();
-  const chi = g.giocatori.find(x => x.id === z.di);
+  const chi = g.giocatori.some(x => x.id === z.di);
   const cella = (t, v, sotto = "") => `<span><small>${t}</small><b>${esc(v)}</b>${sotto ? `<i>${esc(sotto)}</i>` : ""}</span>`;
   return `<div class="gr-chi">${avatar(P.stemma, { classe: "av" })}<div><p class="domanda">${esc(P.name)}</p><p class="aiuto">${esc([P.tags[0], `${CLASSI[z.classe].nome} 1`, P.tags[1]].join(" · "))}</p></div></div>
     <div class="cg-numeri">${cella("Punti ferita", d.maxhp)}${cella("Classe armatura", a.ca)}${cella("Velocità", d.speed)}</div>
     <div class="cg-car">${AB.map(k => cella(ABN[k], d.scores[k], sg(mod(d.scores[k])))).join("")}</div>
     <p class="lbl-sez">Abilità</p><p class="cg-testo">${esc(P.skills.join(", "))}</p>
     <p class="lbl-sez">Attacchi</p><p class="cg-testo">${a.attacchi.length ? esc(a.attacchi.join(", ")) : "Nessun'arma"}</p>
-    <p class="lbl-sez">${z.femminile ? "La" : "Lo"} gioca</p><p class="cg-testo">${chi ? esc(chi.nome) : `Nessuno: ${z.femminile ? "la" : "lo"} apri tu dal Tavolo`}</p>
-    <p class="hint">${a.daFare ? "Le scelte di classe del 1° livello si fanno alla prima apertura della sua scheda. " : ""}Nome, numeri e competenze si correggono quando vuoi da «Modifica scheda».</p>
+    ${D.di ? "" : `<p class="lbl-sez">${z.femminile ? "La" : "Lo"} gioca</p><p class="cg-testo">${chi ? esc(persona(g, z.di) || nomeDi(z.di)) : `Nessuno: ${z.femminile ? "la" : "lo"} apri tu dal Tavolo`}</p>`}
+    <div class="cg-riga cg-livello"><span class="cg-nome"><b>Parte dal livello</b><small>${z.gruppo ? `il gruppo è al ${z.gruppo}` : "di solito si comincia dal 1"}</small></span>
+      <span class="stepper"><button class="btn step" type="button" data-cg-liv="-1" aria-label="Un livello in meno"${z.livello <= 1 ? " disabled" : ""}>−</button><b aria-live="polite">${z.livello}</b><button class="btn step" type="button" data-cg-liv="1" aria-label="Un livello in più"${z.livello >= 20 ? " disabled" : ""}>+</button></span></div>
+    <p class="hint">${z.livello > 1 ? `I numeri qui sopra sono del 1° livello: dalla sua scheda sale subito fino al ${z.livello}, e a ogni livello si sceglie cosa prendere. ` : a.daFare ? "Le scelte di classe del 1° livello si fanno alla prima apertura della sua scheda. " : ""}Nome, numeri e competenze si correggono quando vuoi da «Modifica scheda».</p>
     ${fondo("Crea il personaggio", "data-cg-crea")}`;
 }
 
@@ -315,6 +328,7 @@ function clic(e) {
   else if (ha("cgForma")) z.forma = d.cgForma;
   else if (ha("cgDi")) z.di = d.cgDi;
   else if (ha("cgLei")) z.femminile = d.cgLei === "1";
+  else if (ha("cgLiv")) { z.livello = Math.max(1, Math.min(20, z.livello + +d.cgLiv)); z.livelloToccato = true; }
   else if (ha("cgRazza")) { z.razza = d.cgRazza; ripulisci(z); disegna(); return mostraDentro(); }
   else if (ha("cgVariante")) z.variante = d.cgVariante;
   else if (ha("cgClasse")) {
@@ -377,10 +391,9 @@ async function crea() {
   z.salvo = true; z.msg = ""; z.f.pezzo("#cgMsg", "");
   const bottone = document.querySelector("#passi [data-cg-crea]");
   if (bottone) { bottone.disabled = true; bottone.textContent = "Lo creo…"; }
-  let fatto = false;
+  let fatto = false, id = "", guaio = "";
   try {
     const presi = Object.keys(gruppoAttuale().personaggi);
-    let id = "";
     for (let i = 0; i < 12 && !id; i++) {
       const prova = nuovoId(z.nome, presi);
       if (await D.archivio.leggi(`personaggi/${prova}`) == null) id = prova; else presi.push(prova);
@@ -388,9 +401,10 @@ async function crea() {
     if (id) {
       const P = creaPersonaggio({ ...s, id }, CLASSI);
       fatto = await salvaGruppo(conPersonaggio(gruppoAttuale(), id, P, z.di), `${P.name} è nel gruppo`);
-    } else D.avvisa("Non creato: prova con un altro nome", 5000);
-  } catch (_) { D.avvisa("Non creato: controlla la connessione", 5000); }
+      if (!fatto) guaio = "Non creato: controlla la connessione e riprova.";
+    } else guaio = "Non creato: prova con un altro nome.";
+  } catch (_) { guaio = "Non creato: controlla la connessione e riprova."; }
   if (Z !== z) return;
-  if (fatto) return z.f.chiudi();
-  z.salvo = false; disegna();
+  if (fatto) { D.dopo(id); return z.f.chiudi(); }
+  z.salvo = false; z.msg = guaio; disegna();
 }

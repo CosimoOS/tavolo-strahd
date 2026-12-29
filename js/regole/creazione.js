@@ -185,7 +185,8 @@ function unisciRighe(righe) {
 }
 
 /** La scheda di un personaggio nuovo al 1° livello, dalle scelte fatte.
-    s = { id, nome, stemma, femminile, razza, variante, liberi, abilitaRazza, classe, punteggi, background, abilita, equip } */
+    s = { id, nome, stemma, femminile, razza, variante, liberi, abilitaRazza, classe, punteggi, background, abilita, equip, finoAl }
+    finoAl: il livello a cui parte davvero. La scheda nasce al 1° e può salire da sola fin lì, scegliendo a ogni livello. */
 export function creaPersonaggio(s, CLASSI) {
   const cl = CLASSI[s.classe], r = razzaDi(s.razza), b = backgroundDi(s.background);
   const variante = (r.varianti || []).find(v => v.id === s.variante) || null;
@@ -208,6 +209,7 @@ export function creaPersonaggio(s, CLASSI) {
     kv: unisciRighe([...cl.creazione.competenze, ...r.kv, ...(b.kv || [])]),
     privilegi: [...r.privilegi, ...(variante ? [variante.privilegio] : []), ...(b.privilegi || [])],
     ...(pfPL ? { pfPerLivello: pfPL } : {}),
+    ...(+s.finoAl > 1 ? { finoAl: Math.min(20, Math.floor(+s.finoAl)) } : {}),
     ...(r.risorse ? { risorse: r.risorse.map(x => ({ ...x })) } : {}),
     def: {
       level: 1, maxhp, hp: maxhp, ca: caCalcolata({ indossati, des: mod(scores.des), stili: [] }).ca, speed: `${String(vel).replace(".", ",")} m`, scores,

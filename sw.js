@@ -15,7 +15,7 @@ const FILE = [
   "js/classi/index.js", "js/classi/componi.js", "js/classi/comune.js", "js/classi/guerriero.js", "js/classi/paladino.js",
   "js/classi/ranger.js", "js/classi/seguace-guerriero.js", "js/classi/druido.js", "js/personaggi/petrus.js", "js/regole/talenti.js", "js/regole/morte.js", "js/regole/modifiche.js", "js/regole/identita.js", "js/regole/armature.js", "js/regole/stili.js", "js/regole/magia.js", "js/regole/turno.js", "js/regole/pf.js", "js/regole/effetti.js", "js/regole/livelli.js", "js/regole/multiclasse.js", "js/regole/munizioni.js", "js/regole/zaino.js", "js/regole/schermo.js", "js/regole/tocchi.js", "js/regole/battaglia.js", "js/regole/annidati.js", "js/schermo.js", "js/barrapf.js", "js/icone.js", "js/copie.js", "js/altro.js", "js/tavolo.js", "js/personaggi/index.js", "js/personaggi/rombosogliola.js", "js/personaggi/ireena.js",
   "js/personaggi/rex.js", "js/regole/base.js", "js/regole/combattimento.js", "js/regole/nemici.js", "js/regole/attacco.js", "js/regole/condizioni.js",
-  "js/gruppoMaster.js", "js/creazioneGuidata.js", "js/regole/gruppo.js", "js/regole/creazione.js", "js/regole/scelte.js", "js/regole/salita.js",
+  "js/gruppo.js", "js/gruppoMaster.js", "js/chiSei.js", "js/campagne.js", "js/creazioneGuidata.js", "js/regole/gruppo.js", "js/regole/campagne.js", "js/regole/campi.js", "js/regole/creazione.js", "js/regole/scelte.js", "js/regole/salita.js",
   "js/regole/armi.js", "js/regole/equipaggiamento.js", "js/classi/incantesimi.js", "js/classi/incantesimiManuali.js", "js/classi/circoli.js",
   "js/regole/magieScelte.js", "js/regole/percorso.js", "js/sceltaIncantesimi.js", "js/scelteFinestra.js",
   "js/classi/barbaro.js", "js/classi/bardo.js", "js/classi/chierico.js",

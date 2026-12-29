@@ -1,12 +1,11 @@
 /* La terza sezione della barra in basso: "Profilo" per i giocatori, "Campagna" per il master.
    Qui stanno le cose che non servono durante il gioco: il gruppo (personaggi e giocatori, js/gruppoMaster.js),
    le copie di sicurezza, le regole del tavolo e gli ultimi accessi (solo il master). */
-import { PERSONAGGI, gruppoAttuale, suGruppo } from "./personaggi/index.js";
+import { PERSONAGGI, nomeDi, profilo as profiloDi, suGruppo } from "./personaggi/index.js";
 import { opzioni, suOpzioni } from "./campagna.js";
 import { versioni, rimetti, scaricaCopia, leggiCopia, ripristinaCopia, elencoAccessi } from "./copie.js";
 import { ricaricaScheda, riepilogoPg, apriSchedaMaster } from "./scheda.js";
-import { avviaGruppo, htmlGruppo, clicGruppo } from "./gruppoMaster.js";
-import { apriCreazione } from "./creazioneGuidata.js";
+import { avviaGruppoMaster, htmlGruppo, clicGruppo } from "./gruppoMaster.js";
 import { CONFIG } from "./config.js";
 import { STORICO_GRUPPO } from "./regole/gruppo.js";
 
@@ -15,14 +14,13 @@ function esc(t) { const e = document.createElement("span"); e.textContent = t ??
 const quando = t => new Date(t).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const MOTIVI = { uso: "durante il gioco" };
 
-let arch = null, P = null, dm = false, esci = () => {}, toast = () => {};
+let arch = null, P = null, dm = false, toast = () => {};
 let scheda = null, lista = null, conferma = null, copia = null, accessi = null, occupato = false;
 
-export function avviaAltro({ archivio, profilo, onEsci, avvisa }) {
-  arch = archivio; P = profilo; dm = !!profilo.master; esci = onEsci; toast = avvisa;
+export function avviaAltro({ archivio, profilo, avvisa, nuovoPersonaggio }) {
+  arch = archivio; P = profilo; dm = !!profilo.master; toast = avvisa;
   scheda = null; lista = null; conferma = null; copia = null; accessi = null;
-  avviaGruppo({ archivio, avvisa, riepilogo: riepilogoPg, apriScheda: apriSchedaMaster, dominio: CONFIG.dominioEmail, pinProva: CONFIG.pinProva,
-    nuovoPersonaggio: () => apriCreazione({ archivio, avvisa }) });
+  avviaGruppoMaster({ archivio, avvisa, riepilogo: riepilogoPg, apriScheda: apriSchedaMaster, dominio: CONFIG.dominioEmail, pinProva: CONFIG.pinProva, nuovoPersonaggio });
 }
 /* le regole del tavolo o il gruppo cambiano (anche dal telefono di un altro): la pagina si ridisegna */
 const seAperta = () => { if (P && !$("vistaAltro").hidden) disegna(); };
@@ -38,14 +36,12 @@ function disegna() {
   const el = $("vistaAltro"); if (!el || !P) return;
   el.innerHTML = dm ? htmlMaster() : htmlGiocatore();
 }
-/* uscire non sta più qui: si cambia profilo dall'avatar in alto a destra, in ogni schermata */
-const uscire = () => "";
 function htmlGiocatore() {
-  return `<header class="testa-pagina"><h1>${esc(P.nome)}</h1>${P.sotto ? `<p>${esc(P.sotto)}</p>` : ""}</header>
+  const p = profiloDi(P.id) || P;
+  return `<header class="testa-pagina"><h1>${esc(p.nome)}</h1>${p.sotto ? `<p>${esc(p.sotto)}</p>` : ""}</header>
     <section class="al-sez"><h2>Copie di sicurezza</h2>
       <p>La tua scheda si copia da sola mentre giochi: ogni mezz'ora, prima di salire di livello e a fine scontro.
-        Le copie non si possono cancellare, nemmeno con il tuo PIN. Se qualcosa va storto, il master rimette una versione precedente.</p></section>
-    ${uscire()}`;
+        Le copie non si possono cancellare, nemmeno con il tuo PIN. Se qualcosa va storto, il master rimette una versione precedente.</p></section>`;
 }
 
 function htmlMaster() {
@@ -67,7 +63,7 @@ function htmlMaster() {
       ${scheda == null ? `<p class="hint">Tocca una scheda per vedere le sue copie.</p>`
         : lista == null ? `<p class="hint">Carico le copie…</p>`
         : !lista.length ? `<p class="hint">Ancora nessuna copia: si creano da sole mentre si gioca.</p>`
-        : `<ul class="al-versioni">${lista.slice(0, 25).map((v, i) => `<li><span><b>${esc(quando(v.t))}</b><small>${esc(MOTIVI[v.motivo] || v.motivo)}${v.da ? ` · dal telefono di ${esc(v.da === gruppoAttuale().master ? "master" : v.da)}` : ""}${v.dati && v.dati.level ? ` · livello ${v.dati.level}` : ""}${v.dati && v.dati.hp != null ? ` · ${v.dati.hp} PF` : ""}</small></span>
+        : `<ul class="al-versioni">${lista.slice(0, 25).map((v, i) => `<li><span><b>${esc(quando(v.t))}</b><small>${esc(MOTIVI[v.motivo] || v.motivo)}${v.da ? ` · dal telefono di ${esc(nomeDi(v.da))}` : ""}${v.dati && v.dati.level ? ` · livello ${v.dati.level}` : ""}${v.dati && v.dati.hp != null ? ` · ${v.dati.hp} PF` : ""}</small></span>
             <button class="btn${conferma === i ? " rosso" : ""}" data-al="rimetti" data-i="${i}"${occupato ? " disabled" : ""}>${conferma === i ? "Tocca di nuovo per rimetterla" : "Rimetti"}</button></li>`).join("")}</ul>`}
     </section>
     <section class="al-sez"><h2>Regole del tavolo</h2>
@@ -87,8 +83,7 @@ function htmlMaster() {
         ? `<span>${esc(quando(a.lista[0].t))} · ${esc(a.lista[0].da)}</span>${a.lista.length > 1 ? `<small>prima: ${a.lista.slice(1, 4).map(x => esc(quando(x.t))).join(", ")}</small>` : ""}`
         : `<span>mai entrato con questa versione dell'app</span>`}</li>`).join("")}</ul>
         <p class="hint">Se vedi un accesso che non torna, cambia il PIN di quel profilo dalla console di Firebase.</p>`}
-    </section>
-    ${uscire()}`;
+    </section>`;
 }
 
 /* ---------- tocchi ---------- */
@@ -97,7 +92,6 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("#vistaAltro [data-al]"); if (!b || b.disabled) return;
   const az = b.dataset.al;
   try {
-    if (az === "esci") return esci();
     if (az === "scheda") { scheda = b.dataset.k; lista = null; conferma = null; disegna(); lista = await versioni(scheda); return disegna(); }
     if (az === "rimetti") {
       const i = +b.dataset.i;

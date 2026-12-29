@@ -37,3 +37,16 @@ export const partiScontro = ({ leggero }) => ({ azioni: !leggero, reazione: !leg
     pfDi(id) dà { hp, max, temp } della scheda, o null per chi non ne ha una (i mostri tengono i PF nello scontro stesso). */
 export const firmaPf = (partecipanti, pfDi) => (partecipanti || [])
   .map(p => { const f = pfDi(p.id); return f ? `${p.id}:${f.hp}/${f.max}+${f.temp || 0}` : ""; }).filter(Boolean).join("|");
+
+/** Chi del gruppo può combattere: i personaggi in gioco, compresi quelli che tiene il master (in fondo). Chi è congedato no.
+    Una persona che non ha ancora nessun personaggio entra con il suo nome, "a mano": il totale d'iniziativa lo scrive il master.
+    persone: i profili (js/personaggi/index.js) · nomePg(id): il nome della scheda, o niente se non si riesce a leggere. */
+export function delGruppo(persone, nomePg) {
+  const out = [], metti = v => { if (v.nome && !out.some(x => x.id === v.id)) out.push(v); };
+  const ordine = [...persone.filter(p => !p.master), ...persone.filter(p => p.master)];
+  for (const p of ordine) {
+    if (p.personaggi.length) p.personaggi.forEach(k => metti({ id: k, nome: nomePg(k), tipo: "scheda" }));
+    else if (!p.master && !(p.congedati || []).length) metti({ id: p.id, nome: p.nome, tipo: "manuale" });
+  }
+  return out;
+}

@@ -8,7 +8,8 @@
      ascolta(percorso, cb)    → chiama cb(dati, info) ora e a ogni cambiamento; restituisce la funzione per smettere
      ascoltaRaccolta(p, cb)   → come ascolta, ma per tutti i documenti di una raccolta: cb([{id, dati}])
      scrivi(percorso, dati)   → salva un documento intero
-     aggiorna(percorso, campi)→ cambia solo alcuni campi di un documento che esiste già
+     aggiorna(percorso, campi)→ cambia solo alcuni campi di un documento che esiste già; il nome può entrare in profondità
+                                ("personaggi.lia") e CANCELLA al posto del valore toglie la voce (js/regole/campi.js)
 
    Opzione {anchePropri:true} di ascolta: avvisa anche delle modifiche fatte da questo telefono.
    La scheda non la usa (si aggiorna da sola), lo scontro sì (aspetta la conferma dall'archivio).
@@ -16,8 +17,17 @@
    Un "percorso" è tipo "personaggi/ireena": raccolta/documento, come cartella/file. */
 
 import { incarta, scarta } from "./regole/annidati.js";
+import { CANCELLA, conCampi } from "./regole/campi.js";
+import { CAMPAGNA_BASE, percorso } from "./regole/campagne.js";
 
 export class ErroreAccesso extends Error {}
+
+/** Lo stesso archivio, visto da una campagna: chi lo usa scrive sempre "personaggi/rex", e qui diventa il posto giusto
+    (js/regole/campagne.js: la prima campagna resta dov'è, le altre stanno sotto campagne/<id>/). */
+export function nellaCampagna(a, campagna = CAMPAGNA_BASE) {
+  const via = nome => (p, ...altro) => a[nome](percorso(campagna, p), ...altro);
+  return { ...a, campagna, ...Object.fromEntries(["leggi", "leggiRaccolta", "ascolta", "ascoltaRaccolta", "scrivi", "aggiorna"].map(n => [n, via(n)])) };
+}
 
 export async function creaArchivio(cfg) {
   const a = await (cfg.modalita === "firebase" ? archivioFirebase(cfg) : archivioLocale(cfg));
@@ -81,7 +91,7 @@ function archivioLocale(cfg) {
     async scrivi(p, dati) { localStorage.setItem(PREF + p, JSON.stringify(dati)); avvisa(p, true); },
     async aggiorna(p, campi) {
       const v = leggi(p); if (!v) throw new Error("Documento assente: " + p);
-      localStorage.setItem(PREF + p, JSON.stringify({ ...v, ...campi })); avvisa(p, true);
+      localStorage.setItem(PREF + p, JSON.stringify(conCampi(v, campi))); avvisa(p, true);
     },
   };
 }
@@ -136,7 +146,8 @@ async function archivioFirebase(cfg) {
       catch (e) { if (e && e.code === "permission-denied") e.solaLettura = true; throw e; }
     },
     async aggiorna(p, campi) {
-      try { await F.updateDoc(F.doc(db, p), incarta(campi)); }
+      const pronti = Object.fromEntries(Object.entries(campi).map(([k, v]) => [k, v === CANCELLA ? F.deleteField() : incarta(v)]));
+      try { await F.updateDoc(F.doc(db, p), pronti); }
       catch (e) { if (e && e.code === "permission-denied") e.solaLettura = true; throw e; }
     },
   };

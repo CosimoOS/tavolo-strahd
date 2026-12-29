@@ -15,7 +15,7 @@ import { avviaNemici, fermaNemici, htmlPreparazione, statoPreparazione, htmlBest
 import { avviaAttacchi, fermaAttacchi, aggiornaScontro, htmlGiocatore, htmlMaster, danniPerGiocatore, apriReazione, clic as clicAttacco, input as inputAttacco } from "./attacco.js";
 import { sistemaEvocati, puoIniziare, tuttiHannoTirato, nemiciCaduti } from "./regole/nemici.js";
 import { icona } from "./icone.js";
-import { schermoBattaglia, tornaAlloScontro, scontroLeggero, partiScontro, firmaPf } from "./regole/battaglia.js";
+import { schermoBattaglia, tornaAlloScontro, scontroLeggero, partiScontro, firmaPf, delGruppo } from "./regole/battaglia.js";
 import { opzioni, suOpzioni } from "./campagna.js";
 import { totaleIniziativa, ordina, pariConPrecedente, avanza, indietro } from "./regole/combattimento.js";
 
@@ -110,19 +110,8 @@ $("vistaBestiario").addEventListener("input", e => { if (dm && inputNemici(e)) m
 $("vistaBestiario").addEventListener("change", e => { if (dm && inputNemici(e)) mostraBestiario(); });
 
 /* ---------- chi partecipa ---------- */
-/* Tutti i personaggi con scheda; chi non ha ancora la scheda (Petrus, Rex) entra "a mano": il master scrive il totale. */
-function catalogo() {
-  const out = [];
-  for (const p of PROFILI) {
-    if (p.master) continue;
-    if (p.personaggi.length) p.personaggi.forEach(k => PERSONAGGI[k] && out.push({ id: k, nome: PERSONAGGI[k].name, tipo: "scheda" }));
-    else out.push({ id: p.id, nome: p.nome, tipo: "manuale" });
-  }
-  /* le schede che non sono di nessun giocatore (le tiene il master) */
-  const master = PROFILI.find(p => p.master);
-  (master ? master.personaggi : []).forEach(k => { if (PERSONAGGI[k] && !out.some(x => x.id === k)) out.push({ id: k, nome: PERSONAGGI[k].name, tipo: "scheda" }); });
-  return out;
-}
+/* i personaggi in gioco (chi è congedato no); il conto sta in js/regole/battaglia.js */
+const catalogo = () => delGruppo(PROFILI, k => PERSONAGGI[k] && PERSONAGGI[k].name);
 /* il modificatore d'iniziativa: dalla scheda per i personaggi, dal bestiario (solo il master) per nemici e alleati */
 const nemico = p => p.tipo === "nemico" || p.tipo === "alleato";
 const infoDi = p => nemico(p) ? infoGruppo(p.id) : info(p.id);

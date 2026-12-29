@@ -14,6 +14,22 @@ export const revoca = (salite, id) => Object.fromEntries(Object.entries(salite |
 /** Chi ha il via ma deve ancora salire. */
 export const inAttesa = (salite, schede) => schede.filter(s => s.livello < ((salite || {})[s.id] || 0)).map(s => s.id);
 
+/** Fin dove può salire una scheda: il via del master, o il livello scelto quando il personaggio è nato (finoAl), se è più alto. */
+export const viaFino = (salite, id, finoAl) => Math.max((salite || {})[id] || 0, finoAl || 0);
+/** Il livello del gruppo: quello della maggior parte; a pari merito il più alto. Senza nessuno, 1. */
+export function livelloGruppo(livelli) {
+  const quanti = {}; livelli.forEach(l => { quanti[l] = (quanti[l] || 0) + 1; });
+  return Object.keys(quanti).map(Number).sort((a, b) => quanti[b] - quanti[a] || b - a)[0] || 1;
+}
+/** Chi è rimasto indietro (chi torna dopo un po', chi è nato al 1°) e non ha ancora il via per raggiungere gli altri.
+    schede: [{ id, livello, finoAl? }] → { gruppo: 7, chi: ["ireena"] } */
+export function indietro(schede, salite) {
+  const gruppo = livelloGruppo(schede.map(s => s.livello));
+  return { gruppo, chi: schede.filter(s => s.livello < gruppo && viaFino(salite, s.id, s.finoAl) < gruppo).map(s => s.id) };
+}
+/** Il via fino a un livello preciso, anche più d'uno alla volta. */
+export const porta = (salite, ids, livello) => ({ ...(salite || {}), ...Object.fromEntries(ids.map(id => [id, livello])) });
+
 /** Tornare indietro di un livello (un errore nel salire): i campi della scheda com'erano prima, presi dallo storico dei
     livelli (S.history). I PF scendono di quanto scende il massimo. null se non c'è niente da annullare.
     Si può ripetere: ogni volta toglie l'ultimo livello preso nell'app. */

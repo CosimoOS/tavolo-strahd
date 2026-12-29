@@ -88,6 +88,8 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     def: P.def, get skills() { return [...new Set([...identita(P, St).skills, ...elenco(St, /^abilita/)])]; },
     /* maestria: abilità in cui la competenza vale doppio (scelte salendo di livello, o messe a mano da Modifica) */
     maestrie: (S = St) => [...new Set([...(((S && S.chi) || {}).maestrie || []), ...elenco(S, /^maestria/)])], correggi: P.correggi, png: !!P.png, incantesimiOggetto: P.incantesimiOggetto || [], armor: !!P.armor, insp: P.insp !== false,
+    /* fin dove può salire da sola una scheda nata nell'app (js/regole/livelli.js: viaFino) */
+    finoAl: P.finoAl || 0,
     classeId: base[0].classe, sottoclasseId: base[0].sottoclasse, get multiclasse() { return vociDi().length > 1; },
     vediStato(S) { St = S; },
     get classe() { const p = parti(); return p.length > 1 ? p.map(x => `${x.cl.nome} ${x.lv}`).join(" · ") : prima.nome; },

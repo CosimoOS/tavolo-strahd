@@ -104,13 +104,15 @@ export function apriScelta(ctx, chiave, { avanti = false } = {}) {
 }
 
 /** Il livello è fatto: la carta con il numero nuovo, ciò che è cambiato e, se manca qualcosa, il pulsante per finirlo.
-    cose: [[nome, valore], …] · nuovi: i nomi dei privilegi arrivati · scegliMagia(classe, parte): apre gli incantesimi */
-export function rivelaLivello(ctx, { sopra, cose = [], nuovi = [], scegliMagia }) {
+    cose: [[nome, valore], …] · nuovi: i nomi dei privilegi arrivati · scegliMagia(classe, parte): apre gli incantesimi
+    ancora: c'è già il via per un altro livello (chi raggiunge il gruppo ne fa più di uno di fila); la funzione lo apre */
+export function rivelaLivello(ctx, { sopra, cose = [], nuovi = [], scegliMagia, ancora = null }) {
   const magie = ctx.C.magie ? daScegliere(ctx.C.magie(ctx.S.level, ctx.X, ctx.S)) : [], frase = fraseMancanti(magie), una = magie[0];
   const d = finestra({
     chiave: "livello", titolo: ctx.C.name,
     onClick: e => {
       if (e.target.closest("[data-liv-magia]")) { d.chiudi(); scegliMagia(una.classe, una.parte); }
+      else if (e.target.closest("[data-liv-ancora]")) { d.chiudi(); ancora(); }
       else if (e.target.closest("[data-liv-ok]")) d.chiudi();
     },
   });
@@ -119,6 +121,6 @@ export function rivelaLivello(ctx, { sopra, cose = [], nuovi = [], scegliMagia }
     <ul class="lv-cose">${cose.map(([a, b]) => `<li><span>${esc(a)}</span><b class="num">${esc(b)}</b></li>`).join("")}
       ${nuovi.length ? `<li class="nuovi"><span>Di nuovo hai</span><b>${esc(nuovi.join(", "))}</b></li>` : ""}</ul>
     ${frase ? `<p class="lv-manca">Ti resta da scegliere: ${esc(frase)}.</p>` : ""}
-    <div class="fondo colonna">${frase ? `<button type="button" class="btn up" data-liv-magia>${icona("magia")}Scegli gli incantesimi</button>` : ""}<button type="button" class="btn${frase ? "" : " up"}" data-liv-ok>${frase ? "Più tardi" : "Vai alla scheda"}</button></div>`, { tono: "livello" });
+    <div class="fondo colonna">${frase ? `<button type="button" class="btn up" data-liv-magia>${icona("magia")}Scegli gli incantesimi</button>` : ""}${ancora ? `<button type="button" class="btn${frase ? "" : " up"}" data-liv-ancora>Sali al livello ${ctx.S.level + 1}</button>` : ""}<button type="button" class="btn${frase || ancora ? "" : " up"}" data-liv-ok>${frase && !ancora ? "Più tardi" : "Vai alla scheda"}</button></div>`, { tono: "livello" });
   vibra([60, 50, 140]);
 }

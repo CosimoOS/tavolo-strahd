@@ -1,15 +1,28 @@
-/* Test della sola lettura: per scaricare una copia dei dati veri senza che l'app nuova cambi niente. */
+/* Test dell'archivio visto da una campagna: stessi nomi per tutti i dati, ma ognuna nella sua cartella. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { soloLettura } from "../js/archivio.js";
+import { nellaCampagna, soloLettura } from "../js/archivio.js";
 
-test("in sola lettura non si scrive niente, ma si continua a leggere", async () => {
-  const scritti = [];
-  const vero = { modalita: "firebase", async leggi(p) { return { p }; }, async scrivi(p, d) { scritti.push(["scrivi", p]); }, async aggiorna(p, c) { scritti.push(["aggiorna", p]); } };
-  const a = soloLettura(vero);
-  await a.scrivi("personaggi/petrus", { hp: 1 });
-  await a.aggiorna("campagna/impostazioni", { tasha: true });
-  assert.deepEqual(scritti, []);
-  assert.deepEqual(await a.leggi("personaggi/petrus"), { p: "personaggi/petrus" });
-  assert.equal(a.solaLettura, true);
+function finto() {
+  const chiamate = [], segna = nome => (p, ...altro) => { chiamate.push([nome, p]); return nome; };
+  return { chiamate, modalita: "locale", entra: segna("entra"), ...Object.fromEntries(["leggi", "leggiRaccolta", "ascolta", "ascoltaRaccolta", "scrivi", "aggiorna"].map(n => [n, segna(n)])) };
+}
+test("la prima campagna usa l'archivio com'è", () => {
+  const a = finto(), b = nellaCampagna(a, "tavolo");
+  b.leggi("personaggi/rex"); b.scrivi("campagna/gruppo", {});
+  assert.deepEqual(a.chiamate, [["leggi", "personaggi/rex"], ["scrivi", "campagna/gruppo"]]);
+  assert.equal(b.campagna, "tavolo");
+});
+test("le altre leggono e scrivono nella loro cartella, con ogni funzione", () => {
+  const a = finto(), b = nellaCampagna(a, "cripte");
+  b.leggi("personaggi/rex"); b.leggiRaccolta("storico/rex/versioni"); b.ascolta("scontro/attuale", () => {}); b.ascoltaRaccolta("dm/bestiario/voci", () => {});
+  b.scrivi("campagna/gruppo", {}); b.aggiorna("campagna/gruppo", {}); b.aggiorna("pubblico/cripte", {});
+  assert.deepEqual(a.chiamate.map(c => c[1]), ["campagne/cripte/personaggi/rex", "campagne/cripte/storico/rex/versioni", "campagne/cripte/scontro/attuale", "campagne/cripte/dm/bestiario/voci",
+    "campagne/cripte/campagna/gruppo", "campagne/cripte/campagna/gruppo", "pubblico/cripte"]);
+  assert.equal(b.campagna, "cripte"); assert.equal(b.modalita, "locale");
+});
+test("in sola lettura non scrive niente, in nessuna campagna", async () => {
+  const a = finto(), b = nellaCampagna(soloLettura(a), "cripte");
+  await b.scrivi("personaggi/rex", {}); await b.aggiorna("personaggi/rex", {});
+  assert.deepEqual(a.chiamate, []);
 });

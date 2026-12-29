@@ -48,17 +48,25 @@ Altri interruttori da aggiungere all'indirizzo, anche insieme (`?misura&robusto`
 - `?robusto`: Firebase usa un collegamento più vecchio ma più robusto, utile se un browser
   (per esempio Brave con gli scudi attivi) frena quello normale.
 
-## Accessi e regole del database
+## Campagne, persone e regole del database
 
-Chi fa parte del gruppo e di chi è ogni scheda non è più scritto nel codice: sta nel documento `campagna/gruppo`,
-che il master cambia dall'app (*Campagna → Gruppo*). Le regole in `firestore.rules` leggono quel documento:
+Una **persona** entra con il suo accesso (`<nome>@example.com` + PIN); dentro una **campagna** ha uno o più **personaggi**.
+Chi fa parte di una campagna, chi ne è il master e di chi è ogni scheda sta nel documento `campagna/gruppo`
+(`js/regole/gruppo.js`), che si cambia dall'app.
 
-- entra solo chi è nel gruppo (campo `accessi`, che l'app salva insieme al gruppo); il master sempre;
-- ognuno scrive solo le schede dei personaggi che gioca (`personaggi.<scheda>.di`); il master tutte;
-- `pubblico/tavolo` (nome della campagna e tessere d'ingresso: solo nomi e stemmi) si legge senza PIN; lo aggiorna
-  da solo il telefono del master;
-- finché `campagna/gruppo` non esiste valgono i quattro personaggi di partenza. La prima volta che il master entra
-  dopo l'aggiornamento, il suo telefono salva il gruppo da solo.
+- La prima campagna (`tavolo`) tiene i dati dove sono sempre stati: `campagna/…`, `personaggi/…`, `scontro/…`, `dm/…`,
+  `storico/…`, `accessi/…`. Ogni altra li tiene sotto `campagne/<nome>/`, con gli stessi nomi (`js/regole/campagne.js`).
+- `pubblico/<campagna>` è la carta che si legge all'ingresso, prima del PIN: nome, giorno d'inizio, persone, nomi e stemmi
+  dei personaggi. Mai le schede. La tiene giusta da solo il telefono del master; quello di un giocatore cambia la sua voce.
+- Un giocatore scrive le schede dei suoi personaggi e, nel gruppo, solo il suo nome e i personaggi suoi (crearli, congedarli,
+  richiamarli). Tutto il resto del gruppo lo cambia il master.
+- Chi gioca nella prima campagna ne può creare un'altra, e ne diventa il master.
+- Finché `campagna/gruppo` non esiste valgono i quattro personaggi di partenza: la prima volta che il master entra dopo
+  l'aggiornamento, il suo telefono lo salva da solo. Prima di quel momento un giocatore non può cambiare niente del gruppo.
+
+Queste cose le controlla `firestore.rules`, e le regole le prova `test/regole-database.test.js`: `strumenti/regole-firestore.js`
+legge il file vero e dice se un'operazione passa. Non è il motore di Google: prima di pubblicare regole nuove conviene
+rifare le prove principali nel *Playground* della console.
 
 Cosa va fatto a mano nella console di Firebase (<https://console.firebase.google.com>, progetto `tavolo-strahd`):
 
@@ -69,9 +77,7 @@ Cosa va fatto a mano nella console di Firebase (<https://console.firebase.google
 3. **Tenere chiuse le registrazioni:** *Authentication → Settings → User actions* → *Enable create (sign-up)* **spento**.
    Con le registrazioni aperte chiunque potrebbe crearsi da solo un accesso con il nome di un giocatore.
 
-Le regole non si possono provare sul computer senza installare l'emulatore di Firebase: dopo averle pubblicate conviene
-fare un giro con due telefoni (il master e un giocatore). Nella console, accanto alle regole, c'è anche il
-*Playground* per simulare una lettura o una scrittura.
+Dopo aver pubblicato le regole conviene fare un giro con due telefoni (il master e un giocatore).
 
 ## Il bestiario del master
 
@@ -96,11 +102,14 @@ npm test
 | `js/app.js` | Avvio: decide quale schermata mostrare |
 | `js/config.js` | Prova locale o Firebase; PIN di prova |
 | `js/archivio.js` | L'unico file che parla col database |
-| `js/accesso.js` | Schermata d'ingresso (una tessera per personaggio, lette da `pubblico/tavolo`) e tastierino del PIN |
+| `js/accesso.js` | Schermata d'ingresso (la campagna, poi una tessera per persona) e tastierino del PIN |
+| `js/campagne.js` | Le campagne sul telefono: le carte dell'ingresso, quale si sta giocando, la finestra «Nuova campagna» |
+| `js/chiSei.js` | Il pannello «Chi sei», al centro: la persona, i suoi personaggi, i congedati, le campagne, *Cambia profilo* |
+| `js/gruppo.js` | Il salvataggio del gruppo e le finestre comuni a giocatore e master: il nome della persona, congedare, richiamare |
 | `js/scheda.js` | La scheda del personaggio divisa in pagine, il menu in basso, l'avatar e il tastierino dei PF |
 | `js/tavolo.js` | Il Tavolo, la pagina di casa del master: scontro in corso, gruppo, strumenti |
 | `js/altro.js` | La pagina Campagna del master: gruppo, copie di sicurezza, regole del tavolo, accessi |
-| `js/gruppoMaster.js` | La sezione *Gruppo* della pagina Campagna: nome della campagna, giocatori, personaggi (chi li gioca, metterli via, eliminarli) |
+| `js/gruppoMaster.js` | La sezione *Gruppo* della pagina Campagna: nome della campagna, giocatori, personaggi (chi li gioca, congedarli, eliminarli) |
 | `js/creazioneGuidata.js` | La creazione guidata di un personaggio, un passo per schermata |
 | `js/copie.js` | Storico automatico delle schede, del bestiario e del gruppo; copia su file |
 | `js/scontro.js` | Iniziativa e turni, condivisi fra i telefoni |
@@ -111,7 +120,8 @@ npm test
 | `js/nemici.js` | Nemici e alleati del master: bestiario, scheda rapida di turno, PF |
 | `privato/` | Il bestiario preparato dai manuali. **Non va su git** (è in `.gitignore`): si carica nell'app dal profilo del master |
 | `js/personaggi/` | I quattro personaggi di partenza e il gruppo in uso (`index.js`: unisce quelli scritti nel codice a quelli nati nell'app) |
-| `js/regole/gruppo.js` | Il gruppo come dato: giocatori, personaggi, di chi sono, le tessere d'ingresso, il gruppo come va nell'archivio (`perArchivio`) |
+| `js/regole/gruppo.js` | Il gruppo come dato: persone, personaggi, di chi sono, chi è congedato; `differenza` dice quali campi salvare |
+| `js/regole/campagne.js`, `campi.js` | Dove stanno i dati di una campagna e la carta dell'ingresso; cambiare solo alcuni campi di un documento |
 | `js/regole/creazione.js` | Razze, background e punteggi della creazione guidata; `creaPersonaggio` costruisce la scheda di partenza |
 | `js/regole/scelte.js`, `salita.js` | Le scelte di un livello (sottoclasse, maestrie, suppliche…) e che cosa mostra la finestra del passaggio di livello |
 | `js/regole/armi.js`, `equipaggiamento.js` | Le armi e le dotazioni di partenza delle classi |

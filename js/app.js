@@ -1,45 +1,55 @@
-/* Avvio dell'app: apre l'archivio, controlla se su questo telefono qualcuno è già entrato,
-   e decide quale schermata mostrare.
-   Da quando si entra a quando si esce ascolta il gruppo (campagna/gruppo: chi gioca, quali personaggi ci sono,
-   di chi sono). Se il master lo cambia, chi è dentro si ritrova le schede giuste senza dover rientrare. */
+/* Avvio dell'app: apre l'archivio, controlla se su questo telefono qualcuno è già entrato, e decide quale schermata mostrare.
+   Una persona entra con il suo PIN in una campagna; dentro la campagna apre uno dei suoi personaggi (il master, il suo Tavolo).
+   Da quando si entra a quando si esce ascolta il gruppo di quella campagna (campagna/gruppo: chi gioca, quali personaggi ci sono,
+   di chi sono, chi è congedato). Se cambia, chi è dentro si ritrova le schede giuste senza dover rientrare. */
 import { CONFIG } from "./config.js";
-import { creaArchivio } from "./archivio.js";
-import { mostraProfili, nascondiProfili, ricordaIngresso, PERCORSO_INGRESSO } from "./accesso.js";
-import { apriScheda, chiudiScheda, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast } from "./scheda.js";
+import { creaArchivio, nellaCampagna } from "./archivio.js";
+import { mostraProfili, nascondiProfili } from "./accesso.js";
+import { aggiornaCarta, apriNuovaCampagna, avviaCampagne, campagnaRicordata, carte, ricordaCampagna, suCarte } from "./campagne.js";
+import { apriChiSei, avviaChiSei, chiSeiAperto, chiudiChiSei } from "./chiSei.js";
+import { avviaGruppo, motivoCongedo, PERCORSO_GRUPPO, richiamaPg } from "./gruppo.js";
+import { apriPg } from "./gruppoMaster.js";
+import { apriCreazione } from "./creazioneGuidata.js";
+import { apriScheda, chiudiScheda, passaA, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast } from "./scheda.js";
 import { avviaTavolo, mostraTavolo } from "./tavolo.js";
 import { avviaCopie, registraAccesso } from "./copie.js";
 import { avviaAltro, mostraAltro } from "./altro.js";
 import { avviaScontro, fermaScontro, mostraVista, statoScontroBreve, mostraBestiario } from "./scontro.js";
-import { PERSONAGGI, profilo, impostaGruppo, gruppoAttuale, infoScheda } from "./personaggi/index.js";
-import { elencoPubblico, eMaster, perArchivio } from "./regole/gruppo.js";
+import { PERSONAGGI, profilo, impostaGruppo, gruppoAttuale, scegliCampagna } from "./personaggi/index.js";
+import { CAMPAGNA_BASE, ordina } from "./regole/campagne.js";
+import { eMaster, perArchivio } from "./regole/gruppo.js";
 import { stemma, stemmaDi } from "./stemmi.js";
 import { impostaOpzioni, opzioni } from "./campagna.js";
 import { avviaSchermo, avviaTocchi, tieniSveglio } from "./schermo.js";
 
 const $ = id => document.getElementById(id);
+function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
 /* iPhone: la pagina alta quanto lo schermo vero, prima di tutto il resto (altrimenti la barra in basso resta sollevata) */
 avviaSchermo();
 avviaTocchi(t => toast(t));
 tieniSveglio();
 const arch = await creaArchivio(CONFIG);
+avviaCampagne(arch);
 /* sola lettura: una fascia sempre visibile, così non ci si dimentica che niente viene salvato */
 if (CONFIG.solaLettura) {
   const f = document.createElement("div"); f.className = "fascia-lettura"; f.setAttribute("role", "status");
   f.textContent = "Sola lettura: l'app non salva niente. Serve solo per scaricare la copia.";
   document.body.appendChild(f);
 }
-const GRUPPO = "campagna/gruppo";
 let attivo = null;        // chi è entrato su questo telefono
+let campagna = "", A = arch;   // la campagna che si sta giocando, e l'archivio visto da lì
 let aperta = false;       // la scheda (o il Tavolo del master) è aperta
 let firma = "";           // ciò che chi è entrato vede del gruppo: se cambia, si rientra da soli
-let stopRegole = null, stopGruppo = null, tRientro = null, rientrando = false, tApro = null;
+let visita = 0;           // cresce a ogni ingresso, uscita e cambio di campagna: un rientro rimasto indietro si riconosce
+let prossima = null;      // la scheda da aprire al prossimo rientro (un personaggio appena creato)
+let stopRegole = null, stopGruppo = null, tRientro = null, rientrando = false, tApro = null, tCarta = null;
 
 /* ---------- il gruppo ---------- */
-/* ogni scheda unita alla sua classe ha un numero: se il master la cambia nasce un oggetto nuovo, con un numero nuovo */
+/* ogni scheda unita alla sua classe ha un numero: se cambia nasce un oggetto nuovo, con un numero nuovo */
 const numeri = new WeakMap(); let conta = 0;
 const numero = C => { if (!numeri.has(C)) numeri.set(C, ++conta); return numeri.get(C); };
-const firmaDi = p => p ? JSON.stringify([p.master, p.nome, p.stemma, p.personaggi.map(k => [k, numero(PERSONAGGI[k])])]) : "fuori";
-const elenco = () => elencoPubblico(gruppoAttuale(), infoScheda);
+/* il nome della persona non c'è: cambiarlo non deve chiudere e riaprire tutto */
+const firmaDi = p => p ? JSON.stringify([p.master, p.personaggi.map(k => [k, numero(PERSONAGGI[k])]), p.personaggi.length ? 0 : p.congedati]) : "fuori";
 
 /** Ascolta il gruppo; chiama pronto() una volta sola, appena si sa com'è (o dopo 5 secondi, con quello che si conosce già). */
 function ascoltaGruppo(pronto) {
@@ -47,119 +57,148 @@ function ascoltaGruppo(pronto) {
   const via = () => { if (!primo) return; primo = false; clearTimeout(lento); pronto(); };
   const lento = setTimeout(via, 5000);
   if (stopGruppo) stopGruppo();
-  stopGruppo = arch.ascolta(GRUPPO, (dati, info) => {
+  stopGruppo = A.ascolta(PERCORSO_GRUPPO, (dati, info) => {
     if (dati === null && info && info.daCache) return;   // cache vuota: aspetto il server prima di decidere
     impostaGruppo(dati);
     if (dati === null) seminaGruppo();
     if (primo) via(); else gruppoCambiato();
   }, via, { anchePropri: true });
 }
-/* Il gruppo non è ancora nell'archivio (la prima volta dopo l'aggiornamento): il telefono del master ce lo mette
-   com'è, con l'elenco degli accessi. Da lì le regole del database sanno chi fa parte del gruppo. */
+/* Il gruppo della prima campagna non è ancora nell'archivio (la prima volta dopo l'aggiornamento): il telefono del master
+   ce lo mette com'è, con l'elenco degli accessi. Da lì le regole del database sanno chi fa parte del gruppo. */
 function seminaGruppo() {
-  if (CONFIG.solaLettura || !attivo || !eMaster(gruppoAttuale(), attivo.id)) return;
-  arch.scrivi(GRUPPO, perArchivio(gruppoAttuale())).catch(() => {});
+  if (campagna !== CAMPAGNA_BASE || CONFIG.solaLettura || !attivo || !eMaster(gruppoAttuale(), attivo.id)) return;
+  A.scrivi(PERCORSO_GRUPPO, perArchivio(gruppoAttuale())).catch(() => {});
 }
 function gruppoCambiato() {
   if (!attivo) return;
-  ricordaIngresso(elenco());
-  if (firmaDi(profilo(attivo.id)) !== firma) rientra(); else pubblicaIngresso();
+  if (firmaDi(profilo(attivo.id)) !== firma) rientra(); else tieniCarta();
 }
 /* una finestra aperta (un tiro, il passaggio di livello, una modifica): si aspetta che la chiuda */
-const occupato = () => document.body.classList.contains("passi-aperta") || [...document.querySelectorAll(".veil")].some(v => !v.hidden) || $("contoFoglio").classList.contains("aperto");
+const occupato = () => document.body.classList.contains("passi-aperta") || [...document.querySelectorAll(".veil")].some(v => !v.hidden) || chiSeiAperto();
 /** Le schede di chi è entrato sono cambiate: si chiude e si riapre tutto da soli, restando dove si era. */
 async function rientra() {
   if (rientrando || !attivo) return;
   if (occupato()) { if (!tRientro) tRientro = setInterval(rientra, 700); return; }
   clearInterval(tRientro); tRientro = null; rientrando = true;
-  const id = attivo.id;
+  const id = attivo.id, mia = visita, nuova = prossima; prossima = null;
   try {
-    const dove = { rientro: true, scheda: aperta ? schedaAttuale() : null, sezione: aperta ? sezioneAttuale() : null, scorri: aperta ? scrollY : 0 };
+    const dove = nuova ? { rientro: true, scheda: nuova, sezione: "scheda" }
+      : { rientro: true, scheda: aperta ? schedaAttuale() : null, sezione: aperta ? sezioneAttuale() : null, scorri: aperta ? scrollY : 0 };
     if (aperta) { fermaScontro(); await chiudiScheda(); aperta = false; }
     $("vistaAttesa").hidden = true;
-    if (attivo && attivo.id === id) apri(id, dove);   // nel frattempo potrebbe essere uscito
+    if (mia === visita) apri(id, dove);   // nel frattempo potrebbe essere uscito, o passato a un'altra campagna
   } finally { rientrando = false; }
-  if (attivo && firmaDi(profilo(attivo.id)) !== firma) rientra();   // è cambiato ancora mentre si rientrava
+  if (mia === visita && firmaDi(profilo(attivo.id)) !== firma) rientra();   // è cambiato ancora mentre si rientrava
 }
 
-/* l'elenco che si legge prima di entrare (solo nomi e stemmi): lo tiene aggiornato il telefono del master */
-let pubblicato = "", tPubblica = null;
-function pubblicaIngresso() {
-  if (!attivo || !attivo.master || CONFIG.solaLettura) return;
-  clearTimeout(tPubblica);
-  tPubblica = setTimeout(async () => {
-    if (!attivo || !attivo.master) return;
-    const e = elenco(), testo = JSON.stringify(e);
-    if (testo === pubblicato) return;
-    pubblicato = testo;   // anche se non riesce: si riprova solo quando l'elenco cambia di nuovo
-    try { if (JSON.stringify(await arch.leggi(PERCORSO_INGRESSO)) !== testo) await arch.scrivi(PERCORSO_INGRESSO, e); } catch (_) {}
-  }, 2500);
+/* la carta che si legge prima di entrare (solo nomi e stemmi): il telefono del master la tiene giusta tutta,
+   quello di un giocatore la sua voce. Si aspetta un attimo: spesso le modifiche arrivano a gruppi */
+function tieniCarta() {
+  if (!attivo || attivo.fuori || CONFIG.solaLettura) return;
+  clearTimeout(tCarta);
+  const mia = visita;
+  tCarta = setTimeout(() => { if (mia === visita && attivo) aggiornaCarta(campagna, attivo.id).catch(() => {}); }, 2500);
 }
-/* i nomi cambiati con «Modifica scheda» arrivano al master con le schede: anche le tessere d'ingresso si aggiornano */
-document.addEventListener("schede:cambiate", pubblicaIngresso);
+/* i nomi cambiati con «Modifica scheda» arrivano con le schede: anche le tessere d'ingresso si aggiornano */
+document.addEventListener("schede:cambiate", tieniCarta);
 
-/* ---------- entrare ---------- */
-function mostraAttesa(p, testo, conUscita = true) {
-  $("aStemma").innerHTML = p ? stemma(p.stemma, { piena: true }) : "";
-  $("aNome").textContent = p ? p.nome : "";
-  $("aTesto").textContent = testo; $("aEsci").hidden = !conUscita;
-  document.title = p ? p.nome : "Il tavolo";
+/* ---------- entrati, ma senza una scheda da aprire ---------- */
+function mostraAttesa({ stemma: st = "", titolo = "", testo = "", azioni = "", uscita = true }) {
+  $("aStemma").innerHTML = st ? stemma(st, { piena: true }) : "";
+  $("aNome").textContent = titolo; $("aTesto").textContent = testo; $("aAzioni").innerHTML = azioni; $("aEsci").hidden = !uscita;
+  document.title = titolo || "Il tavolo";
   $("vistaAttesa").hidden = false;
 }
-/** Dopo il PIN (o se su questo telefono si era già entrati): prima il gruppo, poi la schermata giusta. */
+const altreCampagne = () => ordina(carte(), { di: attivo.id }).filter(c => c.id !== campagna);
+/* un giocatore senza personaggi in gioco: ne crea uno, ne richiama uno congedato, o passa a un'altra campagna */
+function attesaGiocatore(p) {
+  const via = p.congedati.filter(k => PERSONAGGI[k]), nome = gruppoAttuale().nome;
+  mostraAttesa({ stemma: p.stemma, titolo: p.nome,
+    testo: via.length ? `«${nome}»: adesso nessuno dei tuoi personaggi gioca.` : `«${nome}»: non hai ancora un personaggio. Crealo adesso, oppure aspetta che te lo dia il master.`,
+    azioni: via.map(k => `<button class="btn" type="button" data-attesa-richiama="${esc(k)}"><span>Richiama ${esc(PERSONAGGI[k].name)}<small>${esc(motivoCongedo(k))}</small></span></button>`).join("") +
+      `<button class="btn up" type="button" data-attesa-crea>${via.length ? "Crea un nuovo personaggio" : "Crea il tuo personaggio"}</button>` +
+      (altreCampagne().length ? `<button class="btn" type="button" data-attesa-campagna>Cambia campagna</button>` : "") });
+}
+$("aAzioni").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || !attivo) return;
+  if ("attesaCrea" in b.dataset) nuovoPersonaggio();
+  else if ("attesaCampagna" in b.dataset) apriChiSei();
+  else if (b.dataset.attesaVai) cambiaCampagna(b.dataset.attesaVai);
+  else if (b.dataset.attesaRichiama) { b.disabled = true; richiamaPg(b.dataset.attesaRichiama).then(ok => { if (!ok) b.disabled = false; }); }
+});
+suCarte(() => { if (attivo && !attivo.fuori && !$("vistaAttesa").hidden && $("aAzioni").childElementCount) attesaGiocatore(profilo(attivo.id) || attivo); });
+
+/* ---------- entrare ---------- */
+/** Dopo il PIN (o se su questo telefono si era già entrati): prima il gruppo della campagna, poi la schermata giusta. */
 function entraCome(id, dove = {}) {
+  visita++; prossima = null;
   nascondiProfili(); $("vistaAttesa").hidden = true;
-  clearTimeout(tApro); tApro = setTimeout(() => mostraAttesa(null, "Apro il tavolo…", false), 700);
-  attivo = { id, nome: id, master: false, personaggi: [] };
-  ascoltaGruppo(() => { if (attivo && attivo.id === id) apri(id, dove); });
+  campagna = dove.campagna || campagnaRicordata() || CAMPAGNA_BASE; ricordaCampagna(campagna);
+  A = nellaCampagna(arch, campagna); scegliCampagna(campagna); impostaOpzioni(null);
+  const mia = visita;
+  clearTimeout(tApro); tApro = setTimeout(() => mostraAttesa({ testo: "Apro il tavolo…", uscita: false }), 700);
+  attivo = { id, nome: id, master: false, personaggi: [], congedati: [], fuori: true };
+  ascoltaGruppo(() => { if (mia === visita) apri(id, dove); });
 }
 function apri(id, dove = {}) {
   clearTimeout(tApro); $("vistaAttesa").hidden = true;
   const p = profilo(id);
-  attivo = p || { id, nome: id, sotto: "", stemma: stemmaDi(id, "grigio", "scudo"), master: false, personaggi: [], fuori: true };
+  attivo = p || { id, persona: "", nome: id, sotto: "", stemma: stemmaDi(id, "grigio", "scudo"), master: false, personaggi: [], congedati: [], fuori: true };
   firma = firmaDi(p);
-  ricordaIngresso(elenco());
   /* copie di sicurezza e registro degli accessi (il master li vede nella pagina Campagna) */
-  avviaCopie({ archivio: arch, profilo: attivo });
+  avviaCopie({ archivio: A, profilo: attivo });
   if (p && !dove.rientro) registraAccesso(id);
   /* regole del tavolo decise dal master */
   if (stopRegole) stopRegole();
-  stopRegole = arch.ascolta("campagna/impostazioni", d => impostaOpzioni(d), null, { anchePropri: true });
-  if (!p) return mostraAttesa(attivo, "Questo accesso non è nel gruppo. Chiedi al master di aggiungerti: appena lo fa, questa pagina si apre da sola.");
-  if (!p.personaggi.length) return mostraAttesa(p, p.master ? "Tutti i personaggi sono stati messi via." : "Il master non ti ha ancora dato un personaggio. Appena lo fa, la scheda si apre da sola.");
-  /* si apre sul personaggio scelto all'ingresso (o su quello che si stava guardando) */
+  stopRegole = A.ascolta("campagna/impostazioni", d => impostaOpzioni(d), null, { anchePropri: true });
+  avviaGruppo({ archivio: A, avvisa: toast, accesso: id });
+  avviaChiSei({ accesso: id, campagna, scheda: schedaAttuale, livello: k => (riepilogoPg(k) || {}).livello || 1, passa: passaA, esci, nuovoPersonaggio, cambiaCampagna,
+    nuovaCampagna: () => apriNuovaCampagna({ accesso: id, avvisa: toast, dopo: cambiaCampagna }) });
+  tieniCarta();
+  if (!p) return mostraAttesa({ stemma: attivo.stemma, titolo: attivo.nome, testo: `«${gruppoAttuale().nome}»: questo accesso non è nel gruppo. Chiedi al master di aggiungerti: appena lo fa, questa pagina si apre da sola.`,
+    azioni: altreCampagne().map(c => `<button class="btn" type="button" data-attesa-vai="${esc(c.id)}">Vai a «${esc(c.nome)}»</button>`).join("") });
+  if (!p.master && !p.personaggi.length) return attesaGiocatore(p);
+  /* si apre sul personaggio che si stava guardando (o su quello appena creato) */
   if (dove.scheda && p.personaggi.includes(dove.scheda)) { try { history.replaceState(null, "", "#" + dove.scheda); } catch (_) {} }
-  avviaAltro({ archivio: arch, profilo: p, onEsci: chiediUscita, avvisa: toast });
-  avviaTavolo({ riepilogo: riepilogoPg, schede: () => p.personaggi, apriScheda: apriSchedaMaster, vai: vaiSezione, scontro: statoScontroBreve, tornaIndietro: k => { const l = tornaIndietroPg(k); if (l != null) toast(`Tornato al livello ${l}`); },
-    salvaSalite: salite => arch.scrivi("campagna/impostazioni", { ...opzioni(), salite }).then(() => toast("Fatto: i giocatori vedono il passaggio di livello")).catch(() => toast("Non salvato: controlla la connessione", 4000)) });
-  apriScheda({ archivio: arch, personaggi: p.personaggi, onEsci: chiediUscita, master: p.master, profilo: p, sezione: dove.sezione === "scontro" ? null : dove.sezione,
+  avviaAltro({ archivio: A, profilo: p, avvisa: toast, nuovoPersonaggio });
+  avviaTavolo({ riepilogo: riepilogoPg, schede: () => p.personaggi, apriScheda: apriSchedaMaster, apriPg, nuovoPersonaggio, vai: vaiSezione, scontro: statoScontroBreve, tornaIndietro: k => { const l = tornaIndietroPg(k); if (l != null) toast(`Tornato al livello ${l}`); },
+    salvaSalite: salite => A.scrivi("campagna/impostazioni", { ...opzioni(), salite }).then(() => toast("Fatto: i giocatori vedono il passaggio di livello")).catch(() => toast("Non salvato: controlla la connessione", 4000)) });
+  apriScheda({ archivio: A, personaggi: p.personaggi, master: p.master, profilo: p, sezione: dove.sezione === "scontro" ? null : dove.sezione,
     scontro: { apri: () => mostraVista(true), chiudi: () => mostraVista(false) }, altro: { apri: mostraAltro },
     tavolo: { apri: mostraTavolo }, bestiario: { apri: mostraBestiario } });
-  avviaScontro({ archivio: arch, profilo: p, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, usaMunizionePg,
+  avviaScontro({ archivio: A, profilo: p, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, usaMunizionePg,
     copia: () => salvaVersioni("fine scontro"), avvisa: toast });
   aperta = true;
   if (dove.sezione === "scontro") vaiSezione("scontro");
   if (dove.scorri) requestAnimationFrame(() => scrollTo(0, dove.scorri));
-  pubblicaIngresso();
+}
+/* un giocatore crea un personaggio suo, e gli si apre la scheda; il master sceglie di chi è e resta dov'era */
+function nuovoPersonaggio() {
+  const io = profilo(attivo.id); if (!io) return;
+  apriCreazione({ archivio: A, avvisa: toast, di: io.master ? null : io.id, dopo: k => { if (!io.master) prossima = k; } });
 }
 
-function chiediUscita() {
-  $("esciTxt").textContent = `Profilo attuale: ${attivo.nome}. Le modifiche sono già salvate; per rientrare servirà di nuovo il PIN.`;
-  $("esciVeil").hidden = false; $("esciNo").focus();
-}
-async function esci() {
-  $("esciVeil").hidden = true;
-  clearInterval(tRientro); tRientro = null; clearTimeout(tPubblica); clearTimeout(tApro); pubblicato = "";
+/* ---------- uscire, cambiare campagna ---------- */
+/** Chiude tutto ciò che riguarda la campagna aperta: ascolti, scontro, scheda. */
+async function lascia() {
+  visita++; prossima = null; chiudiChiSei();
+  clearInterval(tRientro); tRientro = null; clearTimeout(tCarta); clearTimeout(tApro);
   if (stopGruppo) { stopGruppo(); stopGruppo = null; }
   if (stopRegole) { stopRegole(); stopRegole = null; }
-  if (aperta) { fermaScontro(); await chiudiScheda(); aperta = false; }
+  if (aperta) { aperta = false; fermaScontro(); await chiudiScheda(); }
   $("vistaAttesa").hidden = true;
-  await arch.esci(); attivo = null;
+}
+async function esci() {
+  await lascia(); await arch.esci(); attivo = null;
   mostraProfili(arch, entraCome);
 }
-$("esciNo").onclick = () => { $("esciVeil").hidden = true; };
-$("esciSi").onclick = esci;
-$("esciVeil").addEventListener("click", e => { if (e.target === $("esciVeil")) $("esciVeil").hidden = true; });
+/* la persona è la stessa, e il PIN pure: si passa di là senza riscriverlo */
+async function cambiaCampagna(id) {
+  if (!attivo || id === campagna) return;
+  const chi = attivo.id;
+  await lascia(); entraCome(chi, { campagna: id });
+}
 $("aEsci").onclick = esci;
 
 /* service worker (sw.js): rende l'app installabile e la apre anche con poca rete */

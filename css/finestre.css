@@ -1,5 +1,98 @@
-/* Le finestre con cui si costruisce la scheda: scegliere gli incantesimi, rivedere le proprie scelte, la carta di fine livello.
-   Si carica dopo vetro.css e ne usa colori, carte e pulsanti. */
+/* Le finestre che si aprono sopra le pagine: chi sei, il gruppo e le campagne, scegliere gli incantesimi, rivedere le proprie scelte,
+   la carta di fine livello. Si carica dopo vetro.css e ne usa colori, carte e pulsanti. */
+
+/* ---------- «Chi sei»: al centro dello schermo, dall'avatar in alto a destra ----------
+   La lista scorre, i due comandi in fondo restano sempre in vista. */
+.veil-conto{position:fixed;inset:0;z-index:40;background:rgba(5,3,7,.6);opacity:0;pointer-events:none;transition:opacity .2s ease-out}
+.veil-conto.aperto{opacity:1;pointer-events:auto}
+.foglio-conto{position:fixed;z-index:41;inset:0;margin:auto;width:min(440px,calc(100vw - 28px));height:fit-content;padding:0;border:0;border-radius:30px;overflow:hidden;outline:none;
+  max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 32px);display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(255,246,232,.09),rgba(255,246,232,.03)),rgba(28,21,31,.96);
+  box-shadow:inset 0 1px 0 rgba(255,251,240,.32),inset 0 0 0 1px rgba(243,214,152,.18),0 24px 60px rgba(0,0,0,.6);
+  opacity:0;visibility:hidden;transform:scale(.96);transition:opacity .16s ease-out,transform .22s cubic-bezier(.16,1,.3,1),visibility 0s linear .22s}
+.foglio-conto.aperto{opacity:1;visibility:visible;transform:none;transition:opacity .16s ease-out,transform .22s cubic-bezier(.16,1,.3,1),visibility 0s}
+@media (prefers-reduced-motion:reduce){.foglio-conto,.foglio-conto.aperto,.veil-conto{transition:none}}
+.fc-corpo{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 20px 12px}
+.fc-chi{display:flex;align-items:center;gap:14px}
+.fc-chi > svg{width:54px;height:54px;flex:none}
+.fc-chi > div{flex:1;min-width:0}
+.fc-chi b{display:block;font-family:var(--f-display);font-size:22px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.fc-chi small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--muted)}
+.fc-tit{margin:20px 0 2px;font-family:var(--f-body);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fc-voce{display:flex;align-items:center;gap:10px}
+.fc-riga{flex:1;min-width:0;width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left}
+.fc-riga svg.av{width:36px;height:36px;flex:none}
+.fc-riga .riga-t b{font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.fc-spunta{width:22px;height:22px;flex:none;color:var(--gold);margin-left:auto}
+.fc-az{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,246,232,.07);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font:inherit;font-size:14px;font-weight:700;white-space:nowrap}
+.fc-az.oro{color:var(--gold);background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold-deep)}
+.fc-piu{width:100%;display:flex;align-items:center;gap:12px;min-height:50px;padding:0;border:0;background:none;color:var(--gold);font:inherit;font-size:16px;font-weight:700;text-align:left}
+.fc-piu svg{width:20px;height:20px;flex:none;margin:0 8px}
+.fc-lista > * + *{border-top:1px solid var(--line)}
+@media (hover:hover){.fc-az:hover{color:var(--ink)}.fc-az.oro:hover,.fc-piu:hover{color:var(--ink)}.fc-riga:not(.ferma):hover .riga-t b{color:var(--gold)}}
+.fc-fondo{flex:none;padding:14px 20px 14px;border-top:1px solid var(--line);background:rgba(0,0,0,.16);max-height:55%;overflow-y:auto}
+.fc-scelte{display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
+.fc-scelte .bv{min-height:52px;padding:0 12px;font-size:16px}
+.foglio-conto .nota{margin:10px 0 0;font-size:14px;line-height:1.45;text-align:center;color:var(--muted-2)}
+.fc-link{min-height:32px;padding:0 4px;border:0;background:none;color:var(--muted);font:inherit;text-decoration:underline;text-underline-offset:3px}
+.fc-crediti a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.fc-numeri{margin:8px 0 0;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--line);font-family:var(--f-num);font-size:12.5px;line-height:1.6;color:var(--ink);white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+
+/* ---------- l'ingresso: la campagna (se ce n'è più d'una), poi le persone ---------- */
+.psotto{margin:6px 0 0;font-size:16px;color:var(--muted)}
+#vistaProfili .pdomanda{margin:14px 0 24px}
+.plink{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;margin-top:20px}
+.plink .btn.link.paltro{margin-top:0}
+.pgriglia.pcampagne{grid-template-columns:minmax(0,1fr);max-width:520px;gap:12px}
+@media (min-width:760px){.pgriglia.pcampagne{grid-template-columns:repeat(auto-fit,minmax(300px,420px));justify-content:center;max-width:900px;gap:16px}}
+.ccard{display:flex;flex-direction:column;gap:3px;padding:20px 22px 18px;border:1px solid var(--line);border-radius:26px;background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--ink);font:inherit;text-align:left;transition:border-color .2s,transform .12s}
+.ccard:hover{border-color:var(--gold-deep)}
+.ccard:active{transform:scale(.98)}
+.ccard b{font-family:var(--f-display);font-size:21px;font-weight:700;line-height:1.2;text-wrap:balance}
+.ccard small{font-size:15px;color:var(--muted)}
+.ccard span{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;font-size:15px;line-height:1.45}
+.ccard i{font-style:normal;color:var(--muted-2)}
+.ccard b + span,.ccard small + span{margin-top:8px}
+.pcard small{text-wrap:balance}
+
+/* ---------- entrati, ma senza un personaggio in gioco ---------- */
+.a-azioni{display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px}
+.a-azioni:empty{display:none}
+.a-azioni .btn{min-height:54px;font-size:16px}
+.a-azioni .btn span{display:flex;flex-direction:column;gap:1px;padding:8px 0}
+.a-azioni .btn small{font-size:14px;font-weight:500;color:var(--muted)}
+#vistaAttesa #aEsci{margin-top:16px;min-height:44px}
+
+/* ---------- la scheda dice anche chi la gioca ---------- */
+.eroe-chi{margin:4px 0 0;font-size:15px;color:var(--muted-2)}
+.eroe-chi b{font-weight:700;color:var(--muted)}
+@media (max-width:899px){
+  .eroe-chi{grid-column:2;margin-top:1px;font-size:14px}
+  .eroe:has(.eroe-chi:not([hidden])) .eroe-stemma{grid-row:1 / span 3}
+}
+
+/* ---------- Tavolo: chi è congedato, una campagna ancora vuota, chi è rimasto indietro ---------- */
+.tav-congedati{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 8px 0}
+.tav-congedati > span{margin-right:4px;font-size:14px;font-weight:700;color:var(--muted-2)}
+.tav-congedati .chip{display:inline-flex;align-items:baseline;gap:8px;min-height:40px;padding:8px 14px}
+.tav-congedati .chip small{margin:0;font-family:var(--f-body);font-weight:500;opacity:1;color:var(--muted-2)}
+.tav-vuoto p{margin:0 0 16px;line-height:1.5;color:var(--muted);text-wrap:pretty}
+.tav-vuoto p b{color:var(--ink)}
+.tav-vuoto .al-azioni .bv{flex:1 1 12em;min-height:52px}
+.tav-dietro{justify-content:space-between;color:var(--muted)}
+.tav-dietro .chip{min-height:40px;color:var(--gold);border-color:var(--gold-deep)}
+
+/* ---------- una campagna nuova: chi gioca; il livello da cui parte un personaggio nuovo ---------- */
+.nc-chi{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.nc-chi button{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(255,240,220,.04);color:var(--muted);font:inherit;font-weight:700;text-align:left}
+.nc-chi button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nc-chi button[aria-pressed="true"]{color:var(--ink);border-color:var(--gold);background:var(--gold-soft)}
+.nc-chi svg.av{width:36px;height:36px;flex:none}
+.cg-riga.cg-livello{grid-template-columns:minmax(0,1fr) auto}
+.cg-livello .stepper b{min-width:2.4ch}
+/* le date: su iPhone il campo si stringe e si centra da solo, qui no */
+input[type="date"]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;min-height:48px;text-align:left}
+input[type="date"]::-webkit-date-and-time-value{text-align:left}
 
 /* ---------- righe con un comando in fondo («Cambia», «Scegli»): Le tue scelte, i conti degli incantesimi ---------- */
 .riga-scelta{width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit}

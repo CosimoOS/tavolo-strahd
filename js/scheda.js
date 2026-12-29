@@ -13,7 +13,7 @@ import { SK, ABL } from "./regole/base.js";
 import { COSE, TIPI_DANNO, conModifiche, descrivi, aggiungiEffetto, togliEffetto, dopoRiposoLungo as effettiDopoRiposo } from "./regole/modifiche.js";
 import { riconosci, indossa, chiave } from "./regole/armature.js";
 import { cambiaSintonia, cambiaQuantita, togliOggetto, rigaZaino, SINTONIA_MAX } from "./regole/zaino.js";
-import { puoSalire, livelloPrima } from "./regole/livelli.js";
+import { puoSalire, livelloPrima, viaFino } from "./regole/livelli.js";
 import { attive, aElenco, opzioniDi, quanteDi, tocca, raccogli } from "./regole/scelte.js";
 import { mancanti } from "./regole/percorso.js";
 import { conto, daScegliere } from "./regole/magieScelte.js";
@@ -21,14 +21,16 @@ import { sali, completaPrimo, pfDelLivello } from "./regole/salita.js";
 import { effettoAttivo, bonusColpire } from "./regole/effetti.js";
 import { spiega } from "./regole/condizioni.js";
 import { titoloFinestra } from "./regole/schermo.js";
-import { PERSONAGGI } from "./personaggi/index.js";
+import { PERSONAGGI, gruppoAttuale, profilo as profiloDi, suGruppo } from "./personaggi/index.js";
+import { persona } from "./regole/gruppo.js";
+import { CAMPAGNA_BASE } from "./regole/campagne.js";
+import { apriChiSei, chiudiChiSei } from "./chiSei.js";
 import { stemma, avatar } from "./stemmi.js";
 import { icona } from "./icone.js";
 import { versione } from "./copie.js";
 import { finestra, rivelazione } from "./passi.js";
 import { apriIncantesimi } from "./sceltaIncantesimi.js";
 import { apriScelta, chiaveRiga, elencoScelte, giaTutte, portaHtml, rivelaLivello, sceltaHtml as disegnaScelta } from "./scelteFinestra.js";
-import { misure } from "./schermo.js";
 import { testoColpito } from "./regole/battaglia.js";
 
 const $ = id => document.getElementById(id);
@@ -43,7 +45,7 @@ let zainoAperto = null;   // telefono: il posto dell'oggetto dello zaino con i c
 let zainoAppena = false;  // l'ha appena aperta un tocco: i comandi entrano con un piccolo movimento (non a ogni ridisegno)
 const FRECCIA_GIU = icona("giu", "freccia");
 const saving = {}, pending = {}, timers = {};
-let lastMove = null, floatTimer = null, chiediUscita = () => {}, onScontro = () => {}, onScheda = () => {}, onAltro = () => {};
+let lastMove = null, floatTimer = null, onScontro = () => {}, onScheda = () => {}, onAltro = () => {};
 
 function D() { return calcola(C, S); }
 /* ciò che serve alle finestre che cambiano la scheda: le regole, lo stato di adesso, i numeri e come si salva.
@@ -75,14 +77,17 @@ function render() {
   segnaTitolo();
   $("charName").textContent = C.name; $("klassName").textContent = C.classe; $("subclass").textContent = C.sub;
   $("subclass").hidden = !C.sub; $("subclass").previousSibling.textContent = C.sub ? " · " : "";
+  disegnaChi();
   if ($("crest").dataset.tipo !== C.stemma) { $("crest").innerHTML = stemma(C.stemma, { piena: true }); $("crest").dataset.tipo = C.stemma; }
   $("tags").innerHTML = C.tags.map(t => `<span>${esc(t)}</span>`).join("") + `<button class="tag-mod" type="button" data-modifica-scheda>Modifica</button>`;
   /* i livelli li concede il master (Campagna): il pulsante c'è solo con il suo via, o se ha acceso la salita libera */
-  const concesso = (opzioni().salite || {})[cur] || 0, viaDelMaster = !perMaster && !opzioni().salitaLibera && L < concesso;
+  const concesso = viaFino(opzioni().salite, cur, C.finoAl), viaDelMaster = !perMaster && !opzioni().salitaLibera && L < concesso;
   /* con il via del master non c'è il pulsantino: una fascia grande in cima alla scheda (e la finestra che si apre da sola) */
   $("lvV").textContent = L; $("lvUp").hidden = viaDelMaster || !puoSalire({ livello: L, concesso, libera: opzioni().salitaLibera, master: perMaster });
-  $("salitaFascia").hidden = !viaDelMaster; $("salitaFasciaTxt").textContent = `Sali al livello ${L + 1}`;
   $("primoFascia").hidden = !primoDaFare();
+  $("salitaFascia").hidden = !viaDelMaster || !$("primoFascia").hidden; $("salitaFasciaTxt").textContent = `Sali al livello ${L + 1}`;
+  const mancano = concesso - L, daMaster = ((opzioni().salite || {})[cur] || 0) >= concesso;
+  $("salitaFasciaSu").textContent = daMaster ? (mancano > 1 ? `Il master ti ha concesso ${mancano} livelli` : "Il master ti ha concesso un livello") : `Parte dal ${concesso}°: ancora ${mancano} ${mancano === 1 ? "livello" : "livelli"}`;
   /* una scelta rimasta indietro (Petrus al 2° da druido, senza circolo): una fascia in cima finché non si fa */
   const righe = C.percorso ? C.percorso(S) : [], daFare = mancanti(righe);
   $("scelteFascia").hidden = !daFare.length || !canWrite || !$("primoFascia").hidden;
@@ -289,7 +294,7 @@ suOpzioni(() => { if (S) { render(); avvisaSalita(); } });
 /* il master ha dato il via: il passaggio di livello si apre da solo, una volta; poi resta il pulsante "Sali al livello N" */
 function avvisaSalita() {
   if (perMaster || !S || !LOADED[cur]) return;
-  const t = (opzioni().salite || {})[cur] || 0, chiave = "salita-vista:" + cur;
+  const t = (opzioni().salite || {})[cur] || 0, chiave = `salita-vista:${arch.campagna && arch.campagna !== CAMPAGNA_BASE ? arch.campagna + ":" : ""}${cur}`;
   /* niente via (o già salito): si dimentica l'avviso visto, così un nuovo via riapre la finestra */
   if (S.level >= t || S.level >= 20) { try { localStorage.removeItem(chiave); } catch (_) {} return; }
   let vista = 0; try { vista = +localStorage.getItem(chiave) || 0; } catch (_) {}
@@ -307,8 +312,8 @@ $("salitaFascia").onclick = () => openLevel();
 const VISTO = {};   // prima lettura di ogni scheda: non è un colpo appena ricevuto
 
 /* ---------- apertura e chiusura ---------- */
-export function apriScheda({ archivio, personaggi, onEsci, scontro, altro, tavolo, bestiario, master = false, profilo = null, sezione: daDove = null }) {
-  arch = archivio; ids = personaggi.filter(k => PERSONAGGI[k]); chiediUscita = onEsci; canWrite = true; perMaster = master; profiloAtt = profilo;
+export function apriScheda({ archivio, personaggi, scontro, altro, tavolo, bestiario, master = false, profilo = null, sezione: daDove = null }) {
+  arch = archivio; ids = personaggi.filter(k => PERSONAGGI[k]); canWrite = true; perMaster = master; profiloAtt = profilo;
   onScontro = (scontro && scontro.apri) || (() => {}); onScheda = (scontro && scontro.chiudi) || (() => {}); onAltro = (altro && altro.apri) || (() => {});
   onTavolo = (tavolo && tavolo.apri) || (() => {}); onBestiario = (bestiario && bestiario.apri) || (() => {});
   document.body.classList.toggle("master", master);
@@ -318,8 +323,8 @@ export function apriScheda({ archivio, personaggi, onEsci, scontro, altro, tavol
   $("vistaScheda").hidden = false;
   const h = (location.hash || "").slice(1);
   go(ids.includes(h) ? h : ids[0]);
-  setSync("busy", "Caricamento");
-  const lento = setTimeout(() => { if (!LOADED[cur]) setSync("err", "Archivio lento"); }, 10000);
+  if (ids.length) setSync("busy", "Caricamento"); else setSync("ok", "Pronta");
+  const lento = setTimeout(() => { if (cur && !LOADED[cur]) setSync("err", "Archivio lento"); }, 10000);
   ascolti = ids.map(k => arch.ascolta("personaggi/" + k, (dati, info) => {
     if (dati === null && info.daCache) return;            // cache vuota: aspetto il server prima di decidere
     LOADED[k] = true; if (k === cur) clearTimeout(lento);
@@ -358,14 +363,14 @@ export function apriScheda({ archivio, personaggi, onEsci, scontro, altro, tavol
 }
 /** Dove si è adesso: la scheda aperta e la sezione che si vede (servono per rientrare nello stesso punto). */
 export const schedaAttuale = () => cur;
-export const sezioneAttuale = () => (S ? sezione() : null);
+export const sezioneAttuale = () => (S || perMaster ? sezione() : null);
 
 /** Salva ciò che è in sospeso e smette di ascoltare l'archivio. */
 export async function chiudiScheda() {
   for (const k of Object.keys(timers)) { clearTimeout(timers[k]); await flush(k); }
   ascolti.forEach(stop => stop()); ascolti = [];
   $("vistaScheda").hidden = true; document.body.classList.remove("in-scheda", "master", "scorso", "con-pf");
-  chiudiConto(); $("navConto").innerHTML = ""; hideLast(); S = null; cur = null;
+  chiudiChiSei(); $("navConto").innerHTML = ""; delete $("navConto").dataset.chiave; viaAnnulla(); S = null; cur = null; C = null;
   try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
 }
 
@@ -505,12 +510,11 @@ export function spendiSlot(k, liv) {
    In basso la barra delle sezioni, una capsula di vetro con le parole scritte.
    Giocatori: Scheda · Incantesimi · Abilità · Zaino (e Scontro quando il master chiama l'iniziativa).
    Master: Tavolo · Scontro · Bestiario · Campagna; le schede dei giocatori si aprono dal Tavolo.
-   In alto a destra l'avatar di chi sei: si tocca per cambiare profilo (Rombosogliola ci trova anche Ireena). */
+   In alto a destra l'avatar di chi sei: si tocca per aprire il pannello «Chi sei» (js/chiSei.js). */
 let perMaster = false, profiloAtt = null, onTavolo = () => {}, onBestiario = () => {};
 const IC = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 /* le icone della barra: tutte dalla stessa raccolta a linea unica (js/icone.js) */
 const ICONA = Object.fromEntries(["scheda", "magia", "abilita", "zaino", "scontro", "tavolo", "bestiario", "campagna"].map(k => [k, icona(k)]));
-const SPUNTA = `<svg class="fc-spunta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
 const PAGINE = [["scheda", "Scheda"], ["magia", "Incantesimi"], ["abilita", "Abilità"], ["zaino", "Zaino"]];
 const TITOLI = { scheda: "", magia: "Incantesimi", abilita: "Abilità", zaino: "Zaino", scontro: "Scontro", tavolo: "Tavolo", bestiario: "Bestiario", altro: "Campagna" };
 /* la pagina Incantesimi serve a chi lancia incantesimi (o ha l'Armatura Cremesi) */
@@ -531,7 +535,8 @@ function sezione() {
 }
 function go(k) {
   if (!ids.includes(k)) k = ids[0];
-  cur = k; C = PERSONAGGI[k]; S = STATE[k]; editW = false; zainoAperto = null; hideLast();
+  if (!k) { cur = null; C = null; S = null; disegnaNav(); return; }   // il master di una campagna appena nata: nessuna scheda, solo il Tavolo
+  cur = k; C = PERSONAGGI[k]; S = STATE[k]; editW = false; zainoAperto = null; viaAnnulla();
   render(); disegnaNav(); avvisaSalita();
   /* le pagine in alto e la voce Incantesimi seguono il personaggio aperto, anche passando dall'uno all'altro con «indietro» */
   if (sezione() === "magia" && !haMagia()) vaiA("scheda"); else segnaBarra();
@@ -596,61 +601,33 @@ export function riepilogoPg(k) {
   const St = STATE[k], P = PERSONAGGI[k]; if (!St || !P) return null;
   const X = calcola(P, St);
   return { id: k, nome: P.name, stemma: P.stemma, classe: P.classe, livello: X.L, hp: St.hp, max: massimo(St), maxhp: St.maxhp, tornaA: (St.history || []).length ? St.history[St.history.length - 1].level : null, riduzione: St.riduzione || 0, temp: St.temp || 0,
-    ca: X.ca, effetti: (St.effetti || []).map(e => e.nome === descrivi(e) ? e.nome : `${e.nome}: ${descrivi(e)}`), conds: (St.conds || []).slice(), conc: St.conc || "", pp: X.pp };
+    finoAl: P.finoAl || 0, ca: X.ca, effetti: (St.effetti || []).map(e => e.nome === descrivi(e) ? e.nome : `${e.nome}: ${descrivi(e)}`), conds: (St.conds || []).slice(), conc: St.conc || "", pp: X.pp };
 }
 
-/* ---------- chi sei: avatar in alto a destra e pannello ---------- */
+/* ---------- chi sei: l'avatar in alto a destra (il pannello sta in js/chiSei.js) ---------- */
+/* il profilo si rilegge ogni volta: il nome della persona può cambiare mentre la scheda è aperta */
+const io = () => (profiloAtt && profiloDi(profiloAtt.id)) || profiloAtt;
 function disegnaNav() {
-  if (!profiloAtt || !C) return;
-  const multi = !perMaster && ids.length > 1, altro = multi && ids.find(k => k !== cur);
-  const chiave = `${profiloAtt.id}:${cur}`;
+  const p = io(); if (!p) return;
+  const multi = !perMaster && ids.length > 1 && !!C, altro = multi && ids.find(k => k !== cur), mio = !perMaster && C ? C.stemma : p.stemma;
+  const chiave = JSON.stringify([p.id, p.nome, cur, altro, mio]);
   if ($("navConto").dataset.chiave === chiave) return;   // già disegnato: niente da rifare
   $("navConto").dataset.chiave = chiave;
   $("navConto").innerHTML = (multi ? `<button class="avatar-btn altro" data-passa="${altro}" type="button" aria-label="Passa alla scheda di ${esc(PERSONAGGI[altro].name)}">${avatar(PERSONAGGI[altro].stemma)}</button>` : "") +
-    `<button class="avatar-btn" data-conto type="button" aria-label="Chi sei: ${esc(multi ? C.name : profiloAtt.nome)}. Cambia profilo">${avatar(multi ? C.stemma : profiloAtt.stemma)}</button>`;
+    `<button class="avatar-btn" data-conto type="button" aria-haspopup="dialog" aria-label="Chi sei: ${esc(p.nome)}. Personaggi, campagne, cambia profilo">${avatar(mio)}</button>`;
 }
-/* il credito che la licenza delle regole libere chiede di mostrare: sta un livello sotto, nel pannello "Chi sei" */
-const CREDITI = `Questo lavoro include materiale del <a href="https://dnd.wizards.com/it/resources/systems-reference-document" target="_blank" rel="noopener">System Reference Document 5.1</a> («SRD 5.1») di Wizards of the Coast LLC, concesso in licenza <a href="https://creativecommons.org/licenses/by/4.0/legalcode.it" target="_blank" rel="noopener">Creative Commons Attribuzione 4.0 Internazionale</a>.`;
-function apriConto() {
-  const f = $("contoFoglio"), multi = !perMaster && ids.length > 1;
-  f.innerHTML = `<div class="maniglia" aria-hidden="true"></div>
-    <div class="fc-chi">${avatar(profiloAtt.stemma)}<div><b>${esc(profiloAtt.nome)}</b><small>Sei entrato con questo profilo</small></div></div>
-    ${multi ? `<p class="sez" style="margin:20px 6px 2px">Le tue schede</p><div class="fc-lista">${ids.map(k => `<button data-passa="${k}" type="button">${avatar(PERSONAGGI[k].stemma, { classe: "av" })}<span class="riga-t"><b>${esc(PERSONAGGI[k].name)}</b><small>Livello ${STATE[k].level}</small></span>${k === cur ? SPUNTA : ""}</button>`).join("")}</div>` : ""}
-    <p class="fc-domanda">Vuoi cambiare profilo?</p>
-    <div class="fc-scelte"><button class="bv" data-resta-conto type="button">Resta</button><button class="bv" data-esci-conto type="button">Cambia profilo</button></div>
-    <p class="nota">Per rientrare servirà di nuovo il PIN.</p>
-    <button class="fc-misure" data-crediti type="button" aria-expanded="false">Crediti</button>`;
-  f.classList.add("aperto"); f.setAttribute("aria-hidden", "false"); $("contoVeil").classList.add("aperto");
+/* sulla scheda, sotto la classe: chi gioca questo personaggio (se ha scritto il suo nome) */
+function disegnaChi() {
+  const g = gruppoAttuale(), di = cur && g.personaggi[cur] ? g.personaggi[cur].di : "", nome = di ? persona(g, di) : "";
+  $("eroeChi").hidden = !nome; $("eroeChi").innerHTML = nome ? `Giocat${C.femminile ? "a" : "o"} da <b>${esc(nome)}</b>` : "";
 }
-function chiudiConto() { $("contoFoglio").classList.remove("aperto"); $("contoFoglio").setAttribute("aria-hidden", "true"); $("contoVeil").classList.remove("aperto"); }
-/* passare all'altra scheda (Rombosogliola ↔ Ireena) restando sulla stessa pagina */
-function passaA(k) { if (k === cur) return; const sez = sezione(); go(k); if (PAGINE.some(([p]) => p === sez)) vaiA(sez, false); }
+suGruppo(() => { if (!document.body.classList.contains("in-scheda")) return; disegnaNav(); if (S && C) disegnaChi(); });
+/** Passa a un'altra delle proprie schede (Rombosogliola ↔ Ireena) restando sulla stessa pagina. */
+export function passaA(k) { if (k === cur || !ids.includes(k)) return; const sez = sezione(); go(k); if (PAGINE.some(([p]) => p === sez)) vaiA(sez, false); }
 $("navConto").addEventListener("click", e => {
   const p = e.target.closest("[data-passa]"); if (p) { passaA(p.dataset.passa); return; }
-  if (e.target.closest("[data-conto]")) apriConto();
+  if (e.target.closest("[data-conto]")) apriChiSei();
 });
-$("contoFoglio").addEventListener("click", e => {
-  const p = e.target.closest("[data-passa]"); if (p) { passaA(p.dataset.passa); chiudiConto(); return; }
-  if (e.target.closest("[data-resta-conto]")) { chiudiConto(); return; }
-  /* un tocco solo: il pannello dice già che servirà di nuovo il PIN, niente seconda conferma */
-  if (e.target.closest("[data-esci-conto]")) { chiudiConto(); chiediUscita(); $("esciSi").click(); return; }
-  const cr = e.target.closest("[data-crediti]");
-  if (cr) {
-    const giu = $("contoFoglio").querySelector(".fc-crediti");
-    if (giu) giu.remove(); else cr.insertAdjacentHTML("afterend", `<p class="nota fc-crediti">${CREDITI}</p>`);
-    cr.setAttribute("aria-expanded", String(!giu));
-    return;
-  }
-  /* le misure dello schermo: servono solo per capire, da una foto, un difetto che si vede su un telefono */
-  const mi = e.target.closest("[data-misure]");
-  if (mi) {
-    const giu = $("contoFoglio").querySelector(".fc-numeri");
-    if (giu) giu.remove(); else mi.insertAdjacentHTML("afterend", `<pre class="fc-numeri">${misure().map(esc).join("\n")}</pre>`);
-    mi.setAttribute("aria-expanded", String(!giu));
-  }
-});
-$("contoVeil").addEventListener("click", chiudiConto);
-document.addEventListener("keydown", e => { if (e.key === "Escape" && $("contoFoglio").classList.contains("aperto")) chiudiConto(); });
 
 /* scorrendo: il titolo compare in alto con la sfumatura che fa da bordo */
 addEventListener("scroll", () => document.body.classList.toggle("scorso", scrollY > 60), { passive: true });
@@ -836,6 +813,8 @@ $("vistaScheda").addEventListener("click", e => { if (e.target.closest("[data-mo
 
 /* ---------- PF e annulla ---------- */
 function hideLast() { lastMove = null; $("float").hidden = true; }
+/* cambiando scheda si toglie solo l'avviso con «Annulla» (vale per la scheda di prima); un messaggio semplice finisce da solo */
+function viaAnnulla() { if (!$("float").hidden && !$("undoHp").hidden) hideLast(); else lastMove = null; }
 const snap = () => ({ who: cur, hp: S.hp, temp: S.temp, riduzione: S.riduzione || 0, riduzioneFino: S.riduzioneFino || "", deathS: S.deathS, deathF: S.deathF });
 function remember(label, prima) { lastMove = prima; showFloat(label, true); }
 /* Danno, Cura, Temporanei: si apre un tastierino grande (niente tastiera del telefono, niente numeri al contrario) */
@@ -1112,7 +1091,8 @@ function mostraLivello(era, st, sopra) {
   /* «Circolo druidico», «Aumento dei punteggi»: sono domande, e la risposta è già scritta qui accanto */
   const domande = new Set(st.scelte.filter(c => c.tipo === "sottoclasse").map(c => c.titolo));
   const nuovi = [...new Set([...st.novita.map(n => n[0]).filter(n => !/^Aumento dei punteggi/.test(n) && !domande.has(n)), ...talento1, ...scelte])];
-  rivelaLivello(ctx, { sopra, cose, nuovi, scegliMagia: (classe, parte) => { vaiA("magia"); apriIncantesimi(ctx, classe, parte); } });
+  const ancora = !perMaster && S.level < viaFino(opzioni().salite, cur, C.finoAl);
+  rivelaLivello(ctx, { sopra, cose, nuovi, ancora: ancora ? () => openLevel() : null, scegliMagia: (classe, parte) => { vaiA("magia"); apriIncantesimi(ctx, classe, parte); } });
 }
 /* tornare indietro di un livello: i conti stanno in regole/livelli.js; vale per la scheda aperta e, dal Tavolo, per il master */
 function applicaLivelloPrima(St) {

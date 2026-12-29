@@ -81,3 +81,31 @@ test("firma dei PF: chi non ha una scheda (i mostri) non conta, e senza scontro 
   assert.equal(firmaPf([{ id: "lupo-1" }], pfDi), "");
   assert.equal(firmaPf(undefined, pfDi), "");
 });
+
+/* ---------- chi del gruppo può combattere ---------- */
+import { delGruppo } from "../js/regole/battaglia.js";
+const NOMI = { rex: "Rex", petrus: "Petrus", ireena: "Ireena", golem: "Golem" };
+const persone = [
+  { id: "dm", nome: "Fede", master: true, personaggi: ["golem"], congedati: [] },
+  { id: "petrus", nome: "Eva", master: false, personaggi: ["petrus"], congedati: [] },
+  { id: "rombosogliola", nome: "Ugo", master: false, personaggi: ["rombosogliola"], congedati: ["ireena"] },
+];
+
+test("Combattono i personaggi in gioco, anche quelli che tiene il master; chi è congedato no", () => {
+  assert.deepEqual(delGruppo(persone, k => ({ ...NOMI, rombosogliola: "Rombosogliola" })[k]),
+    [{ id: "petrus", nome: "Petrus", tipo: "scheda" }, { id: "rombosogliola", nome: "Rombosogliola", tipo: "scheda" }, { id: "golem", nome: "Golem", tipo: "scheda" }]);
+});
+
+test("Chi non ha ancora un personaggio entra con il suo nome, e il totale lo scrive il master", () => {
+  assert.deepEqual(delGruppo([{ id: "ugo", nome: "Ugo", master: false, personaggi: [], congedati: [] }], k => NOMI[k]),
+    [{ id: "ugo", nome: "Ugo", tipo: "manuale" }]);
+});
+
+test("Chi ha solo personaggi congedati non combatte: né loro né la persona al posto loro", () => {
+  assert.deepEqual(delGruppo([{ id: "rex", nome: "Ugo", master: false, personaggi: [], congedati: ["rex"] }], k => NOMI[k]), []);
+});
+
+test("Una scheda che non si riesce a leggere si salta, e nessuno compare due volte", () => {
+  assert.deepEqual(delGruppo([{ id: "a", nome: "A", personaggi: ["rex", "rotta"], congedati: [] }, { id: "dm", nome: "M", master: true, personaggi: ["rex"], congedati: [] }], k => NOMI[k]),
+    [{ id: "rex", nome: "Rex", tipo: "scheda" }]);
+});

@@ -1,10 +1,12 @@
 // Regole di sicurezza di Firestore: girano sui server di Google, non sul telefono,
 // quindi nessuno le può aggirare modificando l'app. Si incollano nella console di Firebase
-// (Firestore Database → Regole → Pubblica).
+// (Firestore Database → Regole → Pubblica). Le prova test/regole-database.test.js.
 //
 // Chi è chi: ogni accesso è un utente con email <nome>@example.com e il PIN come password.
-// Chi fa parte del gruppo, e di chi è ogni scheda, lo dice il documento campagna/gruppo, che il master
-// cambia dall'app (pagina Campagna). Finché quel documento non c'è valgono i quattro personaggi di partenza.
+// Chi fa parte di una campagna, chi ne è il master e di chi è ogni scheda lo dice il suo gruppo (campagna/gruppo).
+//
+// Dove stanno i dati: la prima campagna ("tavolo") dove è sempre stata (personaggi/…, dm/…, scontro/…),
+// ogni altra sotto campagne/<nome>/, con gli stessi nomi. Per questo ogni regola è scritta due volte, e c dice quale campagna è.
 //
 // IMPORTANTE, nella console di Firebase: Authentication → Impostazioni → Azioni utente →
 // togliere la spunta a "Abilita creazione (registrazione)". Così gli accessi li crea solo chi gestisce
@@ -21,104 +23,181 @@ service cloud.firestore {
         && 'email' in request.auth.token
         && request.auth.token.email.matches('[a-z0-9-]+@example[.]com');
     }
-    function profilo()  { return request.auth.token.email.split('@')[0]; }
-    function dm()       { return conto() && profilo() == 'dm'; }
+    function profilo() { return request.auth.token.email.split('@')[0]; }
 
-    function haGruppo() { return exists(/databases/$(database)/documents/campagna/gruppo); }
-    function gruppo()   { return get(/databases/$(database)/documents/campagna/gruppo).data; }
+    // Il gruppo di una campagna. Solo quello della prima può non esserci ancora: finché il master non entra
+    // la prima volta dopo l'aggiornamento valgono i quattro personaggi di partenza.
+    function senzaGruppo(c) { return c == 'tavolo' && !exists(/databases/$(database)/documents/campagna/gruppo); }
+    function gruppo(c) {
+      return c == 'tavolo'
+        ? get(/databases/$(database)/documents/campagna/gruppo).data
+        : get(/databases/$(database)/documents/campagne/$(c)/campagna/gruppo).data;
+    }
 
-    // Chi può entrare: il master sempre; gli altri solo se il master li ha nel gruppo
-    // (campo "accessi": l'elenco dei nomi con cui si entra, che l'app salva insieme al gruppo).
+    // Il master di una campagna: della prima è sempre l'accesso "dm", delle altre chi le ha create.
+    function master(c) {
+      return conto() && (c == 'tavolo' ? profilo() == 'dm' : gruppo(c).master == profilo());
+    }
+    // Chi ne fa parte (campo "accessi": l'elenco dei nomi con cui si entra, che l'app salva insieme al gruppo).
     // Un giocatore tolto dal gruppo non legge più niente, anche se il suo accesso esiste ancora.
-    function entrato() {
-      return conto() && (
-        profilo() == 'dm' ||
-        !haGruppo() ||
-        !('accessi' in gruppo()) ||
-        (profilo() in gruppo().accessi)
-      );
+    function entrato(c) {
+      return conto() && ((c == 'tavolo' && profilo() == 'dm') || senzaGruppo(c) || (profilo() in gruppo(c).accessi));
     }
-
     // Di chi è una scheda: lo dice il gruppo (personaggi.<scheda>.di = il nome di chi la gioca).
-    // Senza gruppo salvato valgono i personaggi di partenza: ognuno il suo, e Rombosogliola anche Ireena.
-    function proprietario(scheda) {
-      return entrato() && (
-        (haGruppo() && (scheda in gruppo().personaggi) && gruppo().personaggi[scheda].di == profilo()) ||
-        (!haGruppo() && (profilo() == scheda || (profilo() == 'rombosogliola' && scheda == 'ireena')))
-      );
+    // Senza gruppo salvato: ognuno il suo, e Rombosogliola anche Ireena.
+    function sua(c, scheda) {
+      return entrato(c) && (senzaGruppo(c)
+        ? (profilo() == scheda || (profilo() == 'rombosogliola' && scheda == 'ireena'))
+        : gruppo(c).personaggi[scheda].di == profilo());
+    }
+    function scrive(c, scheda) { return master(c) || sua(c, scheda); }
+
+    // ---------- che cosa può cambiare un giocatore del gruppo ----------
+    // Il suo nome (quello della persona, non del personaggio).
+    function soloIlSuoNome() {
+      let prima = resource.data;
+      let dopo = request.resource.data;
+      return dopo.diff(prima).affectedKeys().hasOnly(['nomi'])
+        && dopo.nomi.diff(prima.get('nomi', {})).affectedKeys().hasOnly([profilo()])
+        && (!(profilo() in dopo.nomi) || (dopo.nomi[profilo()] is string && dopo.nomi[profilo()].size() <= 30));
+    }
+    // Un personaggio suo alla volta: crearlo, correggerlo, congedarlo, richiamarlo. Il campo "tocca" dice quale.
+    // Non può prenderne uno di un altro, darlo via o cancellarlo: questo lo fa il master.
+    // I due nomi esclusi sono quelli delle copie del bestiario e del gruppo: chi li avesse, leggerebbe quelle copie.
+    function soloUnSuoPersonaggio() {
+      let prima = resource.data;
+      let dopo = request.resource.data;
+      let k = dopo.tocca;
+      return dopo.diff(prima).affectedKeys().hasOnly(['personaggi', 'tocca'])
+        && dopo.personaggi.diff(prima.personaggi).affectedKeys().hasOnly([k])
+        && k.matches('[a-z0-9-]+') && !(k in ['dm-bestiario', 'campagna-gruppo'])
+        && dopo.personaggi[k].di == profilo()
+        && (!(k in prima.personaggi) || prima.personaggi[k].di == profilo());
     }
 
-    // La schermata d'ingresso: il nome della campagna e le tessere (nomi e stemmi, niente schede).
-    // Si legge prima di scrivere il PIN, quindi è aperta a tutti; la tiene aggiornata il telefono del master.
-    match /pubblico/tavolo {
-      allow read:  if true;
-      allow write: if dm();
+    // ---------- scontro ----------
+    // Un giocatore può solo far avanzare il turno di uno, e solo quando tocca a un suo personaggio.
+    function avanzaIlSuoTurno(c) {
+      let prima = resource.data;
+      let dopo = request.resource.data;
+      return prima.stato == 'in corso'
+        && sua(c, prima.ordine[prima.turno].id)
+        && dopo.diff(prima).affectedKeys().hasOnly(['turno', 'round'])
+        && ((dopo.turno == prima.turno + 1 && dopo.round == prima.round)
+          || (dopo.turno == 0 && dopo.round == prima.round + 1 && prima.turno == prima.ordine.size() - 1));
+    }
+    // Il giocatore manda il proprio attacco ("colpire", "ts" per i tiri salvezza, "cura" per una pozione data a un compagno)…
+    function mandaAttacco(c) {
+      return sua(c, request.resource.data.pg) && request.resource.data.stato in ['colpire', 'ts', 'cura'];
+    }
+    // …e, dopo "colpito" o "ts-fatto" scritti dal master, può solo aggiungere i danni.
+    function mandaDanni(c) {
+      return sua(c, resource.data.pg)
+        && resource.data.stato in ['colpito', 'ts-fatto'] && request.resource.data.stato == 'danni'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stato', 'danni']);
     }
 
+    // ---------- l'ingresso ----------
+    // La carta di ogni campagna: nome, giorno d'inizio, persone e personaggi (nomi e stemmi, niente schede).
+    // Si legge prima di scrivere il PIN, quindi è aperta a tutti. La tiene aggiornata il telefono del master;
+    // quello di un giocatore cambia solo la voce della sua persona.
+    match /pubblico/{c} {
+      allow read: if true;
+      allow write: if master(c);
+      allow update: if entrato(c)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['persone'])
+        && request.resource.data.persone.diff(resource.data.persone).affectedKeys().hasOnly([profilo()]);
+    }
+
+    // ---------- la prima campagna ----------
+    // Il gruppo e le regole del tavolo: le leggono tutti quelli entrati, le decide il master.
+    match /campagna/{documento} {
+      allow read: if entrato('tavolo');
+      allow write: if master('tavolo');
+    }
+    match /campagna/gruppo {
+      allow update: if entrato('tavolo') && soloIlSuoNome();
+      allow update: if entrato('tavolo') && soloUnSuoPersonaggio();
+    }
     // Schede: le leggono tutti quelli entrati; le scrive chi gioca quel personaggio o il master.
     match /personaggi/{scheda} {
-      allow read:  if entrato();
-      allow write: if dm() || proprietario(scheda);
+      allow read: if entrato('tavolo');
+      allow write: if scrive('tavolo', scheda);
     }
-
-    // Dati del master (mostri, PF veri dei nemici): solo il master, né lettura né scrittura per gli altri.
+    // Dati del master (mostri, PF veri dei nemici): gli altri non li leggono e non li scrivono.
     match /dm/{documento=**} {
-      allow read, write: if dm();
+      allow read, write: if master('tavolo');
     }
-
     // Scontro: lo vedono tutti quelli entrati, lo prepara e lo guida il master.
-    // Un giocatore può solo far avanzare il turno di uno, e solo quando tocca a un suo personaggio.
     match /scontro/attuale {
-      allow read: if entrato();
-      allow write: if dm();
-      allow update: if entrato()
-        && resource.data.stato == 'in corso'
-        && proprietario(resource.data.ordine[resource.data.turno].id)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['turno', 'round'])
-        && (
-          (request.resource.data.turno == resource.data.turno + 1 && request.resource.data.round == resource.data.round) ||
-          (request.resource.data.turno == 0 && request.resource.data.round == resource.data.round + 1
-            && resource.data.turno == resource.data.ordine.size() - 1)
-        );
+      allow read: if entrato('tavolo');
+      allow write: if master('tavolo');
+      allow update: if avanzaIlSuoTurno('tavolo');
     }
-
-    // Tiri d'iniziativa: ognuno scrive solo quelli dei suoi personaggi, il master tutti.
     match /scontro/attuale/tiri/{scheda} {
-      allow read: if entrato();
-      allow write: if dm() || proprietario(scheda);
+      allow read: if entrato('tavolo');
+      allow write: if scrive('tavolo', scheda);
     }
-
-    // Attacchi dal telefono: il giocatore crea il proprio ("colpire", "ts" per i tiri salvezza, "cura" per una pozione data a un compagno)
-    // e, dopo "colpito" o "ts-fatto" scritti dal master, può solo aggiungere i danni. Esiti e danni applicati li scrive il master.
     match /scontro/attuale/attacchi/{attacco} {
-      allow read: if entrato();
-      allow create: if dm() || (proprietario(request.resource.data.pg) && request.resource.data.stato in ['colpire', 'ts', 'cura']);
-      allow update: if dm() || (proprietario(resource.data.pg)
-        && resource.data.stato in ['colpito', 'ts-fatto'] && request.resource.data.stato == 'danni'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stato', 'danni']));
-      allow delete: if dm();
+      allow read: if entrato('tavolo');
+      allow write: if master('tavolo');
+      allow create: if mandaAttacco('tavolo');
+      allow update: if mandaDanni('tavolo');
     }
-
-    // La campagna: il gruppo (chi gioca, i personaggi nati nell'app, di chi sono) e le regole del tavolo
-    // (es. opzioni di Tasha). Le leggono tutti quelli entrati, le decide il master.
-    match /campagna/{documento} {
-      allow read: if entrato();
-      allow write: if dm();
-    }
-
     // Storico: copie delle schede (e del bestiario, "dm-bestiario", e del gruppo, "campagna-gruppo") che l'app fa da sola.
     // Si possono solo aggiungere: nessuno le può modificare o cancellare, nemmeno con il PIN giusto.
     // Le leggono il master e chi gioca quel personaggio.
     match /storico/{scheda}/versioni/{versione} {
-      allow read: if dm() || proprietario(scheda);
-      allow create: if dm() || proprietario(scheda);
-      allow update, delete: if false;
+      allow read, create: if scrive('tavolo', scheda);
     }
-
     // Ultimi accessi: ognuno scrive il proprio, il master li legge tutti.
     match /accessi/{chi} {
-      allow read: if dm() || (entrato() && profilo() == chi);
-      allow write: if entrato() && profilo() == chi;
+      allow read: if master('tavolo') || (entrato('tavolo') && profilo() == chi);
+      allow write: if entrato('tavolo') && profilo() == chi;
+    }
+
+    // ---------- le altre campagne: le stesse regole, sotto campagne/<nome> ----------
+    match /campagne/{c} {
+      match /campagna/{documento} {
+        allow read: if entrato(c);
+        allow write: if master(c);
+      }
+      match /campagna/gruppo {
+        // Una campagna nuova la crea chi gioca già nella prima, e ne diventa il master.
+        allow create: if c != 'tavolo' && c.matches('[a-z0-9-]+') && entrato('tavolo')
+          && request.resource.data.master == profilo() && profilo() in request.resource.data.accessi;
+        allow update: if entrato(c) && soloIlSuoNome();
+        allow update: if entrato(c) && soloUnSuoPersonaggio();
+      }
+      match /personaggi/{scheda} {
+        allow read: if entrato(c);
+        allow write: if scrive(c, scheda);
+      }
+      match /dm/{documento=**} {
+        allow read, write: if master(c);
+      }
+      match /scontro/attuale {
+        allow read: if entrato(c);
+        allow write: if master(c);
+        allow update: if avanzaIlSuoTurno(c);
+      }
+      match /scontro/attuale/tiri/{scheda} {
+        allow read: if entrato(c);
+        allow write: if scrive(c, scheda);
+      }
+      match /scontro/attuale/attacchi/{attacco} {
+        allow read: if entrato(c);
+        allow write: if master(c);
+        allow create: if mandaAttacco(c);
+        allow update: if mandaDanni(c);
+      }
+      match /storico/{scheda}/versioni/{versione} {
+        allow read, create: if scrive(c, scheda);
+      }
+      match /accessi/{chi} {
+        allow read: if master(c) || (entrato(c) && profilo() == chi);
+        allow write: if entrato(c) && profilo() == chi;
+      }
     }
 
     // Tutto il resto è chiuso.
