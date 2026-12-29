@@ -66,6 +66,21 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
 
 ## 4. La scheda
 
+**Tutto quello che leggi sulla scheda si tocca.** Un numero, un attacco, un'abilità, un privilegio, una risorsa, un incantesimo,
+una competenza: toccandolo si apre la **sua pagina**, che dice che cos'è, **da dove viene il numero** (per esempio *Armatura
+completa 18, Scudo +2, Stile Difesa +1*) e ha tre comandi:
+- *Modifica* per riscriverlo; sui numeri bastano **−** e **+**, o scriverci sopra. Un numero corretto a mano ha un **segno d'oro**
+  e *Riporta com'era*: la differenza resta anche salendo di livello.
+- *Togli* per farlo sparire. Se lo dà la classe, in fondo a quell'elenco resta *Tolto dalla scheda*: da lì si rimette.
+- *Annulla*, nell'avviso in basso, subito dopo ogni cambiamento.
+
+**E tutto si può aggiungere**, con *+ Aggiungi*: accanto al titolo di ogni elenco (attacchi, risorse, privilegi, competenze…)
+per quella cosa, oppure sotto il nome del personaggio per il menu intero. Dal manuale: uno **stile di combattimento** in più, un talento,
+una manovra, un aumento dei punteggi. Scritto da te: un privilegio, un bonus, una risorsa con gli usi, un attacco, munizioni,
+un incantesimo (anche di un oggetto, con la sua CD e i suoi usi), una lingua, una resistenza. Quello che aggiungi **conta nei numeri**
+come il resto: lo stile *Duellare* messo a mano dà +2 ai danni delle armi a una mano, in scheda e nello scontro.
+L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al tavolo decide il master.
+
 - **Punti ferita:** tocca *Danno*, *Cura* o *Temporanei*, scrivi il numero sul tastierino e conferma.
   Mentre scrivi, **sotto il numero l'app dice che cosa succederà** (*Da 39 a 27 PF*, *a terra*, *ti rialzi*, *il massimo*…):
   così vedi l'errore prima di confermare. Subito dopo compare comunque *Annulla* per correggere.
@@ -82,18 +97,19 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
   Sul telefono si vedono solo quelle che hai: *Aggiungi* apre l'elenco intero, e scelta una condizione l'elenco si richiude.
   Sotto compare, per ogni condizione che hai, **che cosa comporta** (svantaggi, velocità, tiri salvezza…);
   lo stesso vale per i livelli di *Indebolimento*.
-- **Modifica** (la scritta dorata accanto alle etichette sotto il nome): qui cambi **chi è il personaggio** e i suoi
-  **numeri veri**: nome, etichette (razza, background…), caratteristiche, PF massimi, CA scritta a mano, velocità,
-  resistenze, abilità con competenza, **maestria** (le abilità in cui la competenza vale doppio), la tabella
-  *Competenze e altro* e i **privilegi in più** (un dono, un tratto che l'app non conosce: compare in fondo ai privilegi).
-  Ognuno cambia liberamente la sua scheda; il master può cambiarle tutte. *Salva* resta sempre in fondo allo schermo.
-  Le abilità con il **contorno d'oro** arrivano dalla classe o da una scelta di livello: qui non si toccano, si cambiano in *Le tue scelte*.
+- **Modifica** (la scritta dorata sotto il nome): qui stanno **chi è il personaggio** e i numeri di partenza: nome, etichette
+  (razza, background…), **classi e livelli**, caratteristiche, PF massimi, velocità, CA, quanti oggetti in sintonia, quante ispirazioni.
+  Tutto il resto si corregge toccandolo dov'è. Ognuno cambia liberamente la sua scheda; il master può cambiarle tutte.
   Se tocchi la **×** dopo aver cambiato qualcosa, l'app chiede prima: *Continua a modificare* oppure *Esci senza salvare*.
-- **Effetti in corso** (*Aggiungi un effetto*): per tutto ciò che **va e viene**, cioè un incantesimo, una pozione, un
+- **Abilità e tiri salvezza:** toccane uno e scegli *Niente*, *Metà*, *Competenza* o *Doppia* (la maestria). Quelle che arrivano dalla
+  classe si possono cambiare lo stesso, e *Riporta com'era* le rimette a posto.
+- **Effetti in corso** (*+ Aggiungi*): per tutto ciò che **va e viene**, cioè un incantesimo, una pozione, un
   malus. Scegli cosa cambia (CA, velocità, una caratteristica, una resistenza), di quanto, e quanto dura:
   *Finché lo tolgo*, *Fino al riposo lungo*, finché dura la concentrazione, oppure *Finché porto un oggetto*
-  (si spegne da solo se lo togli e torna quando lo riprendi). I numeri veri non cambiano: tolto l'effetto, la scheda torna com'era.
-  Toccando **CA**, **Velocità** o una **caratteristica** si apre lo stesso modulo già puntato su quel numero.
+  (si spegne da solo se lo togli e torna quando lo riprendi). Tolto l'effetto, la scheda torna com'era.
+  Si arriva allo stesso modulo dalla pagina di un numero, con *Aggiungi un bonus*.
+- **Resistenze:** tocca *Resiste a…* (o *+ Aggiungi → Resistenza a un danno*) e accendi i tipi di danno. Si dimezzano da soli,
+  anche quando il master ti colpisce dall'app.
 - **Losanghe:** le losanghe **vuote sono gli usi che hai ancora**, quelle **piene li hai già spesi**; toccane una per spenderla
   (o riaverla). Vale per tutto: slot, risorse, **dadi vita**, usi degli oggetti (il Dardo caotico…), azione, bonus e reazione
   nello scontro. *Riposo breve* e *Riposo lungo* le ricaricano.
@@ -119,10 +135,11 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
   - **Le sottoclassi:** ci sono tutte quelle del *Manuale del Giocatore* e del *Calderone di Tasha*, più due circoli druidici della
     *Guida di Xanathar* (Sogni e Pastore, da controllare con il master). Toccandone una leggi che cosa porta subito e, in *Più avanti*,
     che cosa arriva dopo e a che livello. Sono **riassunti** scritti per l'app: per la regola intera si apre il manuale.
-    Se quella che vuoi non c'è, *Un'altra* la aggiunge con il suo nome, e i privilegi li scrivi tu da *Modifica*.
+    Se quella che vuoi non c'è, *Un'altra* la aggiunge con il suo nome, e i privilegi li scrivi tu con *+ Aggiungi*.
   - **Le tue scelte** (pagina *Abilità*, sotto l'elenco delle abilità; sul computer in cima a *Privilegi*): tutto quello che hai
     scelto salendo, livello per livello.
-    *Cambia* corregge una scelta senza dover tornare indietro di livello. In fondo, *Alternative facoltative* raccoglie le opzioni di
+    *Cambia* corregge una scelta senza dover tornare indietro di livello; ***+ Aggiungi*** ne mette una **in più** rispetto a quelle che
+    ti danno i livelli (compare con scritto *a mano*, e *Togli* la leva). In fondo, *Alternative facoltative* raccoglie le opzioni di
     Tasha che prendono il posto di un privilegio (per il ranger: *Avversario prescelto*, *Esploratore esperto*, *Consapevolezza primitiva*…)
     e gli incantesimi della sottoclasse che si possono scambiare.
 - **Incantesimi** (pagina a parte): divisi per livello, con gli **slot accanto al titolo di ogni livello**.
@@ -133,6 +150,9 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
     accanto a un nome lo aggiunge. Si cerca per nome o per effetto. *Tutte le classi* mostra anche quelli fuori dal tuo elenco
     (per un talento o un dono del master) e *Scrivi un incantesimo tuo* ne aggiunge uno che l'app non conosce.
     Quelli che arrivano dalla sottoclasse sono *sempre pronti* e non occupano posto.
+    *Cambia quanti* corregge il numero di trucchetti o di incantesimi che ti spettano.
+  - **Da oggetti e doni:** *+ Aggiungi* e poi *Da un oggetto o da un dono*. Ha i suoi usi e, se vuoi, la sua CD; non spende gli slot.
+    Ce l'ha anche chi non lancia incantesimi: la pagina *Incantesimi* compare da sola.
   - **Warlock:** gli slot del patto sono tutti dello stesso livello e tornano con il **riposo breve**; l'Arcanum mistico
     è una losanga a parte, una volta per riposo lungo.
 - **Zaino:** sul telefono è una lista, nome e quantità. Tocca un oggetto per aprirlo: sotto compaiono la quantità
@@ -148,7 +168,7 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
 - **Munizioni:** con la regola del tavolo *Munizioni comuni infinite* (accesa) le frecce normali non si contano.
   Si contano solo le **munizioni speciali**, ognuna con il suo nome (es. *Frecce d'argento*), sotto gli attacchi.
   Ognuna è legata alla sua arma: nello scontro ogni tiro con quell'arma ne toglie una e l'app dice quante ne restano.
-  Per un'arma nuova a distanza scegli le munizioni nel modulo *Nuova arma* (anche nuove, con nome e quantità).
+  Per un'arma nuova a distanza scegli le munizioni nel modulo *Un attacco* (anche nuove, con nome e quantità).
 
 ## 5. Persone, personaggi e campagne
 

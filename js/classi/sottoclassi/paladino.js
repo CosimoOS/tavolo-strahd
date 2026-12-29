@@ -67,13 +67,14 @@ const gloria = { fonte: TASHA, ...compatta({
       [canale("Punizione ispiratrice"), "Azione bonus, subito dopo i danni di una Punizione divina: dai PF temporanei a chi vuoi tu entro 9 m.",
         L => `Azione bonus, subito dopo i danni di una Punizione divina: 2d8+${L} PF temporanei da dividere come vuoi tra le creature entro 9 m, te compreso.`]],
     7: [["Aura di alacrità", "La tua velocità cresce di 3 m, e un alleato che comincia il turno accanto a te ne ha 3 in più fino alla fine del turno.",
-      L => `+3 m di velocità (da aggiungere a mano a quella della scheda). Se non sei incapacitato, un alleato che comincia il turno entro ${L >= 18 ? "3 m" : "1,5 m"} da te ne ha 3 in più fino alla fine di quel turno.`]],
+      L => `+3 m di velocità, già inclusi. Se non sei incapacitato, un alleato che comincia il turno entro ${L >= 18 ? "3 m" : "1,5 m"} da te ne ha 3 in più fino alla fine di quel turno.`]],
     15: [["Difesa gloriosa", "Reazione, quando tu o un compagno vicino venite attaccati: più CA contro quel colpo, e se manca contrattacchi.",
       (L, X) => `Reazione, quando tu o una creatura che vedi entro 3 m venite attaccati: +${car(X)} alla CA contro quel colpo. Se manca, fai subito un attacco con un'arma contro chi ha attaccato, se è alla tua portata. ${perRiposo(car(X))}`]],
     18: [["Aura di alacrità più ampia", "L'aura arriva a 3 m da te.", null]],
     20: [["Leggenda vivente", "Azione bonus: per 1 minuto le storie che raccontano di te diventano vere.",
       "Azione bonus: per 1 minuto hai vantaggio alle prove di Carisma, una volta per turno uno dei tuoi attacchi mancati va a segno lo stesso, e con la reazione ritiri un tiro salvezza fallito, tenendo il nuovo risultato. Una volta per riposo lungo, poi spendendo uno slot di 5° livello."]],
   }),
+  velocita: L => L >= 7 ? { nome: "Aura di alacrità", metri: 3 } : null,
   risorse: (L, X) => [...(L >= 15 ? [{ k: "difesaGloriosa", nome: "Difesa gloriosa", testo: "Reazione: più CA contro un colpo · riposo lungo", max: car(X), riposo: "lungo" }] : []), ...(L >= 20 ? [unaVolta("leggendaVivente", "Leggenda vivente", "Azione bonus: 1 minuto da leggenda")] : [])],
 }) };
 

@@ -30,6 +30,14 @@ const riga = (t, max) => String(t || "").replace(/\s+/g, " ").trim().slice(0, ma
 /** I privilegi scritti a mano (S.privilegi): coppie [titolo, testo] ripulite; le righe vuote o a metà si buttano. */
 export const pulisciPrivilegi = v => (Array.isArray(v) ? v : []).map(([a, b]) => [riga(a, 60), riga(b, 600)]).filter(([a, b]) => a && b);
 
+/** Una riga di «Competenze» alla volta. adesso: le righe che si vedono (identita(P, S).kv); i: quale, null se è nuova;
+    riga: [titolo, testo], null per toglierla. null se manca il titolo o il testo. */
+export function cambiaKv(S, adesso, i, nuova) {
+  const v = nuova && [riga(nuova[0], 60), riga(nuova[1], 600)]; if (v && !(v[0] && v[1])) return null;
+  const kv = i == null ? [...adesso, v] : v ? adesso.map((x, j) => j === i ? v : x) : adesso.filter((_, j) => j !== i);
+  return { ...S, chi: { ...(S.chi || {}), kv } };
+}
+
 const intero = (v, min, max) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : null; };
 /** I numeri veri scritti a mano: restituisce solo ciò che cambia davvero rispetto alla scheda S. */
 export function pulisciNumeri(S, v) {

@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/vetro.css">
 <link rel="stylesheet" href="css/monete.css">
 <link rel="stylesheet" href="css/finestre.css">
+<link rel="stylesheet" href="css/cosa.css">
 <link rel="stylesheet" href="css/turno.css">
 <link rel="stylesheet" href="css/computer.css">
 </head>
@@ -88,7 +89,7 @@
 
     <section class="pf ring" aria-label="Punti ferita">
       <div class="pf-testa"><span class="lbl">Punti ferita</span><span class="pf-stato" id="pfStato" hidden></span><span class="dot busy" id="sync" title="Caricamento della scheda" role="status"><i></i><em id="syncTxt">Caricamento</em></span></div>
-      <div class="pf-num"><b id="hpNow">52</b><em class="pf-piu" id="hpTemp" hidden></em><small>/ <span id="hpMax">52</span></small></div>
+      <div class="pf-num"><b id="hpNow">52</b><em class="pf-piu" id="hpTemp" hidden></em><small>/ <button class="pf-mx" id="hpMax" type="button" data-apri="num:pf" title="PF massimi">52</button></small></div>
       <div class="hpbar" role="meter" aria-label="Punti ferita" id="hpBar"><i id="gFill"></i><i class="pf-temp" id="gTemp" hidden></i><i class="pf-perso" id="gPerso" hidden></i></div>
       <!-- a 0 PF: i tiri contro la morte stanno qui, sotto la barra, con due righe che dicono che cosa fare -->
       <div class="pf-morte" id="pfMorte" hidden>
@@ -101,10 +102,10 @@
       <button class="bv piccolo pf-max" id="bMax" type="button" hidden>Massimo ridotto</button>
     </section>
     <div class="stats">
-      <div class="stat" data-eff-cosa="ca" role="button" tabindex="0" aria-label="Classe armatura: tocca per cambiarla"><b id="caV">21</b><span>CA</span></div>
-      <div class="stat"><b id="iniV">+2</b><span id="iniL">Iniziativa</span></div>
-      <div class="stat" data-eff-cosa="vel" role="button" tabindex="0" aria-label="Velocità: tocca per cambiarla"><b id="spdV">9 m</b><span>Velocità</span></div>
-      <div class="stat"><b id="ppNum">10</b><span>Percezione</span></div>
+      <button class="stat" type="button" data-apri="num:ca"><b id="caV">21</b><span>CA</span></button>
+      <button class="stat" type="button" data-apri="num:ini"><b id="iniV">+2</b><span id="iniL">Iniziativa</span></button>
+      <button class="stat" type="button" data-apri="num:vel"><b id="spdV">9 m</b><span>Velocità</span></button>
+      <button class="stat" type="button" data-apri="num:pp"><b id="ppNum">10</b><span>Percezione</span></button>
     </div>
     <section class="ispira" id="inspRow">
       <div><b>Ispirazione</b><small id="inspTxt">vantaggio a un tiro</small></div>
@@ -127,64 +128,21 @@
    <div class="pz pz-azioni" id="pzAzioni">
     <header class="testa-pagina solo-grande" data-blocco="testa"><h1>Azioni</h1></header>
     <div data-blocco="effetti">
-    <h2 class="sez">Effetti in corso <span id="effTxt"></span></h2>
-    <section id="effSec">
-      <div id="effLista"></div>
-      <button class="btn eff-nuovo" id="effNuovo" type="button">Aggiungi un effetto</button>
-    </section>
+    <div class="sez-riga"><h2 class="sez">Effetti in corso <span id="effTxt"></span></h2><button class="piu-sez" type="button" data-apri="agg:eff" aria-label="Aggiungi un effetto">Aggiungi</button></div>
+    <section id="effSec"><div id="effLista"></div></section>
     </div>
 
     <div data-blocco="risorse">
-    <h2 class="sez">Risorse <span>vuote = disponibili</span></h2>
-    <section class="lista" id="risorse">
-      <div class="res" id="reRow">
-        <div class="what"><div>Recuperare energie</div><small id="reTxt">Azione bonus · 1d10 + 6 PF · riposo breve</small></div>
-        <div class="act"><div class="pips" data-res="re" data-max="1" id="rePips"></div></div>
-      </div>
-      <div class="res" id="aiRow">
-        <div class="what"><div>Azione impetuosa</div><small>Un'azione in più nel turno · riposo breve</small></div>
-        <div class="act"><div class="pips" data-res="ai" data-max="1" id="aiPips"></div></div>
-      </div>
-      <div class="res">
-        <div class="what"><div id="dvName">Dadi vita d10</div><small id="dvTxt">Durante un riposo breve · 1d10 + 2 PF ciascuno</small></div>
-        <div class="act"><div class="pips" data-res="dv" data-max="6" id="dvPips"></div></div>
-      </div>
-      <div id="extraRes"></div>
-      <div class="res" id="indRow" hidden>
-        <div class="what"><div id="indName">Indomito</div><small>Ripeti un tiro salvezza fallito · riposo lungo</small></div>
-        <div class="act"><div class="pips" data-res="ind" data-max="1" id="indPips"></div></div>
-      </div>
-    </section>
+    <div class="sez-riga"><h2 class="sez">Risorse <span>vuote = disponibili</span></h2><button class="piu-sez" type="button" data-apri="agg:ris" aria-label="Aggiungi una risorsa">Aggiungi</button></div>
+    <section class="lista" id="risorse"></section>
     </div>
 
     <div data-blocco="attacchi">
-    <h2 class="sez">Attacchi <span id="atkTxt">due per azione</span></h2>
+    <div class="sez-riga"><h2 class="sez">Attacchi <span id="atkTxt"></span></h2><button class="piu-sez" type="button" data-apri="agg:atk" aria-label="Aggiungi un attacco">Aggiungi</button></div>
     <section class="lista attacchi">
       <div id="atkBody"></div>
-      <form class="wform" id="wForm" hidden>
-        <span class="lbl">Nuova arma</span>
-        <input id="wName" placeholder="Nome, es. Spadone" aria-label="Nome dell'arma">
-        <div class="wf-grid">
-          <label><span class="lbl">Dado</span><select id="wDice"><option>1d4</option><option>1d6</option><option selected>1d8</option><option>1d10</option><option>1d12</option><option>2d6</option></select></label>
-          <label><span class="lbl">Caratteristica</span><select id="wAb"><option value="for">Forza</option><option value="des">Destrezza</option><option value="fin">Accurata (la migliore)</option></select></label>
-          <label><span class="lbl">Danno</span><select id="wType"><option>Taglienti</option><option>Perforanti</option><option>Contundenti</option></select></label>
-          <label><span class="lbl">Bonus magico</span><select id="wMagic"><option value="0">nessuno</option><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option></select></label>
-        </div>
-        <input id="wNote" placeholder="Nota (facoltativa), es. versatile 1d10" aria-label="Nota sull'arma">
-        <div class="wf-checks"><label><input type="checkbox" id="wRanged"> A distanza</label></div>
-        <div class="wf-mun" id="wMunWrap" hidden>
-          <label><span class="lbl">Munizioni</span><select id="wMun" aria-label="Munizioni dell'arma"></select></label>
-          <div class="wf-grid" id="wMunNuove" hidden>
-            <label><span class="lbl">Nome</span><input id="wMunNome" placeholder="es. Frecce d'argento" aria-label="Nome delle munizioni speciali"></label>
-            <label><span class="lbl">Quante</span><input id="wMunN" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="20" aria-label="Quante munizioni"></label>
-          </div>
-        </div>
-        <button class="bv oro" type="submit">Aggiungi l'arma</button>
-      </form>
       <p class="hint" id="atkNota" hidden></p>
       <div id="munRow"></div>
-      <div class="mun-nuova" id="munNuova" hidden><input id="munNuovaNome" placeholder="Nuove munizioni (es. Frecce d'argento)" aria-label="Nome delle nuove munizioni"><input id="munNuovaN" type="number" inputmode="numeric" min="0" placeholder="Quante" aria-label="Quante"><button class="bv piccolo" data-mun-aggiungi type="button">Aggiungi</button></div>
-      <button class="bv wedit" id="wEdit" type="button">Modifica armi e munizioni</button>
     </section>
     </div>
     <div class="riposi" data-blocco="riposi"><button class="bv" id="shortRest" type="button">Riposo breve</button><button class="bv" id="longRest" type="button">Riposo lungo</button></div>
@@ -193,7 +151,7 @@
 
   <!-- 2 · INCANTESIMI: divisi per livello, con gli slot accanto -->
   <div class="pagina" data-pagina="magia">
-    <header class="testa-pagina"><h1>Incantesimi</h1><p id="spellTxt"></p></header>
+    <header class="testa-pagina con-piu"><div><h1>Incantesimi</h1><p id="spellTxt"></p></div><button class="piu-sez" type="button" data-apri="agg:inc" aria-label="Aggiungi un incantesimo">Aggiungi</button></header>
     <div id="concBanner"></div>
     <section id="spellSec" class="nudo" hidden><div id="spellList"></div></section>
     <div id="armorSec" class="armatura">
@@ -209,21 +167,21 @@
   <!-- 3 · ABILITÀ: sul computer largo i numeri hanno una colonna loro, sempre in vista, e la pagina è «Privilegi» -->
   <div class="pagina" data-pagina="abilita">
    <div class="pz pz-numeri">
-    <header class="testa-pagina"><h1>Abilità</h1><p>Bonus di competenza <b id="bcV">+3</b><span class="non-largo"> · <span id="ppV">Percezione passiva 10</span></span></p></header>
+    <header class="testa-pagina"><h1>Abilità</h1><p><button class="in-riga" type="button" data-apri="num:comp">Bonus di competenza <b id="bcV">+3</b></button><span class="non-largo"> · <button class="in-riga" type="button" data-apri="num:pp" id="ppV">Percezione passiva 10</button></span></p></header>
     <section><div class="abil" id="abil"></div></section>
     <h2 class="sez">Abilità <span><i class="losanga piena" aria-hidden="true"></i>con competenza</span></h2>
     <section class="lista"><div class="skills" id="skills"></div></section>
    </div>
    <div class="pz pz-tratti">
     <header class="testa-pagina solo-largo"><h1>Privilegi</h1></header>
-    <div id="scelteSec" hidden>
-      <h2 class="sez">Le tue scelte <span id="scelteTxt"></span></h2>
+    <div id="scelteSec">
+      <div class="sez-riga"><h2 class="sez">Le tue scelte <span id="scelteTxt"></span></h2><button class="piu-sez" type="button" data-apri="agg:scelte" aria-label="Aggiungi una scelta: uno stile, un talento, una manovra">Aggiungi</button></div>
       <section class="lista"><div id="scelteLista"></div></section>
     </div>
-    <h2 class="sez">Privilegi e tratti</h2>
+    <div class="sez-riga"><h2 class="sez">Privilegi e tratti</h2><button class="piu-sez" type="button" data-apri="agg:priv" aria-label="Aggiungi un privilegio">Aggiungi</button></div>
     <section class="lista"><div id="feats"></div></section>
-    <h2 class="sez">Competenze</h2>
-    <section><dl class="kv" id="kv"></dl></section>
+    <div class="sez-riga"><h2 class="sez">Competenze</h2><button class="piu-sez" type="button" data-apri="agg:kv" aria-label="Aggiungi una competenza o una lingua">Aggiungi</button></div>
+    <section class="lista" id="kv"></section>
    </div>
   </div>
 

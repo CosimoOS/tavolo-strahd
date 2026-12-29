@@ -47,17 +47,17 @@ const PAGINE_SCHEDA = ["scheda", "magia", "abilita", "zaino"];
 /* ---------- le voci ---------- */
 function vociScheda() {
   const v = [], di = (sel, sez, f) => tutti(sel).forEach((el, i) => { const x = f(el); if (x && x.nome) v.push({ fai: () => mostra(sez, ennesimo(sel, i)), ...x }); });
-  di("#abil .ab", "abilita", el => { const k = el.dataset.effCosa; return { nome: ABL[k], tipo: "Caratteristica", sotto: `punteggio ${testo(el.querySelector(".sc"))} · tiro salvezza ${testo(el.querySelector(".ts")).replace(/^TS /, "")}`, valore: testo(el.querySelector(".mod")), anche: ["tiro salvezza", ABN[k]] }; });
+  di("#abil .ab", "abilita", el => { const k = el.dataset.apri.split(":")[1]; return { nome: ABL[k], tipo: "Caratteristica", sotto: `punteggio ${testo(el.querySelector(".sc"))} · tiro salvezza ${testo(el.querySelector(".ts")).replace(/^TS /, "")}`, valore: testo(el.querySelector(".mod")), anche: ["tiro salvezza", ABN[k]] }; });
   di("#skills .sk", "abilita", el => { const ab = testo(el.querySelector(".n small")); return { nome: primo(el.querySelector(".n")), tipo: "Abilità", sotto: ABL[abDi(ab)] || ab, valore: testo(el.querySelector(".num")), anche: [ABL[abDi(ab)] || ab] }; });
   di("#atkBody .att-riga", "scheda", el => ({ nome: testo(el.querySelector(".riga-t b")).replace(/(\S)(\+\d)$/, "$1 $2"), tipo: "Attacco", sotto: testo(el.querySelector("small")), valore: [...el.querySelectorAll(".att-num span")].map(testo).join(" · ") }));
   di("#risorse .res", "scheda", el => {
     if (el.hidden) return null;
-    const p = [...el.querySelectorAll(".pip")], resto = el.querySelector(".num");
-    return { nome: primo(el.querySelector(".what > div")), tipo: "Risorsa", sotto: testo(el.querySelector("small:not(.di)")), valore: p.length ? `${p.filter(x => !x.classList.contains("on")).length} di ${p.length}` : resto ? `${testo(resto)} ${testo(el.querySelector(".di"))}` : "" };
+    const p = [...el.querySelectorAll(".pip")], resto = el.querySelector(".di");
+    return { nome: primo(el.querySelector(".what b")), tipo: "Risorsa", sotto: testo(el.querySelector("small")), valore: p.length ? `${p.filter(x => !x.classList.contains("on")).length} di ${p.length}` : resto ? testo(resto).replace("/", " di ") : "" };
   });
-  di("#spellList .inc-riga", "magia", el => ({ nome: testo(el.querySelector("b")), tipo: "I tuoi incantesimi", sotto: testo(el.querySelector("small")), testo: testo(el.querySelector("p")) }));
-  di("#feats .feat", "abilita", el => ({ nome: testo(el.querySelector("b")), tipo: "Privilegio", testo: testo(el.querySelector("p")) }));
-  di("#kv dt", "abilita", el => ({ nome: testo(el), tipo: "Competenze", testo: testo(el.nextElementSibling), anche: [testo(el.nextElementSibling)] }));
+  di("#spellList .inc-riga", "magia", el => ({ nome: testo(el.querySelector("b")), tipo: "I tuoi incantesimi", sotto: testo(el.querySelector("small")), testo: testo(el.querySelector(".inc-testo")) }));
+  di("#feats .feat", "abilita", el => ({ nome: testo(el.querySelector("b")), tipo: "Privilegio", testo: testo(el.querySelector("span")) }));
+  di("#kv .kv-riga", "abilita", el => { const t = testo(el.querySelector("span")); return { nome: testo(el.querySelector("small")), tipo: "Competenze", testo: t, anche: [t] }; });
   di("#inv li", "zaino", el => { const n = testo(el.querySelector(".qta .num")); return { nome: primo(el.querySelector(".nome-ogg")), tipo: "Zaino", sotto: testo(el.querySelector(".nome-ogg small")), valore: n ? `×${n}` : "" }; });
   di("#daParte .dp-riga", "zaino", el => ({ nome: testo(el.querySelector("b")), tipo: "Messo da parte", sotto: testo(el.querySelector("small")) }));
   di("#purse .coin", "zaino", el => { const c = el.querySelector("input"); return { nome: c.getAttribute("aria-label"), tipo: "Monete", valore: c.value || "0", anche: [testo(el.querySelector(".disc"))] }; });

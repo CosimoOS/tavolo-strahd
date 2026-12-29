@@ -1,0 +1,57 @@
+/* Aumento dei punteggi o talento: le stesse domande per chi sale di livello e per chi lo aggiunge o lo corregge a mano.
+   Lo stato (a) e le regole stanno in regole/aumenti.js; qui il disegno e i tocchi.
+   o: { S: la scheda senza la voce che si sta correggendo, X: i suoi numeri, magia, armature, tasha,
+        aMano: anche «+1 a una», e i talenti di Tasha se il master non li usa · solo: "feat" (talento) o "punti" (aumento) } */
+import { TALENTI, requisiti, talento, talentiDisponibili } from "./regole/talenti.js";
+import { MODI_ASI } from "./regole/aumenti.js";
+import { AB, ABL, ABN } from "./regole/abilita.js";
+
+function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
+const MODI = { two: "+1 a due", one: "+2 a una", uno: "+1 a una", feat: "Talento" };
+
+export function asiHtml(a, o) {
+  const modi = ["two", "one", ...(o.aMano ? ["uno"] : []), "feat"].filter(m => o.solo !== "punti" || m !== "feat");
+  return (o.solo === "feat" ? "" : `<div class="seg">${modi.map(m => `<button type="button" data-mode="${m}" aria-pressed="${a.mode === m}">${MODI[m]}</button>`).join("")}</div>`) + (a.mode === "feat" ? talenti(a, o) : punteggi(a, o));
+}
+function punteggi(a, { S }) {
+  const { quante, step } = MODI_ASI[a.mode];
+  return `<div class="abpick">${AB.map(k => {
+    const sc = S.scores[k], on = a.sel.includes(k), spento = !on && (sc >= 20 || (quante > 1 && a.sel.length >= quante));
+    return `<button type="button" data-ab="${k}" aria-pressed="${on}" aria-label="${ABL[k]} ${sc}"${spento ? " disabled" : ""}>${ABN[k]} ${sc}${on ? ` → ${Math.min(20, sc + step)}` : ""}</button>`;
+  }).join("")}</div><div class="hint">${quante === 1 ? "Scegli una caratteristica." : "Scegli due caratteristiche diverse."} Massimo 20.</div>`;
+}
+function talenti(a, o) {
+  const { S, X } = o, presi = (S.asi || []).filter(x => x.feat).map(x => x.feat);
+  const liberi = TALENTI.filter(t => (t.id === "resiliente" || !presi.includes(t.id)) && (t.fonte !== "Tasha" || o.tasha || o.aMano || t.id === a.feat));
+  /* tutti si possono prendere: accanto a quelli che il manuale non darebbe c'è scritto che cosa servirebbe */
+  const possibili = new Set(talentiDisponibili({ scores: S.scores, magia: o.magia, armature: o.armature, tasha: true }).map(t => t.id));
+  const voce = t => `<option value="${t.id}"${t.id === a.feat ? " selected" : ""}>${esc(t.nome)}${possibili.has(t.id) ? "" : ` (serve ${esc(requisiti(t))})`}</option>`;
+  const gruppo = (f, nome) => { const v = liberi.filter(t => t.fonte === f); return v.length ? `<optgroup label="${nome}">${v.map(voce).join("")}</optgroup>` : ""; };
+  let h = `<select class="sel-talento" data-asi="feat" aria-label="Talento"><option value="">Scegli un talento…</option><option value="+"${a.feat === "+" ? " selected" : ""}>Scrivine uno tu…</option>
+    ${gruppo("PHB", "Manuale del Giocatore")}${gruppo("Tasha", "Calderone di Tasha")}</select>`;
+  if (a.feat === "+") return h + `<div class="mag-modulo"><div class="campo-m"><label class="lbl" for="asiNome">Nome</label><input id="asiNome" data-asi="nome" maxlength="60" autocomplete="off" value="${esc(a.nome)}"></div>
+    <div class="campo-m"><label class="lbl" for="asiTesto">Che cosa fa</label><textarea id="asiTesto" data-asi="testo" rows="4" maxlength="600">${esc(a.testo)}</textarea></div></div>`;
+  const t = talento(a.feat); if (!t) return h;
+  h += `<p class="desc-talento">${esc(t.testo)}${requisiti(t) ? `<small>Requisiti: ${esc(requisiti(t))}</small>` : ""}</p>`;
+  if (t.piu1 && t.piu1.length > 1) h += `<div class="lbl">+1 a quale caratteristica?</div><div class="seg">${t.piu1.map(k => `<button type="button" data-fab="${k}" aria-pressed="${a.featAb === k}"${S.scores[k] >= 20 && t.id !== "resiliente" ? " disabled" : ""}>${ABL[k]} ${S.scores[k]}</button>`).join("")}</div>`;
+  const quante = (t.effetti || {}).abilita; if (!quante) return h;
+  const libere = X.skills.filter(s => !s.p || a.abilita.includes(s.n)).map(s => s.n);
+  return h + `<div class="lbl">Competenza in ${quante === 1 ? "un'abilità" : `${quante} abilità`} (${a.abilita.length}/${quante})</div><div class="seg">${libere.map(n =>
+    `<button type="button" data-fsk="${esc(n)}" aria-pressed="${a.abilita.includes(n)}"${!a.abilita.includes(n) && a.abilita.length >= quante ? " disabled" : ""}>${esc(n)}</button>`).join("")}</div>`;
+}
+/** Un tocco su uno dei suoi pulsanti: cambia lo stato e risponde vero (allora si ridisegna). */
+export function asiTocco(a, b) {
+  const d = b.dataset, gira = (v, x) => v.includes(x) ? v.filter(y => y !== x) : [...v, x];
+  if (d.mode) { a.mode = d.mode; a.sel = []; }
+  else if (d.ab) a.sel = MODI_ASI[a.mode].quante === 1 ? (a.sel.includes(d.ab) ? [] : [d.ab]) : gira(a.sel, d.ab);
+  else if (d.fab) a.featAb = d.fab;
+  else if (d.fsk) a.abilita = gira(a.abilita, d.fsk);
+  else return false;
+  return true;
+}
+/** Il menu dei talenti e i campi scritti a mano: "ridisegna", "fatto", o niente se non era suo. */
+export function asiScritto(a, el) {
+  const k = el.dataset && el.dataset.asi; if (!k) return "";
+  if (k !== "feat") { a[k] = el.value; return "fatto"; }
+  a.feat = el.value; a.featAb = null; a.abilita = []; return "ridisegna";
+}

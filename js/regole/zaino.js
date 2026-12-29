@@ -4,13 +4,14 @@
 import { quantita, conQuantita } from "./base.js";
 import { chiave, indossa } from "./armature.js";
 
-/** Quanti oggetti magici si possono tenere in sintonia (regola del manuale). */
+/** Quanti oggetti magici si possono tenere in sintonia: tre, come dice il manuale, o quanti se ne scrivono a mano. */
 export const SINTONIA_MAX = 3;
+export const maxSintonia = S => (((S || {}).mano || {}).sintonia || {}).max ?? SINTONIA_MAX;
 
-/** Mette o toglie la sintonia. esito: "messa", "tolta", oppure "piena" se ce ne sono già tre (e non cambia niente). */
-export function cambiaSintonia(inSintonia, oggetto) {
+/** Mette o toglie la sintonia. esito: "messa", "tolta", oppure "piena" se non c'è più posto (e non cambia niente). */
+export function cambiaSintonia(inSintonia, oggetto, max = SINTONIA_MAX) {
   if (inSintonia.includes(oggetto)) return { inSintonia: inSintonia.filter(t => t !== oggetto), esito: "tolta" };
-  if (inSintonia.length >= SINTONIA_MAX) return { inSintonia, esito: "piena" };
+  if (inSintonia.length >= max) return { inSintonia, esito: "piena" };
   return { inSintonia: [...inSintonia, oggetto], esito: "messa" };
 }
 
@@ -55,7 +56,7 @@ export function mettiDaParte(S, { i = -1, arma = null }, dal = 0) {
 /** Lo riprende com'era: di nuovo nello zaino, addosso, in sintonia (se c'è posto), con il suo attacco. null se non c'è. */
 export function riprendi(S, id) {
   const v = (S.daParte || []).find(x => x.id === id); if (!v) return null;
-  const k = chiave(v.t), attuned = S.attuned || [], posto = attuned.length < SINTONIA_MAX, giaDentro = attuned.includes(v.t);
+  const k = chiave(v.t), attuned = S.attuned || [], posto = attuned.length < maxSintonia(S), giaDentro = attuned.includes(v.t);
   const sintonia = v.sintonia && (giaDentro || posto), indossato = v.indossato && Array.isArray(S.indossati);
   return { nome: rigaZaino(v.t, []).nome, sintonia, indossato, sintoniaPiena: v.sintonia && !sintonia, campi: {
     inv: v.posto < 0 ? S.inv || [] : inserisci(S.inv || [], v.posto, v.t), attuned: sintonia && !giaDentro ? [...attuned, v.t] : attuned,

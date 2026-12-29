@@ -1,0 +1,56 @@
+/* Gli attacchi della scheda scritti e corretti a mano. Funzioni pure, provate da test/attacchi.test.js.
+   Un'arma (una voce di S.weapons): { id, n: nome, t: tipo di danno, note, ab: da quale caratteristica ("fin": la migliore tra Forza e
+   Destrezza, "": nessuna), dice: [quanti, facce], magic, adjHit, adjDmg: in più scritto a mano, comp: false se non c'è la competenza,
+   mani: 1 | 2 | "coppia", ranged: a distanza, ammo: munizioni comuni, mun: una scorta speciale, altri: [{ n, f, t }] dadi in più di un
+   altro tipo, testo: la descrizione }. I numeri li fa base.js. */
+import { ARMI, voceArma } from "./armi.js";
+import { aggiungiScorta } from "./munizioni.js";
+import { dueMani } from "./stili.js";
+import { sg } from "./base.js";
+
+export const TIPI_ATTACCO = ["Taglienti", "Perforanti", "Contundenti", "Acido", "Forza", "Freddo", "Fulmine", "Fuoco", "Necrotici", "Psichici", "Radiosi", "Tuono", "Veleno"];
+export const FACCE = [4, 6, 8, 10, 12, 20];
+const riga = (t, max) => String(t ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+const VUOTA = { n: "", t: "Taglienti", note: "", ab: "for", dice: [1, 6], magic: 0 };
+
+/** I valori del modulo: di un'arma della scheda, di una dell'elenco (basta il nome; null se non c'è), o di partenza. */
+export function valoriArma(da = null) {
+  const a = typeof da === "string" ? voceArma(da) : da || VUOTA; if (!a) return null;
+  const x = (a.altri || [])[0] || { n: 0, f: 6, t: "Fuoco" };
+  return { nome: a.n, quanti: a.dice[0], facce: a.dice[1], t: a.t || "Taglienti", ab: a.ab ?? "for", magic: +a.magic || 0, adjHit: +a.adjHit || 0, adjDmg: +a.adjDmg || 0,
+    comp: a.comp !== false, mani: a.mani || (dueMani(a) ? 2 : 1), ranged: !!a.ranged, mun: a.mun || (a.ammo ? "comuni" : ""), munNome: "", munN: 20,
+    altroN: x.n, altroF: x.f, altroT: x.t, note: a.note || "", testo: a.testo || "" };
+}
+
+/** La scheda con quell'attacco in più, o corretto (id: quale). null senza un nome. La scheda di partenza non si tocca. */
+export function conArma(S, v, id = null) {
+  const nome = riga(v.nome, 60); if (!nome) return null;
+  const armi = S.weapons || [], era = armi.find(w => w.id === id), resto = { ...(era || {}) };
+  ["adjHit", "adjDmg", "comp", "mani", "ranged", "ammo", "mun", "altri", "testo"].forEach(k => { delete resto[k]; });
+  let N = { ...S }, mun = v.ranged ? v.mun : "";
+  if (mun === "+") {                              // munizioni nuove, scritte insieme all'arma
+    const s = riga(v.munNome, 40) ? aggiungiScorta(S, riga(v.munNome, 40), +v.munN || 0) : null;
+    if (s) N.munizioni = s.munizioni;
+    mun = s ? s.id : "comuni";
+  }
+  /* le mani si scrivono solo se la nota e il nome non lo dicono già */
+  const w = { ...resto, id: era ? era.id : nuovaChiave(armi), n: nome, t: v.t, note: riga(v.note, 80), ab: v.ab, dice: [Math.max(0, +v.quanti || 0), +v.facce || 6], magic: +v.magic || 0 };
+  if (String(v.mani) !== String(dueMani(w) ? 2 : 1)) w.mani = v.mani === "coppia" ? "coppia" : +v.mani;
+  if (+v.adjHit) w.adjHit = +v.adjHit;
+  if (+v.adjDmg) w.adjDmg = +v.adjDmg;
+  if (!v.comp) w.comp = false;
+  if (v.ranged) w.ranged = true;
+  if (mun === "comuni") w.ammo = true; else if (mun) w.mun = mun;
+  const altri = [...(+v.altroN > 0 ? [{ n: +v.altroN, f: +v.altroF || 6, t: v.altroT }] : []), ...((era && era.altri) || []).slice(1)];
+  if (altri.length) w.altri = altri;
+  if (String(v.testo || "").trim()) w.testo = String(v.testo).trim().slice(0, 1200);
+  N.weapons = era ? armi.map(x => x.id === era.id ? w : x) : [...armi, w];
+  return N;
+}
+function nuovaChiave(armi) { const prese = new Set(armi.map(w => w.id)); let i = armi.length + 1; while (prese.has("w" + i)) i++; return "w" + i; }
+export const togliArma = (S, id) => ({ ...S, weapons: (S.weapons || []).filter(w => w.id !== id) });
+
+/** I danni come si leggono: "1d8+5", "2d6", "+3" se non ci sono dadi, "nessuno" se non ne fa. a: un attacco di calcola(…).atk */
+export const danniScritti = a => a.dice[0] ? `${a.dice[0]}d${a.dice[1]}${a.mod ? sg(a.mod) : ""}` : a.mod ? sg(a.mod) : (a.altri || []).length ? "" : "nessuno";
+/** I nomi delle armi dell'elenco, per suggerirli mentre si scrive. */
+export const NOMI_ARMI = ARMI.map(a => a.n).sort((a, b) => a.localeCompare(b, "it"));

@@ -88,7 +88,6 @@ h2 small{font-family:var(--f-body);letter-spacing:.02em;text-transform:none;font
 
 /* liste a gruppi (come Impostazioni): righe con separatori rientrati */
 .lista{padding:0 0 0 18px;overflow:hidden}
-.lista > *:not(.res):not(form):not(.hint):not(.ammo):not(.wedit):not(ul):not(.skills):not(#feats):not(#atkBody):not(#extraRes){}
 .riga{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 18px 10px 0;border-top:1px solid var(--line)}
 .riga:first-child{border-top:0}
 .riga-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -206,7 +205,7 @@ body.con-pf .nav-tit{opacity:0!important}
 
 /* avvisi: una capsula di vetro sopra la barra in basso */
 .toast{position:fixed;z-index:30;left:50%;bottom:calc(var(--barra-h) + 26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 32px);
-  display:flex;align-items:center;gap:10px;padding:10px 10px 10px 18px;border-radius:999px;font-weight:700;font-size:15px;color:var(--ink)}
+  display:flex;align-items:center;gap:10px;padding:10px 10px 10px 20px;border-radius:26px;font-weight:700;font-size:15px;line-height:1.35;color:var(--ink)}
 .toast.plain{padding-right:18px}
 .toast[hidden]{display:none}
 .toast .btn.link{color:var(--gold);text-decoration:none;font-weight:800}
@@ -243,7 +242,7 @@ body.con-pf .nav-tit{opacity:0!important}
 .eroe-classe{margin:0;font-size:16px;color:var(--muted)}
 .eroe-classe b{color:var(--gold);font-weight:800}
 .eroe .tags{justify-content:center;margin:12px 0 16px}
-.tags span{font-size:13px;font-weight:700;color:var(--muted);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,240,220,.04)}
+.tags > span:not(.tag-az){font-size:13px;font-weight:700;color:var(--muted);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,240,220,.04)}
 .eroe-az{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
 .pf{padding:16px 18px}
 .pf-testa{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -288,9 +287,7 @@ body.con-pf .nav-tit{opacity:0!important}
 /* risorse: righe da lista */
 .res{display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 18px 10px 0;border-top:1px solid var(--line)}
 .lista > .res:first-child,#risorse > .res:first-of-type{border-top:0;padding-top:10px}
-#extraRes .res:first-child{border-top:1px solid var(--line)}
 .res .what{flex:1;min-width:0}
-.res .what > div{font-size:17px;font-weight:700}
 .res .what small{display:block;font-size:14px;color:var(--muted);line-height:1.35;margin-top:2px}
 .res .act{flex:none}
 .res.riserva .act{display:flex;gap:6px}
@@ -301,29 +298,9 @@ body.con-pf .nav-tit{opacity:0!important}
 .att-num{display:flex;gap:6px;flex:none}
 .att-num span{font-family:var(--f-num);font-weight:600;font-size:15px;padding:6px 10px;border-radius:12px;background:rgba(255,240,220,.06);border:1px solid var(--line)}
 .att-num span.oro{color:var(--gold);border-color:rgba(226,189,112,.35);background:var(--gold-soft)}
-.att-riga .x{width:34px;height:34px;border:0;border-radius:50%;background:var(--crimson-soft);color:#ffb3bf}
-/* «Modifica armi» sul telefono: il nome sta su una riga sua, sotto i numeri e i due comandi */
-@media (max-width:640px){
-  .att-riga.modifica{flex-wrap:wrap;row-gap:8px;padding-top:14px;padding-bottom:14px}
-  .att-riga.modifica .riga-t{flex:1 1 100%}
-  .att-riga.modifica .att-num{margin-right:auto}
-  .att-riga.modifica .x{position:relative}
-  .att-riga.modifica .x::after{content:"";position:absolute;inset:-6px}
-}
-.attacchi .wform{display:flex;flex-direction:column;gap:10px;margin-top:0;padding:14px 18px 14px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none}
-.attacchi .wform input:not([type=checkbox]),.attacchi .wform select{min-height:44px;padding:0 12px;width:100%}
-.attacchi .wf-checks label{min-height:44px;gap:10px;font-size:16px}
-.attacchi .wf-checks input{flex:none;width:22px;height:22px;margin:0}
-.attacchi .wf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.attacchi .wf-grid label{display:flex;flex-direction:column;gap:4px}
 .attacchi .hint,.attacchi .ammo{padding-right:18px}
 .attacchi .ammo{display:flex;align-items:center;gap:10px;min-height:56px;padding-top:8px;padding-bottom:8px;border-top:1px solid var(--line)}
-.attacchi .ammo span{flex:1;font-weight:700}
 .attacchi .ammo .num{min-width:2ch;text-align:center}
-.attacchi .ammo .x{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:var(--crimson-soft);color:#ffb3bf}
-.attacchi .wf-mun{display:flex;flex-direction:column;gap:8px}
-.attacchi .wf-mun > label{display:flex;flex-direction:column;gap:4px}
-.attacchi .wedit{margin:4px 0 10px}
 .riposi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
 .riposi .bv{min-height:50px}
 
@@ -373,10 +350,6 @@ body.con-pf .nav-tit{opacity:0!important}
 #feats .feat-da:first-child{border-top:0}
 #feats .feat-da + .feat{border-top:0;padding-top:6px}
 #feats .feat b{display:block;font-family:var(--f-body);font-size:17px;font-weight:700}
-#feats .feat p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}
-.kv dt{font-weight:800;color:var(--muted);font-size:14px}
-.kv dd{margin:0;font-size:15px}
 
 /* ---------- 4 · Zaino ---------- */
 .inv{list-style:none;margin:0;padding:0}
@@ -926,14 +899,6 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 }
 
 /* ---- ritocchi dal simulatore iPhone ---- */
-/* comandi in fondo a una carta o a una pagina: pulsanti veri a tutta larghezza, non scritte sottolineate */
-.attacchi .wedit{display:flex;width:calc(100% - 18px);margin:14px 0 16px}
-.mun-nuova{display:flex;gap:8px;align-items:center;padding:12px 18px 4px 0;border-top:1px solid var(--line)}
-.mun-nuova[hidden]{display:none}
-.mun-nuova input{min-height:44px;padding:0 12px;min-width:0}
-.mun-nuova #munNuovaNome{flex:1}
-.mun-nuova #munNuovaN{width:84px;text-align:center}
-.attacchi .ammo .mun-nome{flex:1;min-width:0;min-height:44px;padding:0 12px;font-weight:700}
 /* scontro: le losanghe piccole degli slot seguono la stessa regola (vuote = libere, piene = usate) */
 .pips-slot i.pieno{background:var(--gold-deep)}
 /* le quattro cifre in cima alla scheda hanno tutte la stessa altezza, anche con "10,5 m" */
@@ -1044,25 +1009,9 @@ body.modo-scontro:not(.scontro-vista):not(.master) .banda-scontro:not(.tuo){box-
 .eff-riga:first-child{padding-top:2px}
 .eff-riga .btn.link{flex:none;min-height:44px;padding:0 6px}
 .eff-vuoto{margin:0 0 4px;font-size:14px;line-height:1.45;color:var(--muted)}
-.eff-nuovo{width:100%;min-height:48px;margin-top:14px}
-/* un numero cambiato da un effetto: un punto d'oro accanto, e si può toccare */
-[data-eff-cosa]{cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
-[data-eff-cosa]:active{opacity:.6}
-[data-eff-cosa]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* un numero cambiato da un effetto o a mano: un punto d'oro accanto */
 .stat.cambiato b,.ab.cambiato .sc{color:var(--gold)}
 .stat.cambiato::after,.ab.cambiato::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:2px;transform:rotate(45deg);background:var(--gold)}
-/* la finestra "Nuovo effetto" */
-.passi[data-chiave="effetto"] .lbl{margin:14px 0 8px}
-.passi[data-chiave="effetto"] .lbl:first-child{margin-top:0}
-.passi[data-chiave="effetto"] .seg{margin-bottom:0}
-.passi[data-chiave="effetto"] .seg button{min-height:40px;padding:6px 14px;font-size:15px}
-.ef-num{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:16px}
-.ef-num b{min-width:4.5em;text-align:center;font-family:var(--f-num);font-size:34px;font-weight:600;line-height:1}
-.ef-num .btn.step{width:52px;height:52px;border-radius:50%;font-size:24px}
-.ef-esito{margin:10px 0 0}
-.ef-nome{margin-top:14px}
-.ef-nome .lbl{margin:0 0 4px!important}
-
 /* ---------- scontro leggero: solo iniziativa e turni; gli attacchi dall'app non ci sono ---------- */
 body.scontro-leggero [data-at="m-nuovo"]{display:none}
 .leggero-nota{margin:0;font-size:15px;line-height:1.45}
@@ -1070,26 +1019,14 @@ body.scontro-leggero [data-at="m-nuovo"]{display:none}
 .pf-fino{justify-content:center;margin:0 0 14px}
 .pf-fino button{min-height:40px;padding:6px 14px}
 
-/* ---------- modifica scheda: nome, tratti, numeri veri ---------- */
+/* ---------- i due comandi sotto il nome, e i campi della creazione guidata ---------- */
 .tag-mod{border:0;background:none;padding:6px 10px;min-height:32px;font:inherit;font-size:14px;font-weight:700;color:var(--gold);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.passi[data-chiave="modifica"] .campo-m{margin-top:12px}
-.passi[data-chiave="modifica"] .campo-m:first-child{margin-top:0}
-.passi[data-chiave="modifica"] .hint{margin:8px 0 0}
-.ms-tit{margin:24px 0 0;font-family:var(--f-display);font-size:15px;letter-spacing:.08em;color:var(--gold)}
 .ms-griglia{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
 .ms-griglia input{text-align:center;font-family:var(--f-num);font-size:18px;width:100%;min-width:0}
 .ms-abilita{margin:12px 0 0}
 .ms-abilita button{min-height:40px;padding:6px 14px;font-size:15px}
 /* accese ma ferme (arrivano dalla classe o da una scelta): contorno e scritta d'oro, senza il pieno di quelle che si possono spegnere */
 .ms-abilita button:disabled[aria-pressed="true"]{opacity:1;background:none;border-color:var(--gold-deep);color:var(--gold)}
-.ms-kv{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;margin-top:10px}
-.ms-kv input{min-height:48px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit}
-/* un privilegio scritto a mano: il nome sopra, il testo sotto */
-.ms-kv.ms-priv{grid-template-columns:minmax(0,1fr)}
-.ms-kv textarea{min-height:72px;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:10px;font:inherit;line-height:1.45;resize:vertical}
-.ms-abilita .hint{margin:0}
-.ms-riga{margin-top:10px;min-height:44px}
-.passi[data-chiave="modifica"] .ms-griglia .campo-m{margin-top:12px}
 
 /* "Riduci il massimo dei PF": un comando raro, sta sotto i tre pulsanti come una riga discreta */
 #bMax{width:100%;background:none!important;border:0!important;box-shadow:none!important;min-height:40px;margin-top:6px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
@@ -1106,7 +1043,7 @@ body.scontro-leggero [data-at="m-nuovo"]{display:none}
 .dp-riga .bv,.dp-riga .x{flex:none}
 .dp-riga .x{min-width:44px;height:44px;border:0;border-radius:22px;background:none;color:var(--muted)}
 /* «Togli?»: dopo il primo tocco la croce lascia il posto alla parola, e il tasto si allarga quanto serve */
-.att-riga .x.armed,.dp-riga .x.armed{width:auto;padding:0 12px;border-radius:999px;background:var(--crimson-soft);color:#ffb3bf;font-size:14px}
+.dp-riga .x.armed{width:auto;padding:0 12px;border-radius:999px;background:var(--crimson-soft);color:#ffb3bf;font-size:14px}
 .ca-da{margin:14px 0 6px;padding:0 4px}
 .ca-da p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
 .ca-da p b{color:var(--ink)}

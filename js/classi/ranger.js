@@ -1,6 +1,5 @@
 /* Ranger (Manuale del Giocatore 2014) con i privilegi opzionali del Calderone di Tasha.
    Sottoclasse in uso: Cacciatore (Petrus); gli altri archetipi stanno in sottoclassi/ranger.js. */
-import { STYLES } from "../regole/stili.js";
 import { risorseSlot, slotMezzo, scelta, scelteTutte, scelteElenco, perRiposo, almeno1 } from "./comune.js";
 import { incantesimiDi } from "./incantesimi.js";
 import { RANGER } from "./sottoclassi/ranger.js";
@@ -116,6 +115,7 @@ export default {
     if (conosciuti(l) > conosciuti(l - 1)) f.push(["Un incantesimo conosciuto in più", "Lo scegli tra quelli dei livelli di slot che hai."]);
     return f;
   },
+  velocita: (L, S, opz) => L >= 6 && presa(S, opz, "esploratore-abile") ? { nome: "Girovago", metri: 1.5 } : null,
   privilegi(L, X, S, opz) {
     const f = [], usaFavorito = presa(S, opz, "nemico-favorito"), esperto = presa(S, opz, "esploratore-abile");
     const nemici = scelteTutte(S, "nemico-prescelto"), terreni = scelteTutte(S, "terreno");
@@ -123,10 +123,9 @@ export default {
     else f.push(["Nemico prescelto", `${nemici.length ? nemici.join(", ") : "da scegliere"}: vantaggio a seguirne le tracce e a ricordare informazioni su di loro.`]);
     if (esperto) {
       f.push(["Esploratore esperto", `Maestria in ${scelteElenco(S, "maestria-esploratore")[0] || "un'abilità"} e due lingue in più.`]);
-      if (L >= 6) f.push(["Girovago", "+1,5 m di velocità (da aggiungere a mano a quella della scheda), e ti arrampichi e nuoti con la stessa velocità."]);
+      if (L >= 6) f.push(["Girovago", "+1,5 m di velocità, già inclusi, e ti arrampichi e nuoti con la stessa velocità."]);
       if (L >= 10) f.push(["Instancabile", `Azione: ricevi 1d8+${almeno1(X.M.sag)} PF temporanei. ${perRiposo(X.P)} Un riposo breve ti toglie anche un livello di indebolimento.`]);
     } else f.push(["Esploratore nato", `${terreni.length ? terreni.join(", ") : "da scegliere"}: nel terreno prescelto non ti perdi, viaggi più veloce e trovi il doppio del cibo.`]);
-    S.styles.forEach(s => f.push([`Stile di combattimento: ${s}`, STYLES[s] || ""]));
     if (L >= 3) f.push(presa(S, opz, "primordiale")
       ? ["Consapevolezza primitiva", `Conosci ${primitivi(L).join(", ")}, senza contare tra gli altri: ${L >= 5 ? "ognuno lo lanci" : "lo lanci"} una volta senza slot per riposo lungo.`]
       : ["Consapevolezza primordiale", "Azione e uno slot: per 1 minuto per livello dello slot percepisci aberrazioni, celestiali, draghi, elementali, folletti, immondi e non morti entro 1,5 km (9 km nel terreno prescelto)."]);

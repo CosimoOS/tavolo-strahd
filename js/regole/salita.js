@@ -5,17 +5,16 @@
    fatto  ciò che si è scelto: { asi?, stile?, cambio?: { togli, metti }, voci?: [{ id, valore }], sottoclasse? }
             asi: { abil: ["for", "cos"], step: 1 }  oppure  { feat: "robusto", scelta?: "sag", abilita?: ["Atletica"] } */
 import { mod, clone } from "./base.js";
-import { talento } from "./talenti.js";
-
-/** PF massimi che i talenti danno a ogni livello (Robusto). */
-export const pfTalenti = S => (S.asi || []).reduce((n, a) => n + (((talento(a.feat) || {}).effetti || {}).pfLivello || 0), 0);
+import { mettiAsi, pfTalenti } from "./aumenti.js";
+export { pfTalenti };
 
 /** I PF massimi che porta il livello, prima di ogni scelta: per l'anteprima nella finestra. */
 export const pfDelLivello = (S, st) => st.pfMedia + (st.pfExtra || 0) + mod(S.scores.cos) + pfTalenti(S);
 
 /* stile, cambio di stile, scelte e sottoclasse: uguali per la salita e per il 1° livello da completare */
 function conScelte(N, st, fatto, livello) {
-  if (fatto.stile) N.styles = [...N.styles, fatto.stile];
+  /* uno stile messo a mano prima del livello che lo dà diventa la scelta di quel livello: non si scrive due volte */
+  if (fatto.stile && !N.styles.includes(fatto.stile)) N.styles = [...N.styles, fatto.stile];
   if (fatto.cambio && fatto.cambio.togli && fatto.cambio.metti) N.styles = N.styles.map(x => x === fatto.cambio.togli ? fatto.cambio.metti : x);
   N.scelte = [...(N.scelte || []), ...(fatto.voci || []).map(v => ({ livello, classe: st.id, id: v.id, valore: v.valore }))];
   if (fatto.sottoclasse) N.sottoclassi = { ...(N.sottoclassi || {}), [st.id]: fatto.sottoclasse };
@@ -28,15 +27,7 @@ export function sali(S, st, fatto = {}, livelli = null) {
   const prima = { level: S.level, maxhp: S.maxhp, scores: clone(S.scores), styles: clone(S.styles), asi: clone(S.asi || []),
     scelte: clone(S.scelte || []), livelli: clone(S.livelli || null), sottoclassi: clone(S.sottoclassi || null) };
   N.asi = N.asi || [];
-  const a = fatto.asi;
-  if (a && a.feat) {
-    const t = talento(a.feat), ab = t && t.piu1 ? (t.piu1.length === 1 ? t.piu1[0] : a.scelta) : null;
-    if (ab) N.scores[ab] = Math.min(20, N.scores[ab] + 1);
-    N.asi.push({ level: L, feat: a.feat, ...(ab ? { scelta: ab } : {}), ...(a.abilita && a.abilita.length ? { abilita: a.abilita.slice() } : {}) });
-  } else if (a && a.abil) {
-    a.abil.forEach(k => { N.scores[k] = Math.min(20, N.scores[k] + a.step); });
-    N.asi.push({ level: L, abil: a.abil.slice(), step: a.step });
-  }
+  if (fatto.asi && (fatto.asi.feat || fatto.asi.abil)) N.asi.push(mettiAsi(N, fatto.asi, L));
   conScelte(N, st, fatto, L);
   if (livelli) N.livelli = livelli;
   /* PF: media del dado + Costituzione (+ ciò che danno razza e sottoclasse); se la Costituzione è salita conta anche per i

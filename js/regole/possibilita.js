@@ -201,7 +201,7 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
     if (i.n === d.conc) return;                                   // è già in corso: sta in cima alla pagina
     const o = d.opzioni.find(x => x.n === i.n && x.tipo !== "arma" && !x.daOggetto && !x.consuma);
     const v = chiudi({ id: chiaveDi(i.n), nome: i.n, testo: senzaCosto(i.t), tipo: "incantesimo", costo: COSTO[m], liv: i.liv || 0, conc: !!i.conc,
-      vuole: (EFFETTI[i.n] || {}).vuole || null, slot: i.liv ? d.slot.filter(s => s.liv >= i.liv).map(s => ({ ...s })) : null, num: o ? numeri(o) : null, ...(o && o.nota ? { nota: o.nota } : {}) });
+      vuole: (EFFETTI[i.n] || {}).vuole || null, uso: i.k ? { k: i.k, nome: i.n, restano: i.usiRimasti, max: i.max, costo: 1 } : null, slot: i.liv && !i.extra ? d.slot.filter(s => s.liv >= i.liv).map(s => ({ ...s })) : null, num: o ? numeri(o) : null, ...(o && o.nota ? { nota: o.nota } : {}) });
     S[m === "azione" ? (o ? "incantesimi" : "altri") : DOVE[m]].push(v);
   });
   /* il marchiato è caduto: il Marchio si sposta con la sola azione bonus */

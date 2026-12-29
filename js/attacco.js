@@ -516,7 +516,7 @@ function clicScelta(e) {
     const v = (AB.tipo === "bonus" ? d.bonus : d.reazioni)[+ds.sc]; if (!v) return;
     AB.voce = v;
     if (v.tipo === "cura") { AB.fase = "dado"; AB.dado = []; return disegnaScelta(); }
-    if (v.tipo === "incantesimo" && v.liv) { AB.fase = "slot"; return disegnaScelta(); }
+    if (v.tipo === "incantesimo" && v.liv && !v.extra) { AB.fase = "slot"; return disegnaScelta(); }
     return lancia(v, 0);
   }
   if (ds.slotL) {   /* Marchio del cacciatore vuole un bersaglio, Arma magica un'arma: un passo in più */
@@ -537,7 +537,7 @@ function clicScelta(e) {
 /* una voce usata dal menu: lo slot si spende, la concentrazione si segna sulla scheda */
 function lancia(v, liv, dove = {}) {
   const pg = AB.pg;
-  if (liv) spendi(pg.id, liv);
+  if (liv) spendi(pg.id, liv); else if (v.extra && v.uso) usaRisorsa(pg.id, v.uso);
   let nota = `${v.n}${liv ? ` (slot di ${liv}°)` : ""}`;
   if (v.conc) {
     const prima = dati(pg.id).conc;

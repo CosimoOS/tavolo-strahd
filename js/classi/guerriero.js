@@ -1,6 +1,5 @@
 /* Guerriero (Manuale del Giocatore 2014) con il privilegio opzionale del Calderone di Tasha.
    Qui il Campione; gli altri archetipi stanno in sottoclassi/guerriero.js. */
-import { STYLES } from "../regole/stili.js";
 import { GUERRIERO } from "./sottoclassi/guerriero.js";
 
 const nAtt = l => l >= 20 ? 4 : l >= 11 ? 3 : l >= 5 ? 2 : 1;
@@ -37,7 +36,7 @@ export default {
     return f;
   },
   privilegi(L, X, S) {
-    const f = S.styles.map(s => [`Stile di combattimento: ${s}`, STYLES[s] || ""]);
+    const f = [];
     f.push(["Recuperare energie", "Azione bonus, 1d10 + livello PF, una volta per riposo."]);
     if (L >= 2) f.push([nImp(L) > 1 ? "Azione impetuosa (2 usi)" : "Azione impetuosa", "Un'azione in più nel turno, una volta per riposo."]);
     if (nAtt(L) > 1) f.push([nAtt(L) === 2 ? "Attacco extra" : `Attacco extra (${nAtt(L) - 1})`, `${parole[nAtt(L)]} attacchi quando usa l'azione di attacco.`]);

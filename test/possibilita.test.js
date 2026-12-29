@@ -315,3 +315,16 @@ test("Il testo non dice ogni quanto torna un uso: nel turno conta solo quanti ne
       for (const v of p[k]) assert.doesNotMatch(v.testo, /riposo (breve|lungo)\.?$/i, `${id}: ${v.nome}`);
   }
 });
+
+/* ---------- gli incantesimi che non vengono da una classe: un oggetto, un dono ---------- */
+test("Un incantesimo di un oggetto si lancia con i suoi usi, senza slot e con i suoi numeri", () => {
+  const miei = [{ n: "Dardo di fuoco", liv: 0, t: "", extra: true, colpire: 7 }, { n: "Palla di fuoco", liv: 3, t: "Esplode.", extra: true, k: "inc1", max: 1, riposo: "lungo", cd: 15 },
+    { n: "Passo velato", liv: 2, t: "Azione bonus: ti teletrasporti di 9 m.", extra: true, k: "inc2", max: 2, riposo: "lungo" }];
+  const { d, p } = di("rombosogliola", { incantesimiMiei: miei, inc2: 1 }), palla = d.opzioni.find(o => o.n === "Palla di fuoco");
+  assert.deepEqual([palla.cd, palla.uso, palla.max, palla.usiRimasti, palla.disponibile], [15, "inc1", 1, 1, true]);
+  assert.equal(d.opzioni.find(o => o.n === "Dardo di fuoco").hit, 7);
+  const passo = voce(p, "Passo velato"); assert.deepEqual([passo.slot, passo.uso.k, passo.uso.restano, passo.costo], [null, "inc2", 1, "bonus"]);
+  assert.equal(usa(scheda("rombosogliola", { incantesimiMiei: miei, inc2: 1 }), passo, { chiave: "s:1:0" }).inc2, 2, "spende il suo uso");
+  assert.equal(voce(di("rombosogliola", { incantesimiMiei: miei, inc2: 2 }).p, "Passo velato").disponibile, false, "finiti");
+  assert.deepEqual(["incantesimi", "altri"].flatMap(k => p[k]).filter(v => v.nome === "Palla di fuoco").length, 1, "una volta sola");
+});

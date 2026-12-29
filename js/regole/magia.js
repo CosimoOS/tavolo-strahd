@@ -107,6 +107,13 @@ export const comeSiLancia = i => /^azione bonus/i.test(i.t || "") ? "Azione bonu
 export const etichettaIncantesimo = (i, classe) => [comeSiLancia(i), i.conc ? "concentrazione" : "", i.rituale ? "rituale" : "",
   i.giur ? "sempre pronto" : "", i.nota || "", classe].filter(Boolean).join(" · ");
 
+/** Quali numeri servono a quell'incantesimo, dal suo testo: { cd: chi lo subisce tira un salvezza, colpire: lo lancia con un attacco }.
+    Uno scritto a mano che non lo dice li ha tutti e due, tranne i numeri che gli si sono dati. */
+export function chiedeTiro(i) {
+  const cd = i.cd != null || /tiro salvezza|fallisce il tiro|\bTS\b/i.test(i.t || ""), colpire = i.colpire != null || /attacc(o|hi) con incantesimo|tiro per colpire con incantesimo/i.test(i.t || "");
+  return !cd && !colpire && (i.mio || i.extra) ? { cd: true, colpire: true } : { cd, colpire };
+}
+
 /** Che cosa dà vantaggio al tiro per mantenere la concentrazione: un talento, una supplica del warlock. Vuoto se non c'è niente. */
 export const vantaggioConcentrazione = S => [
   (S.asi || []).some(a => a.feat === "incantatore-guerra") && "Incantatore da guerra",

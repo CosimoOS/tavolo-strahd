@@ -44,3 +44,19 @@ test("Petrus: una scheda nuova nasce già sistemata", () => {
   const S = normalizza(P.def, {});
   assert.equal(P.correggi(S), false);
 });
+
+test("quello che si toglie a mano dopo la correzione non torna più", () => {
+  const S = salvata();
+  P.correggi(S);
+  S.scelte = S.scelte.filter(x => x.id !== "terreno"); S.munizioni = [];
+  assert.equal(P.correggi(S), false);
+  assert.deepEqual(scelteTutte(S, "terreno"), []);
+  const I = PERSONAGGI.ireena, T = normalizza(I.def, { level: 6 });
+  assert.equal(I.correggi(T), true);
+  assert.ok(T.weapons.some(w => /ezmer/i.test(w.n)));
+  T.weapons = T.weapons.filter(w => !/ezmer/i.test(w.n));
+  /* la scheda salvata e riletta da un altro telefono: la correzione risulta già fatta */
+  const riletta = normalizza(I.def, JSON.parse(JSON.stringify(T)));
+  assert.equal(I.correggi(riletta), false);
+  assert.ok(!riletta.weapons.some(w => /ezmer/i.test(w.n)));
+});

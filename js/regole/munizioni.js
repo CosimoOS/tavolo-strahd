@@ -30,7 +30,18 @@ export function usaMunizione(S, w, infinite) {
   return { id: m.id, nome: m.nome, restano: m.n - 1, cambia };
 }
 
-/** Una scorta speciale nuova (dal modulo "Nuova arma"): la chiave nasce dal nome, senza doppioni; mai sotto zero. */
+/** Corregge una scorta: il nome (non vuoto), quante sono. "comuni" sono le munizioni di sempre. La scheda di partenza non si tocca. */
+export function cambiaScorta(S, id, { nome, n } = {}) {
+  const quante = n == null ? null : Math.max(0, Math.round(+n) || 0);
+  if (id === COMUNI) return quante == null ? S : { ...S, ammo: quante };
+  const nuovo = String(nome ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
+  return { ...S, munizioni: (S.munizioni || []).map(m => m.id === id ? { ...m, ...(nuovo ? { nome: nuovo } : {}), ...(quante == null ? {} : { n: quante }) } : m) };
+}
+/** La toglie: le armi che la usavano tornano alle munizioni comuni. */
+export const togliScorta = (S, id) => ({ ...S, munizioni: (S.munizioni || []).filter(m => m.id !== id),
+  weapons: (S.weapons || []).map(w => w.mun === id ? (({ mun, ...resto }) => ({ ...resto, ammo: true }))(w) : w) });
+
+/** Una scorta speciale nuova (dal modulo di un'arma): la chiave nasce dal nome, senza doppioni; mai sotto zero. */
 export function aggiungiScorta(S, nome, n) {
   const base = nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "munizioni";
   const prese = new Set((S.munizioni || []).map(m => m.id));

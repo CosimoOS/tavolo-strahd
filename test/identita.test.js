@@ -120,3 +120,14 @@ test("i privilegi scritti a mano e la maestria messa a mano arrivano sulla sched
   assert.ok(C.maestrie(S).includes("Atletica"));
   assert.ok(C.feats(S.level, { M: {}, P: 3 }, S).some(f => f[0] === "Dono oscuro"), "il privilegio è in fondo all'elenco");
 });
+
+/* ---------- una riga delle competenze, una resistenza: una alla volta, toccandole ---------- */
+import { cambiaKv } from "../js/regole/identita.js";
+test("una riga di «Competenze» si aggiunge, si corregge e si toglie da sola", () => {
+  const kv = [["Lingue", "Comune"], ["Armi", "Semplici"]], S = Object.freeze({ level: 3 });
+  assert.deepEqual(cambiaKv(S, kv, 0, [" Lingue ", "Comune,  Elfico"]).chi.kv, [["Lingue", "Comune, Elfico"], ["Armi", "Semplici"]]);
+  assert.deepEqual(cambiaKv(S, kv, null, ["Strumenti", "Liuto"]).chi.kv.at(-1), ["Strumenti", "Liuto"]);
+  assert.deepEqual(cambiaKv(S, kv, 1, null).chi.kv, [["Lingue", "Comune"]]);
+  assert.equal(cambiaKv(S, kv, null, ["", "senza titolo"]), null); assert.equal(cambiaKv(S, kv, 0, ["Lingue", " "]), null);
+  assert.deepEqual(cambiaKv({ chi: { name: "Ada" } }, kv, 1, null).chi.name, "Ada", "il resto di chi è resta");
+});

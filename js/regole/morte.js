@@ -4,7 +4,7 @@
    Danni mentre sei a terra: un fallimento (due se il colpo è critico). Danni che, arrivati a 0, avanzano quanto
    il tuo massimo dei PF: morte sul colpo. Una cura riporta in piedi e azzera i tiri (lo fa la scheda).
      S.deathS, S.deathF = successi e fallimenti segnati · S.morteTurno = il turno in cui hai già tirato */
-import { danno, cura, riduci, massimo } from "./pf.js";
+import { danno, cura, riduci, massimo, massimoPieno } from "./pf.js";
 
 /** "in-piedi", "a-terra", "stabile" (tre successi) o "morto" (tre fallimenti). */
 export function statoMorte(S) {
@@ -87,8 +87,8 @@ export function anteprimaPf(S, modo, n) {
   }
   if (modo === "temp") return dice(!temp || n === temp ? "" : n ? `Prendono il posto dei ${temp} che hai` : `Toglie i ${temp} che hai`);
   if (modo === "massimo") {
-    const r = riduci(S, n), nuovo = S.maxhp - r.riduzione;
-    if (!r.riduzione) return dice(S.riduzione ? `Il massimo torna a ${S.maxhp} PF` : "");
+    const r = riduci(S, n), nuovo = massimoPieno(S) - r.riduzione;
+    if (!r.riduzione) return dice(S.riduzione ? `Il massimo torna a ${nuovo} PF` : "");
     return dice(r.hp < S.hp ? `Massimo e PF scendono a ${nuovo}` : `Massimo da ${massimo(S)} a ${nuovo} PF`);
   }
   return dice();

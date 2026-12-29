@@ -104,3 +104,42 @@ test("che cosa resta da scegliere, classe per classe, e come si dice", () => {
   S.trucchetti_druido = ["Guida", "Luce"]; S.preparati_druido = ["Cura ferite", "Intralciare", "Amicizia con gli animali", "Onda tonante"];
   assert.deepEqual(daScegliere(magie(S)), [], "chi ne ha di più non ha niente da scegliere");
 });
+
+/* ---------- correggere, riportare com'era, togliere; e gli incantesimi che non vengono dalla classe ---------- */
+import { altriIncantesimi, riportaIncantesimo, riscrivi, togliIncantesimo } from "../js/regole/magieScelte.js";
+const conCura = () => ({ ...clone(petrus.def), preparati_druido: ["Cura ferite", "Intralciare"] });
+
+test("riscrivere un incantesimo dell'elenco: resta al suo posto con le tue parole, e si riporta com'era", () => {
+  const S = Object.freeze(conCura()), N = riscrivi(S, { n: "Cura ferite" }, { n: "Cura ferite", liv: 1, t: "Cura 2d8: regola del nostro tavolo" }, "preparati_druido");
+  const [i] = magie(N)[1].scelti; assert.deepEqual([i.n, i.t, i.mio], ["Cura ferite", "Cura 2d8: regola del nostro tavolo", true]);
+  assert.deepEqual(N.preparati_druido, S.preparati_druido);
+  const R = riportaIncantesimo(N, "Cura ferite"); assert.ok(!magie(R)[1].scelti[0].mio); assert.deepEqual(R.preparati_druido, S.preparati_druido);
+});
+test("cambiandogli nome prende il posto di quello di prima, dove stava", () => {
+  const N = riscrivi(conCura(), { n: "Cura ferite" }, { n: "Mani di Lia", liv: 1, t: "Cura" }, "preparati_druido");
+  assert.deepEqual(N.preparati_druido, ["Mani di Lia", "Intralciare"]); assert.equal(magie(N)[1].scelti[0].mio, true);
+  const due = riscrivi(N, { n: "Mani di Lia", mio: true }, { n: "Mani di Eva", liv: 2, t: "Cura" }, "preparati_druido");
+  assert.deepEqual(due.preparati_druido, ["Mani di Eva", "Intralciare"]); assert.deepEqual(due.incantesimiMiei.map(i => i.n), ["Mani di Eva"], "quello di prima non resta in giro");
+});
+test("uno sempre pronto si riscrive, si rinomina e si toglie", () => {
+  const { rex } = PERSONAGGI, S = clone(rex.def), di = N => rex.magie(N.level, calcola(rex, N), N), fissi = N => di(N).flatMap(m => m.fissi);
+  const [fisso] = fissi(S), { chiave } = di(S)[0]; assert.ok(fisso, "Rex ne ha, dal suo giuramento");
+  assert.equal(fissi(riscrivi(S, { ...fisso, fisso: true }, { ...fisso, t: "Mio" }, chiave)).find(i => i.n === fisso.n).t, "Mio");
+  const N = riscrivi(S, { ...fisso, fisso: true }, { ...fisso, n: "Nebbia di Ugo" }, chiave);
+  assert.ok(!fissi(N).some(i => i.n === fisso.n)); assert.ok(N[chiave].includes("Nebbia di Ugo"));
+  assert.ok(!fissi(togliIncantesimo(S, { ...fisso, fisso: true })).some(i => i.n === fisso.n));
+});
+test("togliendone uno scelto se ne va dalla scheda, ma la tua versione resta da ripescare", () => {
+  const N = riscrivi(conCura(), { n: "Cura ferite" }, { n: "Cura ferite", liv: 1, t: "Mia" }, "preparati_druido"), T = togliIncantesimo(N, { n: "Cura ferite", mio: true });
+  assert.deepEqual(T.preparati_druido, ["Intralciare"]); assert.equal(T.incantesimiMiei.length, 1);
+});
+test("un incantesimo che viene da un oggetto o da un dono: per chiunque, con i suoi usi, che tornano con il riposo", () => {
+  const { rombosogliola } = PERSONAGGI, S = Object.freeze(clone(rombosogliola.def));
+  const N = riscrivi(S, null, { n: "Passo velato", liv: 2, t: "Ti teletrasporti di 9 m", extra: true, max: 2, riposo: "lungo" });
+  const [i] = altriIncantesimi(N); assert.deepEqual([i.n, i.max, i.riposo, i.extra], ["Passo velato", 2, "lungo", true]); assert.equal(N[i.k], 0);
+  const X = calcola(rombosogliola, N); assert.ok(rombosogliola.tornaCon("lungo", N.level, X, N).includes(i.k)); assert.ok(!rombosogliola.tornaCon("breve", N.level, X, N).includes(i.k));
+  const due = riscrivi(N, null, { n: "Luce", liv: 0, t: "Fa luce", extra: true }); assert.equal(altriIncantesimi(due).length, 2); assert.ok(!altriIncantesimi(due)[1].k, "senza usi contati");
+  const cambiato = riscrivi(due, i, { ...i, n: "Passo di nebbia", max: 3 }); assert.equal(altriIncantesimi(cambiato).find(x => x.n === "Passo di nebbia").k, i.k, "la sua chiave resta: gli usi spesi non si perdono");
+  assert.deepEqual(altriIncantesimi(togliIncantesimo(due, i)).map(x => x.n), ["Luce"]);
+  assert.ok(!magie(riscrivi(conCura(), null, { n: "Luce lunare", liv: 1, t: "", extra: true })).some(m => m.scelti.some(x => x.n === "Luce lunare")), "non conta tra quelli della classe");
+});

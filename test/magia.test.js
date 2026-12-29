@@ -1,7 +1,7 @@
 /* Test di incantesimi d'attacco, extra ai danni e pozioni. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { INCANTESIMI_ATTACCO, EXTRA_DANNI, moltTrucchetto, partiDanno, dadiIncantesimo, raggiIncantesimo, notaIncantesimo, curaDi, danniTs, comeSiLancia, etichettaIncantesimo, vantaggioConcentrazione } from "../js/regole/magia.js";
+import { INCANTESIMI_ATTACCO, EXTRA_DANNI, moltTrucchetto, partiDanno, dadiIncantesimo, raggiIncantesimo, notaIncantesimo, curaDi, danniTs, comeSiLancia, etichettaIncantesimo, vantaggioConcentrazione, chiedeTiro } from "../js/regole/magia.js";
 
 test("trucchetti: i dadi crescono col livello del personaggio", () => {
   assert.deepEqual([1, 4, 5, 10, 11, 17].map(moltTrucchetto), [1, 1, 2, 2, 3, 4]);
@@ -110,4 +110,19 @@ test("ci sono i trucchetti d'attacco di Tasha e gli incantesimi di livello più 
   assert.equal(INCANTESIMI_ATTACCO["Palla di fuoco"].slot, 3);
   assert.equal(raggiIncantesimo(INCANTESIMI_ATTACCO["Raggio rovente"], 5), 3, "tre raggi a ogni livello del personaggio");
   assert.equal(raggiIncantesimo(INCANTESIMI_ATTACCO["Deflagrazione occulta"], 5), 2);
+});
+
+/* ---------- quale numero serve a un incantesimo: la CD, il bonus per colpire, o nessuno dei due ---------- */
+test("chiedeTiro: dal testo si capisce se serve la CD o il bonus per colpire", async () => {
+  const { ELENCO } = await import("../js/classi/incantesimi.js"), di = n => chiedeTiro(ELENCO.find(i => i.n === n));
+  assert.deepEqual(di("Guida"), { cd: false, colpire: false });
+  assert.deepEqual(di("Produrre fiamma"), { cd: false, colpire: true });
+  assert.deepEqual(di("Palla di fuoco"), { cd: true, colpire: false });
+  assert.deepEqual(di("Luminescenza"), { cd: true, colpire: false }, "«chi fallisce il tiro su Destrezza»");
+  assert.deepEqual(di("Benedizione"), { cd: false, colpire: false }, "aggiunge ai tiri salvezza, non ne chiede uno");
+});
+test("chiedeTiro: uno scritto a mano senza dirlo li mostra tutti e due, per non nascondere niente", () => {
+  assert.deepEqual(chiedeTiro({ n: "Mio", t: "Una luce", mio: true }), { cd: true, colpire: true });
+  assert.deepEqual(chiedeTiro({ n: "Mio", t: "TS su Costituzione o avvelenato", mio: true }), { cd: true, colpire: false });
+  assert.deepEqual(chiedeTiro({ n: "Dono", t: "Una luce", extra: true, cd: 15 }), { cd: true, colpire: false });
 });

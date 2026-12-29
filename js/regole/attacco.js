@@ -63,12 +63,14 @@ export function partiFormula(danni) {
   }));
 }
 
+/* lo stesso danno si scrive in più modi: «Tagliente» tra le resistenze, «taglienti» in una formula; radioso, radiosi e radianti; «da forza» */
+const radice = t => { const x = String(t || "").toLowerCase().trim().replace(/^(da|di) /, "").replace(/[aeio]$/, ""); return x === "radiant" ? "radios" : x; };
 /** Resistenze del personaggio (es. ["Fulmine"]): i danni di quel tipo si dimezzano, per difetto. */
 export function conResistenze(perTipo, resistenze = []) {
-  const r = resistenze.map(x => x.toLowerCase());
+  const r = resistenze.map(radice);
   let tot = 0; const dimezzati = [];
   for (const [tipo, n] of Object.entries(perTipo)) {
-    if (r.includes(tipo)) { tot += Math.floor(n / 2); dimezzati.push(tipo); } else tot += n;
+    if (r.includes(radice(tipo))) { tot += Math.floor(n / 2); dimezzati.push(tipo); } else tot += n;
   }
   return { tot, dimezzati };
 }

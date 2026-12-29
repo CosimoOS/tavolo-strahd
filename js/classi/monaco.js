@@ -1,11 +1,11 @@
 /* Monaco (regole libere: SRD 5.1). Sottoclasse: Via della Mano Aperta; le altre, dai manuali del gruppo, stanno in sottoclassi/monaco.js.
-   La CA senza armatura, il dado dei colpi senz'armi e i tiri salvezza dell'Anima adamantina li calcola la scheda.
-   Il Movimento senza armatura resta un testo: la velocità della scheda si aggiorna a mano. */
+   La CA senza armatura, il dado dei colpi senz'armi, la velocità e i tiri salvezza dell'Anima adamantina li calcola la scheda. */
 import { sg } from "../regole/base.js";
 import { dadoArti as dado, conMod } from "./comune.js";
 import { MONACO } from "./sottoclassi/monaco.js";
 
-const metri = l => l >= 18 ? "9" : l >= 14 ? "7,5" : l >= 10 ? "6" : l >= 6 ? "4,5" : "3";   // Movimento senza armatura
+const inPiu = l => l >= 18 ? 9 : l >= 14 ? 7.5 : l >= 10 ? 6 : l >= 6 ? 4.5 : 3;   // Movimento senza armatura
+const metri = l => String(inPiu(l)).replace(".", ",");
 const cdKi = X => 8 + X.P + X.M.sag;
 
 export default {
@@ -36,7 +36,7 @@ export default {
     if (l === 1) f.push(["Difesa senza armatura", "Senza armatura né scudo la CA è 10 + Destrezza + Saggezza."],
       ["Arti marziali", "Colpi senz'armi e armi da monaco con la Destrezza e 1d4 di danno; dopo l'azione di attacco, un colpo senz'armi come azione bonus."]);
     if (l === 2) f.push(["Ki", "Un punto ki per livello da monaco, per Raffica di colpi, Difesa paziente e Passo del vento; tornano con un riposo breve."],
-      ["Movimento senza armatura", "+3 m di velocità senza armatura né scudo: aggiungili alla velocità della scheda."]);
+      ["Movimento senza armatura", "+3 m di velocità senza armatura né scudo: la scheda li conta da sola."]);
     if (l === 2 && tasha) f.push(["Arma personalizzata", "Dopo un riposo scegli un'arma che sai usare, né pesante né speciale: per te diventa un'arma da monaco."]);
     if (l === 3) f.push(["Tradizione monastica", "Scegli la via che segui, qui sotto."],
       ["Deviare proiettili", "Reazione: riduci i danni di un attacco con arma a distanza che ti colpisce; se arrivano a 0 afferri il proiettile e con 1 ki lo rilanci."]);
@@ -49,7 +49,7 @@ export default {
     if (l === 5 && tasha) f.push(["Mira focalizzata", "Quando manchi un colpo spendi da 1 a 3 ki: +2 al tiro per ognuno."]);
     if ([5, 11, 17].includes(l)) f.push([`Arti marziali: 1d${dado(l)}`, "Cresce il dado dei colpi senz'armi e delle armi da monaco."]);
     if (l === 6) f.push(["Colpi ki potenziati", "I colpi senz'armi contano come magici."]);
-    if ([6, 10, 14, 18].includes(l)) f.push([`Movimento senza armatura: +${metri(l)} m`, "La velocità senza armatura né scudo cresce ancora: aggiorna quella della scheda."]);
+    if ([6, 10, 14, 18].includes(l)) f.push([`Movimento senza armatura: +${metri(l)} m`, "La velocità senza armatura né scudo cresce ancora."]);
     if (l === 7) f.push(["Elusione", "Contro gli effetti che dimezzano i danni con un tiro salvezza su Destrezza: nessun danno se lo superi, metà se lo fallisci."],
       ["Mente lucida", "Azione: termina un effetto che ti rende affascinato o spaventato."]);
     if (l === 9) f.push(["Movimento senza armatura migliorato", "Nel tuo turno corri sulle pareti e sull'acqua senza cadere."]);
@@ -61,6 +61,7 @@ export default {
     if (l === 20) f.push(["Perfezione interiore", "Quando tiri l'iniziativa senza punti ki, ne recuperi 4."]);
     return f;
   },
+  velocita: L => L >= 2 ? { nome: "Movimento senza armatura", metri: inPiu(L), senza: "armatura" } : null,
   privilegi(L, X, S, opz) {
     const cd = cdKi(X), tasha = opz && opz.tasha;
     const f = [["Difesa senza armatura", `Senza armatura né scudo la CA è 10 + Destrezza + Saggezza (${10 + X.M.des + X.M.sag}), già inclusa.`],
@@ -69,7 +70,7 @@ export default {
       ["Raffica di colpi", "1 ki, azione bonus subito dopo l'azione di attacco: due colpi senz'armi."],
       ["Difesa paziente", "1 ki, azione bonus: Schivata."],
       ["Passo del vento", "1 ki, azione bonus: Disimpegno o Scatto, e per quel turno salti il doppio."],
-      ["Movimento senza armatura", `+${metri(L)} m di velocità senza armatura né scudo (da aggiungere a mano alla velocità della scheda)${L >= 9 ? "; nel tuo turno corri sulle pareti e sull'acqua senza cadere" : ""}.`]);
+      ["Movimento senza armatura", `+${metri(L)} m di velocità senza armatura né scudo, già inclusi${L >= 9 ? "; nel tuo turno corri sulle pareti e sull'acqua senza cadere" : ""}.`]);
     if (L >= 3) f.push(["Deviare proiettili", `Reazione quando un attacco con arma a distanza ti colpisce: riduci i danni di 1d10 ${sg(X.M.des + L)}. Se arrivano a 0 e hai una mano libera afferri il proiettile; con 1 ki lo rilanci subito: attacco a distanza con competenza, gittata 6/18 m, e il proiettile conta come arma da monaco.`]);
     if (L >= 4) f.push(["Caduta lenta", `Reazione quando cadi: riduci i danni da caduta di ${5 * L}.`]);
     if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."],

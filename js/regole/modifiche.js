@@ -3,50 +3,69 @@
    e tolto un effetto torna tutto com'era. Così un incantesimo, una pozione o un'armatura che non hai più
    si scrivono allo stesso modo.
      S.effetti = [{ id, nome, cosa, come, n, testo, dura }]
-       cosa: "ca", "vel" (metri), una caratteristica, "ts" (tiri salvezza), "colpire", "danni", "ini",
-             "res" (una resistenza in più, scritta in testo), "nores" (una resistenza che non hai più)
+       cosa: "ca", "vel" (metri), "ini", "pf" (PF massimi), "pp" (Percezione passiva), "comp" (bonus di competenza), una caratteristica,
+             "ts" (tutti i tiri salvezza) o uno solo ("ts:sag"), un'abilità ("ab:Furtività"), "colpire", "danni", "attacchi" (per azione),
+             "critico" (da che numero), "cd" e "magia" (gli incantesimi), "res" (una resistenza in più, scritta in testo),
+             "nores" (una resistenza che non hai più), "nota" (un promemoria: si legge e basta, non tocca i numeri)
        come: "piu" (bonus o malus) · "fisso" (il numero diventa n; i bonus si sommano sopra; se sono due vale l'ultimo)
        dura: "sempre" (finché lo togli) · "riposo" (fino al riposo lungo) · "conc" (finché dura la concentrazione)
              · "oggetto" (finché porti l'oggetto scritto in oggetto: indossato o in sintonia, e ancora nello zaino)
    La CA di partenza: quella scritta (S.ca) finché non si indossa niente dallo zaino; poi la calcola l'app (armature.js). */
 
 import { caCalcolata, portati } from "./armature.js";
+import { AB as CAR, ABL as NOMI_CAR, SK } from "./abilita.js";
 
-const CAR = ["for", "des", "cos", "int", "sag", "car"];
-const NOMI_CAR = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
-/** Le cose che un effetto può cambiare, nell'ordine in cui si scelgono. fisso: può avere un valore fisso. */
+const gruppo = (nome, voci) => voci.map(v => ({ ...v, gruppo: nome }));
+/** Le cose che un effetto può cambiare, nell'ordine in cui si scelgono, divise per gruppo.
+    fisso: può avere un valore fisso (i numeri che sono uno solo; chi ne cambia tanti insieme no) · soloFisso: solo quello
+    segno: il numero si scrive con il più o il meno · testo: si scrive a parole · unita, passo: come si conta. */
 export const COSE = [
-  { id: "ca", nome: "CA", fisso: true },
-  { id: "vel", nome: "Velocità", fisso: true, passo: 1.5, unita: " m" },
-  ...CAR.map(id => ({ id, nome: NOMI_CAR[id], fisso: true })),
-  { id: "ts", nome: "Tiri salvezza" }, { id: "colpire", nome: "Per colpire" }, { id: "danni", nome: "Danni" }, { id: "ini", nome: "Iniziativa" },
-  { id: "res", nome: "Resistenza in più", testo: true }, { id: "nores", nome: "Resistenza persa", testo: true },
+  ...gruppo("In evidenza", [{ id: "ca", nome: "CA", fisso: true }, { id: "vel", nome: "Velocità", fisso: true, passo: 1.5, unita: " m" },
+    { id: "ini", nome: "Iniziativa", fisso: true, segno: true }, { id: "pf", nome: "PF massimi" }]),
+  ...gruppo("Caratteristiche", CAR.map(id => ({ id, nome: NOMI_CAR[id], fisso: true }))),
+  ...gruppo("Tiri salvezza", [{ id: "ts", nome: "Tiri salvezza" }, ...CAR.map(k => ({ id: "ts:" + k, nome: `Tiro salvezza su ${NOMI_CAR[k]}`, fisso: true, segno: true }))]),
+  ...gruppo("Attacchi", [{ id: "colpire", nome: "Per colpire" }, { id: "danni", nome: "Danni" }, { id: "attacchi", nome: "Attacchi per azione", fisso: true },
+    { id: "critico", nome: "Critico", fisso: true, soloFisso: true }]),
+  ...gruppo("Incantesimi", [{ id: "cd", nome: "CD degli incantesimi", fisso: true }, { id: "magia", nome: "Per colpire con gli incantesimi", fisso: true, segno: true }]),
+  ...gruppo("Abilità", SK.map(([n]) => ({ id: "ab:" + n, nome: n, fisso: true, segno: true }))),
+  ...gruppo("Altro", [{ id: "pp", nome: "Percezione passiva", fisso: true }, { id: "comp", nome: "Bonus di competenza", fisso: true, segno: true },
+    { id: "res", nome: "Resistenza in più", testo: true }, { id: "nores", nome: "Resistenza persa", testo: true }, { id: "nota", nome: "Promemoria", testo: true }]),
 ];
+export const coseDi = id => COSE.find(c => c.id === id) || null;
 export const TIPI_DANNO = ["Acido", "Contundente", "Forza", "Freddo", "Fulmine", "Fuoco", "Necrotico", "Perforante", "Psichico", "Radioso", "Tagliente", "Tuono", "Veleno"];
 
 const num = n => String(Math.round(n * 10) / 10).replace(".", ",");
 const metri = t => parseFloat(String(t || "9").replace(",", ".")) || 0;
+const tondo = n => Math.round(n * 10) / 10;
+const somma = p => tondo(p.reduce((t, x) => t + x[1], 0));
 const uguale = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 
 /** I numeri della scheda con gli effetti applicati. caClasse: il bonus alla CA che dà la classe.
     senza: la difesa senza armatura della classe, se ce l'ha: { nome, car: caratteristica che si somma, base (10), scudo: false se con lo scudo si perde }.
     legate: le resistenze scritte sulla scheda che vengono da un oggetto [{ res, richiede }]: valgono solo finché lo si porta.
     diClasse: le resistenze che dà la sottoclasse: si aggiungono da sole, senza scriverle sulla scheda.
-    segni: le cose che in questo momento sono diverse dal normale. */
-export function conModifiche(S, caClasse = 0, senza = null, legate = [], diClasse = []) {
-  const addosso = portati(S), segni = {};
+    velInPiu: i metri che danno talenti e classi [[nome, metri]].
+    segni: le cose che in questo momento sono diverse dal normale.
+    da: di che cosa è fatto ogni numero, [[nome, quanto]]: la somma è il numero.
+    pezzi(cosa, normale): ciò che gli effetti in corso aggiungono a un numero, uno per effetto (un valore fisso conta per la differenza). */
+export function conModifiche(S, caClasse = 0, senza = null, legate = [], diClasse = [], velInPiu = []) {
+  const addosso = portati(S), segni = {}, da = {};
   const eff = (S.effetti || []).filter(e => e.dura !== "oggetto" || addosso.includes(e.oggetto));
-  const applica = (cosa, normale) => {
-    const miei = eff.filter(e => e.cosa === cosa), fissi = miei.filter(e => e.come === "fisso");
-    const v = (fissi.length ? fissi[fissi.length - 1].n : normale) + miei.filter(e => e.come !== "fisso").reduce((t, e) => t + (+e.n || 0), 0);
+  const pezzi = (cosa, normale = 0) => {
+    const miei = eff.filter(e => e.cosa === cosa), fisso = miei.filter(e => e.come === "fisso").at(-1), nome = e => e.nome || descrivi(e);
     if (miei.length) segni[cosa] = true;
-    return v;
+    return [...(fisso ? [[nome(fisso), tondo((+fisso.n || 0) - normale)]] : []), ...miei.filter(e => e.come !== "fisso").map(e => [nome(e), +e.n || 0])].filter(([, n]) => n);
   };
+  /* un numero dai suoi pezzi, più quelli degli effetti; resta scritto da dove viene */
+  const conto = (cosa, parti) => { const p = parti.filter(([, n]) => n); da[cosa] = [...p, ...pezzi(cosa, somma(p))]; return somma(da[cosa]); };
+  const applica = (cosa, normale) => normale + somma(pezzi(cosa, normale));
   const scores = Object.fromEntries(CAR.map(k => [k, applica(k, S.scores[k])]));
   const arm = Array.isArray(S.indossati)
     ? caCalcolata({ indossati: addosso.filter(k => S.indossati.includes(k)), des: Math.floor((scores.des - 10) / 2), stili: S.styles,
       senza: senza && { nome: senza.nome, base: senza.base || 10, scudo: senza.scudo !== false, bonus: senza.car ? Math.floor((scores[senza.car] - 10) / 2) : 0, di: NOMI_CAR[senza.car] || "" } }) : null;
-  const ca = applica("ca", (arm ? arm.ca : S.ca) + caClasse), vel = `${num(Math.max(0, applica("vel", metri(S.speed))))} m`;
+  const ca = conto("ca", [...(arm ? arm.voci : [["Scritta sulla scheda", S.ca]]), ["Dalla classe", caClasse]]), metriVel = conto("vel", [["Velocità della scheda", metri(S.speed)], ...velInPiu]);
+  const vel = `${num(Math.max(0, metriVel))} m`;
+  if (metriVel < 0) da.vel.push(["Non scende sotto zero", -metriVel]);
   const bonus = { ts: applica("ts", 0), colpire: applica("colpire", 0), danni: applica("danni", 0), ini: applica("ini", 0) };
   let res = (S.res || []).filter(r => legate.every(l => !uguale(l.res, r) || addosso.some(k => l.richiede.test(k))));
   res = [...res, ...diClasse.filter(d => !res.some(r => uguale(r, d)))];
@@ -55,15 +74,20 @@ export function conModifiche(S, caClasse = 0, senza = null, legate = [], diClass
     if (e.cosa === "nores" && e.testo) res = res.filter(r => !uguale(r, e.testo));
     if (e.cosa === "res" || e.cosa === "nores") segni.res = true;
   });
-  return { scores, ca, vel, res, bonus, segni, voci: arm ? arm.voci : null };
+  return { scores, ca, vel, res, bonus, segni, voci: arm ? arm.voci : null, da, pezzi };
 }
+/** Quanto cambiano i PF massimi per gli effetti in corso (Aiuto, un banchetto): positivo o negativo. */
+export const pfInPiu = S => { const addosso = (S.effetti || []).some(e => e.cosa === "pf" && e.dura === "oggetto") ? portati(S) : [];
+  return (S.effetti || []).filter(e => e.cosa === "pf" && (e.dura !== "oggetto" || addosso.includes(e.oggetto))).reduce((t, e) => t + (+e.n || 0), 0); };
 
 /** Le parole di un effetto: "CA +2", "Forza 21", "Resiste: fuoco". */
 export function descrivi(e) {
   if (e.cosa === "res") return `Resiste: ${String(e.testo || "").toLowerCase()}`;
   if (e.cosa === "nores") return `Non resiste più: ${String(e.testo || "").toLowerCase()}`;
-  const c = COSE.find(x => x.id === e.cosa) || { nome: e.cosa }, n = +e.n || 0;
-  return `${c.nome} ${e.come === "fisso" ? num(n) : (n < 0 ? "−" : "+") + num(Math.abs(n))}${c.unita || ""}`;
+  if (e.cosa === "nota") return String(e.testo || "").trim();
+  const c = coseDi(e.cosa) || { nome: e.cosa }, n = +e.n || 0;
+  if (e.cosa === "critico" && e.come === "fisso") return `Critico con ${n >= 20 ? "20" : `${n}–20`}`;
+  return `${c.nome} ${e.come === "fisso" && !c.segno ? num(n) : (n < 0 ? "−" : "+") + num(Math.abs(n))}${c.unita || ""}`;
 }
 
 /** Un effetto nuovo in fondo all'elenco, con un nome-chiave suo; senza nome prende quello di ciò che fa. */
@@ -73,6 +97,19 @@ export function aggiungiEffetto(S, e) {
   return [...lista, { ...e, id: "e" + k, nome: String(e.nome || "").trim() || descrivi(e) }];
 }
 export const togliEffetto = (S, id) => (S.effetti || []).filter(e => e.id !== id);
+/** Corregge un effetto già scritto. Se il suo nome era quello di ciò che faceva (nessuno gliene aveva dato uno), segue il cambio. */
+export const cambiaEffetto = (S, id, dati) => (S.effetti || []).map(e => {
+  if (e.id !== id) return e;
+  const N = { ...e, ...dati, id }, scritto = "nome" in dati ? String(dati.nome || "").trim() : e.nome === descrivi(e) ? "" : e.nome;
+  return { ...N, nome: scritto || descrivi(N) };
+});
+/** La correzione a mano di un numero (mano: true): quanto si toglie o si aggiunge a quello che calcola l'app. Una sola per numero. */
+export const correzione = (S, cosa) => (S.effetti || []).find(e => e.mano && e.cosa === cosa) || null;
+/** L'elenco degli effetti con la correzione di quel numero messa o cambiata; a zero sparisce. */
+export function correggi(S, cosa, n) {
+  const senza = (S.effetti || []).filter(e => !(e.mano && e.cosa === cosa));
+  return n ? aggiungiEffetto({ effetti: senza }, { nome: "Corretto a mano", cosa, come: "piu", n: tondo(n), dura: "sempre", mano: true }) : senza;
+}
 /** Riposo lungo: finiscono gli effetti "fino al riposo" e quelli legati alla concentrazione. */
 export const dopoRiposoLungo = S => (S.effetti || []).filter(e => e.dura === "sempre" || e.dura === "oggetto");
 /** Finita la concentrazione, finiscono gli effetti legati a lei. */

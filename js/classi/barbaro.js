@@ -44,7 +44,7 @@ export default {
     if ([3, 6, 12, 17].includes(l)) f.push([`Ira: ${ire(l)} volte`, "Un uso in più tra un riposo lungo e l'altro."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
     if (l === 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."],
-      ["Movimento veloce", "+3 m di velocità se non indossi un'armatura pesante: aggiungili alla velocità della scheda."]);
+      ["Movimento veloce", "+3 m di velocità se non indossi un'armatura pesante: la scheda li conta da sola."]);
     if (l === 7) f.push(["Istinto ferino", "Vantaggio ai tiri di iniziativa. Se sei sorpreso agisci lo stesso, purché per prima cosa entri in ira."]);
     if (l === 9 || l === 16) f.push([`Danni dell'ira: +${danni(l)}`, "Cresce il bonus ai danni mentre sei in ira."]);
     if ([9, 13, 17].includes(l)) f.push([`Critico brutale${brutale(l) > 1 ? ` (${brutale(l)} dadi)` : ""}`, `Sui colpi critici in mischia tiri ${dadi(brutale(l))}.`]);
@@ -54,13 +54,14 @@ export default {
     if (l === 20) f.push(["Campione primordiale", "Forza e Costituzione aumentano di 4, fino a un massimo di 24: aggiornale da Modifica scheda. L'ira non ha più un limite di usi."]);
     return f;
   },
+  velocita: L => L >= 5 ? { nome: "Movimento veloce", metri: 3, senza: "pesante" } : null,
   privilegi(L, X, S, opz = {}) {
     const f = [["Ira", `Azione bonus, ${L >= 20 ? "senza limite di usi" : `${ire(L)} volte per riposo lungo`}. Per 1 minuto, se non indossi un'armatura pesante: vantaggio a prove e tiri salvezza su Forza, +${danni(L)} ai danni con le armi da mischia che usano la Forza, resistenza ai danni contundenti, perforanti e taglienti. Niente incantesimi né concentrazione. Finisce prima se perdi i sensi${L >= 15 ? " o se la termini tu (azione bonus)" : ", se chiudi un turno senza aver attaccato un nemico o subito danni dal turno precedente, o se la termini tu (azione bonus)"}.`],
       ["Difesa senza armatura", `Senza armatura la CA è 10 + Destrezza + Costituzione (${10 + X.M.des + X.M.cos}), già inclusa; lo scudo si può tenere.`]];
     if (L >= 2) f.push(["Attacco irruento", "Al primo attacco del turno puoi attaccare senza badare alla difesa: vantaggio ai tiri per colpire in mischia con la Forza per questo turno, ma fino al tuo prossimo turno i tiri per colpire contro di te hanno vantaggio."],
       ["Percezione del pericolo", "Vantaggio ai tiri salvezza su Destrezza contro gli effetti che vedi arrivare (trappole, incantesimi), se non sei accecato, assordato o incapacitato."]);
     if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."],
-      ["Movimento veloce", "+3 m di velocità se non indossi un'armatura pesante (da aggiungere a mano alla velocità della scheda)."]);
+      ["Movimento veloce", "+3 m di velocità se non indossi un'armatura pesante, già inclusi."]);
     if (L >= 7) f.push(["Istinto ferino", "Vantaggio ai tiri di iniziativa. Se all'inizio di uno scontro sei sorpreso e non incapacitato, nel primo turno agisci normalmente, purché per prima cosa entri in ira."]);
     if (L >= 7 && opz.tasha) f.push(["Balzo istintivo", "Nell'azione bonus con cui entri in ira è compreso un movimento fino a metà della tua velocità."]);
     if (L >= 9) f.push(["Critico brutale", `Sui colpi critici in mischia tiri ${dadi(brutale(L))}.`]);

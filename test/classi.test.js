@@ -102,7 +102,7 @@ test("i privilegi divisi per provenienza: ogni classe con la sua sottoclasse, po
   const petrus = PERSONAGGI.petrus, S = clone(petrus.def); S.asi = [{ level: 4, feat: "osservatore", scelta: "sag" }]; S.privilegi = [["Dono oscuro", "Una voce nella testa."]];
   petrus.vediStato(S);
   const g = petrus.gruppiPrivilegi(null, calcola(petrus, S), S), voci = t => (g.find(x => x.titolo === t) || { voci: [] }).voci.map(v => v[0]);
-  assert.deepEqual(g.map(x => x.titolo), ["Cacciatore", "Ranger", "Druido", "Talenti", "Razza e background", "Aggiunti a mano"]);
+  assert.deepEqual(g.map(x => x.titolo), ["Cacciatore", "Ranger", "Druido", "Stile di combattimento", "Talenti", "Razza e background", "Aggiunti a mano"]);
   assert.deepEqual(voci("Talenti"), ["Osservatore"], "sotto il titolo «Talenti» il nome basta");
   assert.ok(voci("Razza e background").includes("Scurovisione"));
   assert.deepEqual(voci("Aggiunti a mano"), ["Dono oscuro"]);

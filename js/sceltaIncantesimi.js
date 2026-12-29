@@ -1,24 +1,28 @@
 /* La finestra per scegliere trucchetti e incantesimi: dall'elenco della propria classe, da quello di tutte le altre,
-   o scritti a mano. Il numero previsto dalla classe avvisa ma non blocca. Ogni tocco si salva subito sulla scheda.
-   I conti stanno in regole/magieScelte.js.
+   o scritti a mano (js/cose/incantesimo.js). Il numero previsto dalla classe avvisa ma non blocca, e si può cambiare.
+   Ogni tocco si salva subito sulla scheda. I conti stanno in regole/magieScelte.js.
 
    ctx: la scheda aperta { C: le regole del personaggio, S: il suo stato, X: i suoi numeri, salva(statoNuovo) } */
 import { finestra } from "./passi.js";
 import { invito } from "./schermo.js";
 import { icona } from "./icone.js";
-import { conto, metti, togli, cercaIncantesimi, mio, togliMio } from "./regole/magieScelte.js";
+import { conto, metti, togli, cercaIncantesimi, riportaIncantesimo, togliMio } from "./regole/magieScelte.js";
+import { conLimite } from "./regole/aMano.js";
 import { etichettaIncantesimo } from "./regole/magia.js";
 import { ELENCO } from "./classi/incantesimi.js";
 import { CLASSI } from "./classi/index.js";
+import { apriIncantesimo } from "./cose/incantesimo.js";
+import { apriPagina } from "./cose/pagina.js";
 
 function esc(t) { const e = document.createElement("span"); e.textContent = t; return e.innerHTML.replace(/"/g, "&quot;"); }
 const NOME = { trucchetti: "Trucchetti", preparati: "Preparati", conosciuti: "Conosciuti" };
 const livello = i => i.liv ? `${i.liv}° livello` : "Trucchetto";
-const TEMPI = ["Azione", "Azione bonus", "Reazione", "1 minuto", "10 minuti", "1 ora"];
 
-export function apriIncantesimi(ctx, classe, parte) {
-  /* cosa si sta guardando: la classe, trucchetti o incantesimi, il suo elenco o tutti, cosa si cerca, le righe aperte */
-  const z = { classe, parte: parte || "", da: "suo", cerca: "", aperti: new Set(), modulo: null, msg: "" };
+/** prima: com'era la finestra quando la si è lasciata per scriverne uno, o per cambiare quanti sceglierne. */
+export function apriIncantesimi(ctx, classe, parte, prima = null) {
+  /* cosa si sta guardando: la classe, trucchetti o incantesimi, il suo elenco o tutti, cosa si cerca, le righe aperte, fin dove si è scorso */
+  const z = prima || { classe, parte: parte || "", da: "suo", cerca: "", aperti: new Set(), y: 0 };
+  const corpo = () => document.querySelector("#passi .passi-corpo"), torna = () => apriIncantesimi(ctx, z.classe, z.parte, z);
   const magie = () => ctx.C.magie(ctx.S.level, ctx.X, ctx.S);
   const m = () => { const tutte = magie(); return tutte.find(x => x.id === z.classe) || tutte[0]; };
   const pezzo = mm => z.parte === "trucchetti" && mm.trucchetti ? mm.trucchetti : mm;
@@ -36,9 +40,10 @@ export function apriIncantesimi(ctx, classe, parte) {
   }
   function nota(mm) {
     const p = pezzo(mm), c = conto(p.scelti.length, p.limite), tr = z.parte === "trucchetti";
-    if (c.inPiu) return `${c.inPiu === 1 ? "Uno" : c.inPiu} in più di quelli previsti: va bene se te ${c.inPiu === 1 ? "lo dà" : "li danno"} un oggetto, un talento o il master.`;
-    if (c.mancano) return `Ne puoi scegliere ancora ${c.mancano === 1 ? "uno" : c.mancano}.${!tr && mm.regola ? ` ${esc(mm.regola)}` : ""}`;
-    return tr ? "Si lanciano a volontà. Se ne impara uno nuovo solo salendo di livello." : mm.regola ? `${esc(mm.regola)} Se ne imparano di nuovi salendo di livello.` : mm.preparati ? "Si possono cambiare dopo ogni riposo lungo." : "Se ne imparano di nuovi salendo di livello: in quel momento puoi anche cambiarne uno.";
+    const quanti = ` <button type="button" class="btn link" data-mag-quanti>Cambia quanti</button>`;
+    if (c.inPiu) return `${c.inPiu === 1 ? "Uno" : c.inPiu} in più di quelli previsti: va bene se te ${c.inPiu === 1 ? "lo dà" : "li danno"} un oggetto, un talento o il master.${quanti}`;
+    if (c.mancano) return `Ne puoi scegliere ancora ${c.mancano === 1 ? "uno" : c.mancano}.${!tr && mm.regola ? ` ${esc(mm.regola)}` : ""}${quanti}`;
+    return (tr ? "Si lanciano a volontà. Se ne impara uno nuovo solo salendo di livello." : mm.regola ? `${esc(mm.regola)} Se ne imparano di nuovi salendo di livello.` : mm.preparati ? "Si possono cambiare dopo ogni riposo lungo." : "Se ne imparano di nuovi salendo di livello: in quel momento puoi anche cambiarne uno.") + quanti;
   }
   const scelti = mm => { const p = pezzo(mm);
     return p.scelti.length ? p.scelti.map(i => `<button type="button" class="mag-scelto" data-mag-n="${esc(i.n)}" aria-pressed="true" aria-label="Togli ${esc(i.n)}">${esc(i.n)}${icona("chiudi")}</button>`).join("")
@@ -50,12 +55,12 @@ export function apriIncantesimi(ctx, classe, parte) {
     return `<div class="mag-riga${aperta ? " aperta" : ""}"><button type="button" class="mag-apri" data-mag-apri="${esc(i.n)}" aria-expanded="${aperta}"><b>${esc(i.n)}</b>
         <small>${esc([conLivello ? livello(i) : "", etichettaIncantesimo(i), suo.has(i.n) ? "" : diChi(i)].filter(Boolean).join(" · "))}</small></button>
       <button type="button" class="mag-tasto" data-mag-n="${esc(i.n)}" aria-pressed="${on}" aria-label="${on ? "Togli" : "Aggiungi"} ${esc(i.n)}">${icona("piu", "si-piu")}${icona("fatto", "si-fatto")}</button>
-      <div class="mag-testo"${aperta ? "" : " hidden"}><p>${esc(i.t || "Nessuna descrizione.")}</p>${i.mio ? `<button type="button" class="btn link" data-mag-modifica="${esc(i.n)}">Modifica</button>` : ""}</div></div>`;
+      <div class="mag-testo"${aperta ? "" : " hidden"}><p>${esc(i.t || "Nessuna descrizione.")}</p>${i.mio ? `<button type="button" class="btn link" data-mag-modifica="${esc(i.n)}">Modifica</button><button type="button" class="btn link" data-mag-cancella="${esc(i.n)}">${ELENCO.some(e => e.n === i.n) ? "Riporta com'era" : "Cancella"}</button>` : ""}</div></div>`;
   }
   function lista(mm) {
     const tr = z.parte === "trucchetti", p = pezzo(mm), giusto = i => tr ? !i.liv : i.liv > 0;
     const suoi = p.lista.filter(i => giusto(i) && (tr || i.liv <= mm.max)), suo = new Set(suoi.map(i => i.n)), fissi = new Set(mm.fissi.map(i => i.n));
-    const miei = (ctx.S.incantesimiMiei || []).filter(giusto).map(i => ({ ...i, mio: true })), qui = new Set(p.scelti.map(i => i.n));
+    const miei = (ctx.S.incantesimiMiei || []).filter(i => !i.extra && giusto(i)).map(i => ({ ...i, mio: true })), qui = new Set(p.scelti.map(i => i.n));
     const base = [...miei, ...(z.da === "tutti" ? ELENCO.filter(i => giusto(i) && !fissi.has(i.n)) : suoi)].filter((i, n, a) => a.findIndex(x => x.n === i.n) === n);
     const trovati = cercaIncantesimi(base, z.cerca), scrivi = `<button type="button" class="bv mag-scrivi" data-mag-scrivi>${icona("piu")}Scrivi${tr ? " un trucchetto tuo" : " un incantesimo tuo"}</button>`;
     if (!trovati.length) {
@@ -90,40 +95,18 @@ export function apriIncantesimi(ctx, classe, parte) {
     document.querySelectorAll("#passi .mag-tasto").forEach(b => { const on = qui.has(b.dataset.magN); b.setAttribute("aria-pressed", on); b.setAttribute("aria-label", `${on ? "Togli" : "Aggiungi"} ${b.dataset.magN}`); });
   }
 
-  /* ---------- scriverne uno a mano ---------- */
-  function modulo(v = {}, nome = "") {
-    const tr = z.parte === "trucchetti";
-    z.modulo = { prima: v.n || "" }; z.msg = "";
-    d.mostra(`<h2 class="domanda">${v.n ? "Modifica l'incantesimo" : tr ? "Un trucchetto tuo" : "Un incantesimo tuo"}</h2>
-      <p class="aiuto">Per quelli di altri manuali o inventati dal master. Resta sulla tua scheda, insieme agli altri.</p>
-      <div class="mag-modulo">
-        <label class="campo-m"><span class="lbl">Nome</span><input id="magNome" maxlength="60" autocomplete="off" value="${esc(v.n || nome)}"></label>
-        <div class="mag-due"><label class="campo-m"><span class="lbl">Livello</span><select id="magLiv">${Array.from({ length: 10 }, (_, l) => `<option value="${l}"${l === (v.liv ?? (tr ? 0 : 1)) ? " selected" : ""}>${l ? `${l}° livello` : "Trucchetto"}</option>`).join("")}</select></label>
-          <label class="campo-m"><span class="lbl">Si lancia con</span><select id="magTempo">${TEMPI.map(t => `<option${t === (v.tempo || "Azione") ? " selected" : ""}>${t}</option>`).join("")}</select></label></div>
-        <label class="campo-m"><span class="lbl">Cosa fa</span><textarea id="magTesto" rows="4" maxlength="600" placeholder="Es. una creatura entro 18 m fa un tiro salvezza su Destrezza o subisce 2d6 danni da fuoco">${esc(v.t || "")}</textarea></label>
-        <label class="spunta"><input type="checkbox" id="magConc"${v.conc ? " checked" : ""}> Richiede concentrazione</label>
-        <label class="spunta"><input type="checkbox" id="magRit"${v.rituale ? " checked" : ""}> Si può lanciare come rituale</label>
-        <p class="pinmsg err" id="magMsg" role="alert"></p>
-      </div>
-      <div class="fondo">${v.n ? `<button type="button" class="btn rosso" data-mag-cancella="${esc(v.n)}">Cancella</button>` : ""}<button type="button" class="btn up" data-mag-salva>${v.n ? "Salva" : "Aggiungi alla scheda"}</button></div>`, { indietro: true });
-  }
-  function salvaModulo() {
-    const $ = id => document.getElementById(id), n = $("magNome").value.replace(/\s+/g, " ").trim(), liv = +$("magLiv").value;
-    if (!n) { $("magMsg").textContent = "Scrivi il nome."; $("magNome").focus(); return; }
-    if (n !== z.modulo.prima && ELENCO.some(i => i.n.toLowerCase() === n.toLowerCase())) { $("magMsg").textContent = "Questo nome è già nell'elenco dell'app: cercalo tra tutte le classi, oppure cambia nome."; $("magNome").focus(); return; }
-    let N = z.modulo.prima && z.modulo.prima !== n ? togliMio(ctx.S, z.modulo.prima) : ctx.S;
-    N = mio(N, { n, liv, t: $("magTesto").value, conc: $("magConc").checked, rituale: $("magRit").checked, tempo: $("magTempo").value });
-    /* si mette subito tra quelli scelti: trucchetto o incantesimo lo decide il livello scritto */
-    const mm = m(), dove = !liv && mm.trucchetti ? mm.trucchetti.chiave : mm.chiave;
-    N = metti(N, dove, n);
-    z.parte = !liv && mm.trucchetti ? "trucchetti" : "incantesimi"; z.modulo = null; z.cerca = "";
-    ctx.salva(N); disegna();
+  /* ---------- quanti se ne possono scegliere: lo dice la classe, ma un oggetto o il master possono cambiarlo ---------- */
+  function quanti() {
+    const mm = m(), p = pezzo(mm), nome = (z.parte === "trucchetti" ? NOME.trucchetti : mm.preparati ? NOME.preparati : NOME.conosciuti).toLowerCase(), diverso = p.limite !== p.limiteDaSolo;
+    apriPagina(ctx, { indietro: torna, finito: torna, modulo: {
+      titolo: `Quanti ${nome}`, si: "Salva", aiuto: `${mm.nome}: di suo ne prevede ${p.limiteDaSolo}. Se te ne danno di più un oggetto, un talento o il master, scrivilo qui.`,
+      campi: [{ id: "n", tipo: "numero", etichetta: "Quanti ne puoi scegliere", min: 0, max: 99 }], valori: () => ({ n: p.limite }),
+      dopo: v => conLimite(ctx.S, p.chiave, v.n === p.limiteDaSolo ? null : v.n), detto: () => "", anteprima: () => "",
+      ...(diverso ? { togli: { nome: `Riporta a ${p.limiteDaSolo}`, tono: "", dopo: () => conLimite(ctx.S, p.chiave, null), detto: "" } } : {}) } });
   }
 
   const d = finestra({
     chiave: "incantesimi", titolo: ctx.C.name,
-    onIndietro: () => { z.modulo = null; disegna(); },
-    modificata: () => { const n = document.getElementById("magNome"); return !!(z.modulo && n && (n.value.trim() !== z.modulo.prima || (!z.modulo.prima && document.getElementById("magTesto").value.trim()))); },
     onInput: e => { if (e.target.matches("[data-mag-cerca]")) { z.cerca = e.target.value; d.pezzo(".mag-lista", lista(m())); } },
     onClick: e => {
       const b = e.target.closest("button"); if (!b) return;
@@ -136,14 +119,16 @@ export function apriIncantesimi(ctx, classe, parte) {
       if (t.magParte) { z.parte = t.magParte; if ("tutti" in t) z.da = "tutti"; return disegna(false); }
       if (t.magClasse) { z.classe = t.magClasse; if (!m().trucchetti) z.parte = "incantesimi"; return disegna(false); }
       if (t.magDa) { z.da = t.magDa; return disegna(false); }
-      if ("magScrivi" in t) return modulo({}, z.cerca.trim());
-      if (t.magModifica) return modulo((ctx.S.incantesimiMiei || []).find(i => i.n === t.magModifica));
-      if ("magSalva" in t) return salvaModulo();
+      z.y = corpo().scrollTop;
+      if ("magScrivi" in t) return apriIncantesimo(ctx, null, { classe: z.classe, parte: { n: z.cerca.trim(), liv: z.parte === "trucchetti" ? 0 : 1 }, indietro: torna, finito: v => { Object.assign(z, { cerca: "", y: 0, parte: !v.liv && m().trucchetti ? "trucchetti" : "incantesimi" }); torna(); } });
+      if (t.magModifica) return apriIncantesimo(ctx, t.magModifica, { classe: z.classe, indietro: torna, finito: torna });
+      if ("magQuanti" in t) return quanti();
       if (t.magCancella) {
-        if (!t.armed) { b.dataset.armed = "1"; b.textContent = invito("Tocca di nuovo per cancellarlo"); return; }
-        ctx.salva(togliMio(ctx.S, t.magCancella)); z.modulo = null; return disegna();
+        const dellApp = ELENCO.some(i => i.n === t.magCancella);          // la tua versione di uno dell'elenco: si torna a quella, senza perderlo
+        if (!dellApp && !t.armed) { b.dataset.armed = "1"; b.textContent = invito("Tocca di nuovo per cancellarlo"); return; }
+        ctx.salva(dellApp ? riportaIncantesimo(ctx.S, t.magCancella) : togliMio(ctx.S, t.magCancella)); disegna(false); corpo().scrollTop = z.y; return;
       }
     },
   });
-  disegna();
+  disegna(); if (prima) corpo().scrollTop = z.y;
 }

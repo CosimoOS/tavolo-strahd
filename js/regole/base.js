@@ -1,23 +1,19 @@
 /* Regole di base della 5e: funzioni pure, cioè ricevono dati e restituiscono numeri.
    Non toccano lo schermo né l'archivio, così si possono provare con i test (cartella test/). */
 
-export const AB = ["for", "des", "cos", "int", "sag", "car"];
-export const ABN = { for: "For", des: "Des", cos: "Cos", int: "Int", sag: "Sag", car: "Car" };
-export const ABL = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
-
-export { STYLES } from "./stili.js";
+import { AB, ABN, ABL, SK } from "./abilita.js";
 import { talento } from "./talenti.js";
 import { conModifiche } from "./modifiche.js";
+import { bonusStile, senzArmi } from "./stili.js";
+import { portati, riconosci } from "./armature.js";
+export { AB, ABN, ABL, SK };
+export { STYLES } from "./stili.js";
 
 export const CONDS = ["Accecato", "Affascinato", "Afferrato", "Assordato", "Avvelenato", "Incapacitato", "Invisibile",
   "Paralizzato", "Pietrificato", "Prono", "Spaventato", "Stordito", "Trattenuto"];
 
 export const COINS = [["mo", "Oro", [-10, -1, 1, 10]], ["ma", "Argento", [-1, 1]], ["mr", "Rame", [-1, 1]],
   ["me", "Electrum", [-1, 1]], ["mp", "Platino", [-1, 1]]];
-
-export const SK = ["Acrobazia:des", "Addestrare animali:sag", "Arcano:int", "Atletica:for", "Furtività:des", "Indagare:int",
-  "Inganno:car", "Intimidire:car", "Intrattenere:car", "Intuizione:sag", "Medicina:sag", "Natura:int", "Percezione:sag",
-  "Persuasione:car", "Rapidità di mano:des", "Religione:int", "Sopravvivenza:sag", "Storia:int"].map(s => s.split(":"));
 
 /** Modificatore di una caratteristica: 10-11 → 0, 14 → +2, 20 → +5. */
 export const mod = sc => Math.floor((sc - 10) / 2);
@@ -27,57 +23,85 @@ export const prof = l => 2 + Math.floor((l - 1) / 4);
 export const sg = n => (n >= 0 ? "+" : "−") + Math.abs(n);
 export const clone = o => JSON.parse(JSON.stringify(o));
 
-/** Danno medio di un attacco: serve solo per ordinare la lista. 1d8+5 → 9,5. */
-export const dannoMedio = a => a.dice[0] * (a.dice[1] + 1) / 2 + a.mod;
+/** Danno medio di un attacco: serve solo per ordinare la lista. 1d8+5 → 9,5. I dadi in più di un altro tipo contano anche loro. */
+export const dannoMedio = a => [{ n: a.dice[0], f: a.dice[1] }, ...(a.altri || [])].reduce((t, d) => t + d.n * (d.f + 1) / 2, 0) + a.mod;
+
+/* i metri di velocità che dà una classe (barbaro, monaco…) valgono solo con addosso ciò che permette: senza "pesante" (niente
+   armatura pesante) o senza "armatura" (né armatura né scudo). Chi ha la CA scritta a mano non ha detto che cosa porta: valgono */
+const liberoDi = (S, senza) => {
+  if (!senza || !Array.isArray(S.indossati)) return true;
+  const su = portati(S).filter(k => S.indossati.includes(k)).map(riconosci).filter(Boolean);
+  return senza === "pesante" ? !su.some(p => p.tipo === "armatura" && p.des === "no") : !su.length;
+};
+const somma = p => Math.round(p.reduce((t, x) => t + x[1], 0) * 10) / 10;
 
 /**
- * Tutti i valori derivati di una scheda.
+ * Tutti i valori derivati di una scheda, e per ognuno da dove viene.
  * C = regole del personaggio (js/personaggi/…), S = stato salvato (PF, punteggi, armi…).
+ * X.da["ts:sag"], X.da["ab:Furtività"], X.da.ini, X.da.ca… = [[nome, quanto]]: la somma è il numero (test/numeri.test.js lo controlla).
+ * S.mano.ts e S.mano.ab: le competenze messe o tolte a mano sopra quelle che la scheda sa da sola (regole/aMano.js).
  */
 export function calcola(C, S) {
   if (C.vediStato) C.vediStato(S);                     // le regole dei multiclasse leggono i livelli di ogni classe
-  const L = S.level, P = prof(L), M = {};
-  /* effetti dei talenti presi: competenze nei tiri salvezza e nelle abilità, iniziativa, Percezione passiva */
+  const L = S.level, M = {}, mano = S.mano || {}, manoTs = mano.ts || {}, manoAb = mano.ab || {};
+  /* effetti dei talenti presi: competenze nei tiri salvezza e nelle abilità, iniziativa, Percezione passiva, velocità */
   const tal = (S.asi || []).filter(a => a.feat).map(a => ({ a, t: talento(a.feat) })).filter(x => x.t);
   const tsExtra = tal.filter(x => x.t.effetti && x.t.effetti.ts && x.a.scelta).map(x => x.a.scelta);
   const abExtra = tal.flatMap(x => x.a.abilita || []);
-  const somma = k => tal.reduce((n, x) => n + ((x.t.effetti || {})[k] || 0), 0);
+  const daTalenti = k => tal.map(x => [x.t.nome, (x.t.effetti || {})[k] || 0]);
   /* gli effetti in corso (bonus temporanei, valori messi a mano) si applicano sopra i numeri veri della scheda */
-  const E = conModifiche(S, C.caBonus ? C.caBonus(L) : 0, C.caSenza ? C.caSenza(L) : null, C.resOggetto, C.resistenze ? C.resistenze(L, S) : []);
+  const passo = (C.velocita ? C.velocita(L, S) : []).filter(v => liberoDi(S, v.senza)).map(v => [v.nome, v.metri]);
+  const E = conModifiche(S, C.caBonus ? C.caBonus(L) : 0, C.caSenza ? C.caSenza(L) : null, C.resOggetto, C.resistenze ? C.resistenze(L, S) : [], [...daTalenti("vel"), ...passo]);
+  const da = E.da;
+  /* un numero fatto di pezzi: quelli a zero si buttano, quelli degli effetti si aggiungono in fondo */
+  const conto = (chiave, pezzi) => { const p = pezzi.filter(x => x[1]); da[chiave] = [...p, ...E.pezzi(chiave, somma(p))]; return somma(da[chiave]); };
+  const P = conto("comp", [[`Livello ${L}`, prof(L)]]);
   AB.forEach(k => M[k] = mod(E.scores[k]));
   const half = Math.ceil(P / 2), ath = C.athlete(L);
   /* maestria: competenza doppia; factotum: metà competenza (per difetto) alle prove senza competenza, iniziativa compresa */
   const maestrie = C.maestrie ? C.maestrie(S) : [], fact = C.factotum && C.factotum(L) ? Math.floor(P / 2) : 0;
-  const tsClasse = C.tsExtra ? C.tsExtra(L) : [];
-  const saves = {};
+  const tsClasse = C.tsExtra ? C.tsExtra(L) : [], tsComp = {}, saves = {};
   const aura = C.saveBonus ? C.saveBonus(L, M) : 0;   // es. Aura di protezione del paladino
-  AB.forEach(k => saves[k] = M[k] + (C.saves.includes(k) || tsExtra.includes(k) || tsClasse.includes(k) ? P : 0) + aura + E.bonus.ts);
+  AB.forEach(k => {
+    tsComp[k] = manoTs[k] ?? (C.saves.includes(k) || tsExtra.includes(k) || tsClasse.includes(k));
+    saves[k] = conto("ts:" + k, [[ABL[k], M[k]], ["Competenza", tsComp[k] ? P : 0], ["Aura di protezione", aura], ...E.pezzi("ts")]);
+  });
   const prove = C.bonusProve ? C.bonusProve(L, M) : {};   // es. il Viandante Fatato: la Saggezza a tutte le prove di Carisma
   const skills = SK.map(([n, a]) => {
-    const p = C.skills.includes(n) || abExtra.includes(n), m = p && maestrie.includes(n);
-    let v = M[a] + (p ? P : 0) + (m ? P : 0) + (prove[a] || 0);
-    if (!p && ath && ["for", "des", "cos"].includes(a)) v += half; else if (!p) v += fact;
-    return { n, a, p, m, v };
+    const sua = C.skills.includes(n) || abExtra.includes(n), auto = sua ? (maestrie.includes(n) ? 2 : 1) : (ath && ["for", "des", "cos"].includes(a)) || fact ? 0.5 : 0;
+    const grado = manoAb[n] ?? auto, fisico = ath && ["for", "des", "cos"].includes(a);
+    const comp = grado === 2 ? ["Competenza doppia", 2 * P] : grado === 1 ? ["Competenza", P] : grado === 0 ? ["", 0] : fisico ? ["Atleta straordinario", half] : ["Metà competenza", Math.floor(P / 2)];
+    return { n, a, p: grado >= 1, m: grado === 2, grado, auto, v: conto("ab:" + n, [[ABL[a], M[a]], comp, ["Dalla sottoclasse", prove[a] || 0]]) };
   });
-  const ini = M.des + (ath ? half : fact) + (prove.des || 0) + somma("ini") + (C.bonusIni ? C.bonusIni(L, P, M) : 0) + E.bonus.ini;
+  const ini = conto("ini", [["Destrezza", M.des], ath ? ["Atleta straordinario", half] : ["Metà competenza", fact], ["Dalla sottoclasse", (prove.des || 0) + (C.bonusIni ? C.bonusIni(L, P, M) : 0)], ...daTalenti("ini")]);
   /* prove passive: 10 più il bonus dell'abilità. Il +5 di Osservatore vale per Percezione e Indagare */
-  const passiva = (n, extra = 0) => 10 + skills.find(s => s.n === n).v + extra;
-  const passive = { percezione: passiva("Percezione", somma("pp")), indagare: passiva("Indagare", somma("pp")), intuizione: passiva("Intuizione") }, pp = passive.percezione;
-  /* arti marziali: il colpo senz'armi prende il dado della classe e la migliore tra Forza e Destrezza */
-  const marziale = C.senzArmi ? C.senzArmi(L) : null;
-  /* le armi della scheda e quelle che dà la sottoclasse; chi se ne era già scritta una con lo stesso nome tiene la sua */
-  const nomeArma = a => (a.n || "").trim().toLowerCase(), proprie = (C.armiProprie ? C.armiProprie(L, S) : []).filter(a => !S.weapons.some(w => nomeArma(w) === nomeArma(a)));
+  const passiva = (n, extra = []) => [["Base", 10], ...da["ab:" + n], ...extra];
+  const pp = conto("pp", passiva("Percezione", daTalenti("pp")));
+  const passive = { percezione: pp, indagare: somma(passiva("Indagare", daTalenti("pp"))), intuizione: somma(passiva("Intuizione")) };
+  /* colpo senz'armi: il dado delle arti marziali, e la migliore tra Forza e Destrezza; o l'1d6 di chi ha quello stile */
+  const marziale = C.senzArmi ? C.senzArmi(L) : null, pugile = (S.styles || []).includes("Combattere senz'armi");
+  const pugno = a0 => {
+    if (!senzArmi(a0) || (!marziale && !pugile)) return a0;
+    const a = marziale ? { ...a0, dice: marziale.dadi.slice(), ab: marziale.ab || a0.ab, note: "arti marziali" } : { ...a0 };
+    return pugile && a.dice[0] * a.dice[1] < 6 ? { ...a, dice: [1, 6] } : a;
+  };
+  /* le armi della scheda e quelle che dà la sottoclasse; chi se ne era già scritta una con lo stesso nome tiene la sua, e una
+     che non si vuole vedere si nasconde (S.mano.atk) */
+  const nomeArma = a => (a.n || "").trim().toLowerCase(), via = mano.atk || {};
+  const proprie = (C.armiProprie ? C.armiProprie(L, S) : []).filter(a => !(via[a.n] || {}).via && !S.weapons.some(w => nomeArma(w) === nomeArma(a)));
   const atk = [...S.weapons, ...proprie.map(a => ({ ...a, propria: true }))].map(a0 => {
-    const a = marziale && /^colpo senz.armi$/i.test((a0.n || "").trim()) ? { ...a0, dice: marziale.dadi.slice(), ab: marziale.ab || a0.ab, note: "arti marziali" } : a0;
-    const m = a.ab === "fin" ? Math.max(M.for, M.des) : M[a.ab], g = +a.magic || 0;
-    return {
-      ...a,
-      d: [a.t, a.note].filter(Boolean).join(" · "),
-      hit: m + P + g + C.roleHit + (a.adjHit || 0) + (a.ranged && S.styles.includes("Tiro") ? 2 : 0) + E.bonus.colpire,
-      mod: m + g + (a.adjDmg || 0) + E.bonus.danni,
-    };
+    const a = pugno(a0), car = a.ab === "fin" ? (M.des > M.for ? "des" : "for") : a.ab, m = M[car] || 0, g = +a.magic || 0, stile = bonusStile(S.styles, a);
+    const daStile = dove => stile.da.filter(([n]) => dove === "colpire" ? n === "Tiro" : n !== "Tiro");
+    const pieni = p => p.filter(x => x[1]);
+    const colpire = pieni([[ABL[car], m], ["Competenza", a.comp === false ? 0 : P], ["Arma magica", g], ["Ruolo", C.roleHit || 0], ["Scritto sull'arma", +a.adjHit || 0], ...daStile("colpire"), ...E.pezzi("colpire")]);
+    const danni = pieni([[ABL[car], m], ["Arma magica", g], ["Scritto sull'arma", +a.adjDmg || 0], ...daStile("danni"), ...E.pezzi("danni")]);
+    return { ...a, d: [a.t, ...(a.altri || []).map(x => `+${x.n}d${x.f} ${String(x.t || "").toLowerCase()}`), a.note].filter(Boolean).join(" · "), hit: somma(colpire), mod: somma(danni), da: { colpire, danni } };
   });
-  return { L, P, M, saves, skills, ini, pp, passive, atk, ca: E.ca, vel: E.vel, res: E.res, scores: E.scores, segni: E.segni, bonus: E.bonus, voci: E.voci };
+  /* quanti attacchi per azione, e da che numero il d20 è critico */
+  const perAzione = Math.max(1, conto("attacchi", [["Dalla classe", C.attacks ? C.attacks(L) : 1]]));
+  const critMin = Math.max(2, Math.min(20, conto("critico", [["Dalla classe", C.critMin ? C.critMin(L) : 20]])));
+  return { L, P, M, saves, tsComp, skills, ini, pp, passive, atk, perAzione, critMin, ca: E.ca, vel: E.vel, res: E.res, scores: E.scores, segni: E.segni,
+    bonus: { ...E.bonus, ini: somma(E.pezzi("ini")) }, voci: E.voci, da, pezzi: E.pezzi };
 }
 
 /** Attacchi in ordine dal danno medio più alto al più basso; a parità, chi colpisce meglio. */

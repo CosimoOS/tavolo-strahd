@@ -3,7 +3,7 @@
         armatura: "leggera" | "media" | "pesante" (competenza già posseduta).
    piu1: le caratteristiche tra cui scegliere il +1 (una sola), se il talento lo dà.
    effetti che l'app applica da sola: ts (competenza nel tiro salvezza della caratteristica scelta),
-        pfLivello (PF in più per livello), ini (iniziativa), pp (Percezione passiva), abilita (quante competenze sceglie). */
+        pfLivello (PF in più per livello), ini (iniziativa), pp (Percezione passiva), vel (metri di velocità), abilita (quante competenze sceglie). */
 
 export const TALENTI = [
   /* ---------- Manuale del Giocatore ---------- */
@@ -37,7 +37,7 @@ export const TALENTI = [
   { id: "maestro-armi-asta", nome: "Maestro delle armi su asta", fonte: "PHB", testo: "Con alabarda, falcione, bastone o lancia: azione bonus per un colpo col manico (1d4); attacco di opportunità quando entrano nella tua portata." },
   { id: "maestro-scudi", nome: "Maestro degli scudi", fonte: "PHB", testo: "Dopo l'azione di attacco, azione bonus per spingere col scudo; aggiungi lo scudo ai tiri salvezza su Destrezza mirati a te; Eludere con la reazione." },
   { id: "mente-acuta", nome: "Mente acuta", fonte: "PHB", piu1: ["int"], testo: "+1 a Intelligenza; sai sempre dov'è il nord e che ora è; ricordi tutto dell'ultimo mese." },
-  { id: "mobile", nome: "Mobile", fonte: "PHB", testo: "+3 m di velocità; lo Scatto ignora il terreno difficile; chi attacchi in mischia non può farti attacchi di opportunità per il resto del turno." },
+  { id: "mobile", nome: "Mobile", fonte: "PHB", effetti: { vel: 3 }, testo: "+3 m di velocità; lo Scatto ignora il terreno difficile; chi attacchi in mischia non può farti attacchi di opportunità per il resto del turno." },
   { id: "moderatamente-corazzato", nome: "Moderatamente corazzato", fonte: "PHB", req: { armatura: "leggera" }, piu1: ["for", "des"], testo: "+1 a Forza o Destrezza; competenza con armature medie e scudi." },
   { id: "osservatore", nome: "Osservatore", fonte: "PHB", piu1: ["int", "sag"], effetti: { pp: 5 }, testo: "+1 a Intelligenza o Saggezza; +5 a Percezione e Indagare passive; leggi le labbra." },
   { id: "leggermente-corazzato", nome: "Leggermente corazzato", fonte: "PHB", piu1: ["for", "des"], testo: "+1 a Forza o Destrezza; competenza con armature leggere." },

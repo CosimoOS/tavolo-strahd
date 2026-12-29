@@ -2,7 +2,7 @@
    senza toccare quelli veri (tolto l'effetto, torna tutto com'era). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { conModifiche, aggiungiEffetto, togliEffetto, dopoRiposoLungo, senzaConcentrazione, descrivi, COSE } from "../js/regole/modifiche.js";
+import { conModifiche, aggiungiEffetto, togliEffetto, dopoRiposoLungo, senzaConcentrazione, descrivi, COSE, correggi, correzione } from "../js/regole/modifiche.js";
 import { calcola } from "../js/regole/base.js";
 
 const base = (altro = {}) => ({ level: 6, ca: 18, speed: "9 m", scores: { for: 16, des: 14, cos: 14, int: 10, sag: 10, car: 12 }, res: ["Fulmine"], effetti: [], ...altro });
@@ -109,8 +109,10 @@ test("le parole di un effetto: cosa cambia e di quanto", () => {
   assert.equal(descrivi({ cosa: "nores", testo: "Fulmine" }), "Non resiste più: fulmine");
 });
 
-test("solo CA, velocità e caratteristiche possono avere un valore fisso", () => {
-  assert.deepEqual(COSE.filter(c => c.fisso).map(c => c.id), ["ca", "vel", "for", "des", "cos", "int", "sag", "car"]);
+test("ogni numero che è uno solo si può scrivere a mano; chi ne cambia tanti insieme ha solo il bonus", () => {
+  const fissi = new Set(COSE.filter(c => c.fisso).map(c => c.id));
+  ["ca", "vel", "ini", "for", "car", "ts:sag", "ab:Furtività", "cd", "magia", "attacchi", "critico", "pp", "comp"].forEach(id => assert.ok(fissi.has(id), id));
+  ["pf", "ts", "colpire", "danni", "res", "nores", "nota"].forEach(id => assert.ok(!fissi.has(id), id));
 });
 
 /* ---- dentro il calcolo della scheda ---- */
@@ -142,4 +144,20 @@ test("scheda: il calcolo dà anche CA, velocità, resistenze e i segni di ciò c
 test("riposo lungo: gli effetti di un oggetto restano", () => {
   const S = { effetti: [{ id: "a", dura: "oggetto", oggetto: "scudo" }, { id: "b", dura: "riposo" }] };
   assert.deepEqual(dopoRiposoLungo(S).map(e => e.id), ["a"]);
+});
+
+/* ---------- la correzione a mano di un numero ---------- */
+test("correggi: una sola per numero, si somma, si cambia e a zero sparisce", () => {
+  const S = { effetti: [{ id: "e1", nome: "Benedizione", cosa: "ts", come: "piu", n: 2, dura: "conc" }] };
+  const uno = { effetti: correggi(S, "ab:Furtività", 2) };
+  assert.deepEqual(correzione(uno, "ab:Furtività"), { id: "e2", nome: "Corretto a mano", cosa: "ab:Furtività", come: "piu", n: 2, dura: "sempre", mano: true });
+  const due = { effetti: correggi(uno, "ab:Furtività", -1) };
+  assert.equal(due.effetti.length, 2); assert.equal(correzione(due, "ab:Furtività").n, -1);
+  const tolta = correggi(due, "ab:Furtività", 0);
+  assert.deepEqual(tolta, S.effetti); assert.equal(correzione({ effetti: tolta }, "ab:Furtività"), null);
+  assert.equal(correzione(S, "ts"), null, "un effetto con lo stesso numero non è una correzione");
+});
+test("descrivi: anche il critico corretto a mano si legge", () => {
+  assert.equal(descrivi({ cosa: "critico", come: "piu", n: -1 }), "Critico −1");
+  assert.equal(descrivi({ cosa: "critico", come: "fisso", n: 19 }), "Critico con 19–20");
 });

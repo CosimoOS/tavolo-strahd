@@ -1,6 +1,5 @@
 /* Paladino (Manuale del Giocatore 2014) con i privilegi opzionali del Calderone di Tasha.
    Sottoclasse in uso: Giuramento di Vendetta; gli altri giuramenti stanno in sottoclassi/paladino.js. */
-import { STYLES } from "../regole/stili.js";
 import { slotMezzo, risorseSlot, perRiposo } from "./comune.js";
 import { PALADINO } from "./sottoclassi/paladino.js";
 
@@ -140,7 +139,6 @@ export default {
     if (L >= 6) f.push(["Aura di protezione", `Tu e gli alleati entro ${L >= 18 ? 9 : 3} m aggiungete +${car} a tutti i tiri salvezza (già incluso nei tuoi).`]);
     if (L >= 10) f.push(["Aura di coraggio", `Tu e gli alleati entro ${L >= 18 ? 9 : 3} m non potete essere spaventati.`]);
     if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco."]);
-    S.styles.forEach(s => f.push([`Stile di combattimento: ${s}`, `${STYLES[s] || ""}${s === "Difesa" ? " Già incluso." : ""}`]));
     if (L >= 3) f.push(["Salute divina", "Immune alle malattie."]);
     if (L >= 3 && opz.tasha) f.push(["Imbrigliare il potere divino", `Azione bonus e un uso di Incanalare divinità: recuperi uno slot fino al ${Math.ceil(X.P / 2)}° livello. ${perRiposo(imbrigliare(L))}`]);
     if (L >= 14) f.push(["Tocco purificatore", `Azione: termini un incantesimo su di te o su una creatura consenziente che tocchi. ${perRiposo(car)}`]);
