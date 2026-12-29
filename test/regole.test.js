@@ -33,6 +33,16 @@ test("Rombosogliola al 6°: attacchi, iniziativa, tiri salvezza", () => {
   assert.equal(X.pp, 10);
 });
 
+test("prove passive: 10 più il bonus; il talento Osservatore dà +5 a Percezione e Indagare, non a Intuizione", () => {
+  const S = clone(rombosogliola.def), v = (X, n) => X.skills.find(s => s.n === n).v;
+  const X = calcola(rombosogliola, S);
+  assert.deepEqual(X.passive, { percezione: X.pp, indagare: 10 + v(X, "Indagare"), intuizione: 10 + v(X, "Intuizione") });
+  const Y = calcola(rombosogliola, { ...S, asi: [...(S.asi || []), { feat: "osservatore", scelta: "int" }] });
+  assert.equal(Y.passive.percezione - v(Y, "Percezione"), 15);
+  assert.equal(Y.passive.indagare - v(Y, "Indagare"), 15);
+  assert.equal(Y.passive.intuizione - v(Y, "Intuizione"), 10);
+});
+
 test("Rombosogliola al 7°: Atleta straordinario entra nell'iniziativa", () => {
   const S = { ...clone(rombosogliola.def), level: 7 };
   const X = calcola(rombosogliola, S);

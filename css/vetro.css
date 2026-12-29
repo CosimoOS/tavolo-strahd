@@ -424,7 +424,8 @@ body.con-pf .nav-tit{opacity:0!important}
 .tav-pg-testa svg{width:36px;height:36px;flex:none}
 .tav-pg-testa b{display:block;font-size:16px;line-height:1.15}
 .tav-pg-testa small{font-size:13px;color:var(--muted)}
-.tav-pg .hpbar{height:7px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden;position:relative}
+.tav-pg .hpbar{height:7px;border:0;border-radius:999px;background:rgba(0,0,0,.35);box-shadow:inset 0 1px 2px rgba(0,0,0,.5);overflow:hidden;position:relative}
+.tav-pg .hpbar::after{display:none}
 .tav-pg .hpbar i{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:linear-gradient(90deg,#3e9a62,var(--ok))}
 .tav-pg .hpbar[data-state="mid"] i{background:linear-gradient(90deg,#b8742a,var(--warn))}
 .tav-pg .hpbar[data-state="low"] i{background:linear-gradient(90deg,#8d1a2c,var(--crimson))}

@@ -14,6 +14,7 @@ import { livelloGruppo } from "./regole/livelli.js";
 import { gruppoAttuale, nomeDi, PERSONAGGI } from "./personaggi/index.js";
 import { salvaGruppo } from "./gruppo.js";
 import { finestra } from "./passi.js";
+import { invito } from "./schermo.js";
 import { stemma, avatar, stemmaDi, COLORI_STEMMA, FORME_STEMMA } from "./stemmi.js";
 
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
@@ -310,7 +311,7 @@ function indietro() { if (Z && Z.passo > 0 && !Z.salvo) { Z.passo--; Z.msg = "";
 function alterna(z, lista, v, max) {
   if (lista.includes(v)) return lista.filter(x => x !== v);
   if (max === 1) return [v];
-  if (lista.length >= max) { z.msg = `Ne hai già scelte ${NUMERI[max] || max}: toccane una per toglierla.`; return lista; }
+  if (lista.length >= max) { z.msg = invito(`Ne hai già scelte ${NUMERI[max] || max}: toccane una per toglierla.`); return lista; }
   return [...lista, v];
 }
 function nuovoOggetto(z) {

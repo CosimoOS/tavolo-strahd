@@ -21,6 +21,7 @@ import { sali, completaPrimo, pfDelLivello } from "./regole/salita.js";
 import { spiega } from "./regole/condizioni.js";
 import { datiTurno } from "./regole/datiTurno.js";
 import { titoloFinestra } from "./regole/schermo.js";
+import { alCambioSchermo, invito, suComputer, tieniPosto } from "./schermo.js";
 import { PERSONAGGI, gruppoAttuale, profilo as profiloDi, suGruppo } from "./personaggi/index.js";
 import { elencoNomi, persona } from "./regole/gruppo.js";
 import { CAMPAGNA_BASE } from "./regole/campagne.js";
@@ -71,8 +72,9 @@ $("purse").innerHTML = COINS.map(([k, name, steps]) => `<div class="coin${k === 
   <div class="act">${steps.map(s => `<button class="btn" data-coin="${k}" data-step="${s}" aria-label="${s > 0 ? "Aggiungi" : "Togli"} ${Math.abs(s)} ${name.toLowerCase()}">${s > 0 ? "+" : "−"}${Math.abs(s)}</button>`).join("")}</div></div>`).join("");
 
 /* ---------- disegno della scheda ---------- */
-function render() {
-  if (!S) return;
+/* sul computer, dopo il disegno, il fuoco della tastiera torna sul comando premuto. Il «change» qui passa: il nome delle munizioni si salva così */
+function render() { if (S) tieniPosto($("vistaScheda"), disegnaScheda, { fermaChange: false }); }
+function disegnaScheda() {
   const X = D(), L = X.L;
   segnaTitolo();
   $("charName").textContent = C.name; $("klassName").textContent = C.classe; $("subclass").textContent = C.sub;
@@ -323,7 +325,7 @@ const VISTO = {};   // prima lettura di ogni scheda: non è un colpo appena rice
 /* ---------- apertura e chiusura ---------- */
 export function apriScheda({ archivio, personaggi, scontro, altro, tavolo, bestiario, master = false, profilo = null, sezione: daDove = null }) {
   arch = archivio; ids = personaggi.filter(k => PERSONAGGI[k]); canWrite = true; perMaster = master; profiloAtt = profilo;
-  onScontro = (scontro && scontro.apri) || (() => {}); onScheda = (scontro && scontro.chiudi) || (() => {}); onAltro = (altro && altro.apri) || (() => {});
+  onScontro = (scontro && scontro.apri) || (() => {}); onScheda = (scontro && scontro.chiudi) || (() => {}); scontroAperto = (scontro && scontro.aperto) || (() => false); onAltro = (altro && altro.apri) || (() => {});
   onTavolo = (tavolo && tavolo.apri) || (() => {}); onBestiario = (bestiario && bestiario.apri) || (() => {});
   document.body.classList.toggle("master", master);
   ids.forEach(k => { STATE[k] = clone(PERSONAGGI[k].def); LOADED[k] = false; VISTO[k] = false; });
@@ -469,8 +471,10 @@ export function spendiSlot(k, liv) {
    In basso la barra delle sezioni, una capsula di vetro con le parole scritte.
    Giocatori: Scheda · Incantesimi · Abilità · Zaino (e Scontro quando il master chiama l'iniziativa).
    Master: Tavolo · Scontro · Bestiario · Campagna; le schede dei giocatori si aprono dal Tavolo.
-   In alto a destra l'avatar di chi sei: si tocca per aprire il pannello «Chi sei» (js/chiSei.js). */
-let perMaster = false, profiloAtt = null, onTavolo = () => {}, onBestiario = () => {};
+   In alto a destra l'avatar di chi sei: si tocca per aprire il pannello «Chi sei» (js/chiSei.js).
+   Sul computer (css/computer.css) la barra sta a sinistra con i nomi scritti, resta anche durante uno scontro, e il master
+   ha una voce sola per Tavolo e Scontro: i due stanno uno accanto all'altro. */
+let perMaster = false, profiloAtt = null, onTavolo = () => {}, onBestiario = () => {}, scontroAperto = () => false;
 const IC = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 /* le icone della barra: tutte dalla stessa raccolta a linea unica (js/icone.js) */
 const ICONA = Object.fromEntries(["scheda", "magia", "abilita", "zaino", "scontro", "tavolo", "bestiario", "campagna"].map(k => [k, icona(k)]));
@@ -478,7 +482,10 @@ const PAGINE = [["scheda", "Scheda"], ["magia", "Incantesimi"], ["abilita", "Abi
 const TITOLI = { scheda: "", magia: "Incantesimi", abilita: "Abilità", zaino: "Zaino", scontro: "Scontro", tavolo: "Tavolo", bestiario: "Bestiario", altro: "Campagna" };
 /* la pagina Incantesimi serve a chi lancia incantesimi (o ha l'Armatura Cremesi) */
 const haMagia = () => !!(C && (C.armor || (C.magie && C.magie(S.level, D(), S).length)));
-const tab = (sez, nome, extra = "") => `<button class="tab" data-sez="${sez}" type="button"${extra}>${ICONA[sez === "altro" ? "campagna" : sez]}<span class="tab-nm">${nome}</span></button>`;
+/* sul computer i vitali restano sempre in vista (e, se la finestra è larga, anche le abilità): la pagina prende il nome da ciò che aggiunge */
+const NOME_PC = { scheda: ["grande", "Azioni"], abilita: ["largo", "Privilegi"] };
+const nomePagina = (sez, nome) => { const pc = NOME_PC[sez]; return pc ? `<span class="non-${pc[0]}">${nome}</span><span class="solo-${pc[0]}">${pc[1]}</span>` : nome; };
+const tab = (sez, nome, extra = "") => `<button class="tab" data-sez="${sez}" type="button"${extra}>${ICONA[sez === "altro" ? "campagna" : sez]}<span class="tab-nm">${nomePagina(sez, nome)}</span></button>`;
 function costruisciSelettore() {
   $("barra").innerHTML = `<span class="lente" aria-hidden="true"></span>` + (perMaster
     ? tab("tavolo", "Tavolo") + tab("scontro", "Scontro", " data-scontro") + tab("bestiario", "Bestiario") + tab("altro", "Campagna")
@@ -505,6 +512,7 @@ function go(k) {
 function vaiA(sez, chiudiScontro = true) {
   const v = $("vistaScheda");
   if (sez === "magia" && !haMagia()) sez = "scheda";
+  if (sez === "tavolo" && suComputer() && scontroAperto()) sez = "scontro";   // sul computer il Tavolo, con uno scontro in corso, è lo scontro con il gruppo accanto
   v.classList.remove("in-altro", "in-tavolo", "in-bestiario");
   $("vistaAltro").hidden = $("vistaTavolo").hidden = $("vistaBestiario").hidden = true;
   if (sez === "scontro") onScontro();
@@ -519,7 +527,7 @@ function vaiA(sez, chiudiScontro = true) {
 }
 /* la voce accesa nella barra e la lente sotto di lei: una sola traslazione, misurata in voci (niente scatti) */
 function segnaBarra() {
-  const sez = sezione(), qui = perMaster && PAGINE.some(([k]) => k === sez) ? "tavolo" : sez;
+  const sez = sezione(), qui = perMaster && (PAGINE.some(([k]) => k === sez) || (sez === "scontro" && suComputer())) ? "tavolo" : sez;
   const voci = [...document.querySelectorAll("#barra .tab")].filter(b => !b.hidden);
   voci.forEach(b => b.dataset.sez === qui ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const i = voci.findIndex(b => b.dataset.sez === qui), barra = $("barra");
@@ -531,7 +539,7 @@ function segnaBarra() {
   if (inScheda) {
     $("vmNome").textContent = C.name;
     const pag = PAGINE.filter(([k]) => k !== "magia" || haMagia());
-    $("segScheda").innerHTML = `<span class="lente" aria-hidden="true"></span>` + pag.map(([k, n]) => `<button data-pag="${k}" type="button"${k === sez ? ' aria-current="page"' : ""}>${n}</button>`).join("");
+    $("segScheda").innerHTML = `<span class="lente" aria-hidden="true"></span>` + pag.map(([k, n]) => `<button data-pag="${k}" type="button"${k === sez ? ' aria-current="page"' : ""}>${nomePagina(k, n)}</button>`).join("");
     $("segScheda").style.setProperty("--n", pag.length); $("segScheda").style.setProperty("--i", Math.max(0, pag.findIndex(([k]) => k === sez)));
   }
   $("navTit").textContent = TITOLI[sez] || (C ? C.name : "");
@@ -550,6 +558,8 @@ $("barra").addEventListener("click", e => {
 });
 $("segScheda").addEventListener("click", e => { const b = e.target.closest("[data-pag]"); if (b) { vaiA(b.dataset.pag); window.scrollTo({ top: 0 }); } });
 $("tornaTavolo").onclick = () => { vaiA("tavolo"); window.scrollTo({ top: 0 }); };
+/* la finestra passa dal telefono al computer o al contrario (si allarga, l'iPad gira): ogni sezione si rimette com'è fatta lì */
+alCambioSchermo(() => { if (document.body.classList.contains("in-scheda") && !$("vistaScheda").hidden) vaiA(sezione(), false); });
 window.addEventListener("hashchange", () => { if (S) go(location.hash.slice(1)); });
 /** Il master apre una scheda dal Tavolo. */
 export function apriSchedaMaster(k) { go(k); vaiA("scheda"); window.scrollTo({ top: 0 }); }
@@ -560,7 +570,8 @@ export function riepilogoPg(k) {
   const St = STATE[k], P = PERSONAGGI[k]; if (!St || !P) return null;
   const X = calcola(P, St);
   return { id: k, nome: P.name, stemma: P.stemma, classe: P.classe, livello: X.L, hp: St.hp, max: massimo(St), maxhp: St.maxhp, tornaA: (St.history || []).length ? St.history[St.history.length - 1].level : null, riduzione: St.riduzione || 0, temp: St.temp || 0,
-    finoAl: P.finoAl || 0, ca: X.ca, effetti: (St.effetti || []).map(e => e.nome === descrivi(e) ? e.nome : `${e.nome}: ${descrivi(e)}`), conds: (St.conds || []).slice(), conc: St.conc || "", pp: X.pp };
+    finoAl: P.finoAl || 0, ca: X.ca, effetti: (St.effetti || []).map(e => e.nome === descrivi(e) ? e.nome : `${e.nome}: ${descrivi(e)}`), conds: (St.conds || []).slice(), conc: St.conc || "", pp: X.pp,
+    ini: X.ini, vel: X.vel, passive: X.passive, ts: X.saves };
 }
 
 /* ---------- chi sei: l'avatar in alto a destra (il pannello sta in js/chiSei.js) ---------- */
@@ -1078,7 +1089,7 @@ $("lvOk").onclick = confirmLevel;
 $("undoLv").onclick = () => {
   const u = $("undoLv"), b = S.history[S.history.length - 1]; if (!b) return;
   if (u.dataset.armed) { delete u.dataset.armed; u.textContent = "Annulla l'ultimo"; undoLevel(); }
-  else { u.dataset.armed = "1"; u.textContent = `Tocca di nuovo per tornare al ${b.level}`; setTimeout(() => { delete u.dataset.armed; u.textContent = "Annulla l'ultimo"; }, 4000); }
+  else { u.dataset.armed = "1"; u.textContent = invito(`Tocca di nuovo per tornare al ${b.level}`); setTimeout(() => { delete u.dataset.armed; u.textContent = "Annulla l'ultimo"; }, 4000); }
 };
 $("lvChoice").addEventListener("change", e => {
   if (e.target.id === "clNuova") { pick = { ...pick, classe: e.target.value, style: null, scelte: {}, testi: {}, msg: {}, togli: "", metti: "" }; pick.mode = passo().asi ? (pick.mode || "two") : null; riepilogoLivello(); renderChoice(); }

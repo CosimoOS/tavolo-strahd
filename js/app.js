@@ -21,6 +21,8 @@ import { eMaster, perArchivio } from "./regole/gruppo.js";
 import { stemma, stemmaDi } from "./stemmi.js";
 import { impostaOpzioni, opzioni } from "./campagna.js";
 import { avviaSchermo, avviaTocchi, tieniSveglio } from "./schermo.js";
+import { avviaComputer } from "./computer.js";
+import { impostaRicerca } from "./ricerca.js";
 
 const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
@@ -28,6 +30,7 @@ function esc(t) { const e = document.createElement("span"); e.textContent = t ??
 avviaSchermo();
 avviaTocchi(t => toast(t));
 tieniSveglio();
+avviaComputer();
 const arch = await creaArchivio(CONFIG);
 avviaCampagne(arch);
 /* sola lettura: una fascia sempre visibile, così non ci si dimentica che niente viene salvato */
@@ -155,6 +158,7 @@ function apri(id, dove = {}) {
   avviaGruppo({ archivio: A, avvisa: toast, accesso: id });
   avviaChiSei({ accesso: id, campagna, scheda: schedaAttuale, livello: k => (riepilogoPg(k) || {}).livello || 1, passa: passaA, esci, nuovoPersonaggio, cambiaCampagna,
     nuovaCampagna: () => apriNuovaCampagna({ accesso: id, avvisa: toast, dopo: cambiaCampagna }) });
+  impostaRicerca({ profilo: () => attivo && profilo(attivo.id), nuovoPersonaggio, conto: apriChiSei });
   tieniCarta();
   if (!p) return mostraAttesa({ stemma: attivo.stemma, titolo: attivo.nome, testo: `«${gruppoAttuale().nome}»: questo accesso non è nel gruppo. Chiedi al master di aggiungerti: appena lo fa, questa pagina si apre da sola.`,
     azioni: altreCampagne().map(c => `<button class="btn" type="button" data-attesa-vai="${esc(c.id)}">Vai a «${esc(c.nome)}»</button>`).join("") });
@@ -165,10 +169,10 @@ function apri(id, dove = {}) {
   avviaTavolo({ riepilogo: riepilogoPg, schede: () => p.personaggi, apriScheda: apriSchedaMaster, apriPg, nuovoPersonaggio, vai: vaiSezione, scontro: statoScontroBreve, tornaIndietro: k => { const l = tornaIndietroPg(k); if (l != null) toast(`Tornato al livello ${l}`); },
     salvaSalite: salite => A.scrivi("campagna/impostazioni", { ...opzioni(), salite }).then(() => toast("Fatto: i giocatori vedono il passaggio di livello")).catch(() => toast("Non salvato: controlla la connessione", 4000)) });
   apriScheda({ archivio: A, personaggi: p.personaggi, master: p.master, profilo: p, sezione: dove.sezione === "scontro" ? null : dove.sezione,
-    scontro: { apri: () => mostraVista(true), chiudi: () => mostraVista(false) }, altro: { apri: mostraAltro },
+    scontro: { apri: () => mostraVista(true), chiudi: () => mostraVista(false), aperto: () => !!statoScontroBreve() }, altro: { apri: mostraAltro },
     tavolo: { apri: mostraTavolo }, bestiario: { apri: mostraBestiario } });
   avviaScontro({ archivio: A, profilo: p, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg,
-    passa: passaA, copia: () => salvaVersioni("fine scontro"), avvisa: toast });
+    passa: passaA, aperta: schedaAttuale, alTavolo: () => vaiSezione("tavolo"), copia: () => salvaVersioni("fine scontro"), avvisa: toast });
   aperta = true;
   if (dove.sezione === "scontro") vaiSezione("scontro");
   if (dove.scorri) requestAnimationFrame(() => scrollTo(0, dove.scorri));

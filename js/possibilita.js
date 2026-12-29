@@ -5,7 +5,8 @@
    I dadi si tirano al tavolo. Qui un tocco segna ciò che si spende (azione, slot, usi, munizioni, concentrazione) e lo scrive
    sulla scheda; «Annulla» rimette tutto com'era. Che cosa si può fare lo decide js/regole/possibilita.js (funzioni pure, provate).
 
-   Quando non è il proprio turno la stessa pagina si apre in una finestra: si usano le reazioni e si prepara il turno dopo. */
+   Quando non è il proprio turno la stessa pagina si apre in una finestra: si usano le reazioni e si prepara il turno dopo.
+   Sul computer non serve la finestra: sta già nella pagina, accanto all'ordine dei turni. */
 import { possibilita, usa, conAttacco, senzaAttacco, differenze, annulla, daAprire, restaDaFare } from "./regole/possibilita.js";
 import { chiaveTurno, reazioneLibera, giraAzione, giraBonus, conImpetuosa } from "./regole/turno.js";
 import { htmlATerra, bersagliGiocatore } from "./attacco.js";
@@ -19,13 +20,15 @@ function esc(t) { const e = document.createElement("span"); e.textContent = t ??
 const attr = t => esc(t).replace(/"/g, "&quot;");
 const sg = n => (n >= 0 ? "+" : "−") + Math.abs(n);
 
-let SC = null, dati = () => null, stato = () => null, modifica = () => {}, munizione = () => null, cura = () => null, consuma = () => {}, toast = () => {}, ridisegna = () => {};
+let SC = null, dati = () => null, stato = () => null, modifica = () => {}, munizione = () => null, cura = () => null, consuma = () => {}, toast = () => {}, ridisegna = () => {}, passa = () => {};
 let T = null;   // la pagina del mio turno: che cosa è aperto, su chi, che cosa è già stato segnato
-let F = null;   // la finestra di quando non tocca a me
+let F = null;   // la finestra di quando non tocca a me (telefono)
+let Q = null;   // la stessa cosa sul computer, dentro la pagina: { chiave: lo scontro, per: { personaggio: pagina } }
+let inPagina = null;   // quale (il mio turno o l'attesa) sta nella pagina adesso: i tocchi sono per lei
 
-export function avviaPossibilita({ datiAttacco, statoScheda, modificaScheda, usaMunizione, curaPg, consumaOggetto, avvisa, aggiorna }) {
-  dati = datiAttacco; stato = statoScheda; modifica = modificaScheda; munizione = usaMunizione; cura = curaPg; consuma = consumaOggetto; toast = avvisa; ridisegna = aggiorna;
-  T = null; F = null;
+export function avviaPossibilita({ datiAttacco, statoScheda, modificaScheda, usaMunizione, curaPg, consumaOggetto, avvisa, aggiorna, passaScheda }) {
+  passa = passaScheda || (() => {}); dati = datiAttacco; stato = statoScheda; modifica = modificaScheda; munizione = usaMunizione; cura = curaPg; consuma = consumaOggetto; toast = avvisa; ridisegna = aggiorna;
+  T = F = Q = inPagina = null;
 }
 /* v: ciò che è aperto o scelto in una pagina. Dura quanto il turno (o quanto la finestra) */
 const nuova = (pg, chiave) => ({ pg, chiave, aperta: undefined, gruppi: new Set(), su: null, arma: null, punti: 1, dado: null, fatti: [] });
@@ -122,7 +125,8 @@ const cd = p => p.magia.map(m => `${p.magia.length > 1 ? `${esc(m.nome)}: ` : ""
 const avvisi = p => p.avvisi.length ? `<ul class="tt-avvisi">${p.avvisi.map(a => `<li><b>${esc(a.nome)}</b> ${esc(a.testo)}</li>`).join("")}</ul>` : "";
 const inCorso = p => p.attivo ? `<div class="conc-banner vetro"><span class="icona">${icona("magia")}</span><span class="riga-t"><b>${esc(p.attivo.nome)}</b><small>${esc([p.attivo.su ? `su ${p.attivo.su}` : "", "concentrazione"].filter(Boolean).join(" · "))}</small></span><button class="bv piccolo" type="button" data-tt="termina">Termina</button></div>` : "";
 
-/* nelle sezioni sta ciò che si può fare adesso (o che si è appena fatto); il resto si raccoglie in fondo, in «Non adesso», con il perché */
+/* nelle sezioni sta ciò che si può fare adesso (o che si è appena fatto); il resto si raccoglie in fondo, in «Non adesso», con il perché.
+   Torna due pezzi: la sequenza dell'attacco, e il resto del turno. Sul telefono uno sotto l'altro, sul computer due colonne (se c'è posto). */
 function sezioni(p, v, puo, mio) {
   const adesso = lista => lista.filter(x => !spenta(x) || v.fatti.some(f => f.id === x.id));
   const l = lista => adesso(lista).map(x => voce(x, v, puo)).join(""), { fatti, tot } = p.attacchi, finiti = !p.stato.azione;
@@ -132,12 +136,13 @@ function sezioni(p, v, puo, mio) {
   const notaAtt = !mio ? (tot > 1 ? `${tot} attacchi` : "") : finiti ? `${conto} finiti` : `${conto} ${fatti} di ${tot}`;
   const proprie = adesso(p.azioni).filter(x => x.tipo !== "comune"), comuni = adesso(p.azioni).filter(x => x.tipo === "comune");
   const impetuosa = mio && p.impetuosa ? `<button class="btn impetuosa pronta" type="button" data-tt="impetuosa">Azione impetuosa<small>un'altra azione in questo turno · ${p.impetuosa.restano === 1 ? "1 uso" : `${p.impetuosa.restano} usi`}</small></button>` : "";
-  return sez("Prima di attaccare", notaPrima, l(p.prima), mio && !finiti ? " tt-evidenza" : "")
+  return [sez("Prima di attaccare", notaPrima, l(p.prima), mio && !finiti ? " tt-evidenza" : "")
     + sez("Attacchi", notaAtt, p.armi.map(a => arma(a, p, mio)).join("") + l(p.incantesimi) + l(p.manovre)) + impetuosa
-    + sez("Quando colpisci", "", l(p.colpisci))
-    + sez("Azione bonus", "", l(p.bonus))
-    + `<div class="tt-sez tt-resto"><div class="carta lista tt-lista">${gruppo(v, "azione", "Altro con l'azione", [[`Incantesimi <span>${cd(p)}</span>`, adesso(p.altri)], ["Privilegi e oggetti", proprie], ["Le azioni di tutti", comuni]], puo)}${mio ? gruppo(v, "reazioni", "Reazioni", [["", adesso(p.reazioni)]], puo) + gruppo(v, "sempre", "Quando vuoi", [["", adesso(p.sempre)]], puo) : ""}${gruppo(v, "no", "Non adesso", motivi.map(m => [esc(m), no.filter(x => x.perche === m)]), puo, esc(motivi.join(" · ")))}</div></div>`;
+    + sez("Quando colpisci", "", l(p.colpisci)),
+    sez("Azione bonus", "", l(p.bonus))
+    + `<div class="tt-sez tt-resto"><h3 class="sez solo-grande">Il resto del turno</h3><div class="carta lista tt-lista">${gruppo(v, "azione", "Altro con l'azione", [[`Incantesimi <span>${cd(p)}</span>`, adesso(p.altri)], ["Privilegi e oggetti", proprie], ["Le azioni di tutti", comuni]], puo)}${mio ? gruppo(v, "reazioni", "Reazioni", [["", adesso(p.reazioni)]], puo) + gruppo(v, "sempre", "Quando vuoi", [["", adesso(p.sempre)]], puo) : ""}${gruppo(v, "no", "Non adesso", motivi.map(m => [esc(m), no.filter(x => x.perche === m)]), puo, esc(motivi.join(" · ")))}</div></div>`];
 }
+const colonne = pezzi => `<div class="tt-corpi">${pezzi.map(x => `<div class="tt-col">${x}</div>`).join("")}</div>`;
 /* in fondo, sempre a portata: l'ultima cosa segnata con «Annulla», la scheda e la fine del turno */
 const ultimo = v => { const u = v.fatti[v.fatti.length - 1], nuovo = v.appena; v.appena = false; return u ? `<p class="tt-ultimo${nuovo ? " nuovo" : ""}" role="status"><span>${esc(u.nome)}</span><button class="btn link" type="button" data-tt="annulla">Annulla</button></p>` : ""; };
 function fondo(v, resta, passando) {
@@ -149,6 +154,7 @@ function fondo(v, resta, passando) {
 export function htmlPossibilita(pg, scontro, { passando = false } = {}) {
   SC = scontro; const d = dati(pg.id); if (!d) return "";
   const chiave = `${pg.id}|${chiaveTurno(SC)}`; if (!T || T.chiave !== chiave) T = nuova(pg, chiave);
+  inPagina = T; if (Q) delete Q.per[pg.id];
   const titolo = `<h2>${esc(pg.nome)}, tocca a te</h2>`;
   if (d.morte && d.morte.stato !== "in-piedi") return `<div class="tt"><header class="tt-testa">${titolo}</header>${htmlATerra(pg, d.morte)}</div>${fondo(T, [], passando)}`;
   const p = conta(pg); if (T.aperta === undefined) T.aperta = daAprire(p);
@@ -157,7 +163,7 @@ export function htmlPossibilita(pg, scontro, { passando = false } = {}) {
       ${p.fermo ? "" : `<div class="gettoni">${g("azione", "Azione", p.stato.azione, p.stato.azioni > 1 ? ` <small>×${p.stato.azioni}</small>` : "")}${g("bonus", "Bonus", p.stato.bonus)}${g("reazione", "Reazione", p.stato.reazione)}</div>`}
       <p class="tt-mov">Movimento <b>${esc(p.movimento.metri)}</b>${p.movimento.nota ? ` · ${esc(p.movimento.nota)}` : ""}</p></header>
     ${avvisi(p)}${inCorso(p)}
-    ${p.fermo ? `<p class="tt-fermo">In questo turno non puoi fare niente: passa il turno.</p>` : `<div class="tt-corpi">${sezioni(p, T, () => true, true)}</div>`}</div>${fondo(T, restaDaFare(p), passando)}`;
+    ${p.fermo ? `<p class="tt-fermo">In questo turno non puoi fare niente: passa il turno.</p>` : colonne(sezioni(p, T, () => true, true))}</div>${fondo(T, restaDaFare(p), passando)}`;
 }
 
 /* ---------- la finestra, quando non tocca a me ---------- */
@@ -176,16 +182,37 @@ export function aggiornaPossibilita(scontro, chiudi = false) {
   SC = scontro; if (!F || !F.f.aperta) return;
   if (chiudi || !SC || SC.stato !== "in corso") { const f = F.f; F = null; f.chiudi(true); } else disegnaFinestra(false);
 }
+/* quello che c'è nella finestra (telefono) e nella pagina (computer): con quale personaggio, che cosa si può adesso, che cosa poi */
+const nonAdesso = x => x.costo === null || x.costo === "reazione";
+function attesa(v) {
+  const p = conta(v.pg), l = lista => lista.map(x => voce(x, v, nonAdesso)).join("");
+  return {
+    chi: v.lista.length > 1 ? `<div class="chips tt-chi">${v.lista.map(x => `<button class="chip${x.id === v.pg.id ? " on" : ""}" type="button" data-tt="chi" data-id="${x.id}" aria-pressed="${x.id === v.pg.id}">${esc(x.nome)}</button>`).join("")}</div>` : "",
+    adesso: `${avvisi(p)}${inCorso(p)}${p.stato.reazione ? sez("Reazioni", "una per round", l(p.reazioni)) : `<p class="aiuto">Hai già usato la reazione: torna all'inizio del tuo prossimo turno.</p>`}${sez("Quando vuoi", "", l(p.sempre))}`,
+    poi: [`<h2 class="tt-poi">Nel tuo turno</h2>`, ...sezioni(p, v, nonAdesso, false)].join(""),
+  };
+}
 function disegnaFinestra(nuovo = true) {
-  const p = conta(F.pg), puo = x => x.costo === null || x.costo === "reazione", l = lista => lista.map(x => voce(x, F, puo)).join("");
-  F.f.mostra(`${F.lista.length > 1 ? `<div class="chips tt-chi">${F.lista.map(x => `<button class="chip${x.id === F.pg.id ? " on" : ""}" type="button" data-tt="chi" data-id="${x.id}" aria-pressed="${x.id === F.pg.id}">${esc(x.nome)}</button>`).join("")}</div>` : ""}
-    ${avvisi(p)}${inCorso(p)}${p.stato.reazione ? sez("Reazioni", "una per round", l(p.reazioni)) : `<p class="aiuto">Hai già usato la reazione: torna all'inizio del tuo prossimo turno.</p>`}${sez("Quando vuoi", "", l(p.sempre))}
-    <h2 class="tt-poi">Nel tuo turno</h2>${sezioni(p, F, puo, false)}
+  const a = attesa(F);
+  F.f.mostra(`${a.chi}
+    ${a.adesso}
+    ${a.poi}
     <div class="fondo">${ultimo(F)}<button class="btn${F.fatti.length ? " up" : ""}" type="button" data-tt="chiudi">Chiudi</button></div>`, { nuovoPasso: nuovo });
+}
+/** Sul computer, quando non tocca a me: le reazioni e il prossimo turno stanno nella pagina. miei: i miei personaggi in campo.
+    scheda: quale si sta guardando nei vitali, lì accanto; la pagina parla di quello (toccando l'altro nome cambiano tutti e due). */
+export function htmlAttesa(miei, scontro, scheda) {
+  SC = scontro; const lista = miei.filter(x => dati(x.id)); if (!lista.length) return "";
+  const pg = lista.find(x => x.id === scheda) || lista[0], d = dati(pg.id);
+  if (!Q || Q.chiave !== SC.id) Q = { chiave: SC.id, per: {} };
+  const v = Q.per[pg.id] || (Q.per[pg.id] = { ...nuova(pg, "pagina"), aperta: null });
+  v.lista = lista; inPagina = v;
+  const a = attesa(v), aTerra = d.morte && d.morte.stato !== "in-piedi";   // a terra: che cosa succede lo dicono i vitali, accanto
+  return `<div class="tt tt-attesa">${a.chi}${aTerra ? `<p class="tt-fermo">${esc(pg.nome)} è a terra: finché non recupera punti ferita non può fare niente.</p>` : colonne([`<h2 class="tt-poi">Adesso</h2>${a.adesso}`, a.poi])}</div>${v.fatti.length ? `<div class="tt-fondo vetro">${ultimo(v)}</div>` : ""}`;
 }
 
 /* ---------- i tocchi ---------- */
-export const clicPossibilita = b => clic(b, T);
+export const clicPossibilita = b => clic(b, inPagina);
 /* fa una cosa sulla scheda e tiene com'era prima: è ciò che «Annulla» rimette */
 function esegui(v, nome, fn, voce = null) {
   const id = v.pg.id, copia = () => JSON.parse(JSON.stringify(stato(id) || {})), prima = copia();
@@ -202,7 +229,8 @@ function clic(b, v) {
   switch (ds.tt) {
     case "apri": v.aperta = v.aperta === ds.id ? null : ds.id; senzaScelte(v); break;
     case "gruppo": v.gruppi.has(ds.id) ? v.gruppi.delete(ds.id) : v.gruppi.add(ds.id); break;
-    case "chi": Object.assign(v, nuova(v.lista.find(x => x.id === ds.id), "finestra"), { aperta: null }); break;
+    case "chi": if (v !== F) return passa(ds.id);   // nella pagina: cambia la scheda qui accanto, e la pagina la segue
+      Object.assign(v, nuova(v.lista.find(x => x.id === ds.id), v.chiave), { aperta: null }); break;
     case "chiudi": v.f.chiudi(); return;
     case "su": v.su = ds.id; break;
     case "arma": v.arma = ds.id; break;

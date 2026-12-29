@@ -1,6 +1,9 @@
 /* Il Tavolo: la casa del master. Lo scontro in corso, tutto il gruppo a colpo d'occhio
    (PF, CA, Percezione passiva, condizioni, concentrazione) e gli strumenti. Toccando un personaggio si apre la sua scheda,
-   con in cima "vista del master" e "‹ Tavolo" per tornare. */
+   con in cima "vista del master" e "‹ Tavolo" per tornare.
+   Le parti (gruppo, livelli, strumenti) sul telefono stanno una sotto l'altra. Sul computer il gruppo è in fila, sotto c'è la
+   tabella con i numeri di tutti (quelli che il master chiede più spesso) e accanto i livelli; durante uno scontro resta solo il
+   gruppo, in una colonna accanto ai turni (css/computer.css). */
 import { avatar } from "./stemmi.js";
 import { icona } from "./icone.js";
 import { htmlBarraPf } from "./barrapf.js";
@@ -9,6 +12,8 @@ import { concedi, revoca, inAttesa, indietro, porta, viaFino } from "./regole/li
 import { gruppoAttuale, PERSONAGGI, suGruppo } from "./personaggi/index.js";
 import { elencoNomi, persona } from "./regole/gruppo.js";
 import { motivoCongedo } from "./gruppo.js";
+import { alCambioSchermo, invito, suComputer, tieniPosto } from "./schermo.js";
+import { AB, ABN, ABL } from "./regole/base.js";
 
 const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
@@ -37,6 +42,21 @@ function cartaPg(r) {
     ${htmlBarraPf(r)}
     <span class="tav-pg-num"><span><b>${r.hp}</b>${r.temp ? `<em class="pf-piu">+${r.temp}</em>` : ""}/${r.max} PF</span><span>CA <b>${r.ca}</b></span><span title="Percezione passiva">Perc. <b>${r.pp}</b></span></span>${etichetta}</button>`;
 }
+/* computer: i numeri di tutti in una tabella sola. Il master non deve più chiedere «chi ha la Percezione passiva più alta?»:
+   in ogni colonna il valore migliore del gruppo è in evidenza */
+const sg = n => (n >= 0 ? "+" : "−") + Math.abs(n);
+function numeriGruppo(gruppo) {
+  const metri = r => parseFloat(String(r.vel).replace(",", ".")) || 0;
+  const COL = [["CA", "Classe armatura", r => r.ca], ["Iniz.", "Iniziativa", r => r.ini, sg], ["Velocità", "Velocità", metri, (n, r) => esc(r.vel)],
+    ["Perc.", "Percezione passiva", r => r.passive.percezione], ["Ind.", "Indagare passivo", r => r.passive.indagare], ["Intu.", "Intuizione passiva", r => r.passive.intuizione],
+    ...AB.map(k => [ABN[k], `Tiro salvezza su ${ABL[k]}`, r => r.ts[k], sg])];
+  const meglio = COL.map(([, , f]) => Math.max(...gruppo.map(f))), uguali = COL.map(([, , f]) => gruppo.every(r => f(r) === f(gruppo[0])));
+  return `<div class="tav-parte" data-parte="numeri"><h2 class="sez">I numeri del gruppo</h2>
+    <div class="tav-tabella"><table><thead><tr class="sopra"><td></td><td colspan="3"></td><th colspan="3" scope="colgroup">Prove passive</th><th colspan="6" scope="colgroup">Tiri salvezza</th></tr>
+      <tr><td></td>${COL.map(([n, per]) => `<th scope="col"><abbr title="${per}">${n}</abbr></th>`).join("")}</tr></thead>
+    <tbody>${gruppo.map(r => `<tr><th scope="row"><button type="button" data-pg="${r.id}">${esc(r.nome)}</button></th>${COL.map(([, , f, come], i) =>
+      `<td${!uguali[i] && f(r) === meglio[i] ? ' class="meglio"' : ""}>${come ? come(f(r), r) : f(r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+}
 /* I livelli li concede il master: sceglie chi sale, sui loro telefoni si apre il passaggio di livello.
    Finché non hanno fatto le loro scelte restano "in attesa" e il via si può togliere. */
 function cartaLivelli(gruppo) {
@@ -50,11 +70,11 @@ function cartaLivelli(gruppo) {
       <span>${esc(r.nome)}</span><small>livello ${r.livello} → ${Math.min(20, r.livello + 1)}</small></label></li>`).join("")}</ul>
     <div class="tav-liv-azioni"><button class="bv" data-liv="no" type="button">Annulla</button><button class="bv oro" data-liv="ok" type="button">Dai il via</button></div></section>`;
   return `<section class="tav-livelli">${attesa.length ? `<p class="tav-attesa"><b>Devono ancora salire:</b> ${attesa.map(id => `<button class="chip on" data-liv-togli="${id}" type="button" aria-label="Togli il via a ${esc(nome(id))}">${esc(nome(id))} ×</button>`).join("")}</p>
-      <p class="hint">Tocca un nome per togliergli il via.</p>` : `<p class="vuoto">Decidi tu quando il gruppo sale di livello.</p>`}
+      <p class="hint">${invito("Tocca un nome per togliergli il via.")}</p>` : `<p class="vuoto">Decidi tu quando il gruppo sale di livello.</p>`}
     ${daSoli.length ? `<p class="hint">${daSoli.map(s => `${esc(nome(s.id))} sta salendo fino al ${s.finoAl}: è il livello scelto quando è nato il personaggio.`).join(" ")}</p>` : ""}
     ${dietro.chi.length ? `<p class="tav-attesa tav-dietro"><span>${esc(elencoNomi(dietro.chi.map(id => `${nome(id)} è al ${gruppo.find(r => r.id === id).livello}`)))}, il gruppo al ${dietro.gruppo}.</span> <button class="chip" data-liv="raggiungi" type="button">${dietro.chi.length === 1 ? "Portalo" : "Portali"} al ${dietro.gruppo}</button></p>` : ""}
     <button class="bv oro" data-liv="apri" type="button">Fai salire di livello</button>
-    ${gruppo.some(r => r.tornaA != null) ? `<p class="tav-torna"><b>Un errore?</b> ${gruppo.filter(r => r.tornaA != null).map(r => `<button class="chip${armato === r.id ? " on" : ""}" data-liv-indietro="${r.id}" type="button">${armato === r.id ? `Tocca di nuovo: ${esc(r.nome)} torna al ${r.tornaA}` : `${esc(r.nome)}: torna al ${r.tornaA}`}</button>`).join("")}</p>
+    ${gruppo.some(r => r.tornaA != null) ? `<p class="tav-torna"><b>Un errore?</b> ${gruppo.filter(r => r.tornaA != null).map(r => `<button class="chip${armato === r.id ? " on" : ""}" data-liv-indietro="${r.id}" type="button">${armato === r.id ? `${invito("Tocca di nuovo")}: ${esc(r.nome)} torna al ${r.tornaA}` : `${esc(r.nome)}: torna al ${r.tornaA}`}</button>`).join("")}</p>
       <p class="hint">Fa tornare indietro di un livello, anche più volte. Se deve risalire, ridagli il via.</p>` : ""}</section>`;
 }
 /* chi adesso non gioca: una riga sotto il gruppo, un tocco per rivederlo o richiamarlo */
@@ -64,22 +84,27 @@ function rigaCongedati(g) {
 }
 function disegna() {
   const el = $("vistaTavolo"); if (!el || el.hidden) return;
-  const gruppo = D.schede().map(D.riepilogo).filter(Boolean), g = gruppoAttuale();
-  el.innerHTML = `<header class="testa-pagina"><h1>Tavolo</h1><p>${esc(g.nome)} · <b>sei il master</b></p></header>
-    ${gruppo.length ? cartaScontro(D.scontro()) : ""}
-    <h2 class="sez">Il gruppo ${gruppo.length ? "<span>tocca per aprire la scheda</span>" : ""}</h2>
+  tieniPosto(el, () => riempi(el));
+}
+function riempi(el) {
+  const gruppo = D.schede().map(D.riepilogo).filter(Boolean), g = gruppoAttuale(), pc = suComputer(), titolo = `<h1>Tavolo</h1><p>${esc(g.nome)} · <b>sei il master</b></p>`;
+  el.innerHTML = `${pc ? `<header class="sc-testa"><div>${titolo}</div>${gruppo.length ? `<div class="sc-comandi"><button class="btn up" data-tav="scontro" type="button">Prepara uno scontro</button></div>` : ""}</header>`
+      : `<header class="testa-pagina">${titolo}</header>`}
+    ${gruppo.length && !pc ? cartaScontro(D.scontro()) : ""}
+    <div class="tav-parte" data-parte="gruppo"><h2 class="sez">Il gruppo ${gruppo.length ? `<span>${invito("tocca per aprire la scheda")}</span>` : ""}</h2>
     ${gruppo.length ? `<div class="tav-gruppo">${gruppo.map(cartaPg).join("")}</div>`
       : `<section class="tav-vuoto"><p><b>Qui compaiono i personaggi.</b> Li crei tu, oppure ognuno crea il suo dal proprio telefono: appena c'è, lo vedi arrivare.</p>
         <div class="al-azioni"><button class="bv oro" data-tav-nuovo type="button">Nuovo personaggio</button><button class="bv" data-tav="altro" type="button">Chi gioca</button></div></section>`}
-    ${rigaCongedati(g)}
-    ${gruppo.length ? `<h2 class="sez">Livelli</h2>
-    ${cartaLivelli(gruppo)}` : ""}
-    <h2 class="sez">Strumenti</h2>
+    ${rigaCongedati(g)}</div>
+    ${pc && gruppo.length && !D.scontro() ? numeriGruppo(gruppo) : ""}
+    ${gruppo.length ? `<div class="tav-parte" data-parte="livelli"><h2 class="sez">Livelli</h2>
+    ${cartaLivelli(gruppo)}</div>` : ""}
+    <div class="tav-parte" data-parte="strumenti"><h2 class="sez">Strumenti</h2>
     <section class="lista tav-strumenti">
       <button class="riga" data-tav="bestiario" type="button"><span class="riga-t"><b>Bestiario</b><small>mostri e persone, per preparare gli scontri</small></span>${FRECCIA}</button>
       <button class="riga" data-tav="altro" type="button"><span class="riga-t"><b>Copie di sicurezza</b><small>storico delle schede e copia su file</small></span>${FRECCIA}</button>
       <button class="riga" data-tav="altro" type="button"><span class="riga-t"><b>Regole del tavolo e accessi</b><small>Tasha, pozioni, chi è entrato</small></span>${FRECCIA}</button>
-    </section>`;
+    </section></div>`;
 }
 document.addEventListener("click", e => {
   const el = $("vistaTavolo"); if (!el || el.hidden || !el.contains(e.target)) return;
@@ -116,5 +141,6 @@ document.addEventListener("click", e => {
 /* le schede cambiano (PF, condizioni) o lo scontro va avanti: il Tavolo si aggiorna da solo */
 document.addEventListener("schede:cambiate", disegna);
 document.addEventListener("scontro:cambiato", disegna);
-suOpzioni(disegna); suGruppo(disegna);
+document.addEventListener("vista:cambiata", disegna);   // computer: il gruppo compare accanto allo scontro
+suOpzioni(disegna); suGruppo(disegna); alCambioSchermo(disegna);
 document.addEventListener("change", e => { const c = e.target.closest("#vistaTavolo [data-sal]"); if (c && sal) { c.checked ? sal.add(c.dataset.sal) : sal.delete(c.dataset.sal); } });

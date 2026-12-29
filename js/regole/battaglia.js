@@ -3,8 +3,11 @@
    sezioni, niente giri tra le pagine. La scheda si può sbirciare con un pulsante, e da lì si torna con un tocco. */
 
 /** Cosa c'è sullo schermo. master: è il master · inScontro: c'è uno scontro e partecipo · vista: sto guardando lo scontro
-    → barra: la barra delle sezioni · voceScontro: la voce "Scontro" nella barra · sbircia: il pulsante "Guarda la scheda" */
-export function schermoBattaglia({ master, inScontro, vista }) {
+    → barra: la barra delle sezioni · voceScontro: la voce "Scontro" nella barra · sbircia: il pulsante "Guarda la scheda"
+    computer: c'è posto per tutto. La barra non sparisce mai, i vitali stanno accanto allo scontro (niente da sbirciare),
+    e il master ha una voce sola, «Tavolo»: scontro e gruppo sono uno accanto all'altro. */
+export function schermoBattaglia({ master, inScontro, vista, computer = false }) {
+  if (computer) return { barra: true, voceScontro: !master && !!inScontro, sbircia: false };
   if (master) return { barra: true, voceScontro: true, sbircia: false };
   const dentro = !!(inScontro && vista);
   return { barra: !dentro, voceScontro: false, sbircia: dentro };

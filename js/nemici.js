@@ -4,11 +4,12 @@
 
      dm/bestiario → { creature:[...], gruppi:[...] }   i modelli, importati dal file privato o scritti a mano
      dm/campo     → { scontro, creature:[...], gruppi:[...] }   chi è in campo adesso, con i PF veri          */
-import { passoBranco, cercaCreature, soloItaliano, sezioneBestiario, caratteristiche, ordinaBestiario, ferite, danno, cura, schiera, togliDaOrdine, inserisciInOrdine, inserisciDopo, trasforma, leggiTratti, scriviTratti, chiaro, fonteChiara, incantesimi, media } from "./regole/nemici.js";
+import { passoBranco, prossimoGruppo, cercaCreature, soloItaliano, sezioneBestiario, caratteristiche, ordinaBestiario, ferite, danno, cura, schiera, togliDaOrdine, inserisciInOrdine, inserisciDopo, trasforma, leggiTratti, scriviTratti, chiaro, fonteChiara, incantesimi, media } from "./regole/nemici.js";
 import { finestra } from "./passi.js";
 import { reazioneLibera } from "./regole/turno.js";
 import { versione } from "./copie.js";
 import { icona } from "./icone.js";
+import { conMouse, invito, suComputer } from "./schermo.js";
 
 const BEST = "dm/bestiario", CAMPO = "dm/campo", PNG = "dm/png";
 /* dm/png → { <modello>: { pf, slotUsati } }: i compagni del master (alleati come Ezmerelda) e chi lancia incantesimi
@@ -20,7 +21,8 @@ const sg = n => (n >= 0 ? "+" : "−") + Math.abs(n);
 let arch = null, ridisegna = () => {}, toast = () => {}, ascolti = [];
 let B = { creature: [], gruppi: [] }, C = { scontro: null, creature: [], gruppi: [] }, R = {};
 let scelte = [], pannello = null, cerca = "", aperte = new Set(), daEliminare = null;
-let qta = {}, schedeAperte = new Set();   // il numero scritto col tastierino di ogni creatura; le schede aperte nel pannello
+let qta = {}, schedeAperte = new Set();   // il numero scritto per ogni creatura (tastierino o campo); le schede aperte nel pannello
+let scriviIn = null;   // la creatura il cui campo dei PF prende il cursore dopo il prossimo disegno (solo col mouse)
 const perId = () => Object.fromEntries(B.creature.map(c => [c.id, c]));
 
 export function avviaNemici({ archivio, aggiorna, avvisa }) {
@@ -53,12 +55,16 @@ let cercaPrep = "", appena = { id: null, t: 0 };   // appena: l'ultima creatura 
 /** Per la regola "niente scontro senza nemici": cosa è stato scelto finora e i modelli del bestiario. */
 export const statoPreparazione = () => ({ scelte, modelli: perId() });
 /* Secondo passo della preparazione: chi combatte. Si cerca per nome (niente lista da scorrere), oppure un gruppo pronto;
-   sotto, chi è in campo, con quanti sono e da che parte stanno. */
-export function htmlPreparazione() {
+   sotto, chi è in campo, con quanti sono e da che parte stanno.
+   largo: sul computer c'è posto anche per l'elenco intero, sotto la ricerca; Invio aggiunge il primo trovato. */
+export function htmlPreparazione({ largo = false } = {}) {
   if (pannello === "bestiario") return htmlBestiario();
   const P = perId(), pers = catPrep === "persone", q = cercaPrep.trim();
   const gruppi = B.gruppi.filter(g => g.membri.every(m => persona(P[m.id]) === pers));
-  const trovate = q ? cercaCreature(B.creature, q).slice(0, 8) : [];
+  const trovate = q ? cercaCreature(B.creature, q).slice(0, largo ? 40 : 8) : [];
+  const elenco = lista => `<ul class="trovate">${lista.map(c => `<li><button data-nz="aggiungi-c" data-id="${esc(c.id)}" type="button">
+        <i class="lato-${sezioneBestiario(c)}" aria-hidden="true"></i><span class="riga-t"><b>${esc(c.nome)}</b><small>${{ mostri: "Mostro", persone: "Persona", alleati: "Alleato del gruppo" }[sezioneBestiario(c)]}${c.gs != null && c.gs !== "" ? ` · GS ${esc(String(c.gs))}` : ""} · CA ${c.ca} · PF ${c.pf}</small></span><span class="piu">Aggiungi</span></button></li>`).join("")}</ul>`;
+  const pronti = lista => `<div class="gruppi">${lista.map(g => `<button class="btn" data-nz="gruppo" data-id="${esc(g.id)}">${esc(g.nome)}<small>${g.membri.map(m => `${m.quanti} ${esc(P[m.id]?.nome || m.id)}`).join(", ")}</small></button>`).join("")}</div>`;
   const lato = s => s.lato || (P[s.creatura] || {}).tipo || "nemico";
   /* una scelta tra due, con il suo titolo: si capisce cosa cambia e qual è quella accesa */
   const due = (titolo, az, i, primo, a, b, cls = "") => `<div class="due-scelte ${cls}"><span class="lbl">${titolo}</span><div class="seg">
@@ -72,20 +78,32 @@ export function htmlPreparazione() {
         ${s.quanti > 1 ? due("Il turno", "modo", i, s.modo === "branco", "Tutti insieme", "Uno per uno") : ""}
         ${due("I giocatori", "nasc", i, !s.nascosto, "Li vedono", "Nascosti")}
       </div></li>`).join("");
+  const quanti = scelte.reduce((n, s) => n + s.quanti, 0), nessuna = `<p class="vuoto">Nessuna creatura con questo nome. <button class="btn link" data-nz="nuovo">Creala adesso</button></p>`;
+  if (largo) {
+    const parte = c => sezioneBestiario(c || {}), diParte = B.gruppi.filter(g => parte(P[(g.membri[0] || {}).id]) === catPrep);
+    return `<section class="prep-cerca"><h2>Aggiungi chi combatte <span class="h2-azioni"><button class="btn link" data-nz="nuovo">Crea un mostro</button></span></h2>
+      ${!B.creature.length ? `<p class="vuoto">Il bestiario è vuoto: importa il file dalla pagina Bestiario, oppure crea un mostro.</p>` : `
+      <label class="campo-cerca">${icona("cerca")}<input id="nzCercaPrep" type="search" value="${esc(cercaPrep)}" placeholder="Cerca per nome" aria-label="Cerca una creatura nel bestiario" autocomplete="off">${trovate.length ? "<kbd>Invio</kbd>" : ""}</label>
+      <div class="prep-scorri" data-scorre="prep-${q ? "trovate" : catPrep}">${q ? (trovate.length ? elenco(trovate) : nessuna) : `
+        <div class="seg schede-prep">${PARTI.map(([k, n]) => `<button data-nz="cat" data-cat="${k}" aria-pressed="${catPrep === k}">${n}</button>`).join("")}</div>
+        ${diParte.length ? `<p class="lbl-sez">Gruppi pronti</p>${pronti(diParte)}<p class="lbl-sez">Uno per uno</p>` : ""}
+        ${B.creature.some(c => parte(c) === catPrep) ? elenco(ordinaBestiario(B.creature.filter(c => parte(c) === catPrep), "nome")) : `<p class="vuoto">Ancora nessuno in questa parte del bestiario.</p>`}`}</div>`}
+    </section>
+    <section class="prep-campo"><h2>In campo <span>${quanti} ${quanti === 1 ? "creatura" : "creature"}</span></h2>
+      <div class="prep-scorri" data-scorre="prep-campo">${scelte.length ? `<ul class="schierati">${righe}</ul>` : `<p class="vuoto">Ancora nessuno. Scegli una creatura o un gruppo pronto dall'elenco qui accanto.</p>`}</div>
+    </section>`;
+  }
   return `<section class="prep-cerca"><h2>Aggiungi chi combatte <span class="h2-azioni"><button class="btn link" data-nz="nuovo">Crea un mostro</button><button class="btn link" data-nz="bestiario">Apri il bestiario</button></span></h2>
     ${!B.creature.length ? `<p class="vuoto">Il bestiario è vuoto: aprilo e importa il file, oppure crea un mostro.</p>` : `
     <input id="nzCercaPrep" type="search" value="${esc(cercaPrep)}" placeholder="Cerca per nome" aria-label="Cerca una creatura nel bestiario" autocomplete="off">
-    ${q ? (trovate.length ? `<ul class="trovate">${trovate.map(c => `<li><button data-nz="aggiungi-c" data-id="${esc(c.id)}" type="button">
-        <i class="lato-${sezioneBestiario(c)}" aria-hidden="true"></i><span class="riga-t"><b>${esc(c.nome)}</b><small>${{ mostri: "Mostro", persone: "Persona", alleati: "Alleato del gruppo" }[sezioneBestiario(c)]}${c.gs != null && c.gs !== "" ? ` · GS ${esc(String(c.gs))}` : ""} · CA ${c.ca} · PF ${c.pf}</small></span><span class="piu">Aggiungi</span></button></li>`).join("")}</ul>`
-        : `<p class="vuoto">Nessuna creatura con questo nome. <button class="btn link" data-nz="nuovo">Creala adesso</button></p>`)
+    ${q ? (trovate.length ? elenco(trovate) : nessuna)
       : `<details class="apribile gruppi-pronti" data-apri="gruppi-pronti"><summary>${rigaApribile("Gruppi pronti", "scontri già composti: un tocco e sono in campo", B.gruppi.length)}</summary>
       <div class="ap-corpo">
       <div class="seg schede-prep"><button data-nz="cat" data-cat="mostri" aria-pressed="${!pers}">Mostri</button><button data-nz="cat" data-cat="persone" aria-pressed="${pers}">Persone</button></div>
-      ${gruppi.length ? `<div class="gruppi">${gruppi.map(g =>
-        `<button class="btn" data-nz="gruppo" data-id="${esc(g.id)}">${esc(g.nome)}<small>${g.membri.map(m => `${m.quanti} ${esc(P[m.id]?.nome || m.id)}`).join(", ")}</small></button>`).join("")}</div>` : `<p class="hint">Nessun gruppo pronto di ${pers ? "persone" : "mostri"}.</p>`}
+      ${gruppi.length ? pronti(gruppi) : `<p class="hint">Nessun gruppo pronto di ${pers ? "persone" : "mostri"}.</p>`}
       </div></details>`}`}
   </section>
-  <section class="prep-campo"><h2>In campo <span>${scelte.reduce((n, s) => n + s.quanti, 0)} ${scelte.reduce((n, s) => n + s.quanti, 0) === 1 ? "creatura" : "creature"}</span></h2>
+  <section class="prep-campo"><h2>In campo <span>${quanti} ${quanti === 1 ? "creatura" : "creature"}</span></h2>
     ${scelte.length ? `<ul class="schierati">${righe}</ul>` : `<p class="vuoto">${B.creature.length ? "Ancora nessuno. Cerca una creatura qui sopra o scegli un gruppo pronto." : "Ancora nessuno."}</p>`}
   </section>`;
 }
@@ -141,7 +159,9 @@ export function infoGruppo(id) {
 
 /* ---------- durante i turni: le creature dentro l'ordine dei turni ----------
    Il master non ha più una lista "In campo" a parte: ogni creatura sta nella sua riga dell'ordine, con CA e PF.
-   Un tocco apre il pannello con il tastierino (Danno, Cura), la reazione e le altre azioni. */
+   Un tocco apre il pannello con il tastierino (Danno, Cura), la reazione e le altre azioni.
+   Col mouse al posto del tastierino c'è un campo: si scrive il numero e Invio lo toglie (Maiusc+Invio lo cura). */
+const colCampo = () => suComputer() && conMouse();
 const FRECCIA = `<svg class="apri" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 /* la riga di un pannello che si apre: titolo, cosa c'è dentro, quanti (se serve) e la freccia.
    data-apri dà un nome al pannello: resta aperto anche quando lo scontro si ridisegna */
@@ -169,9 +189,16 @@ export function htmlTurniMaster(SC) {
   }
   return { rapida, branco, rinforzi: htmlRinforzi(SC), sconfitti: htmlSconfitti() };
 }
+/** Sul computer, mentre gioca un personaggio: la scheda della prossima creatura del master, per prepararsi. */
+export function schedaProssima(SC) {
+  const p = C.scontro === SC.id ? prossimoGruppo(SC, C.gruppi, C.creature) : null; if (!p) return null;
+  const g = C.gruppi.find(x => x.id === p.id), vivi = C.creature.filter(c => g.membri.includes(c.id) && c.pf > 0), m = perId()[vivi[0].creatura];
+  return m ? { ...p, html: schedaModello(m, vivi.length === 1 ? vivi[0] : null) } : null;
+}
 /** Le creature di un gruppo, una riga ciascuna, per l'ordine dei turni del master.
-    testa: per una creatura da sola nel suo gruppo, il posto del nome (losanga e nome del gruppo) · uscenti: appena sconfitte, ancora visibili mentre escono. */
-export function righeCreature(gruppoId, SC, { testa = "", uscenti = new Map(), ritardo = () => 0 } = {}) {
+    testa: per una creatura da sola nel suo gruppo, il posto del nome (losanga e nome del gruppo) · uscenti: appena sconfitte, ancora visibili mentre escono.
+    attacchi: l'attacco di opportunità si tira dall'app (scontro completo); in quello leggero restano solo le reazioni scritte nel modello. */
+export function righeCreature(gruppoId, SC, { testa = "", uscenti = new Map(), ritardo = () => 0, attacchi = true } = {}) {
   const g = C.gruppi.find(x => x.id === gruppoId); if (!g || C.scontro !== SC.id) return "";
   const lista = C.creature.filter(c => g.membri.includes(c.id) && (c.pf > 0 || uscenti.has(c.id)));
   if (!lista.length) return "";
@@ -183,19 +210,23 @@ export function righeCreature(gruppoId, SC, { testa = "", uscenti = new Map(), r
         ${reazioneUsata(c, SC) ? `<span class="m-tag">reazione usata</span>` : ""}
         <span class="ca">CA ${c.ca}</span><span class="pf"><b>${c.pf}</b>/${c.max}</span>${FRECCIA}</button>
       <div class="m-barra" data-s="${sbarra(c)}"><i style="width:${Math.round(100 * Math.max(0, c.pf) / c.max)}%"></i></div>
-      ${aperta ? pannelloCreatura(c, g, SC) : ""}</li>`;
+      ${aperta ? pannelloCreatura(c, g, SC, attacchi) : ""}</li>`;
   }).join("")}</ul>`;
 }
-function pannelloCreatura(c, g, SC) {
+function pannelloCreatura(c, g, SC, conAttacchi) {
   const m = perId()[c.creatura], q = qta[c.id] || "";
-  const attacchi = ((m && m.azioni) || []).map((a, i) => [a, i]).filter(([a]) => a.colpire != null);
+  const attacchi = ((conAttacchi && m && m.azioni) || []).map((a, i) => [a, i]).filter(([a]) => a.colpire != null);
+  const spento = q ? "" : ` disabled data-perche="Scrivi prima quanti PF"`;
+  const comando = (az, classe, nome) => `<button class="btn ${classe}" data-nz="${az}" data-id="${c.id}"${spento}>${nome}${q ? ` ${q}` : ""}</button>`;
   const usata = reazioneUsata(c, SC);
   const ordinate = B.creature.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it"));
   return `<div class="m-pannello">
     ${c.nascosto ? `<div class="nascosto-riga"><span>Nascosto ai giocatori</span><button class="btn gold" data-nz="rivela" data-id="${c.id}">Rivela</button></div>` : ""}
-    <div class="m-qta"><span>Quanti PF</span><output aria-live="polite">${q || "0"}</output></div>
+    ${colCampo() ? `<div class="m-campo"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="PF" value="${q}" data-qpf="${c.id}" data-foco="qpf-${c.id}" aria-label="Quanti PF: Invio per il danno, Maiusc e Invio per la cura">${comando("danno", "dmg", "Danno")}${comando("cura", "heal", "Cura")}</div>
+    <p class="m-tasti" aria-hidden="true"><span><kbd>Invio</kbd> danno</span><span><kbd>Maiusc</kbd> <kbd>Invio</kbd> cura</span><span><kbd>Esc</kbd> chiudi</span></p>`
+    : `<div class="m-qta"><span>Quanti PF</span><output aria-live="polite">${q || "0"}</output></div>
     <div class="tast5">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button data-nz="cifra" data-id="${c.id}" data-v="${n}">${n}</button>`).join("")}<button class="canc" data-nz="canc" data-id="${c.id}">Cancella</button></div>
-    <div class="m-bott"><button class="btn dmg" data-nz="danno" data-id="${c.id}"${q ? "" : ` disabled data-perche="Scrivi prima quanti PF"`}>Danno${q ? ` ${q}` : ""}</button><button class="btn heal" data-nz="cura" data-id="${c.id}"${q ? "" : ` disabled data-perche="Scrivi prima quanti PF"`}>Cura${q ? ` ${q}` : ""}</button></div>
+    <div class="m-bott">${comando("danno", "dmg", "Danno")}${comando("cura", "heal", "Cura")}</div>`}
     ${attacchi.length || (m && m.reazioni && m.reazioni.length) ? `<p class="lbl-sez">Reazione${usata ? " · già usata in questo round" : ""}</p>
       <div class="m-reaz">${attacchi.map(([a, i]) => `<button class="btn" data-at="m-nuovo" data-g="${g.id}" data-i="${i}" data-r="${c.id}">${esc(a.nome)}<small>attacco di opportunità</small></button>`).join("")}
       ${(m.reazioni || []).map((r, i) => `<button class="btn" data-nz="reaz-usa" data-id="${c.id}" data-k="${i}">${esc(r.nome)}<small>${esc(chiaro(r.testo || "").slice(0, 70))}${(r.testo || "").length > 70 ? "…" : ""}</small></button>`).join("")}</div>` : ""}
@@ -357,18 +388,46 @@ export const ferisci = (id, n, SC) => colpisci(id, n, false, SC);
    Mostri (partono contro il gruppo) · Persone (la parte si sceglie in campo) · Alleati (combattono con il gruppo). */
 const PARTI = [["mostri", "Mostri", "Partono contro il gruppo."], ["persone", "Persone", "Abitanti e PNG: quando entrano in campo scegli se stanno con voi o contro."],
   ["alleati", "Alleati", "Combattono con il gruppo e ricordano ferite e slot tra uno scontro e l'altro."]];
-let parteBest = "mostri", ordineBest = "nome";
+let parteBest = "mostri", ordineBest = "nome", visto = null;   // visto: la creatura aperta accanto all'elenco, sul computer
+const listaBest = q => ordinaBestiario(q ? cercaCreature(B.creature, q) : B.creature.filter(c => sezioneBestiario(c) === parteBest), ordineBest);
+const contaBest = k => B.creature.filter(c => sezioneBestiario(c) === k).length;
+const nomeParte = k => PARTI.find(p => p[0] === k)[1];
+const gsBest = c => c.gs != null && c.gs !== "" ? `<span class="gs" title="Grado di sfida"><small>GS</small>${esc(String(c.gs))}</span>` : "";
+/** Sul computer: l'elenco a sinistra e, accanto, la scheda della creatura scelta. Così si sfoglia senza aprire e chiudere finestre.
+    inGioco: c'è uno scontro in corso (allora le creature si aggiungono da «Arrivano rinforzi», non da qui). */
+export function htmlBestiarioPc({ inGioco = false } = {}) {
+  const q = cerca.trim(), lista = listaBest(q), c = lista.find(x => x.id === visto) || lista[0], quanti = scelte.reduce((n, s) => n + s.quanti, 0);
+  const file = `<label class="btn">Importa dal file<input data-nz-file type="file" accept=".json,application/json" hidden></label>`;
+  return `<div class="best-pc"><header class="sc-testa"><h1>Bestiario</h1><div class="sc-comandi">${quanti && !inGioco ? `<button class="btn" data-az="prepara">Prepara lo scontro <b class="num">${quanti}</b></button>` : ""}${file}<button class="btn up" data-nz="nuovo">Nuovo mostro</button></div></header>
+    ${!B.creature.length ? `<section class="best-vuoto"><p><b>Il bestiario è vuoto.</b> Importa il file dei mostri, oppure creane uno: da lì in poi lo ritrovi in ogni scontro.</p></section>` : `<div class="best-due"><div class="best-elenco">
+        <label class="campo-cerca">${icona("cerca")}<input id="nzCerca" type="search" placeholder="Cerca in tutto il bestiario" value="${esc(cerca)}" aria-label="Cerca nel bestiario" autocomplete="off"></label>
+        ${q ? "" : `<div class="seg best-parti">${PARTI.map(([k, n]) => `<button data-nz="parte" data-parte="${k}" aria-pressed="${parteBest === k}">${n} <small>${contaBest(k)}</small></button>`).join("")}</div>`}
+        <div class="best-riga"><p class="hint">${q ? (lista.length === 1 ? "1 trovato" : `${lista.length} trovati`) : PARTI.find(p => p[0] === parteBest)[2]}</p>
+          <button class="best-ordina" data-nz="ordine" data-o="${ordineBest === "nome" ? "gs" : "nome"}" type="button" title="Cambia l'ordine">${icona("ordine")}<span>${ordineBest === "nome" ? "Per nome" : "Per grado di sfida"}</span></button></div>
+        ${lista.length ? `<ul class="bestiario" data-scorre="best-${q ? "trovati" : parteBest}">${lista.map(x => `<li><button data-nz="vedi" data-id="${esc(x.id)}"${x === c ? ' aria-current="true"' : ""}><span class="nome"><i class="lato-${sezioneBestiario(x)}" aria-hidden="true"></i>${esc(x.nome)}${gsBest(x)}</span>
+          <small>${q ? nomeParte(sezioneBestiario(x)) + " · " : ""}CA ${x.ca} · PF ${x.pf}</small></button></li>`).join("")}</ul>` : `<p class="vuoto">${q ? "Nessuno con questo nome." : "Ancora nessuno in questa parte."}</p>`}</div>
+      ${c ? `<article class="best-scheda" data-scorre="best-scheda-${esc(c.id)}" aria-label="${esc(c.nome)}"><header class="best-testa"><div><h2>${esc(c.nome)}</h2><p>${{ mostri: "Mostro", persone: "Persona", alleati: "Alleato del gruppo" }[sezioneBestiario(c)]}${c.giocatori && c.giocatori !== c.nome ? ` · i giocatori leggono «${esc(c.giocatori)}»` : ""}</p></div>
+        <div class="best-comandi">${inGioco ? "" : `<button class="btn gold" data-nz="aggiungi-c" data-id="${esc(c.id)}">Aggiungi al prossimo scontro</button>`}<button class="btn" data-nz="modifica" data-id="${esc(c.id)}">Modifica</button></div></header>${schedaModello(c)}</article>` : ""}</div>`}</div>`;
+}
+/** Con le frecce si passa alla creatura prima o dopo nell'elenco del Bestiario. Restituisce il suo id. */
+export function sfogliaBestiario(verso) {
+  const lista = listaBest(cerca.trim()); if (!lista.length) return null;
+  const i = lista.findIndex(x => x.id === visto), da = i < 0 ? 0 : i;
+  visto = lista[Math.min(lista.length - 1, Math.max(0, da + verso))].id;
+  return visto;
+}
+/* per la ricerca (js/ricerca.js): che creature ci sono, aprirne una, crearne una nuova */
+export const creatureBestiario = () => ordinaBestiario(B.creature, "nome").map(c => ({ id: c.id, nome: c.nome, parte: { mostri: "Mostro", persone: "Persona", alleati: "Alleato" }[sezioneBestiario(c)], gs: c.gs != null && c.gs !== "" ? String(c.gs) : "", ca: c.ca, pf: c.pf }));
+export function vediCreatura(id) { const c = B.creature.find(x => x.id === id); if (c) { visto = id; cerca = ""; parteBest = sezioneBestiario(c); } }
+export const nuovoMostro = () => apriEditor("");
 export function htmlBestiarioSezione() {
   /* sul telefono "Nuovo" sta accanto al titolo e "Importa" in fondo alla lista: in cima restano solo cerca, parti e ordine */
-  return `<header class="testa-pagina con-azione"><div><h1>Bestiario</h1><p>${B.creature.length === 1 ? "1 modello" : B.creature.length + " modelli"}${B.creature.length ? `<span class="solo-pc"> · tocca per ${B.creature.length === 1 ? "modificarlo" : "modificarli"}</span>` : ""}</p></div>
+  return `<header class="testa-pagina con-azione"><div><h1>Bestiario</h1><p>${B.creature.length === 1 ? "1 modello" : B.creature.length + " modelli"}${B.creature.length ? `<span class="solo-pc"> · ${invito(`tocca per ${B.creature.length === 1 ? "modificarlo" : "modificarli"}`)}</span>` : ""}</p></div>
     <button class="bv oro solo-telefono" data-nz="nuovo" type="button">${icona("piu")}Nuovo</button></header>` + htmlBestiario(true);
 }
 /* sezione: true nella pagina Bestiario del master (ha il suo titolo); false nel pannello aperto durante uno scontro */
 function htmlBestiario(sezione = false) {
-  const q = cerca.trim(), conta = k => B.creature.filter(c => sezioneBestiario(c) === k).length;
-  const lista = ordinaBestiario(q ? cercaCreature(B.creature, q) : B.creature.filter(c => sezioneBestiario(c) === parteBest), ordineBest);
-  const gs = c => c.gs != null && c.gs !== "" ? `<span class="gs" title="Grado di sfida"><small>GS</small>${esc(String(c.gs))}</span>` : "";
-  const nomeParte = k => PARTI.find(p => p[0] === k)[1];
+  const q = cerca.trim(), lista = listaBest(q);
   const pc = sezione ? " solo-pc" : "";
   return `<section class="best${sezione ? " best-pagina" : ""}">${sezione ? "" : `<h2>Bestiario <small>${B.creature.length === 1 ? "1 modello" : B.creature.length + " modelli"}</small></h2>`}
     <div class="best-cima">
@@ -376,13 +435,13 @@ function htmlBestiario(sezione = false) {
       <button class="btn gold${pc}" data-nz="nuovo">Nuovo modello</button>
       <label class="btn${pc}">Importa dal file<input data-nz-file type="file" accept=".json,application/json" hidden></label>
     </div>
-    ${q ? "" : `<div class="seg best-parti">${PARTI.map(([k, n]) => `<button data-nz="parte" data-parte="${k}" aria-pressed="${parteBest === k}">${n} <small>${conta(k)}</small></button>`).join("")}</div>`}
+    ${q ? "" : `<div class="seg best-parti">${PARTI.map(([k, n]) => `<button data-nz="parte" data-parte="${k}" aria-pressed="${parteBest === k}">${n} <small>${contaBest(k)}</small></button>`).join("")}</div>`}
     <div class="best-riga">
       <p class="hint best-spiega${q ? " solo-telefono" : ""}">${q ? (lista.length === 1 ? "1 modello trovato in tutto il bestiario." : `${lista.length} modelli trovati in tutto il bestiario.`) : PARTI.find(p => p[0] === parteBest)[2]}</p>
       ${sezione ? `<button class="best-ordina solo-telefono" data-nz="ordine" data-o="${ordineBest === "nome" ? "gs" : "nome"}" type="button" aria-label="In ordine ${ordineBest === "nome" ? "di nome" : "di grado di sfida"}: tocca per cambiare">${icona("ordine")}<span>${ordineBest === "nome" ? "Per nome" : "Per grado di sfida"}</span></button>` : ""}
     </div>
     <div class="best-ordine${pc}"><span class="lbl">In ordine di</span><div class="seg"><button data-nz="ordine" data-o="nome" aria-pressed="${ordineBest === "nome"}">Nome</button><button data-nz="ordine" data-o="gs" aria-pressed="${ordineBest === "gs"}">Grado di sfida</button></div></div>
-    ${lista.length ? `<ul class="bestiario">${lista.map(c => `<li><button data-nz="modifica" data-id="${esc(c.id)}"><span class="nome"><i class="lato-${sezioneBestiario(c)}" aria-hidden="true"></i>${esc(c.nome)}${gs(c)}</span>
+    ${lista.length ? `<ul class="bestiario">${lista.map(c => `<li><button data-nz="modifica" data-id="${esc(c.id)}"><span class="nome"><i class="lato-${sezioneBestiario(c)}" aria-hidden="true"></i>${esc(c.nome)}${gsBest(c)}</span>
       <small>${q ? nomeParte(sezioneBestiario(c)) + " · " : ""}CA ${c.ca} · PF ${c.pf}${(c.azioni || []).some(a => a.colpire != null) ? " · " + (c.azioni || []).filter(a => a.colpire != null).map(a => esc(a.nome)).join(", ") : ""}</small></button></li>`).join("")}</ul>`
       : `<p class="vuoto">${q ? "Nessun modello con questo nome." : "Ancora nessuno in questa parte."}</p>`}
     ${sezione ? `<div class="best-fondo solo-telefono"><label class="bv">${icona("file")}Importa dal file<input data-nz-file type="file" accept=".json,application/json" hidden></label>
@@ -428,7 +487,7 @@ function disegnaEditor(nuovo = true) {
       <label class="campo-m"><span class="lbl">Tratti e difese (uno per riga, "Nome: testo")</span><textarea data-ed="tratti" rows="3" placeholder="Difese: resiste al fuoco">${esc(scriviTratti(c.tratti))}</textarea></label>
     </div>
     <div class="fondo">
-      ${ED.id ? `<button class="btn${ED.elimina ? " rosso" : ""}" data-ed-elimina>${ED.elimina ? "Tocca di nuovo per eliminare" : "Elimina"}</button><button class="btn" data-ed-duplica>Duplica</button>` : ""}
+      ${ED.id ? `<button class="btn${ED.elimina ? " rosso" : ""}" data-ed-elimina>${ED.elimina ? invito("Tocca di nuovo per eliminare") : "Elimina"}</button><button class="btn" data-ed-duplica>Duplica</button>` : ""}
       <button class="btn up" data-ed-salva>Salva</button></div>`, { nuovoPasso: nuovo });
 }
 /* legge i campi della finestra nella bozza (prima di ridisegnare o salvare, così non si perde niente) */
@@ -518,7 +577,7 @@ export async function clic(b, SC, scrivi) {
       const gia = scelte.find(x => x.creatura === b.dataset.id);
       if (gia) gia.quanti = Math.min(30, gia.quanti + 1); else scelte.push({ creatura: b.dataset.id, quanti: 1, modo: "branco" });
       appena = { id: b.dataset.id, t: Date.now() };
-      { const nome = perId()[b.dataset.id]?.nome || "Creatura"; toast(gia ? `${nome}: ora sono ${gia.quanti}` : `${nome}: in campo`, 3000); }
+      { const nome = perId()[b.dataset.id]?.nome || "Creatura"; toast(gia ? `${nome}: ora sono ${gia.quanti}` : `${nome}: ${$("vistaBestiario").hidden ? "in campo" : "nel prossimo scontro"}`, 3000); }
       break;
     }
     case "piu": { const x = scelte[+b.dataset.i]; x.quanti = Math.min(30, x.quanti + 1); break; }
@@ -547,6 +606,7 @@ export async function clic(b, SC, scrivi) {
     case "branco-indietro": passo.i = Math.max(0, passo.i - 1); break;
     /* creato mentre si prepara uno scontro: oltre a finire nel bestiario entra subito tra chi combatte */
     case "nuovo": apriEditor("", SC.stato === "chiuso" && pannello !== "bestiario" && !$("vistaScontro").hidden); return true;
+    case "vedi": visto = b.dataset.id; break;
     case "modifica": apriEditor(b.dataset.id); return true;
     case "slot": {
       /* tocco su una losanga: piena = slot usato. Toccare l'ultima piena la libera, una vuota la riempie fin lì */
@@ -608,12 +668,11 @@ export async function clic(b, SC, scrivi) {
       }
       await scrivi({ ...st, campo: pubblico(creature, gruppi),
         partecipanti: [...(SC.partecipanti || []), ...nuovi.gruppi.map(g => ({ id: g.id, nome: g.nascosto ? "???" : g.nome, tipo: g.tipo === "alleato" ? "alleato" : "nemico", ...(g.nascosto ? { nascosto: true } : {}) }))] });
-      toast(`Rinforzi in campo · iniziativa: d20 ${d20}`, 5000);
       const pr = document.querySelector('details[data-apri="rinforzi"]'); if (pr) pr.open = false;   // entrati: il pannello si richiude
-      toast(`In campo: ${nuovi.creature.length > 1 ? nuovi.creature.length + " " : ""}${nuovi.creature[0].nome.replace(/ \d+$/, "")}`);
+      toast(`In campo: ${nuovi.creature.length > 1 ? nuovi.creature.length + " " : ""}${nuovi.creature[0].nome.replace(/ \d+$/, "")} · iniziativa: d20 ${d20}`, 5000);
       break;
     }
-    case "apri": { const id = b.dataset.id; aperte = aperte.has(id) ? new Set() : new Set([id]); break; }
+    case "apri": { const id = b.dataset.id; aperte = aperte.has(id) ? new Set() : new Set([id]); if (aperte.has(id)) scriviIn = id; break; }
     case "cifra": { const id = b.dataset.id, ora = qta[id] || ""; qta[id] = (ora === "0" ? "" : ora).slice(0, 2) + b.dataset.v; if (qta[id] === "0") qta[id] = ""; break; }
     case "canc": qta[b.dataset.id] = ""; break;
     case "scheda-c": { const id = b.dataset.id; schedeAperte.has(id) ? schedeAperte.delete(id) : schedeAperte.add(id); break; }
@@ -626,7 +685,7 @@ export async function clic(b, SC, scrivi) {
     case "danno": case "cura": {
       const id = b.dataset.id, n = Math.max(0, parseInt(qta[id], 10) || 0);
       if (!n) { toast("Tocca quanti PF"); return true; }
-      qta[id] = "";
+      qta[id] = ""; scriviIn = id;
       const campi = await colpisci(id, n, az === "cura", SC);
       if (az === "danno" && campi.campo.find(x => x.id === id)?.ferite === "sconfitto") aperte.delete(id);
       await scrivi(campi);
@@ -650,10 +709,29 @@ export async function clic(b, SC, scrivi) {
     default: return false;
   }
   ridisegna();
+  /* col mouse: aperta una creatura, o appena segnato un danno, si può già scrivere il numero dopo */
+  const campo = scriviIn && $("vistaScontro").querySelector(`[data-qpf="${scriviIn}"]`); scriviIn = null;
+  if (campo) campo.focus({ preventScroll: true });
   return true;
+}
+/** Nel campo dei PF di una creatura: Invio toglie, Maiusc+Invio cura, Esc richiude la creatura. */
+export function tastoPf(e) {
+  const id = e.target.dataset && e.target.dataset.qpf; if (!id || e.isComposing) return false;
+  const riga = e.target.closest("[data-crea]"), premi = az => { const b = riga.querySelector(`[data-nz="${az}"]`); if (b && !b.disabled) b.click(); };
+  if (e.key === "Enter") { e.preventDefault(); premi(e.shiftKey ? "cura" : "danno"); return true; }
+  if (e.key === "Escape") { e.preventDefault(); qta[id] = ""; premi("apri"); $("vistaScontro").querySelector(`[data-crea="${id}"] .m-testa`)?.focus({ preventScroll: true }); return true; }
+  return false;
 }
 /* la ricerca nel bestiario e il file da importare */
 export function input(e) {
+  if (e.target.dataset && e.target.dataset.qpf) {
+    if (e.type === "change") return true;   // con Invio il browser lo manda dopo aver già applicato il danno: rimetterebbe il numero vecchio
+    /* si aggiornano solo i due pulsanti: ridisegnare tutto a ogni cifra sposterebbe il cursore */
+    const id = e.target.dataset.qpf, q = e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 3); qta[id] = q;
+    if (e.target.value !== q) e.target.value = q;
+    for (const [az, nome] of [["danno", "Danno"], ["cura", "Cura"]]) { const b = e.target.parentElement.querySelector(`[data-nz="${az}"]`); b.disabled = !q; b.textContent = q ? `${nome} ${q}` : nome; }
+    return true;
+  }
   if (e.target.id === "nzCercaPrep") {
     cercaPrep = e.target.value; const pos = e.target.selectionStart; ridisegna();
     const n = $("nzCercaPrep"); if (n) { n.focus({ preventScroll: true }); try { n.setSelectionRange(pos, pos); } catch (_) {} }

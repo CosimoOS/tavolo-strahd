@@ -4,6 +4,7 @@
 
    ctx: la scheda aperta { C: le regole del personaggio, S: il suo stato, X: i suoi numeri, salva(statoNuovo) } */
 import { finestra } from "./passi.js";
+import { invito } from "./schermo.js";
 import { icona } from "./icone.js";
 import { conto, metti, togli, cercaIncantesimi, mio, togliMio } from "./regole/magieScelte.js";
 import { etichettaIncantesimo } from "./regole/magia.js";
@@ -41,7 +42,7 @@ export function apriIncantesimi(ctx, classe, parte) {
   }
   const scelti = mm => { const p = pezzo(mm);
     return p.scelti.length ? p.scelti.map(i => `<button type="button" class="mag-scelto" data-mag-n="${esc(i.n)}" aria-pressed="true" aria-label="Togli ${esc(i.n)}">${esc(i.n)}<i aria-hidden="true">×</i></button>`).join("")
-      : `<span class="mag-vuoto">Ancora nessuno: tocca ${icona("piu")} accanto a quelli che vuoi.</span>`; };
+      : `<span class="mag-vuoto">Ancora nessuno: ${invito("tocca")} ${icona("piu")} accanto a quelli che vuoi.</span>`; };
   /* di chi è un incantesimo che non sta nell'elenco della propria classe */
   const diChi = i => i.mio ? "scritto da te" : (i.classi || []).map(k => (CLASSI[k] || {}).nome || k).join(", ");
   function riga(i, suo, sceltiQui, conLivello) {
@@ -139,7 +140,7 @@ export function apriIncantesimi(ctx, classe, parte) {
       if (t.magModifica) return modulo((ctx.S.incantesimiMiei || []).find(i => i.n === t.magModifica));
       if ("magSalva" in t) return salvaModulo();
       if (t.magCancella) {
-        if (!t.armed) { b.dataset.armed = "1"; b.textContent = "Tocca di nuovo per cancellarlo"; return; }
+        if (!t.armed) { b.dataset.armed = "1"; b.textContent = invito("Tocca di nuovo per cancellarlo"); return; }
         ctx.salva(togliMio(ctx.S, t.magCancella)); z.modulo = null; return disegna();
       }
     },

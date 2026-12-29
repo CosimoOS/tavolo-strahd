@@ -1,9 +1,46 @@
 /* Lo schermo dell'iPhone: tiene la pagina alta quanto lo schermo vero (vedi js/regole/schermo.js) e sa leggere
    le misure, per capire da una foto perché qualcosa finisce nel posto sbagliato. */
 import { altezzaPiena } from "./regole/schermo.js";
-import { toccato, avvisoSpento } from "./regole/tocchi.js";
+import { toccato, avvisoSpento, perMouse } from "./regole/tocchi.js";
 
 const radice = document.documentElement;
+
+/* Da 1000 punti in su l'app ha un'impaginazione da computer (css/computer.css, js/computer.js): barra a sinistra,
+   vitali sempre in vista, tastiera. Sotto, è quella del telefono. */
+const grande = matchMedia("(min-width:1000px)");
+export const suComputer = () => grande.matches;
+/** Un mouse (o un trackpad) e quindi una tastiera vera. Un tablet in orizzontale è largo come un computer ma si tocca: lì i tastierini grandi restano. */
+export const conMouse = () => matchMedia("(hover:hover) and (pointer:fine)").matches;
+/** Un'istruzione, detta come si fa davvero: scritta con «tocca», con il mouse diventa «clicca». */
+export const invito = testo => conMouse() ? perMouse(testo) : testo;
+/** Chiama f quando la finestra passa da una all'altra (si allarga, si stringe, l'iPad gira). */
+export const alCambioSchermo = f => grande.addEventListener("change", f);
+
+/** Ridisegnare un pezzo di pagina fa perdere due cose a chi lavora col computer: il comando che stava usando con la tastiera, e il
+    punto a cui erano scorse le colonne. Qui, dopo il disegno, tornano com'erano: il fuoco sul comando uguale (stesso id, o stessi
+    data-…, con il cursore dov'era), ogni colonna con lo stesso data-scorre alla stessa altezza. Sul telefono questo non serve.
+    Dappertutto invece, mentre si disegna, si ferma il «change» che Chrome manda togliendo dalla pagina il campo in cui si stava scrivendo:
+    chi lo ascolta ridisegnerebbe a sua volta, nel mezzo del disegno. */
+const impronta = el => el.id ? `#${el.id}` : `${el.tagName} ${JSON.stringify({ ...el.dataset })}`;
+const ferma = e => e.stopImmediatePropagation();
+export function tieniPosto(radice, disegna, { fermaChange = true } = {}) {
+  if (!fermaChange) return suComputer() ? tieniFuocoEColonne(radice, disegna) : disegna();   // dove un campo si salva proprio con quel «change»
+  radice.addEventListener("change", ferma, true);
+  try { return suComputer() ? tieniFuocoEColonne(radice, disegna) : disegna(); }
+  finally { radice.removeEventListener("change", ferma, true); }
+}
+function tieniFuocoEColonne(radice, disegna) {
+  const a = document.activeElement, dentro = a && a !== document.body && a !== radice && radice.contains(a);
+  const segno = dentro && impronta(a), tag = dentro && a.tagName, cursore = dentro && tag === "INPUT" && a.type !== "number" && a.type !== "date" ? a.selectionStart : null;
+  const alte = [...radice.querySelectorAll("[data-scorre]")].filter(x => x.scrollTop > 0).map(x => [x.dataset.scorre, x.scrollTop]);
+  const esito = disegna();
+  alte.forEach(([k, y]) => { const x = [...radice.querySelectorAll("[data-scorre]")].find(n => n.dataset.scorre === k); if (x) x.scrollTop = y; });
+  if (segno && !radice.contains(document.activeElement)) {
+    const uguali = [...radice.querySelectorAll(tag)].filter(x => impronta(x) === segno && !x.disabled), nuovo = uguali.find(x => x.getClientRects().length) || uguali[0];
+    if (nuovo) { nuovo.focus({ preventScroll: true }); if (cursore != null) try { nuovo.setSelectionRange(cursore, cursore); } catch (_) {} }
+  }
+  return esito;
+}
 
 /** Rifà il conto: all'avvio, quando il telefono gira, quando l'app torna in primo piano. */
 export function correggiAltezza() {

@@ -15,3 +15,7 @@ export function avvisoSpento({ perche, scelto, conferma }) {
   if (perche) return perche;
   return conferma ? "Prima completa quello che manca qui sopra" : "Adesso non si può usare";
 }
+
+/** Le istruzioni scritte per il dito, dette per il mouse: «Tocca di nuovo» diventa «Clicca di nuovo», «Tocca un nome» «Clicca su un nome».
+    «Tocca a te» (e a chiunque altro) resta com'è: non è un comando da premere. */
+export const perMouse = testo => testo.replace(/\b([Tt])occa(?:ne)?(?= (?!a\b)(di nuovo|per\b)?|$)/g, (_, t, senza) => (t === "T" ? "Clicca" : "clicca") + (senza ? "" : " su"));

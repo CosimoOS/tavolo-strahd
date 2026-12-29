@@ -19,6 +19,21 @@ test("il master tiene sempre la sua barra con la voce Scontro", () => {
   assert.deepEqual(schermoBattaglia({ master: true, inScontro: true, vista: true }), { barra: true, voceScontro: true, sbircia: false });
 });
 
+/* sul computer c'è posto per tutto: la barra delle sezioni non sparisce mai */
+test("computer, giocatore nello scontro: la barra resta, con la voce Scontro, e non serve il pulsante per sbirciare", () => {
+  for (const vista of [true, false])
+    assert.deepEqual(schermoBattaglia({ master: false, inScontro: true, vista, computer: true }), { barra: true, voceScontro: true, sbircia: false });
+});
+
+test("computer, giocatore senza scontro: niente voce Scontro", () => {
+  assert.deepEqual(schermoBattaglia({ master: false, inScontro: false, vista: false, computer: true }), { barra: true, voceScontro: false, sbircia: false });
+});
+
+test("computer, master: una voce sola, «Tavolo», perché scontro e gruppo stanno uno accanto all'altro", () => {
+  for (const inScontro of [true, false])
+    assert.deepEqual(schermoBattaglia({ master: true, inScontro, vista: true, computer: true }), { barra: true, voceScontro: false, sbircia: false });
+});
+
 test("quando comincia il mio turno e sto guardando la scheda, il telefono torna allo scontro", () => {
   assert.equal(tornaAlloScontro({ mioTurno: true, eraMioTurno: false, vista: false }), true);
 });

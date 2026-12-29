@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="css/vetro.css">
 <link rel="stylesheet" href="css/finestre.css">
 <link rel="stylesheet" href="css/turno.css">
+<link rel="stylesheet" href="css/computer.css">
 </head>
 <body>
 
@@ -60,14 +61,18 @@
 </nav>
 <div class="bordo-basso" aria-hidden="true"></div>
 <nav class="tabbar" id="barra" aria-label="Sezioni"></nav>
+<!-- sul computer la barra sta a sinistra con i nomi scritti; in fondo la ricerca e le scorciatoie (js/computer.js) -->
+<div class="rail-fondo solo-grande" id="railFondo"></div>
 
 <div class="wrap pagine">
   <!-- il master che apre una scheda dal Tavolo: si vede subito che è la sua vista -->
   <div class="vista-master" id="vistaMaster" hidden><button class="bv piccolo" id="tornaTavolo" type="button"><svg class="ico-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Tavolo</button><span>Scheda di <b id="vmNome"></b> · vista del master</span></div>
   <nav class="segmenti vetro" id="segScheda" hidden aria-label="Pagine della scheda"></nav>
 
-  <!-- 1 · SCHEDA: quello che serve al tavolo -->
+  <!-- 1 · SCHEDA: quello che serve al tavolo.
+       Sul telefono è una pagina sola; sul computer (css/computer.css) i vitali restano sempre in vista e le azioni sono la pagina -->
   <div class="pagina" data-pagina="scheda">
+   <div class="pz pz-vitali">
     <header class="eroe">
       <div id="crest" class="eroe-stemma"></div>
       <h1 id="charName">Rombosogliola</h1>
@@ -116,13 +121,19 @@
       <div class="morte-r"><span class="lbl">Indebolimento</span><div class="exh"><button class="btn step" data-exh="-1" aria-label="Riduci indebolimento">−</button><b class="num" id="exh">0</b><button class="btn step" data-exh="1" aria-label="Aumenta indebolimento">+</button></div></div>
       <p class="exh-spiega" id="exhTxt" hidden></p>
     </section>
+   </div>
 
+   <div class="pz pz-azioni" id="pzAzioni">
+    <header class="testa-pagina solo-grande" data-blocco="testa"><h1>Azioni</h1></header>
+    <div data-blocco="effetti">
     <h2 class="sez">Effetti in corso <span id="effTxt"></span></h2>
     <section id="effSec">
       <div id="effLista"></div>
       <button class="btn eff-nuovo" id="effNuovo" type="button">Aggiungi un effetto</button>
     </section>
+    </div>
 
+    <div data-blocco="risorse">
     <h2 class="sez">Risorse <span>vuote = disponibili</span></h2>
     <section class="lista" id="risorse">
       <div class="res" id="reRow">
@@ -143,7 +154,9 @@
         <div class="act"><div class="pips" data-res="ind" data-max="1" id="indPips"></div></div>
       </div>
     </section>
+    </div>
 
+    <div data-blocco="attacchi">
     <h2 class="sez">Attacchi <span id="atkTxt">due per azione</span></h2>
     <section class="lista attacchi">
       <div id="atkBody"></div>
@@ -172,7 +185,9 @@
       <div class="mun-nuova" id="munNuova" hidden><input id="munNuovaNome" placeholder="Nuove munizioni (es. Frecce d'argento)" aria-label="Nome delle nuove munizioni"><input id="munNuovaN" type="number" inputmode="numeric" min="0" placeholder="Quante" aria-label="Quante"><button class="bv piccolo" data-mun-aggiungi type="button">Aggiungi</button></div>
       <button class="bv wedit" id="wEdit" type="button">Modifica armi e munizioni</button>
     </section>
-    <div class="riposi"><button class="bv" id="shortRest" type="button">Riposo breve</button><button class="bv" id="longRest" type="button">Riposo lungo</button></div>
+    </div>
+    <div class="riposi" data-blocco="riposi"><button class="bv" id="shortRest" type="button">Riposo breve</button><button class="bv" id="longRest" type="button">Riposo lungo</button></div>
+   </div>
   </div>
 
   <!-- 2 · INCANTESIMI: divisi per livello, con gli slot accanto -->
@@ -190,12 +205,16 @@
     </div>
   </div>
 
-  <!-- 3 · ABILITÀ -->
+  <!-- 3 · ABILITÀ: sul computer largo i numeri hanno una colonna loro, sempre in vista, e la pagina è «Privilegi» -->
   <div class="pagina" data-pagina="abilita">
-    <header class="testa-pagina"><h1>Abilità</h1><p>Bonus di competenza <b id="bcV">+3</b> · <span id="ppV">Percezione passiva 10</span></p></header>
+   <div class="pz pz-numeri">
+    <header class="testa-pagina"><h1>Abilità</h1><p>Bonus di competenza <b id="bcV">+3</b><span class="non-largo"> · <span id="ppV">Percezione passiva 10</span></span></p></header>
     <section><div class="abil" id="abil"></div></section>
     <h2 class="sez">Abilità <span>◆ con competenza</span></h2>
     <section class="lista"><div class="skills" id="skills"></div></section>
+   </div>
+   <div class="pz pz-tratti">
+    <header class="testa-pagina solo-largo"><h1>Privilegi</h1></header>
     <div id="scelteSec" hidden>
       <h2 class="sez">Le tue scelte <span id="scelteTxt"></span></h2>
       <section class="lista"><div id="scelteLista"></div></section>
@@ -204,6 +223,7 @@
     <section class="lista"><div id="feats"></div></section>
     <h2 class="sez">Competenze</h2>
     <section><dl class="kv" id="kv"></dl></section>
+   </div>
   </div>
 
   <!-- 4 · ZAINO -->

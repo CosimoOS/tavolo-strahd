@@ -183,6 +183,17 @@ export function passoBranco(vivi, i) {
   return { membro: vivi[k], n: k + 1, tot: vivi.length, ultimo, prossimo: ultimo ? null : vivi[k + 1].nome };
 }
 
+/** Mentre gioca un personaggio: la prossima creatura del master in ordine di turno (chi è a terra si salta) e tra quanti turni.
+    Sul computer la sua scheda sta già lì, così il master si prepara. → { id del gruppo, passi } o null */
+export function prossimoGruppo({ ordine = [], turno = 0 }, gruppi, creature) {
+  const n = ordine.length;
+  for (let k = 1; k < n; k++) {
+    const g = gruppi.find(x => x.id === ordine[(turno + k) % n].id);
+    if (g && creature.some(c => g.membri.includes(c.id) && c.pf > 0)) return { id: g.id, passi: k };
+  }
+  return null;
+}
+
 /** Lo scontro può partire? Serve qualcuno del gruppo e almeno una creatura messa "contro" (regola del nostro tavolo:
     è capitato di far partire scontri vuoti). scelte: quelle della preparazione; modelli: il bestiario per id. */
 export function puoIniziare({ gruppo, scelte, modelli }) {

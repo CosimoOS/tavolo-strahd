@@ -194,13 +194,15 @@ body.master-scontro .dock-in{display:none}
 .q-solo .m-testa{min-height:28px}
 .q-solo .m-testa .segno{width:8px;height:8px;transform:rotate(45deg);flex:none}
 .q-solo .m-testa .nome{font-size:18px;font-weight:500}
+/* la riga nasconde ciò che esce (serve quando una creatura sconfitta se ne va): qui però taglierebbe la punta della losanga */
+.q-solo .m-crea:not(.esce-presto){overflow:visible}
 .q-solo .m-barra{margin:6px 0 0}
 .q-solo .m-pannello{margin-top:12px}
 .m-testa .ca{font-family:var(--f-num);font-size:13px;color:var(--muted)}
-.m-testa .pf{font-family:var(--f-num);font-size:15px;color:var(--muted);min-width:4.2em;text-align:right}
+.m-testa .pf{padding:0;font-family:var(--f-num);font-size:15px;color:var(--muted);min-width:4.2em;text-align:right}
 .m-testa .pf b{font-size:17px;color:var(--ink)}
 .m-testa .apri{width:18px;height:18px;flex:none;color:var(--muted);transition:transform .2s}
-.m-crea.aperta .apri{transform:rotate(180deg)}
+.m-crea.aperta > .m-testa .apri{transform:rotate(180deg)}
 .m-tag{flex:none;padding:2px 8px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted);white-space:nowrap}
 .m-barra{height:4px;border-radius:999px;background:var(--line);overflow:hidden;margin:-4px 0 6px}
 .m-barra i{display:block;height:100%;border-radius:inherit;background:var(--ok);transition:width .4s cubic-bezier(.16,1,.3,1)}
@@ -215,10 +217,17 @@ body.master-scontro .dock-in{display:none}
 .tast5 button:active{background:var(--gold-soft);border-color:var(--gold-deep)}
 .tast5 .canc{grid-column:span 5;min-height:40px;font-family:var(--f-body);font-size:14px;font-weight:500;color:var(--muted)}
 .m-bott{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* col mouse: un campo solo al posto del tastierino */
+.m-campo{display:grid;grid-template-columns:minmax(84px,1fr) minmax(0,1.15fr) minmax(0,1.15fr);gap:8px}
+.m-campo input{width:100%;min-width:0;min-height:46px;margin:0;padding:0 12px;text-align:center;font-family:var(--f-num);font-size:20px;font-weight:600}
+.m-campo .btn{min-height:46px;padding:0 10px;font-size:16px;font-weight:700}
+.m-campo .btn:disabled{opacity:.45}
+.m-tasti{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;font-size:13.5px;color:var(--muted)}
+.m-tasti span{display:inline-flex;align-items:center;gap:5px}
 .m-bott .btn{min-height:52px;font-size:17px;font-weight:700}
 .m-bott .btn:disabled{opacity:.45}
 .m-reaz{display:flex;flex-direction:column;gap:6px}
-.m-reaz .btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:48px;text-align:left;font-weight:700}
+.m-reaz .btn{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:48px;padding:9px 14px;border-radius:16px;text-align:left;font-weight:700}
 .m-reaz .btn small{font-weight:400;font-size:13px;color:var(--muted)}
 .m-pannello .lbl-sez{margin:6px 0 0}
 .m-altro{display:flex;flex-wrap:wrap;gap:4px 14px}

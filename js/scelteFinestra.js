@@ -3,6 +3,7 @@
 
    ctx: la scheda aperta { C: le regole del personaggio, S: il suo stato, X: i suoi numeri, salva(statoNuovo, motivo) } */
 import { finestra, vibra } from "./passi.js";
+import { invito } from "./schermo.js";
 import { icona } from "./icone.js";
 import { aElenco, completa, quanteDi, tocca } from "./regole/scelte.js";
 import { mancanti, opzioniRiga, applica } from "./regole/percorso.js";
@@ -36,7 +37,7 @@ export function portaHtml(C, S, classe, chiave, lv) {
     ${poi.length ? `<p class="poi"><b>Più avanti</b> ${poi.map(v => `${esc(v.nome)} (${v.livello}°)`).join(", ")}</p>` : ""}</div>`;
 }
 /** Ciò che si dice a chi tocca un'opzione in più quando le ha già scelte tutte. */
-export const giaTutte = n => `Ne hai già scelte ${NUMERI[n] || n}: toccane una per toglierla.`;
+export const giaTutte = n => invito(`Ne hai già scelte ${NUMERI[n] || n}: toccane una per toglierla.`);
 
 /** Le righe di «Le tue scelte» per la pagina Abilità. Le alternative facoltative mai prese stanno in fondo, chiuse. */
 export function elencoScelte(righe, modifica) {

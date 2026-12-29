@@ -59,7 +59,9 @@ export function calcola(C, S) {
     return { n, a, p, m, v };
   });
   const ini = M.des + (ath ? half : fact) + somma("ini") + E.bonus.ini;
-  const pp = 10 + skills.find(s => s.n === "Percezione").v + somma("pp");
+  /* prove passive: 10 più il bonus dell'abilità. Il +5 di Osservatore vale per Percezione e Indagare */
+  const passiva = (n, extra = 0) => 10 + skills.find(s => s.n === n).v + extra;
+  const passive = { percezione: passiva("Percezione", somma("pp")), indagare: passiva("Indagare", somma("pp")), intuizione: passiva("Intuizione") }, pp = passive.percezione;
   /* arti marziali: il colpo senz'armi prende il dado della classe e la migliore tra Forza e Destrezza */
   const marziale = C.senzArmi ? C.senzArmi(L) : null;
   const atk = S.weapons.map(a0 => {
@@ -72,7 +74,7 @@ export function calcola(C, S) {
       mod: m + g + (a.adjDmg || 0) + E.bonus.danni,
     };
   });
-  return { L, P, M, saves, skills, ini, pp, atk, ca: E.ca, vel: E.vel, res: E.res, scores: E.scores, segni: E.segni, bonus: E.bonus, voci: E.voci };
+  return { L, P, M, saves, skills, ini, pp, passive, atk, ca: E.ca, vel: E.vel, res: E.res, scores: E.scores, segni: E.segni, bonus: E.bonus, voci: E.voci };
 }
 
 /** Attacchi in ordine dal danno medio più alto al più basso; a parità, chi colpisce meglio. */

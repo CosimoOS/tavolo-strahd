@@ -7,6 +7,7 @@ import { conNome, conInizio, conChiusa, conGiocatore, senzaGiocatore, assegna, s
 import { dataEstesa } from "./regole/campagne.js";
 import { apriCongedo, apriPersona, lo, motivoCongedo, oa, richiamaPg, salvaGruppo } from "./gruppo.js";
 import { finestra } from "./passi.js";
+import { invito } from "./schermo.js";
 import { avatar } from "./stemmi.js";
 import { icona } from "./icone.js";
 
@@ -93,7 +94,7 @@ function disegnaPg(nuovoPasso = true) {
   const g = gruppoAttuale(), v = g.personaggi[W.k], C = PERSONAGGI[W.k];
   if (!v || !C) return chiudi();
   const testa = `<div class="gr-chi">${avatar(C.stemma, { classe: "av" })}<div><p class="domanda">${esc(C.name)}</p><p class="aiuto">${esc(sottoPg(g, W.k))}</p></div></div>`;
-  const k = W.k, elimina = v.P ? `<button class="btn link rosso" type="button" data-gr-elimina>${W.armato ? `Tocca di nuovo per eliminar${lo(k)}` : "Elimina"}</button>` : "";
+  const k = W.k, elimina = v.P ? `<button class="btn link rosso" type="button" data-gr-elimina>${W.armato ? invito(`Tocca di nuovo per eliminar${lo(k)}`) : "Elimina"}</button>` : "";
   W.f.mostra(v.congedo
     ? `${testa}<p class="hint">Congedat${oa(k)}: ${esc(motivoCongedo(k))}. Non compare sul Tavolo, tra le schede di chi ${lo(k)} gioca e nell'iniziativa. La sua scheda resta salvata com'era.</p>
       <div class="fondo colonna"><button class="btn up" type="button" data-gr-richiama>Richiama in gioco</button>${elimina}</div>`
@@ -128,7 +129,7 @@ function disegnaGiocatore(nome, accesso, nuovoPasso = true) {
     <p class="hint" id="grNota">${esc(notaAccesso(k || accesso))}</p>
     <p class="gr-msg" id="grMsg" role="alert"></p>
     <div class="fondo colonna"><button class="btn up" type="button" data-gr-ok>${k ? "Salva" : "Aggiungi al gruppo"}</button>
-      ${k ? `<button class="btn link rosso" type="button" data-gr-togli>${W.armato ? "Tocca di nuovo per confermare" : "Togli dal gruppo"}</button>` : ""}</div>`, { nuovoPasso });
+      ${k ? `<button class="btn link rosso" type="button" data-gr-togli>${W.armato ? invito("Tocca di nuovo per confermare") : "Togli dal gruppo"}</button>` : ""}</div>`, { nuovoPasso });
 }
 /* giocatore nuovo: il nome d'accesso si propone da solo dal nome, finché non lo si scrive a mano */
 document.addEventListener("input", e => {

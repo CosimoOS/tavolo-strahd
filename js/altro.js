@@ -7,6 +7,7 @@ import { versioni, rimetti, scaricaCopia, leggiCopia, ripristinaCopia, elencoAcc
 import { ricaricaScheda, riepilogoPg, apriSchedaMaster } from "./scheda.js";
 import { avviaGruppoMaster, htmlGruppo, clicGruppo } from "./gruppoMaster.js";
 import { CONFIG } from "./config.js";
+import { alCambioSchermo, invito, suComputer, tieniPosto } from "./schermo.js";
 import { STORICO_GRUPPO } from "./regole/gruppo.js";
 
 const $ = id => document.getElementById(id);
@@ -25,6 +26,7 @@ export function avviaAltro({ archivio, profilo, avvisa, nuovoPersonaggio }) {
 /* le regole del tavolo o il gruppo cambiano (anche dal telefono di un altro): la pagina si ridisegna */
 const seAperta = () => { if (P && !$("vistaAltro").hidden) disegna(); };
 suOpzioni(seAperta); suGruppo(seAperta);
+alCambioSchermo(seAperta);
 document.addEventListener("schede:cambiate", () => { if (dm && !document.body.classList.contains("passi-aperta")) seAperta(); });
 /** Si apre dalla barra in basso. */
 export function mostraAltro() {
@@ -34,7 +36,7 @@ export function mostraAltro() {
 
 function disegna() {
   const el = $("vistaAltro"); if (!el || !P) return;
-  el.innerHTML = dm ? htmlMaster() : htmlGiocatore();
+  tieniPosto(el, () => { el.innerHTML = dm ? htmlMaster() : htmlGiocatore(); });
 }
 function htmlGiocatore() {
   const p = profiloDi(P.id) || P;
@@ -44,11 +46,15 @@ function htmlGiocatore() {
         Le copie non si possono cancellare, nemmeno con il tuo PIN. Se qualcosa va storto, il master rimette una versione precedente.</p></section>`;
 }
 
+/* sul telefono una sezione sotto l'altra; sul computer due colonne: a sinistra le persone, a destra le regole e le copie */
 function htmlMaster() {
+  const testa = `<header class="testa-pagina"><h1>Campagna</h1><p>Il gruppo, le copie di sicurezza, le regole del tavolo</p></header>`;
+  return suComputer() ? `${testa}<div class="al-due"><div>${htmlGruppo()}${htmlAccessi()}</div><div>${htmlRegole()}${htmlCopie()}</div></div>`
+    : `${testa}${htmlGruppo()}${htmlCopie()}${htmlRegole()}${htmlAccessi()}`;
+}
+function htmlCopie() {
   const voci = [...Object.keys(PERSONAGGI).map(k => [k, PERSONAGGI[k].name]), ["dm-bestiario", "Bestiario"], [STORICO_GRUPPO, "Gruppo"]];
-  return `<header class="testa-pagina"><h1>Campagna</h1><p>Il gruppo, le copie di sicurezza, le regole del tavolo</p></header>
-    ${htmlGruppo()}
-    <section class="al-sez"><h2>Copie di sicurezza</h2>
+  return `<section class="al-sez"><h2>Copie di sicurezza</h2>
       <p>Ogni scheda si copia da sola: ogni mezz'ora mentre si gioca, prima di salire di livello e a fine scontro. Nessuno può cancellare le copie, nemmeno con il PIN giusto.</p>
       <div class="al-azioni">
         <button class="btn up" data-al="scarica"${occupato ? " disabled" : ""}>Scarica una copia su file</button>
@@ -60,13 +66,15 @@ function htmlMaster() {
         <div class="al-azioni"><button class="btn" data-al="annulla-copia">Annulla</button><button class="btn up" data-al="ripristina"${occupato ? " disabled" : ""}>Ripristina</button></div></div>` : ""}
       <p class="lbl-sez">Versioni salvate</p>
       <div class="al-chips">${voci.map(([k, n]) => `<button class="chip${scheda === k ? " on" : ""}" data-al="scheda" data-k="${k}" aria-pressed="${scheda === k}">${esc(n)}</button>`).join("")}</div>
-      ${scheda == null ? `<p class="hint">Tocca una scheda per vedere le sue copie.</p>`
+      ${scheda == null ? `<p class="hint">${invito("Tocca una scheda per vedere le sue copie.")}</p>`
         : lista == null ? `<p class="hint">Carico le copie…</p>`
         : !lista.length ? `<p class="hint">Ancora nessuna copia: si creano da sole mentre si gioca.</p>`
         : `<ul class="al-versioni">${lista.slice(0, 25).map((v, i) => `<li><span><b>${esc(quando(v.t))}</b><small>${esc(MOTIVI[v.motivo] || v.motivo)}${v.da ? ` · dal telefono di ${esc(nomeDi(v.da))}` : ""}${v.dati && v.dati.level ? ` · livello ${v.dati.level}` : ""}${v.dati && v.dati.hp != null ? ` · ${v.dati.hp} PF` : ""}</small></span>
-            <button class="btn${conferma === i ? " rosso" : ""}" data-al="rimetti" data-i="${i}"${occupato ? " disabled" : ""}>${conferma === i ? "Tocca di nuovo per rimetterla" : "Rimetti"}</button></li>`).join("")}</ul>`}
-    </section>
-    <section class="al-sez"><h2>Regole del tavolo</h2>
+            <button class="btn${conferma === i ? " rosso" : ""}" data-al="rimetti" data-i="${i}"${occupato ? " disabled" : ""}>${conferma === i ? invito("Tocca di nuovo per rimetterla") : "Rimetti"}</button></li>`).join("")}</ul>`}
+    </section>`;
+}
+function htmlRegole() {
+  return `<section class="al-sez"><h2>Regole del tavolo</h2>
       <label class="spunta"><input type="checkbox" data-al-reg="salitaLibera"${opzioni().salitaLibera ? " checked" : ""}> I giocatori salgono di livello da soli</label>
       <p class="hint">Spenta (la regola del vostro tavolo): il livello lo concedi tu dal Tavolo, e sui loro telefoni si apre il passaggio di livello. Accesa: il pulsante "Sali di livello" è sempre sulle loro schede.</p>
       <label class="spunta"><input type="checkbox" data-al-reg="tasha"${opzioni().tasha ? " checked" : ""}> Privilegi opzionali e talenti del Calderone di Tasha</label>
@@ -77,8 +85,10 @@ function htmlMaster() {
       <p class="hint">Regola della casa molto usata. Spenta: bere una pozione costa un'azione, come nel Manuale del giocatore. Darla a un compagno costa sempre un'azione.</p>
       <label class="spunta"><input type="checkbox" data-al-reg="munizioniInfinite"${opzioni().munizioniInfinite ? " checked" : ""}> Munizioni comuni infinite</label>
       <p class="hint">La regola del vostro tavolo: frecce e quadrelli normali non si contano, si contano solo le munizioni speciali (d'argento, magiche…), ognuna con il suo nome. Spenta: si conta ogni munizione, come nel Manuale del giocatore.</p>
-    </section>
-    <section class="al-sez"><h2>Ultimi accessi</h2>
+    </section>`;
+}
+function htmlAccessi() {
+  return `<section class="al-sez"><h2>Ultimi accessi</h2>
       ${!accessi ? `<p class="hint">Carico…</p>` : `<ul class="al-accessi">${accessi.map(a => `<li><b>${esc(a.nome)}</b>${a.lista.length
         ? `<span>${esc(quando(a.lista[0].t))} · ${esc(a.lista[0].da)}</span>${a.lista.length > 1 ? `<small>prima: ${a.lista.slice(1, 4).map(x => esc(quando(x.t))).join(", ")}</small>` : ""}`
         : `<span>mai entrato con questa versione dell'app</span>`}</li>`).join("")}</ul>

@@ -1,0 +1,402 @@
+/* ======================================================================
+   LA VERSIONE PER COMPUTER
+   Da 1000 punti di larghezza in su l'app non è più «il telefono allargato»:
+   - a sinistra la barra delle sezioni, con i nomi scritti, la ricerca e le scorciatoie da tastiera;
+   - accanto i vitali (PF, CA, condizioni), sempre in vista qualunque pagina si guardi;
+   - se la finestra è larga (da 1280) anche caratteristiche e abilità hanno una colonna loro;
+   - il resto dello spazio è della pagina scelta.
+   Il master ha lo scontro e il gruppo uno accanto all'altro. Sotto i 1000 punti qui non vale niente (tranne le prime righe).
+   La parte che si muove (ricerca, tastiera, ordine dei blocchi) sta in js/computer.js.
+   ====================================================================== */
+@media (max-width:999.98px){.solo-grande{display:none!important}.tav-parte{display:contents}}
+@media (max-width:1279.98px){.solo-largo{display:none!important}}
+@media (min-width:1000px){.non-grande{display:none!important}}
+@media (min-width:1280px){.non-largo{display:none!important}}
+
+@media (min-width:1000px){
+  :root{--rail:92px;--voce:64px;--lato:28px;--spazio:24px}
+
+  /* ---------- la barra a sinistra ---------- */
+  .bordo-alto,.bordo-basso,.nav-tit,#navPf{display:none!important}
+  #vistaScheda::before{content:"";position:fixed;z-index:14;inset:0 auto 0 0;width:var(--rail);pointer-events:none;background:rgba(6,4,8,.42);border-right:1px solid var(--line)}
+  .navalto{top:18px;left:0;right:auto;width:var(--rail);max-width:none;height:auto;margin:0;justify-content:center}
+  .nav-conto{flex-direction:column-reverse;gap:10px}
+  .avatar-btn{width:48px;height:48px}
+  .avatar-btn:hover{transform:scale(1.04)}
+  .avatar-btn.altro{width:34px;height:34px}
+  .tabbar{top:50%;bottom:auto;left:0;right:auto;width:var(--rail);max-width:none;height:auto;margin:0;flex-direction:column;transform:translateY(-50%)}
+  .tab{flex:none;height:var(--voce);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--muted)}
+  .tab svg{width:22px;height:22px}
+  .tab .tab-nm,.tab:hover .tab-nm,.tab:focus-visible .tab-nm{position:static;width:auto;height:auto;overflow:visible;clip-path:none;padding:0;border-radius:0;background:none;box-shadow:none;
+    opacity:1;transform:none;font-size:13px;font-weight:700;line-height:1;letter-spacing:0;color:inherit}
+  .tabbar .lente{top:0;bottom:auto;left:0;width:100%;height:var(--voce);transform:translateY(calc(var(--i,0) * var(--voce)))}
+  .tabbar .lente::before,.tab:focus-visible::before{width:calc(100% - 14px);height:calc(100% - 4px);border-radius:16px}
+  .tab.avviso::after{top:12px;left:auto;right:26px;margin:0}
+  /* se la finestra è bassa, avatar, sezioni e comandi in fondo non si pestano */
+  @media (max-height:640px){
+    :root{--voce:54px}
+    .navalto{top:10px}
+    .avatar-btn{width:40px;height:40px}
+    .avatar-btn.altro{width:30px;height:30px}
+  }
+  .rail-fondo{position:fixed;z-index:15;left:0;bottom:14px;width:var(--rail);display:flex;flex-direction:column;align-items:center;gap:2px}
+  .rail-fondo button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:calc(var(--rail) - 14px);min-height:52px;border:0;border-radius:14px;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;line-height:1}
+  .rail-fondo button:hover{color:var(--ink);background:rgba(255,246,232,.05)}
+  .rail-fondo svg{width:20px;height:20px}
+  .rail-fondo kbd{color:var(--muted-2)}
+  kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:7px;font-family:var(--f-num);font-size:12.5px;font-weight:600;line-height:1;color:var(--ink);background:rgba(255,246,232,.07);box-shadow:inset 0 0 0 1px var(--line)}
+
+  /* la barra di scorrimento ha sempre il suo posto: passando da una pagina corta a una lunga niente si sposta di lato */
+  html{scrollbar-gutter:stable}
+
+  /* ---------- la griglia ----------
+     #vistaScheda è una griglia; .pagine e la pagina «scheda» non hanno un riquadro loro (display:contents),
+     così i vitali e la pagina scelta sono celle della stessa griglia. */
+  body.in-scheda{padding:0}
+  #vistaScheda:not([hidden]){display:grid;grid-template-columns:304px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:var(--spazio);align-items:start;
+    max-width:calc(1360px + var(--rail));min-height:100dvh;margin:0 auto;padding:24px var(--lato) 56px calc(var(--rail) + var(--lato))}
+  #vistaScheda .pagine,#vistaScheda .pagina[data-pagina="scheda"]{display:contents!important}
+  #vistaScheda .pagina:not([data-pagina="scheda"]),.pz-azioni{grid-column:2;grid-row:2;min-width:0}
+  #vistaScheda:not([data-pagina="scheda"]) .pz-azioni{display:none}
+  .pz-vitali{grid-column:1;grid-row:2}
+  .pz-vitali,.pz-numeri{min-width:0}
+
+  /* i vitali: fermi mentre la pagina scorre. Se non ci stanno in altezza scorrono per conto loro
+     (il margine negativo lascia posto all'ombra delle carte, che altrimenti verrebbe tagliata) */
+  .pz-vitali{position:sticky;top:0;max-height:100dvh;margin:-24px -16px -56px;padding:24px 16px 28px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:rgba(255,246,232,.16) transparent}
+  .pz-vitali section{padding:14px 16px;border-radius:20px}
+  .pz-vitali > .sez{margin:18px 6px 8px}
+  .eroe{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;text-align:left;padding:0 2px 14px}
+  .eroe-stemma{grid-row:1 / span 2;align-self:center}
+  .eroe:has(.eroe-chi:not([hidden])) .eroe-stemma{grid-row:1 / span 3}
+  .eroe-stemma svg{display:block;width:46px;height:54px;filter:drop-shadow(0 5px 10px rgba(0,0,0,.45))}
+  .eroe h1{grid-column:2;align-self:end;margin:0;font-size:22px;letter-spacing:.02em;overflow-wrap:anywhere}
+  .eroe-classe{grid-column:2;align-self:start;margin-top:3px;font-size:14.5px;line-height:1.3}
+  .eroe-chi{grid-column:2;margin-top:1px;font-size:14px}
+  .eroe .tags{grid-column:1 / -1;justify-content:flex-start;gap:6px;margin:12px 0 0}
+  .eroe .salita-fascia,.eroe .eroe-az{grid-column:1 / -1}
+  .eroe .salita-fascia{margin:12px 0 0;padding:12px 16px;border-radius:18px}
+  .eroe .salita-fascia b{font-size:18px}
+  .eroe-az{justify-content:flex-start}
+  .eroe-az:has(> :not([hidden])){margin-top:10px}
+  .pz-vitali .ring{min-width:0;gap:0}
+  .pf-num b{font-size:42px}
+  .pf .hpbar{margin:12px 0 14px}
+  .pf .resist{margin:0 0 14px}
+  .pf-azioni{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .pf-azioni .bv{min-height:42px;padding:0 4px;font-size:14.5px}
+  #bMax{min-height:30px;margin:8px 0 -6px;font-size:13.5px}
+  .stats{gap:6px;margin-top:8px}
+  .pz-vitali .stat{padding:10px 2px 9px;border-radius:16px}
+  .pz-vitali .stat b{font-size:18px;letter-spacing:-.02em}
+  .ispira{margin-top:8px}
+  .ispira b{font-size:16px}
+  .ispira small{font-size:13.5px}
+  .ispira .pips.grandi{gap:6px}
+  .ispira .pips.grandi .pip{width:26px}
+  .ispira .pips.grandi .pip::before{width:15px;height:15px}
+  /* condizioni: si vedono quelle che hai, come sul telefono; «Aggiungi» apre l'elenco intero */
+  #conds.raccolte .chip:not(.on):not(.cond-apri){display:none}
+  #conds .chip.cond-apri.solo-telefono{display:inline-flex!important;align-items:center;gap:6px;border-style:dashed;border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:none;color:var(--gold)}
+  #conds .cond-apri svg{width:16px;height:16px;flex:none}
+  .conc-riga:empty{display:none}
+  .pz-vitali .morte{margin-top:8px;padding-top:6px;padding-bottom:6px}
+
+  /* ---------- la pagina scelta ---------- */
+  .testa-pagina{margin:2px 4px 18px}
+  .testa-pagina h1{font-size:30px}
+  .pz-azioni > [data-blocco] > .sez{margin-top:26px}
+  .testa-pagina + [data-blocco] > .sez,.testa-pagina + .sez{margin-top:4px}
+  /* con il mouse bastano righe più basse e testi un filo più piccoli: si legge di più in una schermata */
+  .res,.att-riga{min-height:54px;padding-top:8px;padding-bottom:8px}
+  .res .what > div,.riga-t b,.inc-riga .riga-t b,#feats .feat b{font-size:16px}
+  .res .what small,.riga-t small{font-size:13.5px}
+  .res .pips{max-width:340px}
+  .skills{margin:0}
+  .riposi{max-width:420px}
+  /* i comandi secondari dentro un riquadro non devono essere larghi quanto lui: con il mouse basta la loro scritta */
+  .attacchi .wedit,.eff-nuovo{width:fit-content;min-height:42px;padding-inline:20px}
+  /* monete: quella d'oro ha quattro pulsanti e prende due posti; le altre stanno in fila accanto e sotto */
+  .purse{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+  .purse .coin.big{grid-column:span 2}
+  /* zaino: i comandi meno usati restano in ombra finché il mouse (o il tasto Tab) non arriva sulla riga */
+  .inv li{min-height:50px;transition:background-color .15s}
+  .inv li > .via{color:var(--muted-2);text-decoration-color:transparent}
+  .inv li > .x{color:var(--muted-2);background:none}
+  .inv li:hover > .via,.inv li:focus-within > .via{color:var(--ink);text-decoration-color:rgba(255,246,232,.35)}
+  .inv li:hover > .x,.inv li:focus-within > .x{color:#ffb3bf;background:var(--crimson-soft)}
+
+  /* ---------- il master che guarda una scheda ---------- */
+  .vista-master{position:static;grid-column:1;grid-row:1;max-width:none;margin:0 0 18px}
+  body.con-banda .vista-master{left:auto;max-width:none}
+  body.scorso .vista-master span{opacity:1}
+  #segScheda{grid-column:2;grid-row:1;max-width:560px;width:100%;margin-bottom:18px}
+
+  /* le altre sezioni (Scontro, Tavolo, Bestiario, Campagna) prendono tutta la larghezza dopo la barra */
+  #vistaScheda.in-altro .pagine,#vistaScheda.in-tavolo .pagine,#vistaScheda.in-bestiario .pagine{display:none!important}
+  #vistaScheda .vista-scontro,#vistaScheda .vista-altro,#vistaScheda .vista-tavolo,#vistaScheda .vista-bestiario{grid-column:1 / -1;grid-row:2;width:100%;max-width:none;margin:0;padding:0}
+
+  /* ---------- lo scontro ----------
+     Giocatori: i vitali restano dov'erano, al centro la pagina del turno, a destra l'ordine dei turni.
+     Master: lo scontro e, accanto, il gruppo (la pagina Tavolo ridotta alla sola colonna dei personaggi). */
+  #vistaScheda.in-scontro :is(.pz-azioni,.pz-numeri,.pz-tratti,.pagina:not([data-pagina="scheda"])){display:none!important}
+  body.master #vistaScheda.in-scontro .pagine{display:none!important}
+  #vistaScheda.in-scontro .vista-scontro{grid-column:2 / -1}
+  body.master #vistaScheda.in-scontro .vista-scontro{grid-column:1 / -1}
+  .vista-scontro{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--spazio);align-items:start}
+  .vista-scontro > section{max-width:680px}
+  .sc-pagina{min-width:0;container:turno / inline-size}
+  .sc-pagina .ora-testa h2,.sc-pagina .mio-turno h2,.tt-testa h2{font-size:30px}
+  .coda-testa{margin:0 2px 10px;font-family:var(--f-display);font-size:22px;font-weight:700;letter-spacing:.02em;text-transform:none;color:var(--ink)}
+  .coda-testa::after{display:none}
+  /* nella colonna stretta chi gioca adesso si vede dal riquadro d'oro in cima: la scritta «adesso» ruberebbe posto al nome */
+  body:not(.master) .coda > li{column-gap:10px;padding-inline:8px}
+  body:not(.master) .coda .q-adesso{display:none}
+  /* la barra con «Fine turno»: in fondo alla pagina del turno, sempre in vista mentre si scorre. A sinistra l'ultima cosa segnata con «Annulla»;
+     finché non si è segnato niente c'è solo il pulsante. La scheda è già accanto: il suo pulsante non serve */
+  .tt-fondo{position:sticky;left:auto;right:auto;bottom:20px;width:fit-content;max-width:none;margin:22px 0 0 auto;border-radius:24px;flex-direction:row;align-items:center;justify-content:flex-end;gap:12px}
+  .tt-fondo:has(.tt-ultimo){width:auto}
+  .tt-ultimo{flex:1;min-width:0;padding:0 4px 0 14px}
+  .tt-due{flex:none;min-width:270px}
+  .tt-due .btn[data-az="scheda"]{display:none}
+  .tt-due .btn{min-height:50px;border-radius:18px}
+  body:has(.tt-fondo) .toast{bottom:168px}
+  /* quando non tocca a te: a sinistra che cosa puoi fare adesso, a destra il turno che verrà */
+  .tt-attesa{margin-top:22px}
+  .tt-attesa .tt-poi{margin:0 4px;font-family:var(--f-display);font-size:20px;font-weight:700;letter-spacing:.01em;text-transform:none;color:var(--ink)}
+  .tt-attesa .tt-poi::after{display:none}
+  .tt-attesa .tt-chi{margin:0 0 22px}
+  .tt-attesa .tt-poi + .tt-sez .sez{margin-top:14px}
+  .tt-resto{margin-top:0}
+  .tt-corpi{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--spazio);align-items:start}
+  .tt-corpi .sez{min-height:26px}   /* con o senza le losanghe accanto al titolo, i riquadri delle due colonne partono alla stessa altezza */
+  @container turno (min-width:600px){ .tt-corpi{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+  /* il campo di ricerca, uguale dappertutto */
+  .campo-cerca{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 10px 0 14px;border-radius:14px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
+  .campo-cerca svg{width:18px;height:18px;flex:none}
+  .campo-cerca input,.campo-cerca #nzCercaPrep{flex:1;min-width:0;width:100%;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font:inherit;font-size:16px;outline:0}
+  .campo-cerca:focus-within{box-shadow:inset 0 0 0 2px var(--gold);color:var(--ink)}
+
+  /* il master: in cima il titolo della pagina con i suoi comandi (nello scontro: di chi è il turno); sotto le colonne */
+  .sc-testa{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin:0 0 20px}
+  .sc-testa > div:first-child{flex:1 1 auto;min-width:0}
+  .sc-testa p{margin:5px 0 0;font-size:15.5px;line-height:1.4;color:var(--muted)}
+  .sc-testa p b{color:var(--ink)}
+  .sc-testa h1{flex:1 1 auto;display:flex;align-items:center;gap:14px;min-width:0;margin:0;font-family:var(--f-display);font-size:28px;font-weight:700;line-height:1.15;letter-spacing:.01em;color:var(--ink)}
+  .sc-testa h1 .segno{width:12px;height:12px;flex:none;transform:rotate(45deg)}
+  .sc-comandi{display:flex;gap:10px;margin-left:auto}
+  .sc-comandi .btn{min-height:46px;padding:0 20px;white-space:nowrap}
+  .sc-comandi .sc-prima{flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;padding:0}
+  .sc-prima svg{width:20px;height:20px}
+  .sc-due{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--spazio);align-items:start}
+  .sc-due .in-fondo{margin-top:18px}
+  /* la scheda di una creatura: i numeri di un'azione stanno su una riga di testo, così se ne leggono di più senza scorrere */
+  .modello .az-numeri{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px;margin-top:5px}
+  .modello .az .num{flex-direction:row;align-items:baseline;gap:7px;padding:0;background:none}
+  .modello .az .num small{font-family:var(--f-body);font-size:14.5px;letter-spacing:0;text-transform:none}
+  .modello .az .num.danni b{font-size:18px;line-height:1.3}
+  .sc-scheda .coda-testa{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+  .sc-scheda .coda-testa span{font-family:var(--f-body);font-size:15px;font-weight:500;letter-spacing:0;color:var(--muted)}
+  #vistaScheda.con-gruppo:not([hidden]){grid-template-columns:minmax(0,1fr) 300px}
+  #vistaScheda.con-gruppo .vista-scontro{grid-column:1!important}
+  #vistaScheda.con-gruppo .vista-tavolo{grid-column:2;position:sticky;top:24px;max-height:calc(100dvh - 48px);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:rgba(255,246,232,.16) transparent}
+  #vistaScheda.con-gruppo .vista-tavolo > :not([data-parte="gruppo"]){display:none}
+  #vistaScheda.con-gruppo .tav-parte > .sez{margin-top:0}
+  #vistaScheda.con-gruppo .tav-parte > .sez span{display:none}
+  /* un personaggio per riga: nome a sinistra, PF e CA incolonnati a destra, e lo stato solo quando ce n'è uno */
+  #vistaScheda.con-gruppo .tav-gruppo{grid-template-columns:minmax(0,1fr);gap:8px}
+  #vistaScheda.con-gruppo .tav-pg{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"testa num" "barra barra" "stato stato";gap:9px 10px;align-items:center;padding:12px 14px;border-radius:18px}
+  #vistaScheda.con-gruppo .tav-pg-testa{grid-area:testa}
+  #vistaScheda.con-gruppo .tav-pg-testa svg{width:32px;height:32px}
+  #vistaScheda.con-gruppo .tav-pg-testa b{font-size:15.5px}
+  #vistaScheda.con-gruppo .tav-pg > .hpbar{grid-area:barra}
+  #vistaScheda.con-gruppo .tav-pg-num{grid-area:num;display:grid;grid-template-columns:auto auto;justify-content:end;justify-items:end;gap:2px 10px}
+  #vistaScheda.con-gruppo .tav-pg-num > :first-child{grid-column:1 / -1}
+  #vistaScheda.con-gruppo .tav-stato{grid-area:stato;justify-self:start}
+  #vistaScheda.con-gruppo .tav-stato:not(.conc):not(.male){display:none}
+
+  /* ---------- preparare uno scontro: il gruppo, il bestiario, chi è in campo ---------- */
+  .prep-tre{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,1.1fr);gap:var(--spazio);align-items:start}
+  .prep-tre > section{min-width:0;margin:0}
+  .prep-tre h2{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;min-height:26px;margin:0 0 12px}
+  .prep-tre h2 .btn.link{min-height:26px;padding-block:0}
+  .prep-gruppo .scelta label{min-height:46px}
+  .prep-tre .prep-scorri{margin:0 -18px -16px;padding:2px 18px 14px}
+  .prep-cerca .prep-scorri{margin-top:10px}
+  .prep-tre .schede-prep{display:flex;margin:4px 0 6px}
+  .prep-tre .schede-prep button{flex:1;min-height:38px;padding:0 6px}
+  .prep-tre .trovate{margin:0}
+  .prep-tre .trovate button{min-height:54px;margin:0 -10px;width:calc(100% + 20px);padding:7px 10px;border-radius:12px}
+  .prep-tre .trovate button:hover{background:rgba(255,246,232,.05)}
+  .prep-tre .trovate .riga-t b{font-size:16px}
+  .prep-tre .gruppi .btn{min-height:54px}
+  .prep-campo .schierati li:last-child{padding-bottom:4px}
+
+  /* ---------- il Bestiario: l'elenco e, accanto, la creatura scelta ---------- */
+  .best-due{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:28px;align-items:start}
+  .best-elenco{min-width:0;display:flex;flex-direction:column}
+  .best-elenco .best-parti{display:flex;margin:12px 0 0}
+  .best-elenco .best-parti button{flex:1;min-height:38px;padding:0 6px}
+  .best-elenco .best-riga{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:8px 4px 6px}
+  .best-elenco .best-riga .hint{margin:0}
+  .best-ordina{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 6px;border:0;border-radius:10px;background:none;color:var(--gold);font:inherit;font-size:14.5px;font-weight:700}
+  .best-ordina:hover{background:rgba(255,246,232,.05)}
+  .best-ordina svg{width:16px;height:16px}
+  .best-elenco .bestiario{margin:0;padding:0 6px 0 0}
+  .best-elenco .bestiario button{min-height:54px;padding:7px 12px;border:0;border-radius:12px}
+  .best-elenco .bestiario button:hover{background:rgba(255,246,232,.05)}
+  .best-elenco .bestiario button[aria-current="true"]{background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold-deep)}
+  .best-elenco .bestiario .nome{font-size:16px}
+  .best-scheda{min-width:0}
+  .best-scheda > *{max-width:760px}
+  .best-testa{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:0 0 18px}
+  .best-testa h2{margin:0;font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1.15;letter-spacing:.01em;text-transform:none;color:var(--ink)}
+  .best-testa h2::after{display:none}
+  .best-testa p{margin:4px 0 0;font-size:15px;color:var(--muted)}
+  .best-comandi{display:flex;flex-wrap:wrap;gap:8px}
+  .best-comandi .btn{min-height:42px}
+  .best-vuoto p{margin:0;line-height:1.5;color:var(--muted)}
+  .best-vuoto b{color:var(--ink)}
+
+  /* ---------- l'iniziativa e la Campagna del master ---------- */
+  .sc-tiri{min-width:0}
+  .sc-tiri > section{max-width:760px}
+  .sc-tiri .tiri li{min-height:56px}
+  .al-due{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--spazio);align-items:start}
+  .al-due > div{display:flex;flex-direction:column;gap:18px;min-width:0}
+  .vista-altro .al-sez{margin:0}
+  .vista-altro > .testa-pagina{margin:0 0 2px}
+  .vista-altro > .testa-pagina h1{font-size:28px}
+  .vista-altro > .testa-pagina p{margin:5px 0 0;font-size:15.5px}
+  .al-due .al-azioni .btn{flex:0 1 auto;min-height:46px;padding:0 22px}
+  .vista-altro > .al-sez{max-width:760px}
+
+  /* ---------- il Tavolo, quando non si combatte ---------- */
+  #vistaScheda.in-tavolo .vista-tavolo:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:26px var(--spazio);align-items:start}
+  .in-tavolo .vista-tavolo > .sc-testa{margin-bottom:-6px}
+  .in-tavolo .tav-parte > .sez{margin-top:0}
+  .in-tavolo .tav-parte[data-parte="strumenti"]{display:none}   /* le stesse voci stanno già nella barra a sinistra */
+  .in-tavolo .tav-gruppo{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  .tav-pg{transition:border-color .15s}
+  .tav-pg:hover{border-color:var(--gold-deep)}
+  .in-tavolo .tav-pg{padding:16px}
+  .in-tavolo .tav-pg-testa svg{width:40px;height:40px}
+  .in-tavolo .tav-pg-testa b{font-size:18px}
+  .in-tavolo .tav-pg-testa small{font-size:14px}
+  .in-tavolo .tav-pg-num{font-size:14px}
+  .in-tavolo .tav-pg-num b{font-size:17px}
+  .in-tavolo .tav-stato{font-size:13px}
+  .tav-tabella{overflow:auto hidden;border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--panel2),var(--panel));padding:6px 8px 10px}
+  .tav-tabella table{width:100%;border-collapse:collapse;font-size:15.5px}
+  .tav-tabella th,.tav-tabella td{padding:9px 6px;text-align:center;white-space:nowrap}
+  .tav-tabella thead th{padding-bottom:7px;font-size:13px;font-weight:700;color:var(--muted)}
+  .tav-tabella thead .sopra th{padding:8px 6px 2px;font-weight:500;color:var(--muted-2)}
+  .tav-tabella abbr{text-decoration:none;cursor:help}
+  .tav-tabella tbody tr{border-top:1px solid var(--line)}
+  .tav-tabella tbody tr:hover{background:rgba(255,246,232,.035)}
+  .tav-tabella tbody th{padding:0;text-align:left}
+  .tav-tabella tbody th button{width:100%;min-height:44px;padding:0 12px 0 10px;border:0;background:none;color:var(--ink);font:inherit;font-weight:700;text-align:left}
+  .tav-tabella tbody th button:hover{color:var(--gold)}
+  .tav-tabella tbody td{font-family:var(--f-num);color:var(--ink)}
+  .tav-tabella .meglio{color:var(--gold);font-weight:700}
+
+  /* ---------- la ricerca (⌘K) ----------
+     Un foglio solo in alto al centro: il campo, l'elenco, e in fondo che cosa fanno i tasti. Il testo lungo si legge solo sotto la voce scelta */
+  .ricerca{width:min(660px,calc(100vw - 48px));max-width:none;max-height:min(620px,calc(100dvh - 120px));margin:clamp(48px,11vh,110px) auto auto;padding:0;overflow:hidden;color:var(--ink);
+    border:1px solid var(--gold-deep);border-radius:22px;background:linear-gradient(180deg,var(--panel2),var(--panel));box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .ricerca[open]{display:flex;flex-direction:column}
+  .ricerca::backdrop{background:rgba(6,4,8,.62)}
+  .ric-campo{flex:none;display:flex;align-items:center;gap:14px;padding:0 16px 0 20px;border-bottom:1px solid var(--line);color:var(--muted)}
+  .ric-campo svg{width:21px;height:21px;flex:none}
+  .ric-campo input{flex:1;min-width:0;min-height:62px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;outline:0;color:var(--ink);font:inherit;font-size:20px}
+  .ric-lista{flex:1;min-height:0;margin:0;padding:8px;list-style:none;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:rgba(255,246,232,.16) transparent}
+  .ric-lista li[role=option]{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:52px;padding:8px 14px;border-radius:14px;cursor:pointer}
+  .ric-lista li[aria-selected=true]{background:var(--gold-soft)}
+  .ric-t{min-width:0;display:flex;flex-direction:column;gap:1px}
+  .ric-t b{font-size:17px;line-height:1.25}
+  .ric-t small{font-size:14px;line-height:1.35;color:var(--muted)}
+  .ric-t p{display:none;margin:5px 0 3px;font-size:15px;line-height:1.45;color:var(--ink);text-wrap:pretty}
+  .ric-lista li[aria-selected=true] p{display:block}
+  .ric-v{flex:none;font-family:var(--f-num);font-size:16.5px;font-weight:600;color:var(--gold);white-space:nowrap}
+  .ric-lista kbd,.ric-campo kbd{flex:none}
+  .ric-vuoto{padding:18px 14px;line-height:1.5;color:var(--muted)}
+  .ric-piede{flex:none;display:flex;gap:20px;margin:0;padding:10px 20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+  .ric-piede span:not([hidden]){display:inline-flex;align-items:center;gap:6px}
+  /* la voce a cui si è arrivati si accende per un momento */
+  .trovato{border-radius:12px;box-shadow:0 0 0 2px var(--gold)!important;animation:trovato 1.8s ease-out}
+  @keyframes trovato{0%,55%{background-color:var(--gold-soft)}100%{background-color:transparent}}
+
+  /* ---------- l'elenco dei tasti ---------- */
+  .passi[data-chiave="tasti"] .passi-scheda{max-width:760px}
+  .tasti-gruppi{columns:2;column-gap:40px}
+  .tasti-gruppi section{break-inside:avoid;margin:0 0 22px;padding:0;border:0;background:none;box-shadow:none}
+  .tasti-gruppi h3{margin:0 0 4px;font-family:var(--f-body);font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--gold)}
+  .tasti-gruppi dl{margin:0}
+  .tasti-gruppi dl > div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px;border-top:1px solid var(--line)}
+  .tasti-gruppi dl > div:first-child{border-top:0}
+  .tasti-gruppi dt{font-size:16px;color:var(--ink)}
+  .tasti-gruppi dd{display:flex;gap:5px;margin:0}
+  /* il tasto scritto dentro un pulsante pieno */
+  .btn.up kbd{margin-left:10px;color:inherit;background:rgba(10,8,20,.12);box-shadow:inset 0 0 0 1px rgba(10,8,20,.24)}
+
+  /* gli avvisi: al centro della parte che si legge, vicino al bordo in basso */
+  .toast{left:calc(50% + var(--rail) / 2);bottom:24px;max-width:calc(100vw - var(--rail) - 48px)}
+}
+/* l'ordine dei turni ha una colonna sua appena c'è posto; prima sta sotto la pagina del turno, come sul telefono */
+@media (min-width:1160px){
+  .vista-scontro:has(> .sc-pagina){grid-template-columns:minmax(0,1fr) 268px}
+  body:not(.master) .vista-scontro > .coda-blocco{position:sticky;top:24px;max-height:calc(100dvh - 48px);overflow:hidden auto;scrollbar-width:thin;scrollbar-color:rgba(255,246,232,.16) transparent}
+  /* il master ha più cose da tenere d'occhio: la pagina sta ferma e scorre ogni colonna per conto suo, così turno e comandi non spariscono mai */
+  body.master .vista-scontro:has(> .sc-pagina){grid-template-columns:minmax(0,1fr)}
+  .sc-due{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}
+}
+@media (min-width:1160px){
+  /* tabella e livelli affiancati */
+  #vistaScheda.in-tavolo .vista-tavolo:not([hidden]){grid-template-columns:minmax(0,1fr) 320px}
+  .in-tavolo .vista-tavolo > :is(.sc-testa,[data-parte="gruppo"]){grid-column:1 / -1}
+  .prep-tre{grid-template-columns:240px minmax(0,1fr) minmax(0,1.1fr)}
+}
+/* il master ha colonne lunghe da tenere d'occhio insieme (ordine e scheda, elenco e creatura, bestiario e campo): la pagina sta ferma
+   e scorre ogni colonna per conto suo, così titolo e comandi non spariscono mai. Se la finestra è bassa si torna a scorrere tutto insieme */
+@media (min-width:1160px) and (min-height:620px){
+  #vistaScheda:has(> .vista-scontro:not([hidden]) :is(.sc-master,.prep-pc),> .vista-bestiario:not([hidden]) .best-pc):not([hidden]){height:100dvh;padding-bottom:0}
+  .sc-master,.prep-pc,.best-pc{display:flex;flex-direction:column;height:calc(100dvh - 24px)}
+  .sc-testa{flex:none}
+  .sc-due,.prep-tre,.best-due{flex:1;min-height:0;align-items:stretch}
+  .sc-ordine,.sc-scheda,.best-scheda,.best-elenco .bestiario,.prep-tre .prep-scorri{overflow:hidden auto;scrollbar-width:thin;scrollbar-color:rgba(255,246,232,.16) transparent}
+  .sc-ordine,.sc-scheda{margin:0 -14px;padding:0 14px 28px}
+  .best-scheda{margin:0 -14px;padding:0 14px 28px}
+  .best-elenco{min-height:0}
+  .best-elenco .bestiario{flex:1;min-height:0;padding-bottom:28px}
+  .prep-tre > section{display:flex;flex-direction:column;min-height:0;margin-bottom:24px}
+  .prep-tre > .prep-gruppo{align-self:start;max-height:calc(100% - 24px);overflow:hidden auto}
+  .prep-tre .prep-scorri{flex:1;min-height:0}
+}
+
+/* ---------- finestra larga: caratteristiche e abilità hanno la loro colonna ---------- */
+@media (min-width:1280px){
+  #vistaScheda:not([hidden]){grid-template-columns:304px 264px minmax(0,1fr);max-width:calc(1480px + var(--rail))}
+  #vistaScheda .pagina[data-pagina="abilita"]{display:contents!important}
+  #vistaScheda .pagina:not([data-pagina="scheda"]),.pz-azioni,.pz-tratti{grid-column:3;grid-row:2;min-width:0}
+  #vistaScheda:not([data-pagina="abilita"]) .pz-tratti{display:none}
+  #segScheda{grid-column:3}
+  .pz-numeri{grid-column:2;grid-row:2;position:sticky;top:0;max-height:100dvh;margin:-24px -16px -56px;padding:24px 16px 28px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:rgba(255,246,232,.16) transparent}
+  /* qui il titolo della pagina non serve: resta la riga con competenza e percezione passiva */
+  .pz-numeri .testa-pagina{margin:0 2px 12px}
+  .pz-numeri .testa-pagina h1{display:none}
+  .pz-numeri .testa-pagina p{margin:0;font-size:14px}
+  .pz-numeri > section:has(> .abil){padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+  .pz-numeri .abil{gap:6px}
+  .pz-numeri .skills{columns:1}
+  .pz-numeri .ab{position:relative;gap:4px;padding:8px 2px 7px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel))}
+  .pz-numeri .ab .shield .mod{font-size:20px;line-height:1.15}
+  .pz-numeri .ab .shield .sc{line-height:1.2}
+  .pz-numeri .ab .ts{padding:1px 8px}
+  .pz-numeri > .sez{margin:18px 6px 8px}
+  .pz-numeri .lista{padding-left:14px;border-radius:20px}
+  /* diciotto abilità in una schermata: l'altezza della riga segue quella della finestra */
+  .pz-numeri .sk{min-height:clamp(23px,calc((100dvh - 362px) / 18),34px);padding:0 14px 0 0}
+  .pz-numeri .sk .n{font-size:15px}
+  .pz-numeri .sk .num{font-size:15px}
+}

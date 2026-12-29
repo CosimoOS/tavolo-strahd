@@ -226,3 +226,25 @@ test("nemici caduti: chiudendo lo scontro a mano non si contano quelli ancora in
   assert.equal(nemiciCaduti({ totali: 1, inPiedi: 1 }), 0);
   assert.equal(nemiciCaduti({ totali: 0, inPiedi: 0 }), 0);
 });
+
+/* ---------- sul computer: la scheda della prossima creatura, mentre gioca un personaggio ---------- */
+import { prossimoGruppo } from "../js/regole/nemici.js";
+const inFila = [{ id: "rex" }, { id: "g1" }, { id: "petrus" }, { id: "g2" }];
+const branchi = [{ id: "g1", membri: ["g1-1", "g1-2"] }, { id: "g2", membri: ["g2-1"] }];
+const vive = [{ id: "g1-1", pf: 0 }, { id: "g1-2", pf: 4 }, { id: "g2-1", pf: 9 }];
+
+test("La prossima creatura del master: quale gruppo tocca e tra quanti turni", () => {
+  assert.deepEqual(prossimoGruppo({ ordine: inFila, turno: 0 }, branchi, vive), { id: "g1", passi: 1 });
+  assert.deepEqual(prossimoGruppo({ ordine: inFila, turno: 2 }, branchi, vive), { id: "g2", passi: 1 });
+});
+
+test("In fondo al round si ricomincia dall'inizio", () => {
+  assert.deepEqual(prossimoGruppo({ ordine: [...inFila, { id: "ugo" }], turno: 4 }, branchi, vive), { id: "g1", passi: 2 });
+});
+
+test("Un gruppo tutto a terra si salta; se non resta nessuno, niente", () => {
+  const aTerra = vive.map(c => c.id.startsWith("g1") ? { ...c, pf: 0 } : c);
+  assert.deepEqual(prossimoGruppo({ ordine: inFila, turno: 0 }, branchi, aTerra), { id: "g2", passi: 3 });
+  assert.equal(prossimoGruppo({ ordine: inFila, turno: 0 }, branchi, vive.map(c => ({ ...c, pf: 0 }))), null);
+  assert.equal(prossimoGruppo({}, branchi, vive), null);
+});
