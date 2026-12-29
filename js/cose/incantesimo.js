@@ -4,6 +4,9 @@ import { sg } from "../regole/base.js";
 import { chiedeTiro, comeSiLancia, etichettaIncantesimo } from "../regole/magia.js";
 import { altriIncantesimi, metti, riportaIncantesimo, riscrivi, togliIncantesimo } from "../regole/magieScelte.js";
 import { ELENCO } from "../classi/incantesimi.js";
+import { chiave } from "../regole/armature.js";
+import { incantesimiDellOggetto } from "../regole/oggetti.js";
+import { apriIncantesimoOggetto } from "./oggetto.js";
 import { RIPOSI, TORNA } from "./risorsa.js";
 import { apriPagina, testa, testo, voci } from "./pagina.js";
 
@@ -25,6 +28,8 @@ export function apriIncantesimo(ctx, nome = null, { classe = "", dono = false, p
     const mio = (ctx.S.incantesimiMiei || []).find(x => !x.extra && x.n === nome); return mio && { i: { ...mio, mio: true }, m };   // scritto da te, ma adesso non scelto
   };
   const nuovo = nome == null, qui = nuovo ? null : trova(); if (!nuovo && !qui) return null;
+  /* lo fa lanciare un oggetto dello zaino: ha la sua pagina */
+  if (qui && qui.i.ogg) { const p = ctx.S.inv.findIndex(t => chiave(t) === qui.i.ogg); return apriIncantesimoOggetto(ctx, p, incantesimiDellOggetto(ctx.S, ctx.S.inv[p]).findIndex(x => x.n === nome), { indietro }); }
   const classi = magie(ctx), diClasse = v => classi.find(m => m.id === v.da), fuori = v => !v.da || (!v.liv && !(diClasse(v) || {}).trucchetti);
   let scritto = "";
   const modulo = {

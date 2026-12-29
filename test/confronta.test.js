@@ -29,6 +29,13 @@ test("la stessa differenza su tutti i tiri salvezza si dice una volta sola", () 
   const S = di(R), N = { ...S, effetti: [...(S.effetti || []), { id: "x", nome: "Mantello", cosa: "ts", come: "piu", n: 1, dura: "sempre" }] };
   assert.deepEqual(confronta(R, S, N), [{ nome: "Tutti i tiri salvezza", da: "", a: "+1" }]);
 });
+test("le resistenze che arrivano e quelle che se ne vanno", () => {
+  const S = di(R, { effetti: [{ id: "a", nome: "Anello", cosa: "res", testo: "Freddo", dura: "sempre" }] });
+  const N = { ...S, effetti: [{ id: "b", nome: "Bastone", cosa: "res", testo: "Fuoco", dura: "sempre" }, { id: "c", nome: "Idolo", cosa: "res", testo: "Necrotico", dura: "sempre" }] };
+  assert.deepEqual(confronta(R, S, N), [{ nome: "Resisti a", da: "", a: "fuoco e necrotico" }, { nome: "Non resisti più a", da: "", a: "freddo" }]);
+  assert.equal(inBreve(confronta(R, S, N)), "Resisti a fuoco e necrotico, Non resisti più a freddo");
+  assert.deepEqual(confronta(R, S, { ...S, effetti: [...S.effetti, { id: "d", nome: "Mantello", cosa: "res", testo: "freddo", dura: "sempre" }] }), [], "averla due volte non cambia niente");
+});
 test("inBreve: le prime cose, e quante altre", () => {
   const v = ["a", "b", "c", "d"].map(nome => ({ nome, da: "1", a: "2" }));
   assert.equal(inBreve(v.slice(0, 1)), "a da 1 a 2"); assert.equal(inBreve(v), "a da 1 a 2, b da 1 a 2 e altri 2 numeri");

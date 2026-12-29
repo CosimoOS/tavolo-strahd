@@ -58,7 +58,7 @@ function vociScheda() {
   di("#spellList .inc-riga", "magia", el => ({ nome: testo(el.querySelector("b")), tipo: "I tuoi incantesimi", sotto: testo(el.querySelector("small")), testo: testo(el.querySelector(".inc-testo")) }));
   di("#feats .feat", "abilita", el => ({ nome: testo(el.querySelector("b")), tipo: "Privilegio", testo: testo(el.querySelector("span")) }));
   di("#kv .kv-riga", "abilita", el => { const t = testo(el.querySelector("span")); return { nome: testo(el.querySelector("small")), tipo: "Competenze", testo: t, anche: [t] }; });
-  di("#inv li", "zaino", el => { const n = testo(el.querySelector(".qta .num")); return { nome: primo(el.querySelector(".nome-ogg")), tipo: "Zaino", sotto: testo(el.querySelector(".nome-ogg small")), valore: n ? `×${n}` : "" }; });
+  di("#zaino .ogg-riga", "zaino", el => ({ nome: testo(el.querySelector("b")), tipo: "Zaino", sotto: testo(el.querySelector("small")), valore: testo(el.querySelector(".quanti")) }));
   di("#daParte .dp-riga", "zaino", el => ({ nome: testo(el.querySelector("b")), tipo: "Messo da parte", sotto: testo(el.querySelector("small")) }));
   di("#purse .coin", "zaino", el => { const c = el.querySelector("input"); return { nome: c.getAttribute("aria-label"), tipo: "Monete", valore: c.value || "0", anche: [testo(el.querySelector(".disc"))] }; });
   const note = $("notes").value.trim();

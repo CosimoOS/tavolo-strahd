@@ -12,6 +12,9 @@ export const massimo = S => Math.max(1, massimoPieno(S) - (S.riduzione || 0));
 /** I PF dopo un effetto che cambia il massimo: se sale salgono anche loro, se scende si fermano al massimo nuovo. */
 export const seguiMassimo = (prima, dopo) => { const piu = massimo(dopo) - massimo(prima); return piu > 0 ? dopo.hp + piu : Math.min(dopo.hp, massimo(dopo)); };
 
+/** La scheda dopo una scelta che può cambiare il massimo (un oggetto messo o tolto): i PF lo seguono. Se non cambia è la scheda com'è. */
+export const conMassimo = (prima, dopo) => massimo(dopo) === massimo(prima) ? dopo : { ...dopo, hp: seguiMassimo(prima, dopo) };
+
 /** Danno: prima si consumano i PF temporanei, poi quelli veri; mai sotto zero. */
 export function danno(S, n) {
   const temp = S.temp || 0, t = Math.min(temp, n);

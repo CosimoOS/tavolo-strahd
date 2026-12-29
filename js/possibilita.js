@@ -17,7 +17,7 @@ import { sg } from "./regole/base.js";
 
 const CAR = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
 /* i punti che si spendono, detti in breve: «3 punti», «2 ki» */
-const unita = (uso, n) => uso.k === "ki" ? "ki" : n === 1 ? "punto" : "punti";
+const unita = (uso, n) => uso.k === "ki" ? "ki" : uso.cariche ? (n === 1 ? "carica" : "cariche") : n === 1 ? "punto" : "punti";
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
 const attr = t => esc(t).replace(/"/g, "&quot;");
 
@@ -45,6 +45,7 @@ const pips = (restano, max, detto) => `<span class="pips-slot" role="img" aria-l
 function quanto(x) {
   if (x.slot) { const s = x.slot.find(s => s.liberi > 0) || x.slot[0]; return s ? `<span class="tt-dx"><small>${s.liv}°</small>${pips(s.liberi, s.max, `${s.liberi} slot liberi su ${s.max} di ${s.liv}° livello`)}</span>` : ""; }
   const u = x.uso; if (!u) return "";
+  if (u.cariche) return u.max > 6 ? `<span class="tt-dx num">${u.restano}<small>/${u.max}</small></span>` : `<span class="tt-dx">${pips(u.restano, u.max, `${u.restano} cariche su ${u.max}`)}</span>`;
   if (u.tetto) return `<span class="tt-dx num">${u.costo}–${u.tetto} <small>${unita(u, u.tetto)}</small></span>`;
   if (prezzo(u) && !u.una) return `<span class="tt-dx num">${u.costo} <small>${unita(u, u.costo)}</small></span>`;
   return u.punti || u.max > 6 ? `<span class="tt-dx num">${u.restano}<small>/${u.max}</small></span>` : `<span class="tt-dx">${pips(u.restano, u.max, `${u.restano} su ${u.max}`)}</span>`;
@@ -62,7 +63,7 @@ function voce(x, v, puo, motivo = true) {
 }
 function corpo(x, v, puo) {
   const dett = [x.tipo === "incantesimo" && !x.sposta ? (x.liv ? `${x.liv}° livello` : "Trucchetto") : "", x.conc ? "concentrazione" : "",
-    x.slot && x.uso ? x.uso.restano === 1 ? "resta 1 uso" : `restano ${x.uso.restano} usi` : "", spendeAnche(x.uso), x.nota].filter(Boolean).join(" · ");
+    x.slot && x.uso ? x.uso.restano === 1 ? "resta 1 uso" : `restano ${x.uso.restano} usi` : "", spendeAnche(x.uso), x.di, x.uso && x.uso.cariche ? `costa ${prezzo(x.uso)}` : "", x.nota].filter(Boolean).join(" · ");
   /* l'attacco di opportunità si fa nel turno di un altro: i numeri delle armi da mischia servono lì, senza cercarli */
   const mischia = x.id === "opportunita" ? conta(v.pg).armi.filter(a => !a.distanza).map(a => `<div class="tt-breve"><b>${esc(a.nome)}</b><span class="tt-num"><b class="oro">${sg(a.colpire)}</b><b>${a.danni}</b><em>${esc(a.tipoDanni)}${/^\+/.test(a.piu) ? ` ${esc(a.piu)}` : ""}</em></span></div>`).join("") : "";
   return (x.testo ? `<p>${esc(x.testo)}</p>` : "") + (dett ? `<p class="tt-dett">${esc(dett)}</p>` : "") + mischia
@@ -99,7 +100,7 @@ function comandi(x, v) {
   }
   if (x.uso && x.uso.punti) {   /* una riserva a punti (Imposizione delle mani), o un privilegio «da 1 a 5 punti»: quanti, e su chi */
     const fin = tettoPunti(x.uso), n = Math.min(v.punti, fin), cura = /\bcura/i.test(x.testo), detti = unita(x.uso, n);
-    return `<div class="tt-punti"><button class="btn step" type="button" data-tt="meno" aria-label="Un punto in meno"${n <= 1 ? " disabled" : ""}>−</button><output><b>${n}</b> ${detti}</output><button class="btn step" type="button" data-tt="piu" aria-label="Un punto in più"${n >= fin ? " disabled" : ""}>+</button>${fin > 5 ? `<button class="btn step" type="button" data-tt="piu5" aria-label="Cinque punti in più"${n + 5 > fin ? " disabled" : ""}>+5</button>` : ""}</div>
+    return `<div class="tt-punti"><button class="btn step" type="button" data-tt="meno" aria-label="${x.uso.cariche ? "Una carica in meno" : "Un punto in meno"}"${n <= 1 ? " disabled" : ""}>−</button><output><b>${n}</b> ${detti}</output><button class="btn step" type="button" data-tt="piu" aria-label="${x.uso.cariche ? "Una carica in più" : "Un punto in più"}"${n >= fin ? " disabled" : ""}>+</button>${fin > 5 ? `<button class="btn step" type="button" data-tt="piu5" aria-label="Cinque punti in più"${n + 5 > fin ? " disabled" : ""}>+5</button>` : ""}</div>
       <div class="tt-comandi${cura ? " due" : ""}">${cura ? `<button class="btn up" type="button" data-tt="usa">Su un compagno</button><button class="btn gold" type="button" data-tt="usa" data-me="1">Su di me</button>` : `<button class="btn up" type="button" data-tt="usa">Usa ${n} ${detti}</button>`}</div>`;
   }
   const costa = prezzo(x.uso);

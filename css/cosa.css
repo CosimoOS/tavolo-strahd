@@ -47,6 +47,8 @@
 .inc-riga:has(> .apre){position:relative;display:block}
 .inc-riga > .apre{width:100%}
 .inc-riga:has(> .inc-az:not(:empty)) > .apre > :is(b,small){max-width:calc(100% - 116px)}
+/* con sole losanghe, fino a tre, al testo resta più posto */
+.inc-riga:has(> .inc-az > .pips:only-child:is([data-max="1"],[data-max="2"],[data-max="3"])) > .apre > :is(b,small){max-width:calc(100% - 80px)}
 .inc-riga:has(> .apre) > .inc-az{position:absolute;top:12px;right:18px;max-width:104px}
 .inc-riga .pips{gap:4px;justify-content:flex-end}
 .kv-riga{display:flex;flex-direction:column;gap:2px;padding:12px 18px 12px 0}
@@ -125,3 +127,5 @@ section.cosa-parte{margin:6px 0 0;padding:0;border:0;border-radius:0;background:
 .cambia-num:empty,.m-manca:empty{display:none}
 .cambia-num b{color:var(--gold);font-weight:700}
 .passo .m-manca{margin:0;min-height:0;text-align:left;font-weight:700;color:#ffb3bf}
+/* i comandi in fondo a una pagina stanno su una riga sola, ognuno largo quanto il suo nome */
+@media (max-width:899px){.passi[data-chiave="cosa"] .passo > .fondo > .btn:not(.up){flex:1 1 auto;white-space:nowrap}}

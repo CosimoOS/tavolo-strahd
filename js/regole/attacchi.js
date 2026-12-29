@@ -7,6 +7,8 @@ import { ARMI, voceArma } from "./armi.js";
 import { aggiungiScorta } from "./munizioni.js";
 import { dueMani } from "./stili.js";
 import { sg } from "./base.js";
+import { chiave } from "./armature.js";
+import { armaDi, nomeOggetto } from "./oggetti.js";
 
 export const TIPI_ATTACCO = ["Taglienti", "Perforanti", "Contundenti", "Acido", "Forza", "Freddo", "Fulmine", "Fuoco", "Necrotici", "Psichici", "Radiosi", "Tuono", "Veleno"];
 export const FACCE = [4, 6, 8, 10, 12, 20];
@@ -20,6 +22,19 @@ export function valoriArma(da = null) {
   return { nome: a.n, quanti: a.dice[0], facce: a.dice[1], t: a.t || "Taglienti", ab: a.ab ?? "for", magic: +a.magic || 0, adjHit: +a.adjHit || 0, adjDmg: +a.adjDmg || 0,
     comp: a.comp !== false, mani: a.mani || (dueMani(a) ? 2 : 1), ranged: !!a.ranged, mun: a.mun || (a.ammo ? "comuni" : ""), munNome: "", munN: 20,
     altroN: x.n, altroF: x.f, altroT: x.t, note: a.note || "", testo: a.testo || "" };
+}
+
+/** I valori del modulo per un'arma che sta nello zaino: quelli dell'arma da cui viene, con ciò che ha di suo (la magia, i dadi in più).
+    null se non è un'arma. */
+export function valoriDaOggetto(S, t) {
+  const a = armaDi(S, t); if (!a) return null;
+  const v = valoriArma(a.da || null) || valoriArma(), x = (a.altri || [])[0];
+  return { ...v, nome: nomeOggetto(t), magic: +a.magic || 0, ...(a.t ? { t: a.t } : {}), ...(a.ab ? { ab: a.ab } : {}), ...(x ? { altroN: x.n, altroF: x.f, altroT: x.t } : {}) };
+}
+/** La scheda con l'arma dello zaino anche tra gli attacchi. È la scheda com'è se non è un'arma dell'elenco, o se tra gli attacchi c'è già. */
+export function conAttaccoDi(S, t) {
+  const a = armaDi(S, t); if (!a || !a.da || (S.weapons || []).some(w => chiave(w.n) === chiave(t))) return S;
+  return conArma(S, valoriDaOggetto(S, t)) || S;
 }
 
 /** La scheda con quell'attacco in più, o corretto (id: quale). null senza un nome. La scheda di partenza non si tocca. */

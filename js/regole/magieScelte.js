@@ -4,6 +4,7 @@
    un elenco suo, e se ha usi contati li spende in S[i.k] come una risorsa.
    Funzioni pure, provate da test/magie-scelte.test.js. */
 import { conMano } from "./aMano.js";
+import { incantesimiOggetti } from "./oggetti.js";
 
 const semplice = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const pulito = t => String(t || "").replace(/\s+/g, " ").trim();
@@ -44,8 +45,9 @@ export const togliMio = (S, nome) => neiScelti(riportaIncantesimo(S, nome), v =>
 /** Toglie la tua versione: uno dell'elenco torna com'era scritto lì, e resta dove l'avevi scelto. */
 export const riportaIncantesimo = (S, nome) => ({ ...S, incantesimiMiei: miei(S).filter(i => i.extra || i.n !== nome) });
 
-/** Gli incantesimi che non vengono da una classe: un oggetto, un talento, un dono del master. [{ n, liv, t, extra, k?, max?, riposo?, … }] */
-export const altriIncantesimi = S => miei(S || {}).filter(i => i.extra);
+/** Gli incantesimi che non vengono da una classe: quelli scritti a mano (un talento, un dono del master) e quelli degli oggetti che si
+    portano (ogg: la chiave dell'oggetto, di: il suo nome). [{ n, liv, t, extra, k?, max?, riposo?, costo?, … }] */
+export const altriIncantesimi = S => [...miei(S || {}).filter(i => i.extra), ...incantesimiOggetti(S || {})];
 
 /** Scrive un incantesimo a mano. prima: quello che si sta cambiando (come lo dà C.magie, con fisso: true se è sempre pronto), null se è nuovo;
     dati: { n, liv, t, conc, rituale, tempo } e, per quelli fuori dalle classi, { extra: true, max, riposo, cd, colpire };

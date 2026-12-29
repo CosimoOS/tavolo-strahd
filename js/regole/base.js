@@ -5,7 +5,8 @@ import { AB, ABN, ABL, SK } from "./abilita.js";
 import { talento } from "./talenti.js";
 import { conModifiche } from "./modifiche.js";
 import { bonusStile, senzArmi } from "./stili.js";
-import { portati, riconosci } from "./armature.js";
+import { portati } from "./armature.js";
+import { difesaDi } from "./oggetti.js";
 export { AB, ABN, ABL, SK };
 export { STYLES } from "./stili.js";
 
@@ -30,7 +31,7 @@ export const dannoMedio = a => [{ n: a.dice[0], f: a.dice[1] }, ...(a.altri || [
    armatura pesante) o senza "armatura" (né armatura né scudo). Chi ha la CA scritta a mano non ha detto che cosa porta: valgono */
 const liberoDi = (S, senza) => {
   if (!senza || !Array.isArray(S.indossati)) return true;
-  const su = portati(S).filter(k => S.indossati.includes(k)).map(riconosci).filter(Boolean);
+  const su = portati(S).filter(k => S.indossati.includes(k)).map(k => difesaDi(S, k)).filter(p => p && !p.veste);
   return senza === "pesante" ? !su.some(p => p.tipo === "armatura" && p.des === "no") : !su.length;
 };
 const somma = p => Math.round(p.reduce((t, x) => t + x[1], 0) * 10) / 10;
@@ -51,7 +52,7 @@ export function calcola(C, S) {
   const daTalenti = k => tal.map(x => [x.t.nome, (x.t.effetti || {})[k] || 0]);
   /* gli effetti in corso (bonus temporanei, valori messi a mano) si applicano sopra i numeri veri della scheda */
   const passo = (C.velocita ? C.velocita(L, S) : []).filter(v => liberoDi(S, v.senza)).map(v => [v.nome, v.metri]);
-  const E = conModifiche(S, C.caBonus ? C.caBonus(L) : 0, C.caSenza ? C.caSenza(L) : null, C.resOggetto, C.resistenze ? C.resistenze(L, S) : [], [...daTalenti("vel"), ...passo]);
+  const E = conModifiche(S, C.caBonus ? C.caBonus(L) : 0, C.caSenza ? C.caSenza(L) : null, C.resistenze ? C.resistenze(L, S) : [], [...daTalenti("vel"), ...passo]);
   const da = E.da;
   /* un numero fatto di pezzi: quelli a zero si buttano, quelli degli effetti si aggiungono in fondo */
   const conto = (chiave, pezzi) => { const p = pezzi.filter(x => x[1]); da[chiave] = [...p, ...E.pezzi(chiave, somma(p))]; return somma(da[chiave]); };
@@ -66,14 +67,14 @@ export function calcola(C, S) {
     tsComp[k] = manoTs[k] ?? (C.saves.includes(k) || tsExtra.includes(k) || tsClasse.includes(k));
     saves[k] = conto("ts:" + k, [[ABL[k], M[k]], ["Competenza", tsComp[k] ? P : 0], ["Aura di protezione", aura], ...E.pezzi("ts")]);
   });
-  const prove = C.bonusProve ? C.bonusProve(L, M) : {};   // es. il Viandante Fatato: la Saggezza a tutte le prove di Carisma
+  const prove = C.bonusProve ? C.bonusProve(L, M) : {}, tutte = E.pezzi("prove");   // es. il Viandante Fatato: la Saggezza a tutte le prove di Carisma; una pietra fortunata: a tutte
   const skills = SK.map(([n, a]) => {
     const sua = C.skills.includes(n) || abExtra.includes(n), auto = sua ? (maestrie.includes(n) ? 2 : 1) : (ath && ["for", "des", "cos"].includes(a)) || fact ? 0.5 : 0;
     const grado = manoAb[n] ?? auto, fisico = ath && ["for", "des", "cos"].includes(a);
     const comp = grado === 2 ? ["Competenza doppia", 2 * P] : grado === 1 ? ["Competenza", P] : grado === 0 ? ["", 0] : fisico ? ["Atleta straordinario", half] : ["Metà competenza", Math.floor(P / 2)];
-    return { n, a, p: grado >= 1, m: grado === 2, grado, auto, v: conto("ab:" + n, [[ABL[a], M[a]], comp, ["Dalla sottoclasse", prove[a] || 0]]) };
+    return { n, a, p: grado >= 1, m: grado === 2, grado, auto, v: conto("ab:" + n, [[ABL[a], M[a]], comp, ["Dalla sottoclasse", prove[a] || 0], ...tutte]) };
   });
-  const ini = conto("ini", [["Destrezza", M.des], ath ? ["Atleta straordinario", half] : ["Metà competenza", fact], ["Dalla sottoclasse", (prove.des || 0) + (C.bonusIni ? C.bonusIni(L, P, M) : 0)], ...daTalenti("ini")]);
+  const ini = conto("ini", [["Destrezza", M.des], ath ? ["Atleta straordinario", half] : ["Metà competenza", fact], ["Dalla sottoclasse", (prove.des || 0) + (C.bonusIni ? C.bonusIni(L, P, M) : 0)], ...daTalenti("ini"), ...tutte]);
   /* prove passive: 10 più il bonus dell'abilità. Il +5 di Osservatore vale per Percezione e Indagare */
   const passiva = (n, extra = []) => [["Base", 10], ...da["ab:" + n], ...extra];
   const pp = conto("pp", passiva("Percezione", daTalenti("pp")));

@@ -25,12 +25,13 @@
 import { finestra } from "../passi.js";
 import { moduloAggiorna, moduloHtml, moduloScritto, moduloTocco } from "../modulo.js";
 import { confronta, inBreve } from "../regole/confronta.js";
+import { aiPunti } from "../regole/testo.js";
 
 export function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 /** Il titolo della pagina: il nome, sotto che genere di cosa è, a destra un numero se ce l'ha. */
-export const testa = (nome, sotto = "", valore = "") => `<div class="cosa-testa"><div><h2 class="domanda">${esc(nome)}</h2>${sotto ? `<p class="aiuto">${esc(sotto)}</p>` : ""}</div>${valore ? `<b class="cosa-valore num">${esc(valore)}</b>` : ""}</div>`;
+export const testa = (nome, sotto = "", valore = "") => `<div class="cosa-testa"><div><h2 class="domanda">${esc(nome)}</h2>${sotto ? `<p class="aiuto">${esc(aiPunti(sotto))}</p>` : ""}</div>${valore ? `<b class="cosa-valore num">${esc(valore)}</b>` : ""}</div>`;
 /** Un testo com'è scritto, con gli a capo. */
-export const testo = t => t ? `<p class="cosa-testo">${esc(t).replace(/\n/g, "<br>")}</p>` : "";
+export const testo = t => t ? `<p class="cosa-testo">${esc(aiPunti(t)).replace(/\n/g, "<br>")}</p>` : "";
 /** Una parte della pagina con il suo titoletto. */
 export const parte = (titolo, dentro) => dentro ? `<section class="cosa-parte"><h3>${esc(titolo)}</h3>${dentro}</section>` : "";
 /** Coppie nome e valore, una riga l'una: da dove viene un numero, quanti usi, quando tornano. Le cifre hanno il loro carattere, le parole no. */

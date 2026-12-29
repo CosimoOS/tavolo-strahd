@@ -49,6 +49,7 @@ const A_MANO = {
   "Ispirazione da combattimento": null, "Ispirazione magica": null,   // sono di chi ha il dado
   "Imboscata": null, "Presenza imponente": null, "Valutazione tattica": null,   // manovre per le prove e per l'iniziativa
   "Maree del caos": "sempre", "Guida magica": "sempre", "Stregoneria psionica": "sempre",   // stregone: cambiano un tiro, o il prezzo di un incantesimo
+  "Pugnale velenoso": "azione", "Lama del sole": "prima", "Lingua di fuoco": "prima", "Bastone del colpire": "colpisci", "Bastone dell'avvizzimento": "colpisci",   // oggetti
   "Patto del Talismano": "sempre", "Protezione del talismano": "sempre", "Dono del protettore": "sempre", "Santuario del recipiente": null,   // warlock: servono a chi porta il talismano, o quando si è nel recipiente
 };
 /* un'azione bonus che cambia i colpi va fatta prima di tirare: farla dopo l'attacco la spreca */
@@ -179,6 +180,7 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
     if (v.slot && !v.slot.some(s => s.liberi > 0)) return "Slot finiti";
     if (v.rende && !v.rende.length) return "Nessuno slot da recuperare";
     if (v.uso && v.uso.insieme && v.uso.insieme.restano < v.uso.insieme.costo) return `${v.uso.insieme.nome} finito`;
+    if (v.uso && v.uso.cariche && v.uso.restano < (v.uso.costo || 1)) return !v.uso.restano ? "Cariche finite" : v.uso.restano === 1 ? "Resta 1 carica" : `Restano ${v.uso.restano} cariche`;
     if (v.uso && v.uso.restano < (v.uso.costo || 1)) return v.uso.k === "ki" ? "Ki finito" : v.uso.k === "stregoneria" ? "Punti stregoneria finiti" : "Usi finiti";
     return v.unaVolta && fatte.includes(v.id) ? "Già fatto in questo turno" : "";
   };
@@ -195,13 +197,16 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
   const DOVE = { prima: "prima", colpisci: "colpisci", bonus: "bonus", azione: "azioni", reazione: "reazioni", sempre: "sempre" };
   const numeri = o => ({ colpire: o.tipo === "ts" ? null : o.hit, cd: o.tipo === "ts" ? o.cd : null, ts: o.ts || null, meta: !!o.meta, danni: dadi(o.parti), tipoDanni: tipi(o.parti), raggi: o.raggi || 1 });
 
+  /* gli usi di ciò che dà un oggetto o un dono: contati uno a uno, o a cariche (e uno può costarne più d'una) */
+  const usoDi = (i, k) => k ? { k, nome: i.n, restano: i.usiRimasti, max: i.max, costo: i.costo || 1, ...(i.cariche ? { cariche: true } : {}) } : null;
+
   /* 1. gli incantesimi che conosce o ha preparato */
   d.incantesimi.forEach(i => {
     const m = momento(i.n, i.t, i); if (!m) return;
     if (i.n === d.conc) return;                                   // è già in corso: sta in cima alla pagina
     const o = d.opzioni.find(x => x.n === i.n && x.tipo !== "arma" && !x.daOggetto && !x.consuma);
     const v = chiudi({ id: chiaveDi(i.n), nome: i.n, testo: senzaCosto(i.t), tipo: "incantesimo", costo: COSTO[m], liv: i.liv || 0, conc: !!i.conc,
-      vuole: (EFFETTI[i.n] || {}).vuole || null, uso: i.k ? { k: i.k, nome: i.n, restano: i.usiRimasti, max: i.max, costo: 1 } : null, slot: i.liv && !i.extra ? d.slot.filter(s => s.liv >= i.liv).map(s => ({ ...s })) : null, num: o ? numeri(o) : null, ...(o && o.nota ? { nota: o.nota } : {}) });
+      vuole: (EFFETTI[i.n] || {}).vuole || null, uso: usoDi(i, i.k), ...(i.di ? { di: i.di } : {}), slot: i.liv && !i.extra ? d.slot.filter(s => s.liv >= i.liv).map(s => ({ ...s })) : null, num: o ? numeri(o) : null, ...(o && o.nota ? { nota: o.nota } : {}) });
     S[m === "azione" ? (o ? "incantesimi" : "altri") : DOVE[m]].push(v);
   });
   /* il marchiato è caduto: il Marchio si sposta con la sola azione bonus */
@@ -210,7 +215,16 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
 
   /* 2. gli incantesimi di un oggetto magico e l'acqua santa */
   d.opzioni.filter(o => o.daOggetto || o.consuma).forEach(o => S.incantesimi.push(chiudi({ id: `oggetto-${chiaveDi(o.n)}`, nome: o.n, testo: "", nota: o.nota || "", tipo: "oggetto", costo: "azione",
-    num: numeri(o), uso: o.uso ? { k: o.uso, nome: o.n, restano: o.usiRimasti, max: o.max, costo: 1 } : null, ...(o.consuma ? { consuma: o.consuma } : {}) })));
+    num: numeri(o), uso: usoDi(o, o.uso), ...(o.di ? { di: o.di } : {}), ...(o.consuma ? { consuma: o.consuma } : {}) })));
+
+  /* e gli oggetti magici che si adoperano da soli: con un'azione, un'azione bonus, una reazione, o quando si colpisce. «da 1 a 3 cariche»: quante, si sceglie */
+  (d.oggetti || []).forEach(({ nome, testo, uso }) => {
+    const m = momento(nome, testo); if (!m || m === "sempre") return;
+    const quante = uso && uso.cariche && testo.match(/(?:da (\d+) a|fino a) (\d+) cariche/i);
+    const rende = +(testo.match(/recuperi uno slot[^.]*fino al (\d)° livello/i) || [])[1] || 0;   // la Perla del potere
+    S[DOVE[m]].push(chiudi({ id: `oggetto-${chiaveDi(nome)}`, nome, testo: senzaCosto(testo), tipo: "oggetto", ...(rende ? { rende: d.slot.filter(s => s.liv <= rende && s.liberi < s.max).map(s => ({ ...s })) } : {}), costo: m === "prima" ? "bonus" : COSTO[m],
+      uso: uso ? { ...uso, nome, costo: 1, ...(quante ? { punti: true, tetto: +quante[2] } : {}) } : null }));
+  });
 
   /* 3. i privilegi di classe, i talenti e gli stili */
   const legate = new Set();
@@ -273,14 +287,14 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
 
 /* ---------- quanto costa ---------- */
 /* come si dicono i punti: uno, più di uno */
-const PUNTI = { ki: ["ki", "ki"], stregoneria: ["punto stregoneria", "punti stregoneria"] };
+const PUNTI = { ki: ["ki", "ki"], stregoneria: ["punto stregoneria", "punti stregoneria"] }, CARICHE = ["carica", "cariche"];
 const contati = (n, [uno, tanti]) => `${n} ${n === 1 ? uno : tanti}`;
 /** Quanti punti si possono spendere in una volta: quelli che restano, entro il massimo del privilegio («da 1 a 5 punti»). */
 export const tettoPunti = uso => Math.min(uso.restano, uso.tetto || Infinity);
 /** Il prezzo in breve: «2 ki», «da 1 a 5 punti stregoneria», «3 dadi». Vuoto se è un uso qualunque, o una riserva da cui si prende quanto serve. */
 export function prezzo(uso) {
   if (!uso) return "";
-  const punti = PUNTI[uso.k], n = uso.costo || 1;
+  const punti = PUNTI[uso.k] || (uso.cariche && CARICHE), n = uso.costo || 1;
   if (uso.punti) return punti && uso.tetto ? `da ${n} a ${contati(uso.tetto, punti)}` : "";
   return punti ? contati(n, punti) : uso.una ? contati(n, ["dado", "dadi"]) : "";
 }

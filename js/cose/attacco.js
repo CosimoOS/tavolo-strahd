@@ -2,7 +2,7 @@
    E le munizioni che si contano. I conti stanno in regole/attacchi.js e regole/munizioni.js. */
 import { aggiungiOggetto, calcola, quantita, sg } from "../regole/base.js";
 import { AB, ABL } from "../regole/abilita.js";
-import { FACCE, NOMI_ARMI, TIPI_ATTACCO, conArma, danniScritti, togliArma, valoriArma } from "../regole/attacchi.js";
+import { FACCE, NOMI_ARMI, TIPI_ATTACCO, conArma, danniScritti, togliArma, valoriArma, valoriDaOggetto } from "../regole/attacchi.js";
 import { conMano } from "../regole/aMano.js";
 import { aggiungiScorta, cambiaScorta, togliScorta } from "../regole/munizioni.js";
 import { confronta, inBreve } from "../regole/confronta.js";
@@ -14,8 +14,8 @@ const tipoDi = a => `${danniScritti(a)}${a.t ? ` ${a.t.toLowerCase()}` : ""}`.tr
 const scritto = q => q.map(([n, x]) => [n, sg(x)]);
 const conta = (n, uno, tanti) => `${n} ${n === 1 ? uno : tanti}`;
 
-/** id: quale attacco della scheda; null per scriverne uno nuovo (nome: già scritto, per esempio nello zaino). */
-export function apriArma(ctx, id = null, { nome = "", indietro = null } = {}) {
+/** id: quale attacco della scheda; null per scriverne uno nuovo. nome: già scritto; daOggetto: l'arma dello zaino da cui prendere i numeri. */
+export function apriArma(ctx, id = null, { nome = "", daOggetto = null, indietro = null, finito = null } = {}) {
   const trova = () => ctx.X.atk.find(a => a.id === id), prima = id && trova(); if (id && !prima) return null;
   const sua = prima && prima.propria;                             // lo dà la sottoclasse: correggendolo diventa una copia tua, e la prende al suo posto
   const nuova = !prima, nelloZaino = n => ctx.S.inv.some(t => quantita(t).nome.toLowerCase() === n.trim().toLowerCase());
@@ -48,6 +48,7 @@ export function apriArma(ctx, id = null, { nome = "", indietro = null } = {}) {
       ...(nuova ? [{ id: "zaino", tipo: "si", etichetta: "Metti anche nello zaino" }] : []),
     ],
     valori: () => {
+      const sua = nuova && daOggetto && valoriDaOggetto(ctx.S, daOggetto); if (sua) { dallElenco = sua.nome.toLowerCase(); return { ...sua, zaino: false }; }
       const v = nuova ? { ...(valoriArma(nome) || valoriArma()), nome } : valoriArma(prima); if (nuova && valoriArma(nome)) dallElenco = nome.toLowerCase();
       return nuova ? { ...v, zaino: !nelloZaino(nome) } : v;
     },
@@ -62,7 +63,7 @@ export function apriArma(ctx, id = null, { nome = "", indietro = null } = {}) {
     anteprima: (v, N) => { const a = calcola(ctx.C, N).atk.find(x => x.id === (nuova || sua ? N.weapons.at(-1).id : id)); ctx.C.vediStato(ctx.S); return a ? `Per colpire <b>${sg(a.hit)}</b>, danni <b>${esc([tipoDi(a), ...dadiInPiu(a)].join(" + "))}</b>.` : ""; },
     detto: (v, N) => nuova ? `Aggiunto agli attacchi: ${v.nome.trim()}` : [v.nome.trim(), inBreve(confronta(ctx.C, ctx.S, N))].filter(Boolean).join(". "),
   };
-  if (nuova) return apriPagina(ctx, { indietro, modulo });
+  if (nuova) return apriPagina(ctx, { indietro, finito, modulo });
   return apriPagina(ctx, {
     indietro, modulo,
     vedi() {

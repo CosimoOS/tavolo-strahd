@@ -214,11 +214,11 @@ function disegnaGiocatore(nuovo = true) {
       const dadi = o.parti.map(p => `${p.n}d${p.f}${p.mod ? sg(p.mod) : ""}`).join(" + ") + ` ${esc(o.parti[0].t || o.t || "")}`;
       const num = o.tipo === "ts" ? `TS ${CAR[o.ts].slice(0, 3)} ${o.cd}` : sg(o.hit);
       const s = o.slot ? d.slot.find(x => x.liv === o.slot) : null;
-      const risorsa = o.usiRimasti != null ? { liberi: o.usiRimasti, max: o.max, testo: o.usiRimasti ? `${o.usiRimasti} ${o.usiRimasti === 1 ? "uso" : "usi"} su ${o.max}` : "usi finiti" }
+      const risorsa = o.usiRimasti != null ? { liberi: o.usiRimasti, max: o.max, testo: o.cariche ? `${o.usiRimasti} ${o.usiRimasti === 1 ? "carica" : "cariche"} su ${o.max}: ne costa ${o.costo}` : o.usiRimasti ? `${o.usiRimasti} ${o.usiRimasti === 1 ? "uso" : "usi"} su ${o.max}` : "usi finiti" }
         : s ? { liberi: s.liberi, max: s.max, testo: s.liberi ? `slot di ${o.slot}° livello: ${s.liberi} su ${s.max}` : `slot di ${o.slot}° livello finiti` } : null;
       const mun = o.munizione, motivo = blocco(o) || (mun && mun.n <= 0 ? `${mun.nome.toLowerCase()}: finite` : "");
       return `<button class="carta" data-op="${i}"${o.disponibile === false || motivo ? ` disabled data-perche="${esc(motivo ? motivo.charAt(0).toUpperCase() + motivo.slice(1) : "Adesso non si può usare")}"` : ""}><span class="c-nome"><b>${esc(o.n)}${o.etichetta ? `<span class="tag-inc">${esc(o.etichetta)}</span>` : ""}</b>
-        ${risorsa ? `<span class="c-risorsa">${pips(risorsa)}${risorsa.testo}</span>` : ""}${mun && mun.n > 0 ? `<span class="c-risorsa">${esc(mun.nome)}: ${mun.n}</span>` : ""}
+        ${risorsa ? `<span class="c-risorsa">${risorsa.max > 8 ? "" : pips(risorsa)}${risorsa.testo}</span>` : ""}${mun && mun.n > 0 ? `<span class="c-risorsa">${esc(mun.nome)}: ${mun.n}</span>` : ""}
         <small>${dadi}${o.nota ? ` · ${esc(o.nota)}` : ""}</small>${motivo ? `<small class="c-motivo">${motivo}</small>` : ""}</span><span class="c-num">${num}</span></button>`;
     };
     const gruppi = P.reazione
@@ -337,7 +337,7 @@ function propostaMarchio(d) {
 }
 function spendiPerLancio(op) {
   if (op.slot) spendi(P.pg.id, op.slot);
-  if (op.uso) usaRisorsa(P.pg.id, op.uso);
+  if (op.uso) usaRisorsa(P.pg.id, op.uso, op.costo);
   if (op.consuma) consumaOggetto(P.pg.id, op.consuma);
 }
 async function clicFinestraGiocatore(e) {
@@ -456,7 +456,7 @@ export function apriReazione(miei) {
   const lista = miei.filter(p => dati(p.id));
   if (lista.length) apriScelta("reazione", lista.length === 1 ? lista[0] : null, lista);
 }
-const voceScelta = (r, i) => `<button class="carta" data-sc="${i}"${r.disponibile === false ? " disabled" : ""}><span class="c-nome"><b>${esc(r.n)}${r.liv ? `<span class="tag-inc">${r.liv}° livello</span>` : r.tipo === "incantesimo" ? `<span class="tag-inc">trucchetto</span>` : ""}</b><small>${esc(r.testo || "")}${r.usiRimasti != null ? ` · ${r.usiRimasti === 1 ? "1 uso" : `${r.usiRimasti} usi`}` : ""}</small></span></button>`;
+const voceScelta = (r, i) => `<button class="carta" data-sc="${i}"${r.disponibile === false ? " disabled" : ""}><span class="c-nome"><b>${esc(r.n)}${r.liv ? `<span class="tag-inc">${r.liv}° livello</span>` : r.tipo === "incantesimo" ? `<span class="tag-inc">trucchetto</span>` : ""}</b><small>${esc(r.testo || "")}${r.usiRimasti == null ? "" : r.cariche ? ` · ${r.usiRimasti} ${r.usiRimasti === 1 ? "carica" : "cariche"}, ne costa ${r.costo}` : ` · ${r.usiRimasti === 1 ? "1 uso" : `${r.usiRimasti} usi`}`}</small></span></button>`;
 function disegnaScelta(nuovo = true) {
   const opz = { nuovoPasso: nuovo, indietro: AB.fase === "slot" || AB.fase === "dado" || (AB.fase === "scegli" && AB.lista.length > 1) };
   let h = "";
@@ -537,7 +537,7 @@ function clicScelta(e) {
 /* una voce usata dal menu: lo slot si spende, la concentrazione si segna sulla scheda */
 function lancia(v, liv, dove = {}) {
   const pg = AB.pg;
-  if (liv) spendi(pg.id, liv); else if (v.extra && v.uso) usaRisorsa(pg.id, v.uso);
+  if (liv) spendi(pg.id, liv); else if (v.extra && v.uso) usaRisorsa(pg.id, v.uso, v.costo);
   let nota = `${v.n}${liv ? ` (slot di ${liv}°)` : ""}`;
   if (v.conc) {
     const prima = dati(pg.id).conc;

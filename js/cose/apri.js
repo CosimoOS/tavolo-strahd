@@ -4,6 +4,7 @@
      atk:w1 · mun:m1               un attacco, una scorta di munizioni
      priv:2.0                      un privilegio (gruppo e posto)
      inc:paladino:Benedizione      un incantesimo e la sua classe (vuota se non viene da una classe)
+     ogg:4 · oin:4.0               un oggetto, dal suo posto nello zaino; un incantesimo che fa lanciare lui
      kv:3 · res                    una riga di «Competenze», le resistenze
      eff:e1 · mano                 un effetto in corso, i numeri corretti a mano
      chi                           «Modifica scheda»: nome, classi, numeri di base
@@ -16,6 +17,7 @@ import { apriCompetenza, apriResistenze } from "./competenza.js";
 import { apriCorrezioni, apriEffetto } from "./effetto.js";
 import { apriIncantesimo } from "./incantesimo.js";
 import { apriNumero } from "./numero.js";
+import { apriIncantesimoOggetto, apriOggetto } from "./oggetto.js";
 import { apriPrivilegio } from "./privilegio.js";
 import { apriRisorsa, apriSlot } from "./risorsa.js";
 
@@ -28,6 +30,8 @@ export function apriCosa(ctx, che) {
   if (tipo === "mun") return apriScorta(ctx, id);
   if (tipo === "priv") return apriPrivilegio(ctx, id);
   if (tipo === "inc") { const q = id.indexOf(":"); return apriIncantesimo(ctx, id.slice(q + 1), { classe: id.slice(0, q) }); }
+  if (tipo === "ogg") return apriOggetto(ctx, +id);
+  if (tipo === "oin") { const [posto, quale] = id.split("."); return apriIncantesimoOggetto(ctx, +posto, +quale); }
   if (tipo === "kv") return apriCompetenza(ctx, +id);
   if (tipo === "res") return apriResistenze(ctx);
   if (tipo === "eff") return apriEffetto(ctx, id);

@@ -1,0 +1,41 @@
+/* Gli oggetti: le righe dello zaino, la pagina di uno (js/cose/oggetto.js), la finestra per trovarne (js/sceltaOggetti.js).
+   Si carica dopo cosa.css, da cui prende le righe, i titoli e i numeri. */
+
+/* ---------- lo zaino ---------- */
+.ogg-riga{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:9px 16px 9px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
+.ogg-riga:first-child{border-top:0}
+.ogg-riga b{overflow-wrap:anywhere}
+.ogg-riga > .losanga{margin:0 2px 0 1px;color:var(--gold)}
+.ogg-riga .quanti{flex:none;font-size:15px;color:var(--muted)}
+.ogg-riga .freccia{flex:none;width:18px;height:18px;color:var(--muted-2)}
+.ogg-riga:active{opacity:.6}
+@media (hover:hover){.ogg-riga:hover b{color:var(--gold)}}
+
+/* gli incantesimi che dà un oggetto stanno sotto il suo nome, scritto com'è: è un titolo che si tocca */
+#spellList .sez > .in-riga{letter-spacing:.02em;text-transform:none;font-size:15px;color:var(--ink);text-align:left}
+
+/* ---------- la pagina di un oggetto ---------- */
+.ogg-stato{display:flex;flex-direction:column;gap:10px}
+.ogg-tasti{display:flex;flex-wrap:wrap;gap:10px}
+.ogg-tasti > *{flex:1 1 40%;white-space:nowrap}
+.ogg-tasti svg{flex:none;width:18px;height:18px}
+.ogg-tasti .losanga{margin:0 2px 0 0;color:var(--muted)}
+.ogg-tasti [aria-pressed="true"],.ogg-tasti [aria-pressed="true"] .losanga{color:var(--gold)}
+.ogg-tasti [aria-pressed="true"]{background:linear-gradient(180deg,rgba(226,189,112,.20),rgba(226,189,112,.07)),rgba(40,29,42,.45);box-shadow:inset 0 1px 0 rgba(255,240,200,.35),inset 0 0 0 1px rgba(226,189,112,.45),0 6px 16px rgba(0,0,0,.30)}
+.passo .ogg-bevi{width:100%;min-height:52px;font-size:17px}
+/* «+ Aggiungi» accanto al titolo di una parte */
+.cosa-parte h3 .piu-sez{height:auto;letter-spacing:0}
+.ogg-quanti{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding-top:12px;border-top:1px solid var(--line);font-size:16px;font-weight:700}
+.ogg-passi{display:inline-flex;align-items:center;gap:6px}
+.ogg-passi .num{min-width:3ch;font-size:19px;font-weight:600;text-align:center}
+.ogg-passi .btn.step{width:44px;height:44px}
+
+/* ---------- cercare un oggetto ---------- */
+.passi[data-chiave="oggetti"] .passi-corpo{padding-top:4px}
+/* i reparti sono tanti: scorrono di lato, e l'ultimo si intravede tagliato */
+.mag-ogg .mag-da{gap:22px;margin:0 -18px;padding:0 18px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mag-ogg .mag-da::-webkit-scrollbar{display:none}
+.mag-ogg .mag-da button{flex:none;white-space:nowrap}
+.mag-ogg .mag-testa{padding-bottom:12px}
+.mag-questo{flex:none;min-height:40px;padding:0 16px;font-size:15px;color:var(--gold)}
+@media (min-width:900px){.passi[data-chiave="oggetti"] .passi-scheda{max-width:940px}}

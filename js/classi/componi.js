@@ -15,6 +15,7 @@ import { ABL } from "../regole/abilita.js";
 import { STILI, STYLES, stileAdatto } from "../regole/stili.js";
 import { conCorrezione, manoDi, privilegiConMano, chiaveVoce } from "../regole/aMano.js";
 import { altriIncantesimi } from "../regole/magieScelte.js";
+import { risorseOggetti } from "../regole/oggetti.js";
 
 /* slot di un incantatore "pieno" per livello da incantatore (serve anche per sommare i multiclasse) */
 const PIENO = [[], [2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2],
@@ -109,7 +110,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     abilitaDate: (S = St) => [...new Set([...elenco(S, /^abilita/), ...parti(S).flatMap(p => [p.cl, p.sub].flatMap(da => da.abilita ? da.abilita(p.lv, S) : []))])],
     get skills() { return [...new Set([...C.abilitaScritte(), ...C.abilitaDate()])]; },
     /* maestria: abilità in cui la competenza vale doppio (scelte salendo di livello, o messe a mano da Modifica) */
-    maestrie: (S = St) => [...new Set([...(((S && S.chi) || {}).maestrie || []), ...elenco(S, /^(maestria|abilita-doppia)/)])], correggi: P.correggi && unaVolta(P.correggi), png: !!P.png, incantesimiOggetto: P.incantesimiOggetto || [], resOggetto: P.resOggetto || [], armor: !!P.armor, insp: P.insp !== false,
+    maestrie: (S = St) => [...new Set([...(((S && S.chi) || {}).maestrie || []), ...elenco(S, /^(maestria|abilita-doppia)/)])], correggi: P.correggi && unaVolta(P.correggi), png: !!P.png, insp: P.insp !== false,
     /* fin dove può salire da sola una scheda nata nell'app (js/regole/livelli.js: viaFino) */
     finoAl: P.finoAl || 0,
     get classeId() { return (parti()[0] || { id: base[0].classe }).id; }, /* la classe con cui è nato, se era una sola: per lei S.livelli può mancare */ classeDiPartenza: base.length === 1 ? base[0].classe : null, get multiclasse() { return vociDi().length > 1; },
@@ -176,8 +177,9 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     riserve: (L, X, S) => parti(S || St, L).flatMap(p => [p.cl, p.sub].map(da => da.riserva && da.riserva(p.lv, X, S || St, opz()))).filter(Boolean).map(r => conCorrezione(r, ((S || St).mano || {}).ris)).filter(Boolean),
     riserva: L => C.riserve(L)[0] || null,
     /* tutto ciò che ha usi da segnare, in un elenco solo e nell'ordine in cui si legge: prima quelle del guerriero, poi le risorse e le
-       riserve di classi, razza e oggetti, quelle scritte a mano, e i dadi vita. Gli slot no: stanno con gli incantesimi.
-         [{ k, nome, testo, max, riposo: "breve" | "lungo" | "", punti?: si conta a numeri, mia?, cambiata? }] */
+       riserve di classi e razza, quelle scritte a mano, le cariche degli oggetti magici che si portano, e i dadi vita. Gli slot no: stanno
+       con gli incantesimi.
+         [{ k, nome, testo, max, riposo: "breve" | "lungo" | "", punti?: si conta a numeri, mia?, cambiata?, ogg?: da quale oggetto }] */
     contate(L, X, S) {
       S = S || St; L = L ?? S.level; const corr = (S.mano || {}).ris || {}, con = r => conCorrezione(r, corr);
       const energie = parti(S, L).some(p => p.cl.secondWind), scatto = parti(S, L).some(p => p.cl.surge), indomito = C.indom(L);
@@ -188,12 +190,13 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
         ...C.risorse(L, X, S).filter(r => !/^slot\d$/.test(r.k)),
         ...C.riserve(L, X, S).map(r => ({ ...r, punti: true })),
         (indomito || (corr.ind && !corr.ind.via && max(p => p.cl.indomito && p.cl.indomito(p.lv), 0, L))) && con({ k: "ind", nome: C.indName || "Indomito", testo: "Ripeti un tiro salvezza fallito", max: indomito, riposo: "lungo" }),
+        ...risorseOggetti(S).filter(r => !r.comune).map(con),
         con({ k: "dv", nome: `Dadi vita ${dadi.length > 1 ? C.dadiVita(S) : `d${primaCl().dadoVita}`}`, testo: `Durante un riposo breve: ${dado} ${piu < 0 ? "−" : "+"}${Math.abs(piu)} PF ciascuno`, max: L, riposo: "lungo" }),
       ].filter(r => r && r.max > 0);
     },
     /* le chiavi di ciò che torna con un riposo ("breve" o "lungo"); il lungo ricarica anche quello che torna con il breve.
-       I dadi vita no: ne torna la metà, li conta la scheda */
-    tornaCon: (riposo, L, X, S) => [...new Set([...C.risorse(L, X, S), ...C.contate(L, X, S), ...altriIncantesimi(S || St).filter(i => i.k)].filter(r => r.k !== "dv" && (r.riposo === "breve" || (riposo === "lungo" && r.riposo === "lungo"))).map(r => r.k))],
+       I dadi vita no: ne torna la metà, li conta la scheda. Le cose degli oggetti nemmeno: all'alba ne torna un tot (regole/oggetti.js) */
+    tornaCon: (riposo, L, X, S) => [...new Set([...C.risorse(L, X, S), ...C.contate(L, X, S), ...altriIncantesimi(S || St).filter(i => i.k)].filter(r => r.k !== "dv" && !r.ogg && (r.riposo === "breve" || (riposo === "lungo" && r.riposo === "lungo"))).map(r => r.k))],
     atkNota: L => prima1(p => p.cl.atkNota && p.cl.atkNota(p.lv), L) || "",
 
     /* incantesimi: una sezione per ogni classe che li lancia.

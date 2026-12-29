@@ -3,7 +3,7 @@
    diventa una correzione a mano (modifiche.js), che continua a valere salendo di livello. Funzioni pure, provate da test/numeroAMano.test.js. */
 import { ABL, SK } from "./abilita.js";
 import { calcola, clone, sg } from "./base.js";
-import { coseDi, correggi, correzione } from "./modifiche.js";
+import { coseDi, correggi, correzione, effettiSu, pezziPf } from "./modifiche.js";
 import { massimo, massimoPieno } from "./pf.js";
 
 const tondo = n => Math.round(n * 10) / 10;
@@ -16,7 +16,7 @@ const LIMITI = { ca: [1, 40], vel: [0, 60], pf: [1, 999], pp: [1, 40], comp: [0,
 function pezzi(C, S, X, cosa, classe) {
   if (X.da[cosa]) return X.da[cosa];
   if (X.scores[cosa] != null) return [["Punteggio della scheda", S.scores[cosa]], ...X.pezzi(cosa, S.scores[cosa])];
-  if (cosa === "pf") return [["Punti ferita della scheda", S.maxhp], ["Effetti in corso", massimoPieno(S) - S.maxhp], ["Massimo ridotto", massimo(S) - massimoPieno(S)]].filter(x => x[1]);
+  if (cosa === "pf") return [["Punti ferita della scheda", S.maxhp], ...pezziPf(S), ["Massimo ridotto", massimo(S) - massimoPieno(S)]].filter(x => x[1]);
   if (cosa === "cd" || cosa === "magia") {
     const m = C.magie(X.L, X, S), una = m.find(x => x.id === classe) || m[0];
     return una ? una.da[cosa === "cd" ? "cd" : "colpire"] : null;
@@ -30,7 +30,8 @@ const SCRITTI = {
   ca: (N, d, S) => { N.ca = S.ca + d; },
 };
 const scrittoSu = (S, cosa) => cosa === "ca" ? !Array.isArray(S.indossati) : cosa in SCRITTI || cosa in S.scores;
-const fissato = (S, cosa) => (S.effetti || []).some(e => e.cosa === cosa && e.come === "fisso");
+/* un numero che in questo momento decide qualcos'altro (un oggetto, un effetto): quello che si scrive a mano va sopra, non al suo posto */
+const fissato = (S, cosa) => effettiSu(S).eff.some(e => e.cosa === cosa && (e.come === "fisso" || e.come === "almeno"));
 
 /** { cosa, nome, valore, testo: come si legge, voci: [[da dove viene, quanto]], passo, min, max, segno,
       scritto: è un numero della scheda (se no lo calcola l'app), corretto: quanto gli si è aggiunto a mano } — null se il personaggio non ce l'ha.

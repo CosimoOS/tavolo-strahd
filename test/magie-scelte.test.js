@@ -134,7 +134,7 @@ test("togliendone uno scelto se ne va dalla scheda, ma la tua versione resta da 
   assert.deepEqual(T.preparati_druido, ["Intralciare"]); assert.equal(T.incantesimiMiei.length, 1);
 });
 test("un incantesimo che viene da un oggetto o da un dono: per chiunque, con i suoi usi, che tornano con il riposo", () => {
-  const { rombosogliola } = PERSONAGGI, S = Object.freeze(clone(rombosogliola.def));
+  const { rombosogliola } = PERSONAGGI, S = Object.freeze({ ...clone(rombosogliola.def), attuned: [] });   // senza la Cremesi, che ne porta di suoi
   const N = riscrivi(S, null, { n: "Passo velato", liv: 2, t: "Ti teletrasporti di 9 m", extra: true, max: 2, riposo: "lungo" });
   const [i] = altriIncantesimi(N); assert.deepEqual([i.n, i.max, i.riposo, i.extra], ["Passo velato", 2, "lungo", true]); assert.equal(N[i.k], 0);
   const X = calcola(rombosogliola, N); assert.ok(rombosogliola.tornaCon("lungo", N.level, X, N).includes(i.k)); assert.ok(!rombosogliola.tornaCon("breve", N.level, X, N).includes(i.k));

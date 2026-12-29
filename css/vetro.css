@@ -325,7 +325,6 @@ body.con-pf .nav-tit{opacity:0!important}
 .inc-riga .inc-az{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
 .inc-attivo{font-size:13px;font-weight:800;color:#1f1408;background:linear-gradient(180deg,#f3d58f,var(--gold));padding:5px 10px;border-radius:999px}
 .inc-riga .pip{margin-top:4px}
-.armatura .inc-riga .pips{gap:6px}
 
 /* ---------- 3 · Abilità ---------- */
 .abil{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -351,20 +350,6 @@ body.con-pf .nav-tit{opacity:0!important}
 #feats .feat-da + .feat{border-top:0;padding-top:6px}
 #feats .feat b{display:block;font-family:var(--f-body);font-size:17px;font-weight:700}
 
-/* ---------- 4 · Zaino ---------- */
-.inv{list-style:none;margin:0;padding:0}
-.inv li{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 18px 6px 0;border-top:1px solid var(--line)}
-.inv li:first-child{border-top:0}
-.inv li .nome-ogg{flex:1;min-width:0;font-size:16px;font-weight:600}
-.inv li.magic .nome-ogg{color:var(--gold)}
-.inv .att{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,240,220,.05);color:var(--gold)}
-.inv .att .losanga{width:9px;height:9px;margin:0}
-.inv .att.on{background:var(--gold-soft)}
-.inv .qta{display:flex;align-items:center;gap:6px}
-.inv .x{width:34px;height:34px;border:0;border-radius:50%;background:var(--crimson-soft);color:#ffb3bf}
-.add{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 14px 0;border-top:1px solid var(--line)}
-.add input#newItem{flex:1 1 12em;min-height:44px;padding:0 14px}
-.add .isw{width:100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
 #notes{width:100%;min-height:160px;padding:12px 14px;resize:vertical;line-height:1.5}
 
 /* ---------- pannelli (salire di livello, concentrazione, PIN…) come fogli di vetro ---------- */
@@ -558,9 +543,6 @@ body.master .salita-fascia{color:#12142e;background:linear-gradient(180deg,rgba(
 .pf .pf-max{display:inline-flex;margin:14px 0 0}
 .pf .pf-max[hidden]{display:none}
 
-/* zaino: la spunta "È un'arma" accanto al suo testo */
-.add .isw{justify-content:flex-start;gap:10px;margin-top:2px}
-.add .isw input{flex:none;width:22px;height:22px;min-height:0;padding:0;margin:0}
 
 /* Campagna: ogni regola è un blocco, con la spiegazione allineata sotto al suo titolo */
 .al-sez .spunta{align-items:flex-start;gap:14px;min-height:0;margin:0;padding:16px 0 0;font-size:17px;font-weight:700;line-height:1.35;border-top:1px solid var(--line)}
@@ -802,7 +784,7 @@ body.in-scheda::before{display:none}
 /* ================= TELEFONO: ordine e respiro =================
    Tutto quello che segue vale sotto i 900px (o sugli schermi da toccare): il computer resta com'è.
    .solo-pc si vede solo sul computer, .solo-telefono solo sul telefono. */
-@media (min-width:900px){.solo-telefono,.apri-ogg,.comandi-ogg{display:none!important}.best-cerca{display:contents}.best-cerca svg{display:none}}
+@media (min-width:900px){.solo-telefono{display:none!important}.best-cerca{display:contents}.best-cerca svg{display:none}}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* iPhone, app installata: la pagina è alta sempre almeno quanto lo schermo vero (js/schermo.js). Senza, nelle pagine
@@ -857,33 +839,6 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .best-fondo{margin:22px 4px 0;display:flex;flex-direction:column;align-items:flex-start}
   .best-fondo .bv svg{width:18px;height:18px}
   .best-fondo .hint{margin:10px 4px 0;font-size:14px;line-height:1.45}
-
-  /* ---- Zaino: la riga mostra nome e quantità; toccandola si apre e sotto compaiono i comandi ---- */
-  .inv li{display:block;min-height:0;padding:0}
-  .inv li > .att,.inv li > .nome-ogg,.inv li > .qta,.inv li > .x{display:none}
-  .apri-ogg{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:10px 16px 10px 0;border:0;background:none;color:var(--ink);text-align:left;font-size:17px;font-weight:600;line-height:1.3}
-  .apri-ogg .no{flex:1;min-width:0;overflow-wrap:anywhere}
-  .apri-ogg .losanga{margin:0 1px;color:var(--gold)}
-  .inv li.magic .apri-ogg .no{color:var(--gold)}
-  .apri-ogg .quanti{flex:none;font-size:15px;font-weight:500;color:var(--muted)}
-  .apri-ogg .freccia{flex:none;width:18px;height:18px;color:var(--muted-2);transition:transform .28s cubic-bezier(.16,1,.3,1)}
-  .inv li.aperta .apri-ogg .freccia{transform:rotate(180deg)}
-  .comandi-ogg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 16px 14px 0}
-  .inv li .passo-q{flex:none;display:inline-flex;align-items:center;height:42px;border-radius:999px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--line)}
-  .passo-q button{width:44px;height:42px;border:0;border-radius:999px;background:none;color:var(--ink);font-size:21px;line-height:1}
-  .passo-q button:disabled{opacity:.28}
-  .passo-q b{min-width:2.4ch;text-align:center;font-size:17px;font-weight:500}
-  .comandi-ogg .bv.piccolo{min-height:42px;padding:0 14px}
-  .comandi-ogg .sint{flex:1 1 36%;white-space:nowrap}
-  .sint .losanga{margin:0 1px 0 0}
-  .comandi-ogg .via{flex:1 1 52%;white-space:nowrap}
-  .comandi-ogg .sint.on{color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,240,200,.35),inset 0 0 0 1px rgba(226,189,112,.45),0 6px 16px rgba(0,0,0,.30)}
-  .comandi-ogg .sint.piena{opacity:.5}
-  .comandi-ogg .rosso{flex:1 1 24%;color:#ffb3bf}
-}
-@media (max-width:899px) and (prefers-reduced-motion:no-preference){
-  .comandi-ogg.entra{animation:comandi-entra .28s cubic-bezier(.16,1,.3,1)}
-  @keyframes comandi-entra{from{opacity:0;transform:translateY(-6px)}}
 }
 
 /* le caselle da spuntare sul telefono: un cerchio vuoto, pieno con la spunta quando è scelto
@@ -1032,10 +987,6 @@ body.scontro-leggero [data-at="m-nuovo"]{display:none}
 #bMax{width:100%;background:none!important;border:0!important;box-shadow:none!important;min-height:40px;margin-top:6px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
 
 /* ---------- armature e scudi: indossare dallo zaino, CA calcolata ---------- */
-.inv li .nome-ogg small{display:block;margin-top:1px;font-size:13px;font-weight:500;color:var(--muted)}
-.inv li > .porta{flex:none;margin:0;min-height:44px;padding:0 8px;font-size:14px}
-.inv li > .porta.on{color:var(--gold)}
-.inv li > .via{flex:none;min-height:44px;padding:0 8px;font-size:14px;color:var(--muted)}
 /* da parte: gli oggetti che adesso non ha con sé */
 .dp-riga{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 18px 10px 0;border-top:1px solid var(--line)}
 .dp-riga:first-child{border-top:0}
@@ -1049,14 +1000,6 @@ body.scontro-leggero [data-at="m-nuovo"]{display:none}
 .ca-da p b{color:var(--ink)}
 .ca-da .btn.link{min-height:40px;padding:0;font-size:14px}
 .eff-riga.spento .riga-t{opacity:.55}
-@media (max-width:899px){
-  .apri-ogg .no small{display:block;font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:0}
-  .inv li > .porta,.inv li > .via{display:none}
-  .comandi-ogg .porta{flex:1 1 36%;margin:0;white-space:nowrap}
-  .comandi-ogg.con-porta .passo-q{order:1}
-  .comandi-ogg .cos-e{flex:0 0 100%;margin:0 0 2px;font-size:13.5px;color:var(--muted)}
-  .comandi-ogg .porta.on{color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,240,200,.35),inset 0 0 0 1px rgba(226,189,112,.45),0 6px 16px rgba(0,0,0,.30)}
-}
 
 /* ================= Passata sul design: menu minimalista, telefono più compatto =================
    La riga sottile sopra le quattro cifre della scheda era un avanzo del foglio vecchio. */
@@ -1170,7 +1113,6 @@ body:has(.veil:not([hidden])) .toast,body:has(.veil-conto.aperto) .toast,body.pa
   .pip::after{content:"";position:absolute;inset:-11px -5px}
   .pips.grandi .pip::after{inset:-8px -5px}
   .inc-slot .pip::after{inset:-13px -2px}
-  .armatura .inc-riga .pip::after{inset:-11px -3px}
 }
 
 @media (max-width:899px){

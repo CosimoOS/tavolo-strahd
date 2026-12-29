@@ -1,6 +1,6 @@
 /* La scheda del personaggio. È la logica della scheda originale, quasi riga per riga:
    cambia solo da dove arrivano i dati (archivio.js) e quali personaggi mostra (dipende dal profilo). */
-import { AB, ABN, CONDS, COINS, SK, ABL, mod, prof, sg, clone, calcola, attacchiOrdinati, normalizza, quantita, conQuantita, aggiungiOggetto } from "./regole/base.js";
+import { AB, ABN, CONDS, COINS, SK, ABL, mod, prof, sg, clone, calcola, attacchiOrdinati, normalizza, quantita, conQuantita } from "./regole/base.js";
 import { talento } from "./regole/talenti.js";
 import { stiliPer } from "./regole/stili.js";
 import { etichettaIncantesimo, vantaggioConcentrazione } from "./regole/magia.js";
@@ -8,11 +8,15 @@ import { opzioni, suOpzioni } from "./campagna.js";
 import { scorte, usaMunizione } from "./regole/munizioni.js";
 import { danniScritti } from "./regole/attacchi.js";
 import { maxIspirazione, nascosti, sottoRisorsa } from "./regole/aMano.js";
-import { massimo, danno, cura, riduci, dopoRiposoLungo, segmentiBarra } from "./regole/pf.js";
+import { conMassimo, massimo, danno, cura, riduci, segmentiBarra } from "./regole/pf.js";
 import { colpo, statoMorte, avvisoMorte, notaDanno, anteprimaPf } from "./regole/morte.js";
-import { descrivi, dopoRiposoLungo as effettiDopoRiposo } from "./regole/modifiche.js";
-import { riconosci, indossa, chiave, dedotti } from "./regole/armature.js";
-import { cambiaSintonia, cambiaQuantita, togliOggetto, rigaZaino, mettiDaParte, riprendi, scorda, maxSintonia } from "./regole/zaino.js";
+import { descrivi } from "./regole/modifiche.js";
+import { riposo } from "./regole/riposo.js";
+import { aiPunti } from "./regole/testo.js";
+import { chiave, dedotti } from "./regole/armature.js";
+import { confronta, inBreve } from "./regole/confronta.js";
+import { difesaDi, perOggetto, quantoCosta, spendiCariche } from "./regole/oggetti.js";
+import { gruppiZaino, rigaZaino, mettiDaParte, riprendi, scorda, maxSintonia } from "./regole/zaino.js";
 import { apri as apriMoneta, htmlMonete, segnaMonete } from "./regole/monete.js";
 import { puoSalire, livelloPrima, viaFino } from "./regole/livelli.js";
 import { attive, aElenco, opzioniDi, quanteDi, tocca, raccogli } from "./regole/scelte.js";
@@ -38,7 +42,6 @@ import { apriIncantesimi } from "./sceltaIncantesimi.js";
 import { apriScelta, chiaveRiga, elencoScelte, giaTutte, portaHtml, rivelaLivello, sceltaHtml as disegnaScelta } from "./scelteFinestra.js";
 import { testoColpito } from "./regole/battaglia.js";
 import { apriCosa } from "./cose/apri.js";
-import { apriArma } from "./cose/attacco.js";
 import { rigaEffetto, senzaEffetto } from "./cose/effetto.js";
 
 const $ = id => document.getElementById(id);
@@ -50,9 +53,6 @@ const attr = t => esc(t).replace(/"/g, "&quot;");
 let arch = null, ids = [], cur = null, C = null, S = null;
 const STATE = {}, LOADED = {};
 let ascolti = [], canWrite = true;
-let zainoAperto = null;   // telefono: il posto dell'oggetto dello zaino con i comandi aperti
-let zainoAppena = false;  // l'ha appena aperta un tocco: i comandi entrano con un piccolo movimento (non a ogni ridisegno)
-const FRECCIA_GIU = icona("giu", "freccia");
 const saving = {}, pending = {}, timers = {};
 let lastMove = null, floatTimer = null, onScontro = () => {}, onScheda = () => {}, onAltro = () => {};
 
@@ -98,6 +98,8 @@ function rigaRisorsa(r) {
   return `<div class="res${numeri ? " riserva" : ""}"><button class="what apre" type="button" data-apri="ris:${attr(r.k)}"><b>${esc(r.nome)}${numeri ? ` <span class="di">${resto}/${r.max}</span>` : ""}</b><small>${esc(sottoRisorsa(r))}</small></button>
     <div class="act">${numeri ? (r.max >= 10 ? [-5, -1, 1] : [-1, 1]).map(passo).join("") : `<div class="pips" data-res="${attr(r.k)}" data-max="${r.max}"></div>`}</div></div>`;
 }
+/* un oggetto dello zaino: la losanga se è in sintonia, il nome, in piccolo che cos'è, quanti sono */
+const rigaOggetto = r => `<button class="ogg-riga" type="button" data-apri="ogg:${r.i}">${r.sintonia ? `${losanga(true)}<span class="visually-hidden">In sintonia: </span>` : ""}<span class="riga-t"><b>${esc(r.nome)}</b>${r.sotto ? `<small>${esc(aiPunti(r.sotto))}</small>` : ""}</span>${r.n > 1 ? `<span class="num quanti">×${r.n}</span>` : ""}${icona("destra", "freccia")}</button>`;
 /* sotto a un elenco, ciò che si è tolto e si può rimettere */
 let VIA = [];
 const viaHtml = tipo => { const v = VIA.filter(x => x.tipo === tipo); return v.length ? `<button class="via-riga" type="button" data-apri="via:${tipo}">${v.length === 1 ? `Tolto: ${esc(v[0].nome)}` : `${v.length} tolti: ${esc(v.map(x => x.nome).join(", "))}`}</button>` : ""; };
@@ -142,7 +144,6 @@ function disegnaScheda() {
   renderIncantesimi(L, X);
   const ispira = maxIspirazione(C, S);
   $("inspRow").hidden = !ispira; $("inspRow").querySelector(".pips").dataset.max = ispira; $("inspTxt").textContent = `${S.insp || 0} su ${ispira} · vantaggio a un tiro`;
-  $("armorSec").hidden = !C.armor || !(C.incantesimiOggetto || []).some(o => !o.richiede || S.attuned.some(a => o.richiede.test(a)));
   $("atkTxt").innerHTML = `<button class="in-riga" type="button" data-apri="num:attacchi">${X.perAzione > 1 ? `${X.perAzione} per azione` : "uno per azione"}</button> · <button class="in-riga" type="button" data-apri="num:critico">critico ${X.critMin >= 20 ? "con 20" : `${X.critMin}–20`}</button>`;
   /* a 0 PF la carta dei PF lo dice: numero rosso, lo stato accanto al titolo, i tiri contro la morte sotto la barra */
   const am = avvisoMorte(S);
@@ -201,37 +202,19 @@ function disegnaScheda() {
   $("condSpiega").innerHTML = cosaFa.map(x => `<p><b>${esc(x.nome)}</b>${esc(x.testo)}</p>`).join("");
   $("exhTxt").hidden = !cosaInd; $("exhTxt").textContent = cosaInd ? cosaInd.testo : "";
   segnaMonete($("purse"), S.coins, monetaAperta);
-  const full = S.attuned.length >= maxSintonia(S);
-  $("attTxt").textContent = `Sintonia ${S.attuned.length}/${maxSintonia(S)}`;
-  /* Ogni riga ha due vesti. Sul computer i comandi stanno tutti in fila, come sempre. Sul telefono la riga mostra solo
-     nome e quantità: toccandola si apre e sotto compaiono i comandi (quantità, sintonia, togli). Le sceglie il CSS. */
-  if (zainoAperto != null && zainoAperto >= S.inv.length) zainoAperto = null;
-  /* Armature e scudi (riconosciuti dal nome) si possono indossare: da lì in poi la CA la calcola l'app. */
-  const addosso = S.indossati || [];
+  $("attTxt").textContent = `Sintonia ${S.attuned.length} su ${maxSintonia(S)}`;
   $("caDa").hidden = !X.voci;
   if (X.voci) $("caDa").innerHTML = `<p><b>CA ${X.ca}</b> da ciò che indossi: ${X.voci.map(([n, v]) => `${esc(n)} ${v}`).join(" · ")}${X.segni.ca ? " · più gli effetti in corso" : ""}</p><button class="btn link" type="button" data-ca-mano>Torna alla CA scritta a mano (${S.ca})</button>`;
-  $("inv").innerHTML = S.inv.map((t, i) => {
-    const r = rigaZaino(t, S.attuned), on = r.sintonia, aperta = zainoAperto === i;
-    const pezzo = riconosci(t), su = pezzo && addosso.includes(chiave(t));
-    const cosE = pezzo ? (pezzo.tipo === "scudo" ? `scudo · +${pezzo.base + pezzo.bonus} alla CA` : `armatura · CA ${pezzo.base + pezzo.bonus}${pezzo.des === "si" ? " + Des" : pezzo.des === "max2" ? " + Des (max 2)" : ""}`) : "";
-    const porta = (cls) => pezzo ? `<button class="${cls} porta${su ? " on" : ""}" data-porta="${i}" type="button" aria-pressed="${su}">${su ? "Addosso" : "Indossa"}</button>` : "";
-    return `<li class="${on ? "magic" : ""}${aperta ? " aperta" : ""}"><button class="att${on ? " on" : ""}" data-att="${i}" ${!on && full ? "disabled" : ""} aria-pressed="${on}" title="${on ? "In sintonia" : "Metti in sintonia"}" aria-label="Sintonia: ${esc(r.nome)}">${losanga(on)}</button><span class="nome-ogg">${esc(r.nome)}${pezzo ? `<small>${cosE}</small>` : ""}</span>${porta("btn link")}
-      <span class="qta${r.n > 1 ? " piu" : ""}">${r.n > 1 ? `<button class="btn step" data-qta-ogg="${i}" data-d="-1" aria-label="Uno in meno">−</button><b class="num">${r.n}</b>` : ""}<button class="btn step" data-qta-ogg="${i}" data-d="1" aria-label="Uno in più">+</button></span>
-      <button class="btn link via" data-da-parte="${i}" type="button" aria-label="Metti da parte ${esc(r.nome)}">Da parte</button>
-      <button class="x" data-del="${i}" aria-label="Togli ${esc(r.nome)}">${icona("chiudi")}</button>
-      <button class="apri-ogg" data-apri-ogg="${i}" type="button" aria-expanded="${aperta}">${on ? losanga(true) : ""}<span class="no">${esc(r.nome)}${su ? `<small>addosso</small>` : ""}</span>${on ? `<span class="visually-hidden"> in sintonia</span>` : ""}${r.n > 1 ? `<b class="num quanti">×${r.n}</b>` : ""}${FRECCIA_GIU}</button>
-      ${aperta ? `<div class="comandi-ogg${zainoAppena ? " entra" : ""}${pezzo ? " con-porta" : ""}">${pezzo ? `<p class="cos-e">${cosE}</p>` : ""}
-        ${pezzo && r.n === 1 ? "" : `<span class="passo-q"><button type="button" data-qta-ogg="${i}" data-d="-1" aria-label="Uno in meno"${r.n > 1 ? "" : " disabled"}>−</button><b class="num" aria-live="polite">${r.n}</b><button type="button" data-qta-ogg="${i}" data-d="1" aria-label="Uno in più">+</button></span>`}
-        ${porta("bv piccolo")}<button class="bv piccolo sint${on ? " on" : ""}${!on && full ? " piena" : ""}" data-att="${i}" type="button" aria-pressed="${on}">${losanga(on)}Sintonia</button>
-        <button class="bv piccolo via" data-da-parte="${i}" type="button">Metti da parte</button><button class="bv piccolo rosso" data-del="${i}" type="button">Togli</button></div>` : ""}</li>`;
-  }).join("");
-  zainoAppena = false;
+  /* lo zaino: una riga per oggetto, che dice solo ciò che dal nome non si capisce. Toccandola si apre la sua pagina (js/cose/oggetto.js) */
+  const z = gruppiZaino(S), legenda = z.addosso.some(r => r.sintonia) ? ` <span>${losanga(true)}in sintonia</span>` : "";
+  $("zaino").innerHTML = [["Addosso e in sintonia", z.addosso, legenda], [z.addosso.length ? "Nello zaino" : "Che cosa hai", z.zaino, ""]].filter(g => g[1].length)
+    .map(([t, v, l]) => `<h2 class="sez">${t}${l}</h2><section class="lista">${v.map(rigaOggetto).join("")}</section>`).join("") || `<section class="lista"><p class="vuoto">Lo zaino è vuoto. Con «Aggiungi» cerchi un oggetto e ne leggi la descrizione, o lo scrivi tu.</p></section>`;
   /* ciò che adesso non ha con sé ma può tornare, con com'era quando se n'è andato */
   $("daParteSec").hidden = !(S.daParte || []).length;
   $("daParte").innerHTML = (S.daParte || []).map(v => {
     const nome = rigaZaino(v.t, []).nome, era = [v.indossato && "addosso", v.sintonia && "in sintonia", v.armi.length && "tra gli attacchi"].filter(Boolean);
     const dal = v.dal ? `dal ${new Date(v.dal).toLocaleDateString("it-IT", { day: "numeric", month: "long" })}` : "";
-    return `<div class="dp-riga"><span class="riga-t"><b>${esc(nome)}</b><small>${esc([dal, era.length ? `era ${elencoNomi(era)}` : ""].filter(Boolean).join(" · "))}</small></span>
+    return `<div class="dp-riga"><span class="riga-t"><b>${esc(nome)}</b><small>${esc(aiPunti([dal, era.length ? `era ${elencoNomi(era)}` : ""].filter(Boolean).join(" · ")))}</small></span>
       <button class="bv piccolo oro" type="button" data-riprendi="${v.id}">Riprendi</button><button class="x" type="button" data-scorda="${v.id}" aria-label="Togli per sempre ${esc(nome)}">${icona("chiudi")}</button></div>`;
   }).join("");
   if (document.activeElement !== $("notes")) $("notes").value = S.notes;
@@ -251,7 +234,7 @@ function renderIncantesimi(L, X) {
   const magie = C.magie ? C.magie(L, X, S) : [], altri = altriIncantesimi(S), multi = magie.length > 1;
   $("spellSec").hidden = !magie.length && !altri.length;
   const num = (che, m, testo) => `<button class="in-riga" type="button" data-apri="num:${che}|${m.id}">${testo}</button>`;
-  $("spellTxt").innerHTML = magie.map(m => `<span class="mag-num">${multi ? `${esc(m.nome)}: ` : ""}${num("magia", m, `<b>${sg(m.colpire)}</b> per colpire`)} · ${num("cd", m, `<b>CD ${m.cd}</b>`)}</span>`).join("") || (C.armor ? "Quelli dell'Armatura Cremesi" : "");
+  $("spellTxt").innerHTML = magie.map(m => `<span class="mag-num">${multi ? `${esc(m.nome)}: ` : ""}${num("magia", m, `<b>${sg(m.colpire)}</b> per colpire`)} · ${num("cd", m, `<b>CD ${m.cd}</b>`)}</span>`).join("") || (altri.some(i => i.ogg) ? "Te li danno i tuoi oggetti" : altri.length ? "Da un dono o da un talento" : "");
   $("concBanner").innerHTML = S.conc ? `<div class="conc-banner vetro"><span class="icona">${ICONA_CONC}</span><span class="riga-t"><b>${esc(S.conc)}</b><small>Concentrazione in corso</small></span><button class="bv piccolo" data-conc-fine type="button">Termina</button></div>` : "";
   /* di tutte le classi insieme, divisi per livello: gli slot sono in comune */
   const voci = [], visti = new Set();
@@ -267,7 +250,7 @@ function renderIncantesimi(L, X) {
     : liv ? `<button class="bv piccolo" data-lancia="${esc(i.n)}" data-liv="${liv}"${i.conc ? " data-conc-l" : ""} type="button">Lancia</button>`
     : i.conc ? concentra(i) : "";
   /* toccando un incantesimo si apre la sua pagina: che cosa fa per intero, la CD, Modifica e Togli */
-  const riga = (i, id, classe, az) => `<div class="inc-riga"><button class="riga-t apre" type="button" data-apri="inc:${id}:${attr(i.n)}"><b>${esc(i.n)}</b><small>${esc(metaInc(i, classe))}</small><span class="inc-testo">${esc(i.t || "")}</span></button><span class="inc-az">${az}</span></div>`;
+  const riga = (i, id, classe, az) => `<div class="inc-riga"><button class="riga-t apre" type="button" data-apri="inc:${id}:${attr(i.n)}"><b>${esc(i.n)}</b><small>${esc(aiPunti(metaInc(i, classe)))}</small><span class="inc-testo">${esc(aiPunti(i.t))}</span></button><span class="inc-az">${az}</span></div>`;
   /* un livello senza incantesimi: la prima volta dice da dove si scelgono, poi a cosa servono comunque i suoi slot */
   const comeScegliere = "Ancora nessun incantesimo: sceglili qui sopra.";
   const slotLiberi = `Nessun incantesimo di questo livello: gli slot servono ${C.punizione ? "anche per le punizioni o " : ""}per lanciare più in alto quelli che hai.`;
@@ -277,9 +260,14 @@ function renderIncantesimi(L, X) {
     const dentro = `<span class="riga-t"><b>${multi ? esc(mm.nome) : "I tuoi incantesimi"}</b><small>${testo}</small></span>`;
     return canWrite ? `<button type="button" class="riga riga-scelta" data-inc="${mm.id}">${dentro}<span class="cosa${manca ? " ora" : ""}">${manca ? "Scegli" : "Cambia"}</span></button>` : `<div class="riga">${dentro}</div>`;
   }).join("");
-  /* quelli che non vengono da una classe (un oggetto, un dono): non spendono gli slot, hanno i loro usi */
-  const usi = i => i.k ? `<span class="pips" data-res="${attr(i.k)}" data-max="${i.max}"></span>` : "";
-  const doni = altri.length ? `<h2 class="sez">Da oggetti e doni</h2><section class="lista">${altri.map(i => riga(i, "", "", usi(i) + (S.conc === i.n ? attivo : i.conc ? concentra(i) : ""))).join("")}</section>` : "";
+  /* quelli che non vengono da una classe non spendono gli slot: hanno i loro usi, o le cariche dell'oggetto che li dà. Stanno sotto il suo nome */
+  const usi = i => i.k && !i.cariche ? `<span class="pips" data-res="${attr(i.k)}" data-max="${i.max}"></span>` : "";
+  const suo = i => S.conc === i.n ? attivo : i.cariche ? `<button class="bv piccolo" type="button" data-lancia-ogg="${attr(i.n)}" data-da="${attr(i.ogg)}">Lancia</button>` : i.conc ? concentra(i) : "";
+  const sottoSuo = i => [metaInc(i), quantoCosta(i), i.cd != null && `CD ${i.cd}`, i.colpire != null && `${sg(i.colpire)} per colpire`].filter(Boolean).join(" · ");
+  const rigaSua = (i, apri) => `<div class="inc-riga"><button class="riga-t apre" type="button" data-apri="${apri}"><b>${esc(i.n)}</b><small>${esc(aiPunti(sottoSuo(i)))}</small><span class="inc-testo">${esc(aiPunti(i.t))}</span></button><span class="inc-az">${usi(i)}${suo(i)}</span></div>`;
+  const oggetti = perOggetto(S).map(g => `<h2 class="sez"><button class="in-riga" type="button" data-apri="ogg:${g.posto}">${esc(g.nome)}</button>${g.uso ? ` <span class="inc-slot"><button class="in-riga" type="button" data-apri="ogg:${g.posto}" aria-label="Cariche: ${g.uso.restano} su ${g.uso.max}">${g.uso.restano} su ${g.uso.max} cariche</button></span>` : ""}</h2>
+    <section class="lista">${g.lista.map((i, n) => rigaSua(i, `oin:${g.posto}.${n}`)).join("")}</section>`).join("");
+  const mani = altri.filter(i => !i.ogg), doni = oggetti + (mani.length ? `<h2 class="sez">Da doni e talenti</h2><section class="lista">${mani.map(i => rigaSua(i, `inc::${attr(i.n)}`)).join("")}</section>` : "");
   $("spellList").innerHTML = (quanti ? `<section class="lista mag-quanti">${quanti}</section>` : "") + livelli.map((liv, n) => {
     const x = slot.find(s => s.liv === liv), v = voci.filter(e => (e.i.liv || 0) === liv);
     return `<h2 class="sez">${liv ? `${liv}° livello` : "Trucchetti"} <span class="inc-slot">${x ? `${pips(x)}<button class="in-riga" type="button" data-apri="slot" aria-label="Slot di ${liv}° livello: ${x.max - x.usati} su ${x.max}">${x.max - x.usati} su ${x.max}</button>` : liv ? "" : "a volontà"}</span></h2>
@@ -428,10 +416,10 @@ export function modificaScheda(k, fn) {
   const St = STATE[k]; if (!St) return;
   fn(St); salvaDopo(k);
 }
-/** Segna un uso di una risorsa (es. il Dardo caotico dell'armatura) e salva. */
-export function usaRisorsa(k, chiave) {
+/** Segna un uso di una risorsa (es. il Dardo caotico dell'armatura), o quante cariche costa un incantesimo di un oggetto, e salva. */
+export function usaRisorsa(k, chiave, quanti = 1) {
   const St = STATE[k]; if (!St || !chiave) return;
-  St[chiave] = (St[chiave] || 0) + 1; salvaDopo(k);
+  St[chiave] = (St[chiave] || 0) + (quanti || 1); salvaDopo(k);
 }
 /** Un oggetto in meno nell'equipaggiamento (pozione bevuta, acqua santa lanciata). */
 export function consumaOggetto(k, nome) {
@@ -497,8 +485,8 @@ const IC = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICONA = Object.fromEntries(["scheda", "magia", "abilita", "zaino", "scontro", "tavolo", "bestiario", "campagna"].map(k => [k, icona(k)]));
 const PAGINE = [["scheda", "Scheda"], ["magia", "Incantesimi"], ["abilita", "Abilità"], ["zaino", "Zaino"]];
 const TITOLI = { scheda: "", magia: "Incantesimi", abilita: "Abilità", zaino: "Zaino", scontro: "Scontro", tavolo: "Tavolo", bestiario: "Bestiario", altro: "Campagna" };
-/* la pagina Incantesimi serve a chi ne lancia: per la classe, per un oggetto o un dono, o con l'Armatura Cremesi */
-const haMagia = () => !!(C && (C.armor || altriIncantesimi(S).length || (C.magie && C.magie(S.level, D(), S).length)));
+/* la pagina Incantesimi serve a chi ne lancia: per la classe, per un oggetto o per un dono */
+const haMagia = () => !!(C && (altriIncantesimi(S).length || (C.magie && C.magie(S.level, D(), S).length)));
 let magiaInBarra = null;   // che cosa dice adesso la barra: la voce Incantesimi è accesa o spenta
 /* sul computer i vitali restano sempre in vista (e, se la finestra è larga, anche le abilità): la pagina prende il nome da ciò che aggiunge */
 const NOME_PC = { scheda: ["grande", "Azioni"], abilita: ["largo", "Privilegi"] };
@@ -520,7 +508,7 @@ function sezione() {
 function go(k) {
   if (!ids.includes(k)) k = ids[0];
   if (!k) { cur = null; C = null; S = null; disegnaNav(); return; }   // il master di una campagna appena nata: nessuna scheda, solo il Tavolo
-  cur = k; C = PERSONAGGI[k]; S = STATE[k]; zainoAperto = null; viaAnnulla();
+  cur = k; C = PERSONAGGI[k]; S = STATE[k]; viaAnnulla();
   render(); disegnaNav(); avvisaSalita();
   /* le pagine in alto e la voce Incantesimi seguono il personaggio aperto, anche passando dall'uno all'altro con «indietro» */
   if (sezione() === "magia" && !haMagia()) vaiA("scheda"); else segnaBarra();
@@ -755,19 +743,12 @@ export function inizioTurno(k, chiave) {
   return finite;
 }
 
-/* ---------- riposi ---------- */
-/* le risorse e le riserve del personaggio (slot, Incanalare divinità, ki…) si ricaricano col riposo che indicano */
-const ricarica = riposo => (C.tornaCon ? C.tornaCon(riposo, S.level, D(), S) : []).forEach(k => S[k] = 0);
-$("shortRest").onclick = () => {
-  ricarica("breve"); change();
-  toast(C.surge || C.risorse ? "Riposo breve: risorse ricaricate" : "Riposo breve: Recuperare energie ricaricato");
-};
-$("longRest").onclick = () => {
-  const back = Math.max(1, Math.floor(S.level / 2));
-  ricarica("lungo"); S.conc = "";
-  Object.assign(S, dopoRiposoLungo(S)); S.effetti = effettiDopoRiposo(S); S.dv = Math.max(0, S.dv - back); S.dardo = 0; S.fulmine = 0; S.deathS = 0; S.deathF = 0; if (S.exh > 0) S.exh--;
-  hideLast(); change(); toast(`Riposo lungo: PF pieni, ${back} dadi vita recuperati${S.riduzione ? ` · il massimo resta ridotto di ${S.riduzione}` : ""}`, S.riduzione ? 5000 : undefined);
-};
+/* ---------- riposi ----------
+   Che cosa torna e che cosa finisce lo dice regole/riposo.js. L'avviso dice che cosa è successo e lascia «Annulla»: un riposo premuto per
+   sbaglio cancellava slot spesi e punti ferita senza rimedio. */
+function riposa(quale) { const era = clone(S), r = riposo(C, S, quale); Object.assign(S, r.campi); change(); ctx.ricorda(r.testo, era); }
+$("shortRest").onclick = () => riposa("breve");
+$("longRest").onclick = () => riposa("lungo");
 
 /* ---------- passaggio di livello ----------
    Cosa arriva al nuovo livello (dalla classe) e cosa si sceglie: punteggi o talento, stile di combattimento,
@@ -959,20 +940,21 @@ $("lvChoice").addEventListener("input", e => {
 });
 
 /* ---------- da parte: un oggetto perso, rubato o prestato, che può tornare ---------- */
-const seCambiaCa = era => { const ora = D().ca; return ora === era ? "" : ` CA da ${era} a ${ora}.`; };
+/* che cosa è cambiato nei numeri rispetto a com'era la scheda, come frase a sé («CA da 21 a 12.») */
+const cambiato = era => { const v = inBreve(confronta(C, era, S)); return v ? ` ${v}.` : ""; };
 function metti(quale) {
-  const arma = quale.arma && S.weapons.find(w => w.id === quale.arma), t = arma ? arma.n : S.inv[quale.i], pezzo = riconosci(t), era = D().ca;
+  const arma = quale.arma && S.weapons.find(w => w.id === quale.arma), t = arma ? arma.n : S.inv[quale.i], leggi = x => difesaDi(S, x), pezzo = leggi(t), era = clone(S);
   /* la CA scritta a mano è proprio quella di ciò che portava: da qui in poi la conta l'app, così cambia quando l'armatura non c'è */
-  if (pezzo && !Array.isArray(S.indossati)) { const d = dedotti({ inv: S.inv, ca: S.ca, des: mod(S.scores.des), stili: S.styles }); if (d && d.includes(chiave(t))) S.indossati = d; }
+  if (pezzo && !Array.isArray(S.indossati)) { const d = dedotti({ inv: S.inv, ca: S.ca, des: mod(S.scores.des), stili: S.styles, leggi }); if (d && d.includes(chiave(t))) S.indossati = d; }
   const r = mettiDaParte(S, quale, Date.now());
-  Object.assign(S, r.campi); zainoAperto = null; change();
-  toast(`${r.nome}: da parte.${seCambiaCa(era)} ${pezzo && !Array.isArray(S.indossati) ? "La CA è scritta a mano: correggila da «Modifica»." : "Quando torna, «Riprendi» è in fondo allo zaino."}`, 5200);
+  Object.assign(S, conMassimo(era, { ...S, ...r.campi })); change();
+  ctx.ricorda(`${r.nome}: da parte.${cambiato(era)} ${pezzo && !Array.isArray(S.indossati) ? "La CA è scritta a mano: correggila da «Modifica»." : "Quando torna, «Riprendi» è in fondo allo zaino."}`, era);
 }
 function riprendiOggetto(id) {
-  const era = D().ca, r = riprendi(S, id); if (!r) return;
-  Object.assign(S, r.campi); change();
+  const era = clone(S), r = riprendi(S, id); if (!r) return;
+  Object.assign(S, conMassimo(era, { ...S, ...r.campi })); change();
   const come = [r.indossato && "addosso", r.sintonia && "in sintonia"].filter(Boolean);
-  toast(`${r.nome}: di nuovo con te${come.length ? `, ${elencoNomi(come)}` : ""}.${seCambiaCa(era)}${r.sintoniaPiena ? ` La sintonia no: hai già ${maxSintonia(S)} oggetti.` : ""}`, 5200);
+  ctx.ricorda(`${r.nome}: di nuovo con te${come.length ? `, ${elencoNomi(come)}` : ""}.${cambiato(era)}${r.sintoniaPiena ? ` La sintonia no: hai già ${maxSintonia(S)} oggetti.` : ""}`, era);
 }
 /* un comando che non si annulla: il primo tocco chiede, il secondo (entro pochi secondi) conferma */
 function dueTocchi(b) {
@@ -1003,6 +985,15 @@ $("vistaScheda").addEventListener("click", e => {
     if (conc) S.conc = la.dataset.lancia;
     change();
     toast(`${la.dataset.lancia} · slot di ${slot.liv}°${conc ? (prima && prima !== S.conc ? ` · finisce ${prima}` : " · concentrazione") : ""}`, 4000);
+    return;
+  }
+  /* un incantesimo di un oggetto: spende le cariche dell'oggetto; se non bastano lo dice e non succede niente */
+  const lo = e.target.closest("[data-lancia-ogg]");
+  if (lo) {
+    const g = perOggetto(S).find(x => x.k === lo.dataset.da), i = g && g.lista.find(x => x.n === lo.dataset.lanciaOgg); if (!i) return;
+    const r = spendiCariche(S, i); if (r.perche) { toast(r.perche, 4000); return; }
+    const era = clone(S), prima = S.conc; Object.assign(S, r.campi); if (i.conc) S.conc = i.n; change();
+    ctx.ricorda(`${i.n} · ${quantoCosta(i)}, ne ${r.restano === 1 ? "resta 1" : `restano ${r.restano}`}${i.conc ? (prima && prima !== i.n ? ` · finisce ${prima}` : " · concentrazione") : ""}`, era);
     return;
   }
   const dp = e.target.closest(".pip[data-dk]");
@@ -1040,47 +1031,11 @@ $("vistaScheda").addEventListener("click", e => {
   if (ca) { monetaAperta = apriMoneta(monetaAperta, ca.dataset.coinApri); segnaMonete($("purse"), S.coins, monetaAperta); return; }
   const co = e.target.closest("[data-coin]");
   if (co) { const k = co.dataset.coin; S.coins[k] = Math.max(0, (S.coins[k] || 0) + +co.dataset.step); change(); return; }
-  const at = e.target.closest("[data-att]");
-  if (at && !at.disabled) {
-    const r = cambiaSintonia(S.attuned, S.inv[+at.dataset.att], maxSintonia(S));
-    if (r.esito === "piena") { toast(`Hai già ${maxSintonia(S)} oggetti in sintonia: toglila prima a uno`, 3200); return; }
-    S.attuned = r.inSintonia; change(); return;
-  }
-  const ind = e.target.closest("[data-porta]");
-  if (ind) {
-    const t = S.inv[+ind.dataset.porta], prima = Array.isArray(S.indossati), era = D().ca;
-    S.indossati = indossa(S.indossati || [], t); change();
-    const ora = D().ca, messo = S.indossati.includes(chiave(t)), nome = rigaZaino(t, []).nome;
-    toast(`${messo ? "Indossi" : "Hai tolto"}: ${nome}. ${prima ? (ora === era ? `CA ${ora}` : `CA da ${era} a ${ora}`) : `Da adesso la CA la calcola l'app da ciò che indossi: ${ora}`}`, prima ? 3200 : 5200);
-    return;
-  }
   if (e.target.closest("[data-ca-mano]")) { delete S.indossati; change(); toast(`La CA torna quella scritta a mano: ${D().ca}`, 3600); return; }
-  const qo = e.target.closest("[data-qta-ogg]");
-  if (qo && !qo.disabled) {
-    const r = cambiaQuantita({ inv: S.inv, inSintonia: S.attuned }, +qo.dataset.qtaOgg, +qo.dataset.d);
-    S.inv = r.inv; S.attuned = r.inSintonia; change(); return;
-  }
-  const dp0 = e.target.closest("[data-da-parte]");
-  if (dp0) { metti({ i: +dp0.dataset.daParte }); return; }
   const ri = e.target.closest("[data-riprendi]");
   if (ri) { riprendiOggetto(ri.dataset.riprendi); return; }
   const sco = e.target.closest("[data-scorda]");
   if (sco) { if (dueTocchi(sco)) { S.daParte = scorda(S, sco.dataset.scorda); change(); } return; }
-  const del = e.target.closest("[data-del]");
-  if (del) {
-    const r = togliOggetto({ inv: S.inv, inSintonia: S.attuned }, +del.dataset.del);
-    S.inv = r.inv; S.attuned = r.inSintonia; zainoAperto = null; change(); toast(`Tolto dallo zaino: ${r.tolto}`); return;
-  }
-  /* telefono: toccare la riga di un oggetto la apre (e chiude quella che era aperta) */
-  const ao = e.target.closest("[data-apri-ogg]");
-  if (ao) { const i = +ao.dataset.apriOgg; zainoAperto = zainoAperto === i ? null : i; zainoAppena = zainoAperto != null; render(); return; }
 });
 COINS.forEach(([k]) => $("c_" + k).addEventListener("input", e => { S.coins[k] = Math.max(0, parseInt(e.target.value, 10) || 0); change(); }));
-$("addForm").addEventListener("submit", e => {
-  e.preventDefault(); const v = $("newItem").value.trim();
-  if (!v) { $("newItem").focus(); toast("Scrivi prima il nome dell'oggetto"); return; }
-  S.inv = aggiungiOggetto(S.inv, v); $("newItem").value = "";
-  const w = $("isWeapon").checked; $("isWeapon").checked = false; change();
-  if (w) apriArma(ctx, null, { nome: v });
-});
 $("notes").addEventListener("input", e => { S.notes = e.target.value; change(); });

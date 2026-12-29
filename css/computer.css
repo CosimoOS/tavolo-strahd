@@ -117,12 +117,6 @@
   /* una riga di testo più lunga di così stanca: sul computer le spiegazioni si fermano prima del bordo */
   .inc-testo,.al-sez .hint,#feats .feat span{max-width:74ch}
   .riposi{max-width:420px}
-  /* zaino: i comandi meno usati restano in ombra finché il mouse (o il tasto Tab) non arriva sulla riga */
-  .inv li{min-height:50px;transition:background-color .15s}
-  .inv li > .via{color:var(--muted-2);text-decoration-color:transparent}
-  .inv li > .x{color:var(--muted-2);background:none}
-  .inv li:hover > .via,.inv li:focus-within > .via{color:var(--ink);text-decoration-color:rgba(255,246,232,.35)}
-  .inv li:hover > .x,.inv li:focus-within > .x{color:#ffb3bf;background:var(--crimson-soft)}
 
   /* ---------- il master che guarda una scheda ---------- */
   .vista-master{position:static;grid-column:1;grid-row:1;max-width:none;margin:0 0 18px}

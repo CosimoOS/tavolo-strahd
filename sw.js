@@ -9,7 +9,7 @@
 const VERSIONE = "tavolo-v41";
 const FILE = [
   "./", "index.html", "manifest.webmanifest",
-  "css/tema.css", "css/scheda.css", "css/profili.css", "css/scontro.css", "css/nemici.css", "css/attacco.css", "css/passi.css", "css/altro.css", "css/vetro.css", "css/monete.css", "css/finestre.css", "css/cosa.css", "css/turno.css", "css/computer.css",
+  "css/tema.css", "css/scheda.css", "css/profili.css", "css/scontro.css", "css/nemici.css", "css/attacco.css", "css/passi.css", "css/altro.css", "css/vetro.css", "css/monete.css", "css/finestre.css", "css/cosa.css", "css/oggetti.css", "css/turno.css", "css/computer.css",
   "js/app.js", "js/config.js", "js/archivio.js", "js/accesso.js", "js/scheda.js", "js/scontro.js", "js/nemici.js",
   "js/attacco.js", "js/possibilita.js", "js/passi.js", "js/stemmi.js", "js/campagna.js",
   "js/classi/index.js", "js/classi/componi.js", "js/classi/comune.js", "js/classi/guerriero.js", "js/classi/paladino.js",
@@ -17,9 +17,9 @@ const FILE = [
   "js/personaggi/rex.js", "js/regole/base.js", "js/regole/combattimento.js", "js/regole/nemici.js", "js/regole/attacco.js", "js/regole/condizioni.js",
   "js/gruppo.js", "js/gruppoMaster.js", "js/chiSei.js", "js/campagne.js", "js/creazioneGuidata.js", "js/regole/gruppo.js", "js/regole/campagne.js", "js/regole/campi.js", "js/regole/creazione.js", "js/regole/scelte.js", "js/regole/salita.js",
   "js/regole/armi.js", "js/regole/equipaggiamento.js", "js/classi/incantesimi.js", "js/classi/incantesimiManuali.js", "js/classi/terzi.js",
-  "js/regole/magieScelte.js", "js/regole/percorso.js", "js/regole/abilita.js", "js/regole/aMano.js", "js/regole/aumenti.js", "js/regole/classiAMano.js", "js/regole/annulla.js", "js/regole/attacchi.js", "js/regole/chi.js", "js/regole/confronta.js", "js/regole/numeri.js", "js/modulo.js", "js/aumento.js",
-  "js/cose/pagina.js", "js/cose/apri.js", "js/cose/numero.js", "js/cose/effetto.js", "js/cose/attacco.js", "js/cose/risorsa.js", "js/cose/privilegio.js", "js/cose/competenza.js", "js/cose/incantesimo.js", "js/cose/chi.js", "js/cose/aggiungi.js",
-  "js/sceltaIncantesimi.js", "js/scelteFinestra.js",
+  "js/regole/magieScelte.js", "js/regole/percorso.js", "js/regole/abilita.js", "js/regole/aMano.js", "js/regole/aumenti.js", "js/regole/classiAMano.js", "js/regole/annulla.js", "js/regole/attacchi.js", "js/regole/chi.js", "js/regole/confronta.js", "js/regole/numeri.js", "js/regole/oggetti.js", "js/regole/oggettoMio.js", "js/regole/riposo.js", "js/regole/testo.js", "js/oggetti/armature.js", "js/oggetti/comuni.js", "js/oggetti/elenco.js", "js/oggetti/magici.js", "js/modulo.js", "js/aumento.js",
+  "js/cose/pagina.js", "js/cose/apri.js", "js/cose/numero.js", "js/cose/effetto.js", "js/cose/attacco.js", "js/cose/risorsa.js", "js/cose/privilegio.js", "js/cose/competenza.js", "js/cose/incantesimo.js", "js/cose/chi.js", "js/cose/aggiungi.js", "js/cose/oggetto.js",
+  "js/sceltaIncantesimi.js", "js/sceltaOggetti.js", "js/scelteFinestra.js",
   "js/classi/barbaro.js", "js/classi/bardo.js", "js/classi/chierico.js",
   "js/classi/ladro.js", "js/classi/mago.js", "js/classi/monaco.js", "js/classi/stregone.js", "js/classi/warlock.js",
   "js/classi/sottoclassi/barbaro.js", "js/classi/sottoclassi/bardo.js", "js/classi/sottoclassi/chierico.js", "js/classi/sottoclassi/druido.js", "js/classi/sottoclassi/guerriero.js", "js/classi/sottoclassi/ladro.js",

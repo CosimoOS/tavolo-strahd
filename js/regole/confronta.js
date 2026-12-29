@@ -2,6 +2,7 @@
    e nell'avviso dopo. Funzioni pure, provate da test/confronta.test.js. */
 import { ABL, AB } from "./abilita.js";
 import { calcola, sg } from "./base.js";
+import { elencoNomi } from "./gruppo.js";
 import { massimo } from "./pf.js";
 import { danniScritti } from "./attacchi.js";
 
@@ -20,6 +21,9 @@ export function confronta(C, S, N) {
   const ts = AB.map(k => B.saves[k] - A.saves[k]);
   if (ts[0] && ts.every(n => n === ts[0])) out.push({ nome: "Tutti i tiri salvezza", da: "", a: sg(ts[0]) });
   else AB.forEach(k => metti(`Tiro salvezza su ${ABL[k]}`, sg(A.saves[k]), sg(B.saves[k])));
+  const res = X => [...new Set((X.res || []).map(t => t.toLowerCase()))], prima = res(A), dopo = res(B);
+  const righe = [["Resisti a", dopo.filter(t => !prima.includes(t))], ["Non resisti più a", prima.filter(t => !dopo.includes(t))]];
+  righe.filter(r => r[1].length).forEach(([nome, v]) => out.push({ nome, da: "", a: elencoNomi(v) }));
   B.skills.forEach((s, i) => metti(s.n, sg(A.skills[i].v), sg(s.v))); metti("Percezione passiva", A.pp, B.pp);
   const incA = C.magie ? C.magie(A.L, A, S) : [];
   (C.magie ? C.magie(B.L, B, N) : []).forEach(m => { const a = incA.find(x => x.id === m.id); if (a) { metti("CD degli incantesimi", a.cd, m.cd); metti("Per colpire con gli incantesimi", sg(a.colpire), sg(m.colpire)); } });

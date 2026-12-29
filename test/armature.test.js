@@ -100,12 +100,11 @@ test("effetto di un oggetto: vale solo finché l'oggetto è indossato o in sinto
 
 /* ---------- la resistenza che viene da un oggetto, e la CA scritta a mano ---------- */
 test("una resistenza che viene da un oggetto vale solo finché l'oggetto si porta addosso", () => {
-  const S = { ca: 21, speed: "9 m", scores: { for: 20, des: 14, cos: 14, int: 11, sag: 10, car: 14 }, res: ["Fulmine", "Fuoco"], inv: ["Armatura completa Cremesi"], attuned: ["Armatura completa Cremesi"] };
-  const legate = [{ res: "fulmine", richiede: /cremesi/i }];
-  assert.deepEqual(conModifiche(S, 0, null, legate).res, ["Fulmine", "Fuoco"]);
-  assert.deepEqual(conModifiche({ ...S, attuned: [] }, 0, null, legate).res, ["Fuoco"], "nello zaino ma non addosso");
-  assert.deepEqual(conModifiche({ ...S, inv: [], attuned: [] }, 0, null, legate).res, ["Fuoco"], "messa da parte");
-  assert.deepEqual(conModifiche({ ...S, inv: [], attuned: [], effetti: [{ id: "e1", cosa: "res", testo: "Fulmine", dura: "riposo" }] }, 0, null, legate).res, ["Fuoco", "Fulmine"], "se arriva da altro, vale");
+  const S = { ca: 21, speed: "9 m", scores: { for: 20, des: 14, cos: 14, int: 11, sag: 10, car: 14 }, res: ["Fuoco"], inv: ["Armatura completa Cremesi"], attuned: ["Armatura completa Cremesi"] };
+  assert.deepEqual(conModifiche(S, 0).res, ["Fuoco", "Fulmine"]);
+  assert.deepEqual(conModifiche({ ...S, attuned: [] }, 0).res, ["Fuoco"], "nello zaino ma non addosso");
+  assert.deepEqual(conModifiche({ ...S, inv: [], attuned: [] }, 0).res, ["Fuoco"], "messa da parte");
+  assert.deepEqual(conModifiche({ ...S, inv: [], attuned: [], effetti: [{ id: "e1", cosa: "res", testo: "Fulmine", dura: "riposo" }] }, 0).res, ["Fuoco", "Fulmine"], "se arriva da altro, vale");
 });
 test("Rombosogliola: tolta la Cremesi non resiste più al fulmine", () => {
   const C = PERSONAGGI.rombosogliola, S = JSON.parse(JSON.stringify(C.def));
