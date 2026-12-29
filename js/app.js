@@ -10,7 +10,7 @@ import { apriChiSei, avviaChiSei, chiSeiAperto, chiudiChiSei } from "./chiSei.js
 import { avviaGruppo, motivoCongedo, PERCORSO_GRUPPO, richiamaPg } from "./gruppo.js";
 import { apriPg } from "./gruppoMaster.js";
 import { apriCreazione } from "./creazioneGuidata.js";
-import { apriScheda, chiudiScheda, passaA, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast } from "./scheda.js";
+import { apriScheda, chiudiScheda, passaA, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast, toastConAnnulla } from "./scheda.js";
 import { avviaTavolo, mostraTavolo } from "./tavolo.js";
 import { avviaCopie, registraAccesso } from "./copie.js";
 import { avviaAltro, mostraAltro } from "./altro.js";
@@ -19,7 +19,8 @@ import { PERSONAGGI, profilo, impostaGruppo, gruppoAttuale, scegliCampagna } fro
 import { CAMPAGNA_BASE, ordina } from "./regole/campagne.js";
 import { eMaster, perArchivio } from "./regole/gruppo.js";
 import { stemma, stemmaDi } from "./stemmi.js";
-import { impostaOpzioni, opzioni } from "./campagna.js";
+import { impostaOggetti, impostaOpzioni, opzioni } from "./campagna.js";
+import { avviaCatalogo, fermaCatalogo } from "./oggettiCampagna.js";
 import { avviaSchermo, avviaTocchi, tieniSveglio } from "./schermo.js";
 import { avviaComputer } from "./computer.js";
 import { impostaRicerca } from "./ricerca.js";
@@ -138,7 +139,7 @@ function entraCome(id, dove = {}) {
   visita++; prossima = null;
   nascondiProfili(); $("vistaAttesa").hidden = true;
   campagna = dove.campagna || campagnaRicordata() || CAMPAGNA_BASE; ricordaCampagna(campagna);
-  A = nellaCampagna(arch, campagna); scegliCampagna(campagna); impostaOpzioni(null);
+  A = nellaCampagna(arch, campagna); scegliCampagna(campagna); impostaOpzioni(null); impostaOggetti();
   const mia = visita;
   clearTimeout(tApro); tApro = setTimeout(() => mostraAttesa({ testo: "Apro il tavolo…", uscita: false }), 700);
   attivo = { id, nome: id, master: false, personaggi: [], congedati: [], fuori: true };
@@ -152,9 +153,10 @@ function apri(id, dove = {}) {
   /* copie di sicurezza e registro degli accessi (il master li vede nella pagina Campagna) */
   avviaCopie({ archivio: A, profilo: attivo });
   if (p && !dove.rientro) registraAccesso(id);
-  /* regole del tavolo decise dal master */
+  /* le regole del tavolo e gli oggetti della campagna, decisi dal master */
   if (stopRegole) stopRegole();
-  stopRegole = A.ascolta("campagna/impostazioni", d => impostaOpzioni(d), null, { anchePropri: true });
+  const via = [A.ascolta("campagna/impostazioni", d => impostaOpzioni(d), null, { anchePropri: true }), A.ascolta("campagna/oggetti", d => impostaOggetti(d || {}), null, { anchePropri: true })];
+  stopRegole = () => via.forEach(f => f());
   avviaGruppo({ archivio: A, avvisa: toast, accesso: id });
   avviaChiSei({ accesso: id, campagna, scheda: schedaAttuale, livello: k => (riepilogoPg(k) || {}).livello || 1, passa: passaA, esci, nuovoPersonaggio, cambiaCampagna,
     nuovaCampagna: () => apriNuovaCampagna({ accesso: id, avvisa: toast, dopo: cambiaCampagna }) });
@@ -165,6 +167,7 @@ function apri(id, dove = {}) {
   if (!p.master && !p.personaggi.length) return attesaGiocatore(p);
   /* si apre sul personaggio che si stava guardando (o su quello appena creato) */
   if (dove.scheda && p.personaggi.includes(dove.scheda)) { try { history.replaceState(null, "", "#" + dove.scheda); } catch (_) {} }
+  if (p.master) avviaCatalogo({ archivio: A, avvisa: toast, conAnnulla: toastConAnnulla, modifica: modificaScheda, personaggi: () => p.personaggi.filter(k => PERSONAGGI[k] && statoScheda(k)).map(k => ({ k, nome: PERSONAGGI[k].name, S: statoScheda(k) })) });
   avviaAltro({ archivio: A, profilo: p, avvisa: toast, nuovoPersonaggio });
   avviaTavolo({ riepilogo: riepilogoPg, schede: () => p.personaggi, apriScheda: apriSchedaMaster, apriPg, nuovoPersonaggio, vai: vaiSezione, scontro: statoScontroBreve, tornaIndietro: k => { const l = tornaIndietroPg(k); if (l != null) toast(`Tornato al livello ${l}`); },
     salvaSalite: (salite, detto) => A.scrivi("campagna/impostazioni", { ...opzioni(), salite }).then(() => toast(detto || "Fatto: i giocatori vedono il passaggio di livello")).catch(() => toast("Non salvato: controlla la connessione", 4000)) });
@@ -190,6 +193,7 @@ async function lascia() {
   clearInterval(tRientro); tRientro = null; clearTimeout(tCarta); clearTimeout(tApro);
   if (stopGruppo) { stopGruppo(); stopGruppo = null; }
   if (stopRegole) { stopRegole(); stopRegole = null; }
+  fermaCatalogo();
   if (aperta) { aperta = false; fermaScontro(); await chiudiScheda(); }
   $("vistaAttesa").hidden = true;
 }

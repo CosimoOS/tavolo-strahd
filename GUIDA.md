@@ -112,7 +112,7 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
   anche quando il master ti colpisce dall'app.
 - **Losanghe:** le losanghe **vuote sono gli usi che hai ancora**, quelle **piene li hai già spesi**; toccane una per spenderla
   (o riaverla). Vale per tutto: slot, risorse, **dadi vita**, usi degli oggetti (il Dardo caotico…), azione, bonus e reazione
-  nello scontro. *Riposo breve* e *Riposo lungo* le ricaricano.
+  nello scontro. *Riposo breve* e *Riposo lungo* le ricaricano, e se hai toccato per sbaglio c'è *Annulla*.
 - **Ispirazione:** fino a 4 losanghe sotto le statistiche. È l'unica al contrario: piena = ce l'hai e la puoi spendere.
 - **Privilegi:** sono raccolti per classe, poi i talenti e i tratti di razza.
 - **Salire di livello:** lo decide il **master**. Quando dà il via, sul telefono compare una finestra grande
@@ -151,18 +151,29 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
     (per un talento o un dono del master) e *Scrivi un incantesimo tuo* ne aggiunge uno che l'app non conosce.
     Quelli che arrivano dalla sottoclasse sono *sempre pronti* e non occupano posto.
     *Cambia quanti* corregge il numero di trucchetti o di incantesimi che ti spettano.
-  - **Da oggetti e doni:** *+ Aggiungi* e poi *Da un oggetto o da un dono*. Ha i suoi usi e, se vuoi, la sua CD; non spende gli slot.
-    Ce l'ha anche chi non lancia incantesimi: la pagina *Incantesimi* compare da sola.
+  - **Da oggetti e doni:** quelli degli oggetti che hai in uso stanno in fondo, sotto il nome dell'oggetto, con le sue cariche. Per un
+    dono o un talento: *+ Aggiungi* e poi *Da un oggetto o da un dono*. Hanno i loro usi e, se vuoi, la loro CD; non spendono gli slot.
+    Ce li ha anche chi non lancia incantesimi: la pagina *Incantesimi* compare da sola.
   - **Warlock:** gli slot del patto sono tutti dello stesso livello e tornano con il **riposo breve**; l'Arcanum mistico
     è una losanga a parte, una volta per riposo lungo.
-- **Zaino:** sul telefono è una lista, nome e quantità. Tocca un oggetto per aprirlo: sotto compaiono la quantità
-  (− e +), *Sintonia*, *Indossa* (armature e scudi), *Metti da parte* e *Togli*.
+- **Zaino:** una lista, con le cose che porti addosso in cima. Tocca un oggetto e si apre la **sua pagina**: che cos'è, che cosa ti dà,
+  che cosa gli manca per contare (*Metti in sintonia*, *Indossa*), quante cariche gli restano, e i comandi *Modifica*,
+  *Metti da parte* e *Togli*.
+  - **L'app conosce già circa 400 oggetti**, dalla torcia al bastone del fuoco. *+ Aggiungi* apre l'elenco: cerchi per nome, leggi che
+    cos'è e lo metti nello zaino; un'arma va anche tra gli attacchi, con i suoi numeri. Quello che non c'è lo scrivi tu.
+  - **Se l'app non sa che cos'è una cosa lo dice**, e puoi cercarla nell'elenco (*È questo*) o scrivere tu che cosa fa. Se viene
+    dalla vostra storia può descriverla il master, e da quel momento la leggono tutti.
+  - **Che cosa ti dà:** *+ Aggiungi* mette un bonus (CA, tiri salvezza, una resistenza…), un incantesimo o un potere, un attacco.
+    Contano solo mentre l'oggetto è in uso: in sintonia, se la richiede; addosso, se si indossa.
+  - **Cariche:** − e + nella pagina dell'oggetto, oppure *Lancia* e *Usa* nella pagina *Incantesimi* e in *Tocca a te*. All'alba
+    (riposo lungo) quelle che tornano a caso le tira l'app, e te lo dice; il numero si corregge a mano.
+  - **Pozioni e pergamene:** *Bevi* chiede che cosa è uscito sui dadi, cura e toglie la pozione dallo zaino.
   - **Metti da parte** è per ciò che adesso non hai ma può tornare: rubato, sequestrato, prestato. L'oggetto esce dai conti
     (CA, sintonia, attacco) e finisce in fondo allo zaino, in *Da parte*, con la data. **Riprendi** lo rimette com'era: addosso,
     in sintonia, tra gli attacchi. Se non tornerà più, la **×** (due tocchi) lo toglie per sempre.
   - **Armature e scudi:** *Indossa* e la **CA la calcola l'app** da ciò che porti. Sotto c'è scritto da che cosa viene, e
     *Torna alla CA scritta a mano* se preferisci il tuo numero.
-  - Il nome dorato con la losanga vuol dire **in sintonia** (al massimo tre oggetti).
+  - Il nome dorato con la losanga vuol dire **in sintonia** (di solito al massimo tre oggetti: il numero si cambia in *Modifica*).
   - **Le monete** (oro, argento, rame, electrum, platino) sono cinque tessere con il numero. Toccane una: sotto compaiono
     i pulsanti − e + e il campo per scrivere il numero a mano; ritoccala per chiudere.
 - **Munizioni:** con la regola del tavolo *Munizioni comuni infinite* (accesa) le frecce normali non si contano.
@@ -193,7 +204,7 @@ smettere di giocare per un po' senza che la persona sparisca.
 - **Nuova campagna:** nome, giorno d'inizio e chi gioca. Chi la crea ne è il master; schede, scontri e bestiario sono separati
   da quelli dell'altra. Si entra con lo stesso PIN. Per passare dall'una all'altra: avatar → *Campagna*.
 
-### Per il master (Campagna → Gruppo)
+### Per il master (pagina Campagna)
 - **La campagna:** toccala per cambiare nome e giorno d'inizio (si leggono all'ingresso), o per segnarla come **conclusa**: resta
   tutta salvata e la riapri quando vuoi.
 - **Il tuo nome:** scrivilo, i giocatori lo leggono all'ingresso.
@@ -202,6 +213,13 @@ smettere di giocare per un po' senza che la persona sparisca.
 - **Giocatori:** *Aggiungi un giocatore* e scrivi come si chiama. L'app gli dà un **nome d'accesso** (per esempio «luca»,
   si legge sotto il suo nome: *entra come «luca»*). Perché possa entrare, chi gestisce l'app deve creare anche il suo
   accesso in Firebase (capitolo 11). Togliere un giocatore non cancella i suoi personaggi: restano senza giocatore.
+- **Oggetti della campagna** (*Campagna → Oggetti della campagna*): le cose che appartengono alla vostra storia (una spada con un nome, una reliquia) le scrivi qui, e
+  **decidi tu quando il gruppo le conosce**.
+  - In cima, in *Da descrivere*, trovi quello che qualcuno ha nello zaino e di cui nessuno sa ancora niente.
+  - *Aggiungi un oggetto*: da zero, partendo da uno dell'app (tiene i suoi numeri, cambi il nome e la storia) o da un file.
+  - *Dallo a un personaggio*: scegli chi, e **con che nome lo legge** (*un amuleto di platino*). Finché non lo sveli vede solo quello.
+  - *Fallo conoscere al gruppo*: sui telefoni compare un avviso, chi ce l'ha legge la descrizione e i numeri contano. *Nascondilo di
+    nuovo* torna indietro. *Lo sai solo tu* è una nota che i giocatori non leggono mai.
 - **Se sbagli:** prima di ogni tua modifica il gruppo com'era finisce nello storico (*Campagna → Versioni salvate → Gruppo*).
   Ogni riga dice che cosa stava per cambiare (per esempio *prima di «Tao: eliminato»*): un personaggio eliminato
   per errore si riprende da lì, con *Rimetti* (due tocchi).
@@ -408,6 +426,8 @@ Quando la finestra è larga almeno come un portatile, l'app si dispone per il mo
   *Prima deve entrare il master*. Poi ognuno scrive il suo nome (avatar → *Scrivi il tuo nome*) e il master il giorno d'inizio della campagna.
 - Il master **reimporta il bestiario** quando ci sono mostri o PNG nuovi: *Bestiario* (barra in basso) → *Importa dal file*
   (`privato/bestiario.json`, che resta solo sul computer).
+- **Gli oggetti della campagna** si leggono da un file allo stesso modo: *Campagna → Oggetti della campagna → Aggiungi un oggetto →
+  Leggili da un file* (`privato/oggetti.json`, solo sul computer). Arrivano tutti nascosti: il master fa conoscere quelli che vuole.
 - Se l'aggiornamento cambia le **regole di sicurezza** (`firestore.rules`), vanno pubblicate nella console di Firebase:
   *Firestore Database → Regole*, si incolla il contenuto del file e *Pubblica*.
 - **Un giocatore nuovo** (aggiunto dal master in *Campagna → Gruppo*) ha bisogno del suo accesso. Lo crea chi gestisce

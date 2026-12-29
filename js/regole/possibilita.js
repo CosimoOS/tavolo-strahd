@@ -67,6 +67,7 @@ export function momento(nome, testo = "", inc = null) {
   if (inc) {
     const come = comeSiLancia(inc);
     if (come === "Azione bonus") return PREPARA.test(t) ? "prima" : "bonus";
+    if (/^quando\b/i.test(come)) return COLPISCI.test(come) ? "colpisci" : "sempre";   // il potere di un oggetto che scatta da solo: costa le sue cariche, non un'azione
     return come === "Reazione" ? "reazione" : /^(1 )?azione/i.test(come) ? "azione" : null;
   }
   const inTesta = t.split(/[:.·]/)[0];
@@ -205,7 +206,7 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
     const m = momento(i.n, i.t, i); if (!m) return;
     if (i.n === d.conc) return;                                   // è già in corso: sta in cima alla pagina
     const o = d.opzioni.find(x => x.n === i.n && x.tipo !== "arma" && !x.daOggetto && !x.consuma);
-    const v = chiudi({ id: chiaveDi(i.n), nome: i.n, testo: senzaCosto(i.t), tipo: "incantesimo", costo: COSTO[m], liv: i.liv || 0, conc: !!i.conc,
+    const v = chiudi({ id: chiaveDi(i.n), nome: i.n, testo: senzaCosto(i.t), tipo: i.potere ? "oggetto" : "incantesimo", costo: COSTO[m], liv: i.liv || 0, conc: !!i.conc,
       vuole: (EFFETTI[i.n] || {}).vuole || null, uso: usoDi(i, i.k), ...(i.di ? { di: i.di } : {}), slot: i.liv && !i.extra ? d.slot.filter(s => s.liv >= i.liv).map(s => ({ ...s })) : null, num: o ? numeri(o) : null, ...(o && o.nota ? { nota: o.nota } : {}) });
     S[m === "azione" ? (o ? "incantesimi" : "altri") : DOVE[m]].push(v);
   });

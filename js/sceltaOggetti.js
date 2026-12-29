@@ -18,18 +18,18 @@ import { esc } from "./cose/pagina.js";
 const MASSIMO = 80;   // cercando, le righe che si mostrano: di più non servono a nessuno
 const attesa = ms => new Promise(r => setTimeout(r, ms));
 
-/** cerca: già scritto; scegli(o): con «È questo» si torna a chi ha aperto la finestra; prima: com'era quando la si è lasciata. */
-export function apriOggetti(ctx, { cerca = "", scegli = null, indietro = null, prima = null } = {}) {
+/** cerca: già scritto; scegli(o): con «È questo» (o ciò che dice questo) si torna a chi ha aperto la finestra; prima: com'era quando la si è lasciata. */
+export function apriOggetti(ctx, { cerca = "", scegli = null, questo = "È questo", indietro = null, prima = null } = {}) {
   const tutti = reparti(), z = prima || { rep: tutti[0].id, cerca, aperti: new Set(), y: 0 };
   let mostrati = [];                                   // gli oggetti nelle righe, nell'ordine in cui si vedono: ogni pulsante dice il suo posto
-  const corpo = () => document.querySelector("#passi .passi-corpo"), torna = () => apriOggetti(ctx, { scegli, indietro, prima: z });
+  const corpo = () => document.querySelector("#passi .passi-corpo"), torna = () => apriOggetti(ctx, { scegli, questo, indietro, prima: z });
   /* quanti ne ha già, contando insieme «Torcia» e «Torce ×10» */
   function neHa(o) { return (ctx.S.inv || []).reduce((n, t) => n + ((d => (d ? d.n : nomeOggetto(t)) === o.n)(definizione(ctx.S, t)) ? quantita(t).n : 0), 0); }
   const sotto = (o, categoria) => { const n = scegli || ctx.catalogo ? 0 : neHa(o); return [o.raro || o.sint ? sottoOggetto(o) : categoria ? CATEGORIE[o.tipo] : "", o.costo, n && `ne hai ${n}`].filter(Boolean).join(" · "); };
   function riga(o, categoria) {
     const n = mostrati.push(o) - 1, aperta = z.aperti.has(o.n), s = sotto(o, categoria);
     return `<div class="mag-riga${aperta ? " aperta" : ""}"><button type="button" class="mag-apri" data-ro-apri="${n}" aria-expanded="${aperta}"><b>${esc(o.n)}</b><small>${esc(aiPunti(s))}</small></button>
-      ${scegli ? `<button type="button" class="btn mag-questo" data-ro-metti="${n}">È questo</button>` : `<button type="button" class="mag-tasto" data-ro-metti="${n}" aria-pressed="false" aria-label="Metti nello zaino: ${esc(o.n)}">${icona("piu", "si-piu")}${icona("fatto", "si-fatto")}</button>`}
+      ${scegli ? `<button type="button" class="btn mag-questo" data-ro-metti="${n}">${esc(questo)}</button>` : `<button type="button" class="mag-tasto" data-ro-metti="${n}" aria-pressed="false" aria-label="Metti nello zaino: ${esc(o.n)}">${icona("piu", "si-piu")}${icona("fatto", "si-fatto")}</button>`}
       <div class="mag-testo"${aperta ? "" : " hidden"}><p>${esc(o.t || "Nessuna descrizione.")}</p></div></div>`;
   }
   const gruppo = (titolo, v, categoria) => v.length ? `${titolo ? `<h2 class="sez">${esc(titolo)}</h2>` : ""}<div class="mag-gruppo">${v.map(o => riga(o, categoria)).join("")}</div>` : "";

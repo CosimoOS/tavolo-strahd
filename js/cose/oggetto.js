@@ -9,20 +9,20 @@ import { ELENCO } from "../classi/incantesimi.js";
 import { chiave } from "../regole/armature.js";
 import { NOMI_ARMI, danniScritti } from "../regole/attacchi.js";
 import { sg } from "../regole/base.js";
+import { livelloDi } from "../regole/magia.js";
 import { confronta, inBreve } from "../regole/confronta.js";
 import { descrivi } from "../regole/modifiche.js";
-import { CATEGORIE, RARITA, armaDi, bevi, definizione, difesaDi, formula, incantesimiDellOggetto, quantoCosta, sottoOggetto, tornaUsi } from "../regole/oggetti.js";
+import { CATEGORIE, RARITA, armaDi, bevi, daScrivere, definizione, difesaDi, formula, incantesimiDellOggetto, quantoCosta, radici, sottoOggetto, tornaUsi } from "../regole/oggetti.js";
 import { comEra, conPezzo, eQuesto, incDefinito, nuovoOggetto, scriviOggetto, valoriDi, valoriInc, valoriOggetto } from "../regole/oggettoMio.js";
 import { conMassimo, cura } from "../regole/pf.js";
 import { aiPunti } from "../regole/testo.js";
-import { cambiaQuantita, cambiaSintonia, difesaInBreve, indossaOggetto, maxSintonia, righeZaino, togliDalloZaino } from "../regole/zaino.js";
+import { cambiaQuantita, cambiaSintonia, difesaInBreve, indossaOggetto, maxSintonia, righeZaino, rinominaOggetto, togliDalloZaino } from "../regole/zaino.js";
 import { apriOggetti } from "../sceltaOggetti.js";
 import { apriArma } from "./attacco.js";
 import { apriEffetto, campiCosa, rigaEffetto, senzaEffetto } from "./effetto.js";
 import { apriPagina, esc, parte, testa, testo } from "./pagina.js";
 
 const maiuscola = t => t.charAt(0).toUpperCase() + t.slice(1);
-const livello = l => l ? `${l}° livello` : "Trucchetto";
 const losanga = piena => `<i class="losanga${piena ? " piena" : ""}" aria-hidden="true"></i>`;
 /* una riga che si tocca: il nome, in piccolo che cosa vuol dire, a destra dove porta */
 const riga = (dati, nome, sotto, segno = icona("destra", "freccia")) => `<button type="button" class="riga riga-scelta" ${dati}><span class="riga-t"><b>${esc(nome)}</b>${sotto ? `<small>${esc(aiPunti(sotto))}</small>` : ""}</span>${segno}</button>`;
@@ -49,25 +49,37 @@ const CAMPI = [
   { id: "riposo", tipo: "scelta", etichetta: "Quando tornano", mezza: true, opzioni: [["lungo", "Ogni giorno, all'alba"], ["breve", "Con un riposo breve"], ["", "Mai: poi è finito"]], se: conta },
   { id: "torna", tipo: "testo", etichetta: "Quante ne tornano", max: 12, segnaposto: "Tutte", aiuto: "Un tiro o un numero: 1d6+1, oppure 2. Se tornano tutte lascialo vuoto.", se: v => conta(v) && v.riposo === "lungo" },
 ];
+/* nel catalogo del master ci sono due cose in più: come altro lo si chiama, e quello che non deve sapere nessuno */
+const CAMPI_MASTER = [...CAMPI.slice(0, 4), { id: "altri", tipo: "testo", etichetta: "Altri nomi", max: 400, segnaposto: "Es. amuleto di platino, il medaglione", aiuto: "Separati da una virgola. Chi ha nello zaino una cosa che si chiama così è come se avesse questa." }, ...CAMPI.slice(4),
+  { id: "titNota", tipo: "titolo", etichetta: "Lo sai solo tu" }, { id: "nota", tipo: "area", etichetta: "Nota", righe: 3, max: 1200, segnaposto: "Dove si trova, chi lo cerca, che cosa succede se…", aiuto: "I giocatori non la leggono mai, nemmeno dopo che conoscono l'oggetto." }];
 const QUANTI = { id: "quanti", tipo: "numero", etichetta: "Quanti ne hai", min: 1, max: 999 };
 /* scelto che è uno scudo o un'armatura, i numeri partono da quelli giusti */
 const cambia = (v, k) => { if (k === "tipo" && veste(v)) { v.base = v.tipo === "scudo" ? 2 : 11; v.des = v.tipo === "scudo" ? "no" : "si"; } };
 const manca = v => !v.nome.trim() ? "Scrivi come si chiama." : conta(v) && v.riposo === "lungo" && v.torna.trim() && !formula(v.torna) ? "«Quante ne tornano» si scrive così: 1d6+1, oppure 2." : "";
+/** Il modulo di un oggetto: sulla scheda, o nel catalogo del master. k: la chiave dell'oggetto che si corregge. */
+export function moduloOggetto(ctx, k = null) {
+  if (!ctx.catalogo) return { campi: CAMPI, cambia, manca };
+  const doppio = v => { const x = chiave(v.nome); return x !== k && (ctx.S.oggetti || {})[x] ? "Nel catalogo c'è già un oggetto con questo nome." : ""; };
+  return { campi: CAMPI_MASTER, cambia, manca: v => manca(v) || doppio(v), anteprima: () => "" };
+}
 
-/** Un oggetto nuovo, scritto a mano: entra nello zaino con la sua descrizione. nome: già scritto (cercandolo). */
-export function apriOggettoNuovo(ctx, { nome = "", indietro = null, finito = null } = {}) {
-  const N = v => { const r = nuovoOggetto(ctx.S, v, v.quanti); return r && conMassimo(ctx.S, r.S); };
-  return apriPagina(ctx, { indietro, finito, modulo: {
-    titolo: "Un oggetto", si: "Aggiungi", aiuto: ctx.catalogo ? "Resta tra le tue cose finché non lo fai vedere al gruppo." : "Scrivi quello che sai: il resto lo aggiungi quando lo scopri.",
-    campi: ctx.catalogo ? CAMPI : [...CAMPI.slice(0, 4), QUANTI, ...CAMPI.slice(4)],
-    valori: () => ({ ...valoriDi(null, maiuscola(nome)), quanti: 1 }), cambia, manca, dopo: N, detto: v => `Nello zaino: ${v.nome.trim()}`, anteprima: ctx.catalogo ? () => "" : undefined } });
+/** Un oggetto nuovo, scritto a mano: entra nello zaino con la sua descrizione. nome: già scritto (cercandolo). da: quello da cui si parte. */
+export function apriOggettoNuovo(ctx, { nome = "", da = null, indietro = null, finito = null } = {}) {
+  const d = da && daScrivere({ oggetti: { [chiave(da.n)]: da } }, da.n), m = moduloOggetto(ctx);
+  const N = v => { const r = nuovoOggetto(ctx.S, v, v.quanti, d); return r && conMassimo(ctx.S, r.S); };
+  return apriPagina(ctx, { indietro, finito, modulo: { ...m,
+    titolo: "Un oggetto", si: "Aggiungi", aiuto: ctx.catalogo ? "Lo vedi solo tu, finché non lo fai conoscere al gruppo." : "Scrivi quello che sai: il resto lo aggiungi quando lo scopri.",
+    campi: ctx.catalogo ? m.campi : [...CAMPI.slice(0, 4), QUANTI, ...CAMPI.slice(4)],
+    valori: () => ({ ...valoriDi(d, maiuscola(nome)), altri: "", quanti: 1 }), dopo: N, detto: v => `Nello zaino: ${v.nome.trim()}` } });
 }
 
 /* ---------- la pagina ---------- */
 /* «+ Aggiungi» accanto al titolo di una parte, come nelle sezioni della scheda */
 const parteCon = (titolo, dentro) => `<section class="cosa-parte"><h3>${esc(titolo)}<button type="button" class="piu-sez" data-o-piu>${icona("piu")}Aggiungi</button></h3>${dentro}</section>`;
 const quandoVale = e => e.se === "senza armatura" ? "Se non indossi un'armatura" : e.tetto ? `Al massimo fino a ${e.tetto}` : "";
-const sottoInc = i => [livello(i.liv), quantoCosta(i), i.cd != null && `CD ${i.cd}`, i.colpire != null && `${sg(i.colpire)} per colpire`, i.nota].filter(Boolean).join(" · ");
+const sottoInc = i => [livelloDi(i), quantoCosta(i), i.cd != null && `CD ${i.cd}`, i.colpire != null && `${sg(i.colpire)} per colpire`, i.nota].filter(Boolean).join(" · ");
+/** Quante cariche ha e quando tornano, detto per esteso (nel catalogo non se ne spendono). */
+export const tornano = (d, max) => `${max === 1 ? "Una volta" : `${max} ${d.raro ? "cariche" : "usi"}`}. ${tornaUsi({ ...d.usi, max })}.`;
 /* quante se ne hanno: si contano le cose comuni e quelle che si consumano, non una spada unica */
 const siConta = (r, d) => r.n > 1 || !d || !!d.bevi || ["pozione", "pergamena", "munizioni"].includes(d.tipo) || (!d.raro && !d.sint && !["arma", "armatura", "scudo"].includes(d.tipo));
 /* che cosa ci si fa, se è una cosa che si consuma: [il comando, che cosa si dice dopo] */
@@ -84,8 +96,10 @@ export function cheDa(ctx, posto, qui) {
         ...(o.eff || []).map((e, n) => riga(`data-o-eff="${n}"`, descrivi(e), quandoVale(e))), ...suoi.map(e => rigaEffetto(ctx, e)),
         ...incantesimiDellOggetto(S(), t()).map((i, n) => riga(`data-o-inc="${n}"`, i.n, sottoInc(i))),
         a && riga(`data-o-atk="${esc(a.id)}"`, "Attacco", `${sg(a.hit)} per colpire · ${danniScritti(a)} ${String(a.t || "").toLowerCase()}`),
+        ctx.catalogo && o.arma && riga(`data-cosa="modifica"`, `Un attacco: ${o.arma.da ? o.arma.da.toLowerCase() : "un'arma tutta sua"}${o.arma.magic ? ` ${sg(o.arma.magic)}` : ""}`, "Va tra gli attacchi di chi lo riceve"),
         !a && !ctx.catalogo && armaDi(S(), t()) && riga("data-o-atk-nuovo", "Mettila tra gli attacchi", "Con i suoi numeri già scritti", icona("piu", "freccia"))].filter(Boolean);
-      return parteCon("Che cosa ti dà", v.length ? `<div class="cosa-lista">${v.join("")}</div>` : `<p class="cosa-nota">Niente che cambi i numeri della scheda. Se ti dà un bonus o un incantesimo, aggiungilo.</p>`);
+      const niente = ctx.catalogo ? "Niente che cambi i numeri di chi lo porta. Se dà un bonus o fa lanciare un incantesimo, aggiungilo." : "Niente che cambi i numeri della scheda. Se ti dà un bonus o un incantesimo, aggiungilo.";
+      return parteCon(ctx.catalogo ? "Che cosa dà a chi lo porta" : "Che cosa ti dà", v.length ? `<div class="cosa-lista">${v.join("")}</div>` : `<p class="cosa-nota">${niente}</p>`);
     },
     tocco(b, p) {
       const k = b.dataset;
@@ -112,9 +126,14 @@ export function apriOggetto(ctx, i, { indietro = null } = {}) {
   function fai(N, detto, p) { const M = conMassimo(ctx.S, { ...ctx.S, ...N }), v = inBreve(confronta(ctx.C, ctx.S, M)); ctx.salva(M); p.disegna(); ctx.avvisa(frase(detto, v), 4000); }
   const tasto = (dati, on, si, no) => `<button type="button" class="bv" ${dati} aria-pressed="${on}">${losanga(on)}${on ? si : no}</button>`;
 
+  /* il master, sulla scheda di un altro: nel suo catalogo quest'oggetto c'è, e il gruppo non lo sa */
+  const avvisoMaster = (sa, d) => `<div class="cosa-avviso"><p>${d ? `<b>Nel tuo catalogo è un'altra cosa.</b> Il gruppo legge quello scritto qui sopra; quello che segue lo sai solo tu.`
+    : `<b>Il gruppo non sa che cos'è.</b> ${radici(sa.d.n) === radici(t) ? "Lo leggi solo tu" : `Nel tuo catalogo è «${esc(sa.d.n)}»`}: qui si legge soltanto il nome.`}</p></div>
+      ${testo(sa.d.t)}<div class="ogg-tasti"><button type="button" class="btn up" data-o-svela="${esc(sa.k)}">Fallo conoscere al gruppo</button></div>`;
   function sconosciuto() {
     return `<div class="cosa-avviso"><p><b>L'app non sa che cos'è.</b> Cercalo nell'elenco, oppure scrivi tu che cosa fa: da lì in poi conta anche sulla scheda.</p></div>
-      <div class="ogg-tasti"><button type="button" class="btn up" data-o-cerca>${icona("cerca")}Cerca nell'elenco</button><button type="button" class="btn" data-cosa="modifica">Scrivi che cos'è</button></div>`;
+      <div class="ogg-tasti"><button type="button" class="btn up" data-o-cerca>${icona("cerca")}Cerca nell'elenco</button><button type="button" class="btn" data-cosa="modifica">Scrivi che cos'è</button></div>
+      <p class="cosa-nota">${ctx.master ? "Se è una cosa della campagna, descrivila nel tuo catalogo (Campagna, Oggetti della campagna): la leggerà chi ce l'ha nello zaino." : "Se è una cosa della vostra storia può descriverla il master, e la leggete tutti."}</p>`;
   }
   function serve(x, d) {
     if (x.serve === "sintonia") return `<p class="cosa-nota">Finché non è in sintonia con te non ti dà niente.${d.sint === "sì" ? "" : ` Può metterlo in sintonia solo ${esc(d.sint)}.`}</p>`;
@@ -128,7 +147,8 @@ export function apriOggetto(ctx, i, { indietro = null } = {}) {
   }
   const quanti = x => `<div class="ogg-quanti"><span>Quanti ne hai</span><span class="ogg-passi"><button type="button" class="btn step" data-o-n="-1" aria-label="Uno in meno"${x.n > 1 ? "" : " disabled"}>−</button><b class="num" aria-live="polite">${x.n}</b><button type="button" class="btn step" data-o-n="1" aria-label="Uno in più">+</button></span></div>`;
   function nota(x, d) {
-    if (d.da === "campagna") return `<p class="cosa-nota">Ve lo ha descritto il master.</p>`;
+    /* nello zaino c'è scritto un altro nome («un amuleto di platino»): adesso si sa come si chiama davvero */
+    if (d.da === "campagna") return `<p class="cosa-nota">Ve lo ha descritto il master${radici(d.n) === radici(x.nome) ? "." : `: è «${esc(d.n)}». <button type="button" class="btn link" data-o-nome>Chiamalo così</button>`}</p>`;
     if (d.da !== "mano") return "";
     return `<p class="cosa-nota">${definizione({}, t) ? `Corretto a mano. <button type="button" class="btn link" data-o-suo>Riporta com'era</button>` : "Descritto da te."}</p>`;
   }
@@ -137,16 +157,18 @@ export function apriOggetto(ctx, i, { indietro = null } = {}) {
     indietro,
     vedi() {
       const x = r(); if (!x) return `${testa("Non c'è più")}<p class="cosa-nota">Questo oggetto non è più nello zaino.</p>`;
-      const d = x.d, inciso = d && d.inciso && ELENCO.find(e => e.n === d.inciso), tasti = [(!d || d.sint || x.sintonia) && tasto("data-o-sint", x.sintonia, "In sintonia", "Metti in sintonia"), (x.indossa || x.addosso) && tasto("data-o-su", x.addosso, "Addosso", "Indossa")].filter(Boolean);
+      const d = x.d, sa = ctx.segreto && ctx.segreto(t), inciso = d && d.inciso && ELENCO.find(e => e.n === d.inciso), tasti = [(!d || d.sint || x.sintonia) && tasto("data-o-sint", x.sintonia, "In sintonia", "Metti in sintonia"), (x.indossa || x.addosso) && tasto("data-o-su", x.addosso, "Addosso", "Indossa")].filter(Boolean);
       return `${testa(x.nome, sottoOggetto(d), x.n > 1 ? `×${x.n}` : "")}
-        ${d ? testo(d.t) || `<p class="cosa-nota">Nessuna descrizione: scrivila con «Modifica».</p>` : sconosciuto()}
+        ${sa && !d ? avvisoMaster(sa) : ""}
+        ${d ? testo(d.t) || `<p class="cosa-nota">Nessuna descrizione: scrivila con «Modifica».</p>` : sa ? "" : sconosciuto()}
         ${tasti.length ? `<div class="ogg-stato"><div class="ogg-tasti">${tasti.join("")}</div>${d ? serve(x, d) : ""}</div>` : ""}
         ${consuma(d) ? `<button type="button" class="btn up ogg-bevi" data-o-bevi>${consuma(d)[0]}</button>` : ""}
         ${inciso ? parte(inciso.n, testo(inciso.t)) : ""}
         ${d ? cariche(x, d) : ""}
         ${d && !(d.bevi && !d.eff) ? da.html() : ""}
         ${siConta(x, d) ? quanti(x) : ""}
-        ${d ? nota(x, d) : ""}`;
+        ${d ? nota(x, d) : ""}
+        ${sa && d ? avvisoMaster(sa, d) : ""}`;
     },
     tocco(b, p) {
       const k = b.dataset, x = r(); if (!x) return false;
@@ -159,6 +181,8 @@ export function apriOggetto(ctx, i, { indietro = null } = {}) {
       else if (k.oN) { const q = cambiaQuantita({ inv: ctx.S.inv, inSintonia: ctx.S.attuned || [] }, posto(), +k.oN); t = q.inv[i]; ctx.salva({ inv: q.inv, attuned: q.inSintonia }); p.disegna(); }
       else if ("oBevi" in k) consumaPagina(ctx, posto(), qui, p);
       else if ("oSuo" in k) fai(comEra(ctx.S, posto()), "Tornato com'era", p);
+      else if ("oNome" in k) { const N = rinominaOggetto(ctx.S, posto(), x.d.n); t = N.inv[i]; fai(N, `Adesso si chiama ${x.d.n}`, p); }
+      else if (k.oSvela) { ctx.svela(k.oSvela); p.disegna(); }
       else if ("oCerca" in k) apriOggetti(ctx, { cerca: x.nome, indietro: qui, scegli: o => { ctx.salva(conMassimo(ctx.S, eQuesto(ctx.S, posto(), o))); qui(); } });
       else return da.tocco(b, p);
       return true;
@@ -169,7 +193,7 @@ export function apriOggetto(ctx, i, { indietro = null } = {}) {
       { id: "modifica", nome: "Modifica", tono: r().d && !consuma(r().d) ? "up" : "" },   // d'oro solo se la pagina non ha già un comando suo
     ],
     modulo: {
-      titolo: () => (r() || { nome: "" }).nome, aiuto: "Vale solo sulla tua scheda.", campi: CAMPI, valori: () => valoriOggetto(ctx.S, posto()), cambia, manca,
+      ...moduloOggetto(ctx), titolo: () => (r() || { nome: "" }).nome, aiuto: "Vale solo sulla tua scheda.", valori: () => valoriOggetto(ctx.S, posto()),
       dopo: v => conMassimo(ctx.S, scriviOggetto(ctx.S, posto(), v)), detto: (v, N) => frase(`Salvato: ${v.nome.trim()}`, inBreve(confronta(ctx.C, ctx.S, N))),
     },
   });
@@ -200,7 +224,7 @@ function apriPezzi(ctx, i, { indietro }) {
   const nome = righeZaino(ctx.S)[i].nome, t = ctx.S.inv[i], qui = () => apriPezzi(ctx, i, { indietro }), haAttacco = (ctx.S.weapons || []).some(a => chiave(a.n) === chiave(t));
   return apriPagina(ctx, {
     indietro,
-    vedi: () => `<h2 class="domanda">Che cosa dà ${esc(nome)}</h2><div class="cosa-menu">${riga(`data-o-che="eff"`, "Un bonus", "La CA, un tiro salvezza, una caratteristica, una resistenza")}${riga(`data-o-che="inc"`, "Un incantesimo", "Che ti fa lanciare lui, senza spendere slot")}${haAttacco || ctx.catalogo ? "" : riga(`data-o-che="atk"`, "Un attacco", "Si aggiunge ai tuoi, con il suo nome")}</div>
+    vedi: () => `<h2 class="domanda">Che cosa dà ${esc(nome)}</h2><div class="cosa-menu">${riga(`data-o-che="eff"`, "Un bonus", "La CA, un tiro salvezza, una caratteristica, una resistenza")}${riga(`data-o-che="inc"`, "Un incantesimo o un potere", "Quello che ti fa fare lui, senza spendere slot")}${haAttacco || ctx.catalogo ? "" : riga(`data-o-che="atk"`, "Un attacco", "Si aggiunge ai tuoi, con il suo nome")}</div>
       <p class="cosa-nota">Le cariche e quando tornano si scrivono con «Modifica».</p>`,
     tocco(b) {
       const k = b.dataset.oChe; if (!k) return false;
@@ -222,14 +246,14 @@ function apriBonus(ctx, i, n, { indietro, finito = indietro }) {
     ...(e ? { togli: { nome: "Togli", dopo: () => scrivi(null), detto: "" } } : {}) } });
 }
 
-const TEMPI = ["Azione", "Azione bonus", "Reazione", "1 minuto", "10 minuti", "1 ora", "8 ore", "24 ore"];
+const TEMPI = ["Azione", "Azione bonus", "Reazione", "Quando colpisci", "1 minuto", "10 minuti", "1 ora", "8 ore", "24 ore"];
 /** Un incantesimo che fa lanciare l'oggetto al posto i. j: quale; null per aggiungerne uno. */
 export function apriIncantesimoOggetto(ctx, i, j = null, { indietro = null, finito = indietro } = {}) {
   const t = ctx.S.inv[i], d = () => definizione(ctx.S, t) || {}, sua = () => (d().inc || [])[j], vista = () => incantesimiDellOggetto(ctx.S, t)[j], nuovo = j == null; if (!nuovo && !sua()) return null;
   const nome = righeZaino(ctx.S)[i].nome, scrivi = voce => conPezzo(ctx.S, i, "inc", j, voce);
   let scritto = "";
   const modulo = {
-    titolo: nuovo ? "Un incantesimo" : sua().n, si: nuovo ? "Aggiungi" : "Salva", aiuto: nuovo ? "Scrivi il nome di uno del manuale e il resto si compila da solo, oppure inventalo." : "",
+    titolo: nuovo ? "Un incantesimo o un potere" : sua().n, si: nuovo ? "Aggiungi" : "Salva", aiuto: nuovo ? "Scrivi il nome di un incantesimo del manuale e il resto si compila da solo, oppure scrivi tu che cosa sa fare." : "",
     campi: [
       { id: "n", tipo: "testo", etichetta: "Nome", max: 60, segnaposto: "Es. Palla di fuoco", elenco: ELENCO.map(e => e.n) },
       { id: "come", tipo: "scelta", etichetta: "Quante volte", opzioni: () => [["libero", "Quante ne vuoi"], ["volte", "Un certo numero di volte"], ...(d().usi || (!nuovo && sua().costo) ? [["cariche", `Con le cariche di ${nome}`]] : [])] },
@@ -240,20 +264,20 @@ export function apriIncantesimoOggetto(ctx, i, j = null, { indietro = null, fini
       { id: "colpire", tipo: "numero", etichetta: "Per colpire, se è suo", mezza: true, vuoto: true, segno: true, min: -10, max: 30, segnaposto: "il tuo" },
       { id: "nota", tipo: "testo", etichetta: "Nota", max: 120, segnaposto: "Es. solo sulle bestie" },
       { id: "tit", tipo: "titolo", etichetta: "Che cosa fa" },
-      { id: "liv", tipo: "scelta", etichetta: "Livello", mezza: true, opzioni: Array.from({ length: 10 }, (_, l) => [l, livello(l)]) },
-      { id: "tempo", tipo: "scelta", etichetta: "Si lancia con", mezza: true, opzioni: v => [...new Set([...TEMPI, ...(v.tempo ? [v.tempo] : [])])].map(x => [x, x]) },
+      { id: "liv", tipo: "scelta", etichetta: "Livello", mezza: true, opzioni: [["", "Non è un incantesimo"], ...Array.from({ length: 10 }, (_, l) => [l, livelloDi({ liv: l })])] },
+      { id: "tempo", tipo: "scelta", etichetta: "Come si usa", mezza: true, opzioni: v => [...new Set([...TEMPI, ...(v.tempo ? [v.tempo] : [])])].map(x => [x, x]) },
       { id: "t", tipo: "area", etichetta: "Descrizione", righe: 5, max: 1200, segnaposto: "Es. una creatura entro 18 m fa un tiro salvezza su Destrezza o subisce 2d6 danni da fuoco" },
       { id: "conc", tipo: "si", etichetta: "Richiede concentrazione" },
     ],
     valori: () => nuovo ? { ...valoriInc({ n: "" }), come: d().usi ? "cariche" : "volte" } : valoriInc(sua()),
     /* scritto per intero il nome di uno del manuale: livello, tempo e testo diventano i suoi */
-    cambia: (v, k) => { const e = k === "n" && ELENCO.find(x => x.n.toLowerCase() === v.n.trim().toLowerCase()); if (!e || scritto === e.n || (!nuovo && sua().n === e.n)) return; scritto = e.n; const { liv, tempo, t: che, conc } = valoriInc({ n: e.n }); Object.assign(v, { liv, tempo, t: che, conc }); },
+    cambia: (v, k) => { const e = k === "n" && v.liv !== "" && ELENCO.find(x => x.n.toLowerCase() === v.n.trim().toLowerCase()); if (!e || scritto === e.n || (!nuovo && sua().n === e.n)) return; scritto = e.n; const { liv, tempo, t: che, conc } = valoriInc({ n: e.n }); Object.assign(v, { liv, tempo, t: che, conc }); },
     manca: v => v.n.trim() ? "" : "Scrivi il nome.", dopo: v => scrivi(incDefinito(v, nuovo ? null : sua())), detto: () => "", anteprima: () => "",
   };
   if (nuovo) return apriPagina(ctx, { indietro, finito, modulo });
   return apriPagina(ctx, {
     indietro, finito, modulo,
-    vedi() { const v = vista(); return !v ? `${testa("Non c'è più")}` : `${testa(v.n, sottoInc(v))}${testo(v.t) || `<p class="cosa-nota">Nessuna descrizione: scrivila con «Modifica».</p>`}<p class="cosa-nota">Te lo fa lanciare ${esc(nome)}: non spende slot.</p>`; },
+    vedi() { const v = vista(); return !v ? `${testa("Non c'è più")}` : `${testa(v.n, sottoInc(v))}${testo(v.t) || `<p class="cosa-nota">Nessuna descrizione: scrivila con «Modifica».</p>`}<p class="cosa-nota">${v.potere ? `È un potere di ${esc(nome)}, non un incantesimo.` : `Te lo fa lanciare ${esc(nome)}: non spende slot.`}</p>`; },
     comandi: () => [{ id: "togli", nome: "Togli", tono: "rosso", fai: p => p.fatto(scrivi(null), `Tolto: ${sua().n}`) }, { id: "modifica", nome: "Modifica", tono: "up" }],
   });
 }

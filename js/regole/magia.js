@@ -102,6 +102,9 @@ export const notaIncantesimo = (e, L) => [e.gittata, raggiIncantesimo(e, L) > 1 
     i tempi più lunghi (1 minuto, 1 ora…) dal dato `tempo`; tutto il resto è un'azione. */
 export const comeSiLancia = i => /^azione bonus/i.test(i.t || "") ? "Azione bonus" : /^reazione/i.test(i.t || "") ? "Reazione" : i.tempo || "Azione";
 
+/** Di che livello è, in due parole. «Potere»: quello che un oggetto sa fare e che non è un incantesimo. */
+export const livelloDi = i => i.potere ? "Potere" : i.liv ? `${i.liv}° livello` : "Trucchetto";
+
 /** La riga piccola sotto il nome di un incantesimo: come si lancia, poi ciò che serve sapere prima di usarlo.
     nota: da dove viene quando non è della sua classe (i Segreti magici del bardo); classe: di chi è, in una scheda con più classi. */
 export const etichettaIncantesimo = (i, classe) => [comeSiLancia(i), i.conc ? "concentrazione" : "", i.rituale ? "rituale" : "",

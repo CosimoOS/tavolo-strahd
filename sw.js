@@ -10,7 +10,7 @@ const VERSIONE = "tavolo-v41";
 const FILE = [
   "./", "index.html", "manifest.webmanifest",
   "css/tema.css", "css/scheda.css", "css/profili.css", "css/scontro.css", "css/nemici.css", "css/attacco.css", "css/passi.css", "css/altro.css", "css/vetro.css", "css/monete.css", "css/finestre.css", "css/cosa.css", "css/oggetti.css", "css/turno.css", "css/computer.css",
-  "js/app.js", "js/config.js", "js/archivio.js", "js/accesso.js", "js/scheda.js", "js/scontro.js", "js/nemici.js",
+  "js/app.js", "js/config.js", "js/archivio.js", "js/accesso.js", "js/scheda.js", "js/scontro.js", "js/nemici.js", "js/oggettiCampagna.js", "js/regole/catalogo.js",
   "js/attacco.js", "js/possibilita.js", "js/passi.js", "js/stemmi.js", "js/campagna.js",
   "js/classi/index.js", "js/classi/componi.js", "js/classi/comune.js", "js/classi/guerriero.js", "js/classi/paladino.js",
   "js/classi/ranger.js", "js/classi/seguace-guerriero.js", "js/classi/druido.js", "js/personaggi/petrus.js", "js/regole/talenti.js", "js/regole/morte.js", "js/regole/modifiche.js", "js/regole/identita.js", "js/regole/armature.js", "js/regole/stili.js", "js/regole/magia.js", "js/regole/turno.js", "js/regole/datiTurno.js", "js/regole/possibilita.js", "js/regole/pf.js", "js/regole/effetti.js", "js/regole/livelli.js", "js/regole/multiclasse.js", "js/regole/munizioni.js", "js/regole/zaino.js", "js/regole/monete.js", "js/regole/schermo.js", "js/regole/tocchi.js", "js/regole/battaglia.js", "js/regole/annidati.js", "js/schermo.js", "js/computer.js", "js/ricerca.js", "js/regole/tastiera.js", "js/regole/cerca.js", "js/barrapf.js", "js/icone.js", "js/copie.js", "js/altro.js", "js/tavolo.js", "js/personaggi/index.js", "js/personaggi/rombosogliola.js", "js/personaggi/ireena.js",

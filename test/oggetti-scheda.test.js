@@ -8,6 +8,7 @@ import { definizione, ricarica, risorseOggetti } from "../js/regole/oggetti.js";
 import { mettiDaParte, riprendi, rinominaOggetto, togliDalloZaino } from "../js/regole/zaino.js";
 import { datiTurno } from "../js/regole/datiTurno.js";
 import { possibilita, prezzo, usa } from "../js/regole/possibilita.js";
+import { dopoAzione, puoIncantesimo } from "../js/regole/turno.js";
 
 const C = PERSONAGGI.rombosogliola;
 const scheda = (altro = {}, inv = []) => { const S = { ...clone(C.def), ...altro }; S.inv = [...S.inv, ...inv]; C.vediStato(S); return S; };
@@ -56,6 +57,23 @@ test("un incantesimo di un oggetto che si lancia con la reazione o con l'azione 
   const { d } = turno(S), s = d.reazioni.find(r => r.n === "Scudo"), b = d.bonus.find(r => r.n === "Passo velato");
   assert.deepEqual([s.uso, s.costo, s.cariche, s.usiRimasti, s.disponibile], ["og_bastone-prova", 2, true, 5, true]); assert.deepEqual([b.uso, b.costo], ["og_bastone-prova", 1]);
   assert.equal(turno({ ...S, "og_bastone-prova": 4 }).d.reazioni.find(r => r.n === "Scudo").disponibile, false);
+});
+test("il potere di un oggetto non è un incantesimo: si usa anche dopo averne lanciato uno, e non ferma quelli che vengono dopo", () => {
+  const S = scheda({ attuned: ["Corno prova"], oggetti: { "corno prova": { n: "Corno prova", tipo: "meraviglioso", sint: "sì", t: "Un corno di prova.", usi: { max: 5, riposo: "lungo" },
+    inc: [{ n: "Fermare il lupo", potere: true, tempo: "Azione bonus", costo: 2, t: "Il lupo si ferma." }, { n: "Passo velato", costo: 1 }] } } }, ["Corno prova"]);
+  const { d, p } = turno(S), v = voci(p).find(x => x.nome === "Fermare il lupo");
+  assert.deepEqual([v.tipo, v.costo, v.uso.costo, prezzo(v.uso), v.disponibile], ["oggetto", "bonus", 2, "2 cariche", true]);
+  assert.equal(d.bonus.find(r => r.n === "Fermare il lupo").tipo, "oggetto");
+  const dopo = turno({ ...S, az: dopoAzione(null, "s:1:0", { livello: 2 }) }).p, q = n => voci(dopo).find(x => x.nome === n);
+  assert.deepEqual([q("Fermare il lupo").disponibile, q("Passo velato").disponibile], [true, false], "un incantesimo con l'azione bonus invece no");
+  const N = { ...S, ...usa(S, v, { chiave: "s:1:0" }) }; assert.equal(puoIncantesimo(N.az, "s:1:0", { come: "azione", livello: 3 }), true);
+});
+test("il potere di un'arma che scatta quando si colpisce sta tra ciò che si aggiunge ai colpi: costa le sue cariche, non un'azione", () => {
+  const S = scheda({ attuned: ["Verga prova"], oggetti: { "verga prova": { n: "Verga prova", tipo: "verga", sint: "sì", t: "Una verga di prova.", usi: { max: 3, riposo: "lungo" },
+    inc: [{ n: "Morso", potere: true, tempo: "Quando colpisci", costo: 1, t: "Recuperi 5 PF." }, { n: "Voce più forte", potere: true, tempo: "Quando scacci i non morti", costo: 3, t: "Ti sentono da lontano." }] } } }, ["Verga prova"]);
+  const v = voci(turno(S).p), m = v.find(x => x.nome === "Morso"), f = v.find(x => x.nome === "Voce più forte");
+  assert.deepEqual([m.dove, m.costo, m.uso.costo, m.segna], ["colpisci", null, 1, true]); assert.deepEqual([f.dove, f.costo, f.uso.costo], ["sempre", null, 3]);
+  const N = usa(S, m, { chiave: "s:1:0" }); assert.equal(N[m.uso.k], 1); assert.equal((N.az || {}).azioni || 0, 0, "l'azione resta");
 });
 test("un oggetto magico che si usa con un'azione compare nel turno, con i suoi usi; quello che conta da solo no", () => {
   const S = scheda({ attuned: ["Perla del potere", "Anello di protezione"] }, ["Perla del potere", "Anello di protezione", "Torcia"]), { p } = turno(S), v = voci(p).find(x => x.nome === "Perla del potere");

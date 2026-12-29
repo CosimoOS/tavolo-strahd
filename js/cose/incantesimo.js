@@ -1,7 +1,7 @@
 /* Un incantesimo della scheda: che cosa fa, con quale CD; si riscrive, si toglie, e se ne scrivono di nuovi, anche quelli che
    non vengono da una classe (un oggetto, un dono), con i loro usi. I conti stanno in regole/magieScelte.js. */
 import { sg } from "../regole/base.js";
-import { chiedeTiro, comeSiLancia, etichettaIncantesimo } from "../regole/magia.js";
+import { chiedeTiro, comeSiLancia, etichettaIncantesimo, livelloDi } from "../regole/magia.js";
 import { altriIncantesimi, metti, riportaIncantesimo, riscrivi, togliIncantesimo } from "../regole/magieScelte.js";
 import { ELENCO } from "../classi/incantesimi.js";
 import { chiave } from "../regole/armature.js";
@@ -11,7 +11,6 @@ import { RIPOSI, TORNA } from "./risorsa.js";
 import { apriPagina, testa, testo, voci } from "./pagina.js";
 
 const TEMPI = ["Azione", "Azione bonus", "Reazione", "1 minuto", "10 minuti", "1 ora", "8 ore", "24 ore"];
-const livello = l => l ? `${l}° livello` : "Trucchetto";
 const magie = ctx => ctx.C.magie ? ctx.C.magie(ctx.S.level, ctx.X, ctx.S) : [];
 /* quello dell'elenco dell'app con quel nome: scrivendolo per intero si compila il resto */
 const dellElenco = nome => { const n = String(nome || "").trim().toLowerCase(); return n ? ELENCO.find(i => i.n.toLowerCase() === n) || null : null; };
@@ -38,7 +37,7 @@ export function apriIncantesimo(ctx, nome = null, { classe = "", dono = false, p
     campi: [
       { id: "n", tipo: "testo", etichetta: "Nome", max: 60, segnaposto: "Es. Dardo incantato", elenco: nuovo ? ELENCO.map(i => i.n) : null },
       ...(nuovo && classi.length ? [{ id: "da", tipo: "scelta", etichetta: "Da dove viene", opzioni: [...classi.map(m => [m.id, m.nome]), ["", "Un oggetto, un dono, un talento"]] }] : []),
-      { id: "liv", tipo: "scelta", etichetta: "Livello", mezza: true, opzioni: Array.from({ length: 10 }, (_, l) => [l, livello(l)]) },
+      { id: "liv", tipo: "scelta", etichetta: "Livello", mezza: true, opzioni: Array.from({ length: 10 }, (_, l) => [l, livelloDi({ liv: l })]) },
       { id: "tempo", tipo: "scelta", etichetta: "Si lancia con", mezza: true, opzioni: v => [...new Set([...TEMPI, ...(v.tempo ? [v.tempo] : [])])].map(t => [t, t]) },
       { id: "t", tipo: "area", etichetta: "Che cosa fa", righe: 5, max: 1200, segnaposto: "Es. una creatura entro 18 m fa un tiro salvezza su Destrezza o subisce 2d6 danni da fuoco" },
       { id: "conc", tipo: "si", etichetta: "Richiede concentrazione", mezza: true }, { id: "rituale", tipo: "si", etichetta: "Si può fare come rituale", mezza: true },
@@ -66,7 +65,7 @@ export function apriIncantesimo(ctx, nome = null, { classe = "", dono = false, p
     vedi() {
       const { i, m } = trova(), prima = classi[0], serve = chiedeTiro(i), cd = i.cd ?? (m || prima || {}).cd, col = i.colpire ?? (m || prima || {}).colpire;
       const usi = i.k ? [["Usi", `${Math.max(0, i.max - (ctx.S[i.k] || 0))} di ${i.max}`], ["Tornano", TORNA[i.riposo ?? "lungo"]]] : [];
-      return `${testa(i.n, [livello(i.liv), etichettaIncantesimo(i, m && classi.length > 1 ? m.nome : "")].join(" · "))}${testo(i.t) || `<p class="cosa-nota">Nessuna descrizione: scrivila con «Modifica».</p>`}
+      return `${testa(i.n, [livelloDi(i), etichettaIncantesimo(i, m && classi.length > 1 ? m.nome : "")].join(" · "))}${testo(i.t) || `<p class="cosa-nota">Nessuna descrizione: scrivila con «Modifica».</p>`}
         ${voci([...usi, ...(serve.cd && cd != null ? [["CD del tiro salvezza", String(cd)]] : []), ...(serve.colpire && col != null ? [["Per colpire", sg(col)]] : [])])}
         ${i.fisso ? `<p class="cosa-nota">Sempre pronto: non conta tra quelli che scegli.</p>` : i.extra ? `<p class="cosa-nota">Non viene da una classe: non usa gli slot.</p>` : i.fuori ? `<p class="cosa-nota">Non è nell'elenco della tua classe.</p>` : ""}
         ${i.mio && dellElenco(i.n) ? `<p class="cosa-nota">Riscritto a mano. <button type="button" class="btn link" data-i-suo>Riporta com'era</button></p>` : ""}`;

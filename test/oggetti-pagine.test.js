@@ -7,6 +7,7 @@ import { conAttaccoDi, valoriDaOggetto } from "../js/regole/attacchi.js";
 import { perOggetto, spendiCariche, usoDellOggetto } from "../js/regole/oggetti.js";
 import { conMassimo } from "../js/regole/pf.js";
 import { righeZaino, rinominaOggetto } from "../js/regole/zaino.js";
+import { livelloDi } from "../js/regole/magia.js";
 import { ELENCO_OGGETTI } from "../js/oggetti/elenco.js";
 
 const S0 = { inv: [], attuned: [], weapons: [], effetti: [], scores: { for: 10, des: 14, cos: 12, int: 10, sag: 10, car: 10 }, styles: [], ca: 12, hp: 20, maxhp: 20, level: 3 };
@@ -129,6 +130,21 @@ test("uno inventato tiene livello, tempo e testo; uno del manuale solo ciò che 
   assert.deepEqual([i.n, i.liv, i.conc, i.tempo, i.max], ["Canto delle brume", 2, true, "Azione bonus", 1]);
   assert.deepEqual(incDefinito({ ...valoriInc({ n: "Palla di fuoco" }), t: "Più grande." }, { n: "Palla di fuoco" }), { n: "Palla di fuoco", t: "Più grande." });
   assert.deepEqual(incDefinito({ ...valoriInc({ n: "Dardo caotico", liv: 1, k: "dardo", max: 3, att: { tipo: "attacco" } }), n: "Palla di fuoco" }, { n: "Dardo caotico", k: "dardo", max: 3, att: {} }).att, undefined, "cambiato incantesimo, l'attacco di prima non vale più");
+});
+
+/* i poteri che non sono incantesimi: «Fermare il lupo», non «Luce». Non hanno livello, e il testo è solo il loro */
+test("un potere che non è un incantesimo non ha livello, e non prende niente dall'elenco anche se si chiama come uno", () => {
+  const luce = { n: "Luce", potere: true, costo: 1, t: "Il bastone si accende." }, v = valoriInc(luce);
+  assert.deepEqual([v.n, v.liv, v.t, v.tempo, v.come], ["Luce", "", "Il bastone si accende.", "Azione", "cariche"]);
+  assert.deepEqual(incDefinito(v, luce), luce);
+  const S = nuovoOggetto(S0, { nome: "Bastone acceso", tipo: "bastone", t: "" }, 1).S, N = conPezzo(S, 0, "inc", null, luce), [i] = incantesimiDellOggetto(N, N.inv[0]);
+  assert.deepEqual([i.potere, i.liv, i.t], [true, 0, "Il bastone si accende."]); assert.equal(livelloDi(i), "Potere");
+  assert.deepEqual([livelloDi({ liv: 0 }), livelloDi({ liv: 3 })], ["Trucchetto", "3° livello"]);
+});
+test("un incantesimo diventa un potere, e un potere un incantesimo, scegliendo il livello", () => {
+  const p = incDefinito({ ...valoriInc({ n: "Fermare il lupo", liv: 1, t: "Si ferma." }), liv: "" }, null);
+  assert.deepEqual(p, { n: "Fermare il lupo", potere: true, t: "Si ferma." });
+  assert.deepEqual(incDefinito({ ...valoriInc(p), liv: "2" }, p), { n: "Fermare il lupo", liv: 2, t: "Si ferma." });
 });
 
 /* ---------- la pagina degli incantesimi ---------- */

@@ -148,6 +148,7 @@ body.master .riga-scelta .cosa.ora{color:#12142e;background:linear-gradient(180d
 .mag-da button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--gold)}
 .mag-lista .sez{margin:20px 2px 4px}
 .mag-lista .sez:first-child{margin-top:4px}
+.mag-lista .sez + .mag-nota{margin:0 2px 6px}
 .mag-lista .sez small{margin-left:8px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted-2)}
 .mag-riga{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;border-top:1px solid var(--line)}
 .mag-gruppo .mag-riga:first-child{border-top:0}

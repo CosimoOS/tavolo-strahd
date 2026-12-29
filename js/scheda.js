@@ -4,7 +4,7 @@ import { AB, ABN, CONDS, COINS, SK, ABL, mod, prof, sg, clone, calcola, attacchi
 import { talento } from "./regole/talenti.js";
 import { stiliPer } from "./regole/stili.js";
 import { etichettaIncantesimo, vantaggioConcentrazione } from "./regole/magia.js";
-import { opzioni, suOpzioni } from "./campagna.js";
+import { opzioni, suOggetti, suOpzioni } from "./campagna.js";
 import { scorte, usaMunizione } from "./regole/munizioni.js";
 import { danniScritti } from "./regole/attacchi.js";
 import { maxIspirazione, nascosti, sottoRisorsa } from "./regole/aMano.js";
@@ -43,6 +43,9 @@ import { apriScelta, chiaveRiga, elencoScelte, giaTutte, portaHtml, rivelaLivell
 import { testoColpito } from "./regole/battaglia.js";
 import { apriCosa } from "./cose/apri.js";
 import { rigaEffetto, senzaEffetto } from "./cose/effetto.js";
+import { rinfresca } from "./cose/pagina.js";
+import { segretoDi, svela } from "./oggettiCampagna.js";
+import { appenaNoti } from "./regole/catalogo.js";
 
 const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t; return e.innerHTML; }
@@ -69,6 +72,8 @@ const ctx = {
   /* un'arma o un oggetto che adesso non ha più con sé: { arma: id } o { i: posto nello zaino } */
   daParte: quale => metti(quale),
   avvisa: (t, ms) => toast(t, ms),
+  /* il master sulla scheda di un altro: un oggetto che il gruppo non conosce, ma il suo catalogo sì → { k, d } */
+  segreto: t => perMaster ? segretoDi(t) : null, svela, get master() { return perMaster; },
 };
 
 function showFloat(t, undo, ms) {
@@ -76,6 +81,8 @@ function showFloat(t, undo, ms) {
   clearTimeout(floatTimer); floatTimer = setTimeout(hideLast, ms || (undo ? 8000 : 3200));
 }
 export function toast(t, ms) { showFloat(t, false, ms); }
+/** Un avviso con «Annulla» per qualcosa che non è la scheda aperta (il catalogo del master): fai() rimette com'era. */
+export function toastConAnnulla(t, fai) { remember(t, { fai }); }
 function setSync(state, txt) { const el = $("sync"); el.className = "dot " + state; el.title = txt; $("syncTxt").textContent = txt; }
 
 /* le monete: cinque tessere, e i pulsanti solo di quella toccata. Il disegno è fermo: vedi js/regole/monete.js */
@@ -262,7 +269,7 @@ function renderIncantesimi(L, X) {
   }).join("");
   /* quelli che non vengono da una classe non spendono gli slot: hanno i loro usi, o le cariche dell'oggetto che li dà. Stanno sotto il suo nome */
   const usi = i => i.k && !i.cariche ? `<span class="pips" data-res="${attr(i.k)}" data-max="${i.max}"></span>` : "";
-  const suo = i => S.conc === i.n ? attivo : i.cariche ? `<button class="bv piccolo" type="button" data-lancia-ogg="${attr(i.n)}" data-da="${attr(i.ogg)}">Lancia</button>` : i.conc ? concentra(i) : "";
+  const suo = i => S.conc === i.n ? attivo : i.cariche ? `<button class="bv piccolo" type="button" data-lancia-ogg="${attr(i.n)}" data-da="${attr(i.ogg)}">${i.potere ? "Usa" : "Lancia"}</button>` : i.conc ? concentra(i) : "";
   const sottoSuo = i => [metaInc(i), quantoCosta(i), i.cd != null && `CD ${i.cd}`, i.colpire != null && `${sg(i.colpire)} per colpire`].filter(Boolean).join(" · ");
   const rigaSua = (i, apri) => `<div class="inc-riga"><button class="riga-t apre" type="button" data-apri="${apri}"><b>${esc(i.n)}</b><small>${esc(aiPunti(sottoSuo(i)))}</small><span class="inc-testo">${esc(aiPunti(i.t))}</span></button><span class="inc-az">${usi(i)}${suo(i)}</span></div>`;
   const oggetti = perOggetto(S).map(g => `<h2 class="sez"><button class="in-riga" type="button" data-apri="ogg:${g.posto}">${esc(g.nome)}</button>${g.uso ? ` <span class="inc-slot"><button class="in-riga" type="button" data-apri="ogg:${g.posto}" aria-label="Cariche: ${g.uso.restano} su ${g.uso.max}">${g.uso.restano} su ${g.uso.max} cariche</button></span>` : ""}</h2>
@@ -307,6 +314,11 @@ addEventListener("pagehide", salvaInSospeso);
 
 /* se il master cambia le regole del tavolo (Tasha), la scheda si ridisegna */
 suOpzioni(() => { if (S) { render(); avvisaSalita(); } });
+/* il master ha fatto conoscere un oggetto: chi ce l'ha ne legge la descrizione e i numeri lo contano; un avviso lo dice a tutti */
+suOggetti((ora, prima) => {
+  if (!S) return; render(); rinfresca();
+  const v = perMaster ? [] : appenaNoti(prima, ora); if (v.length) toast(v.length === 1 ? `Adesso sapete che cos'è: ${v[0]}` : `Il master vi ha fatto conoscere ${v.length} oggetti`, 6000);
+});
 /* il master ha dato il via: il passaggio di livello si apre da solo, una volta; poi resta il pulsante "Sali al livello N" */
 function avvisaSalita() {
   if (perMaster || !S || !LOADED[cur]) return;
@@ -367,7 +379,7 @@ export function apriScheda({ archivio, personaggi, scontro, altro, tavolo, besti
       try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (_) {}
       if (k === cur) { S = STATE[k]; controllaConcentrazione(c.n); }
     }
-    if (k === cur) { S = STATE[k]; render(); setSync("ok", dati ? "Sincronizzata" : "Pronta"); avvisaSalita(); }
+    if (k === cur) { S = STATE[k]; render(); rinfresca(); setSync("ok", dati ? "Sincronizzata" : "Pronta"); avvisaSalita(); }
     document.dispatchEvent(new Event("schede:cambiate"));   // il Tavolo del master si aggiorna
   }, () => {
     clearTimeout(lento); canWrite = false; setSync("err", "Non salvata");
@@ -705,9 +717,10 @@ document.addEventListener("keydown", e => {
   else if (e.key === "Escape") $("pfVeil").hidden = true;
 });
 $("undoHp").onclick = () => {
+  if (lastMove && lastMove.fai) { const { fai } = lastMove; hideLast(); fai(); return toast("Annullato"); }
   if (!lastMove || lastMove.who !== cur) return hideLast();
   clearTimeout(floatTimer); rimetti(S, lastMove);
-  hideLast(); change(); toast("Annullato");
+  hideLast(); change(); rinfresca(); toast("Annullato");
 };
 
 /* ---------- concentrazione ----------

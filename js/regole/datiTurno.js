@@ -51,7 +51,7 @@ export function datiTurno(P, St, opz = {}) {
   /* gli extra ai danni che può accendere quando colpisce con un'arma */
   const extra = extraDisponibili({ noti, scelte: St.scelte || [], liberi, diClasse: P.extraDanni ? P.extraDanni(L, X, St) : [] });
   /* le azioni del turno: quanti attacchi per azione (Attacco extra), Azione impetuosa, azioni bonus e reazioni */
-  const lancio = (i, come) => ({ n: i.n, liv: i.liv || 0, conc: !!i.conc, testo: i.t, tipo: "incantesimo", come,
+  const lancio = (i, come) => ({ n: i.n, liv: i.liv || 0, conc: !!i.conc, testo: i.t, tipo: i.potere ? "oggetto" : "incantesimo", come,
     ...(i.extra ? { extra: true, slot: [], ...usiDi(i) }
       : { slot: i.liv ? slot.filter(x => x.liv >= i.liv) : [], disponibile: !i.liv || slot.some(x => x.liv >= i.liv && x.liberi > 0) }) });
   const incTesti = [...Object.values(schede), ...daSoli.filter(i => !attaccoDi(i)).map(i => ({ ...i, ...usiDi(i) }))], privilegi = P.feats ? P.feats(L, X, St) : [];

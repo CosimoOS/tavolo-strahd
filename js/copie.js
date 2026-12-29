@@ -47,7 +47,7 @@ export async function rimetti(id, v) {
 /* ---------- copia su file ---------- */
 const SCHEDE = () => Object.keys(PERSONAGGI);
 /* campagna/gruppo: chi gioca e i personaggi nati nell'app (la loro scheda di partenza sta lì) */
-const DA_COPIARE = () => [...SCHEDE().map(k => `personaggi/${k}`), "dm/bestiario", "dm/png", "campagna/impostazioni", "campagna/gruppo", "dm/campo", "scontro/attuale"];
+const DA_COPIARE = () => [...SCHEDE().map(k => `personaggi/${k}`), "dm/bestiario", "dm/png", "dm/oggetti", "campagna/oggetti", "campagna/impostazioni", "campagna/gruppo", "dm/campo", "scontro/attuale"];
 /* nel ripristino lo scontro non si rimette: tornerebbe uno scontro vecchio */
 const DA_RIPRISTINARE = p => !["dm/campo", "scontro/attuale"].includes(p);
 

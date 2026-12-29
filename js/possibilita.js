@@ -14,6 +14,7 @@ import { finestra, tastierino, vibra } from "./passi.js";
 import { opzioni } from "./campagna.js";
 import { icona } from "./icone.js";
 import { sg } from "./regole/base.js";
+import { livelloDi } from "./regole/magia.js";
 
 const CAR = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
 /* i punti che si spendono, detti in breve: «3 punti», «2 ki» */
@@ -62,7 +63,7 @@ function voce(x, v, puo, motivo = true) {
     ${su ? `<div class="tt-corpo">${corpo(x, v, puo)}</div>` : ""}</div>`;
 }
 function corpo(x, v, puo) {
-  const dett = [x.tipo === "incantesimo" && !x.sposta ? (x.liv ? `${x.liv}° livello` : "Trucchetto") : "", x.conc ? "concentrazione" : "",
+  const dett = [x.tipo === "incantesimo" && !x.sposta ? livelloDi(x) : "", x.conc ? "concentrazione" : "",
     x.slot && x.uso ? x.uso.restano === 1 ? "resta 1 uso" : `restano ${x.uso.restano} usi` : "", spendeAnche(x.uso), x.di, x.uso && x.uso.cariche ? `costa ${prezzo(x.uso)}` : "", x.nota].filter(Boolean).join(" · ");
   /* l'attacco di opportunità si fa nel turno di un altro: i numeri delle armi da mischia servono lì, senza cercarli */
   const mischia = x.id === "opportunita" ? conta(v.pg).armi.filter(a => !a.distanza).map(a => `<div class="tt-breve"><b>${esc(a.nome)}</b><span class="tt-num"><b class="oro">${sg(a.colpire)}</b><b>${a.danni}</b><em>${esc(a.tipoDanni)}${/^\+/.test(a.piu) ? ` ${esc(a.piu)}` : ""}</em></span></div>`).join("") : "";

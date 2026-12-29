@@ -6,6 +6,8 @@ import { opzioni, suOpzioni } from "./campagna.js";
 import { versioni, rimetti, scaricaCopia, leggiCopia, ripristinaCopia, elencoAccessi } from "./copie.js";
 import { ricaricaScheda, riepilogoPg, apriSchedaMaster } from "./scheda.js";
 import { avviaGruppoMaster, htmlGruppo, clicGruppo } from "./gruppoMaster.js";
+import { apriCatalogo, contaCatalogo, suCatalogo } from "./oggettiCampagna.js";
+import { icona } from "./icone.js";
 import { CONFIG } from "./config.js";
 import { alCambioSchermo, invito, suComputer, tieniPosto } from "./schermo.js";
 import { STORICO_GRUPPO } from "./regole/gruppo.js";
@@ -25,7 +27,7 @@ export function avviaAltro({ archivio, profilo, avvisa, nuovoPersonaggio }) {
 }
 /* le regole del tavolo o il gruppo cambiano (anche dal telefono di un altro): la pagina si ridisegna */
 const seAperta = () => { if (P && !$("vistaAltro").hidden) disegna(); };
-suOpzioni(seAperta); suGruppo(seAperta);
+suOpzioni(seAperta); suGruppo(seAperta); suCatalogo(seAperta);
 alCambioSchermo(seAperta);
 document.addEventListener("schede:cambiate", () => { if (dm && !document.body.classList.contains("passi-aperta")) seAperta(); });
 /** Si apre dalla barra in basso. */
@@ -48,9 +50,16 @@ function htmlGiocatore() {
 
 /* sul telefono una sezione sotto l'altra; sul computer due colonne: a sinistra le persone, a destra le regole e le copie */
 function htmlMaster() {
-  const testa = `<header class="testa-pagina"><h1>Campagna</h1><p>Il gruppo, le copie di sicurezza, le regole del tavolo</p></header>`;
-  return suComputer() ? `${testa}<div class="al-due"><div>${htmlGruppo()}${htmlAccessi()}</div><div>${htmlRegole()}${htmlCopie()}</div></div>`
-    : `${testa}${htmlGruppo()}${htmlCopie()}${htmlRegole()}${htmlAccessi()}`;
+  const testa = `<header class="testa-pagina"><h1>Campagna</h1><p>Il gruppo, gli oggetti, le regole del tavolo, le copie di sicurezza</p></header>`;
+  return suComputer() ? `${testa}<div class="al-due"><div>${htmlGruppo()}${htmlAccessi()}</div><div>${htmlOggetti()}${htmlRegole()}${htmlCopie()}</div></div>`
+    : `${testa}${htmlGruppo()}${htmlOggetti()}${htmlCopie()}${htmlRegole()}${htmlAccessi()}`;
+}
+function htmlOggetti() {
+  const n = contaCatalogo(), quanti = !n ? "Carico…" : !n.tutti ? "Ancora vuoto" : `${n.tutti === 1 ? "Un oggetto" : `${n.tutti} oggetti`} · ${!n.noti ? "il gruppo non ne conosce" : n.noti === n.tutti ? "il gruppo li conosce tutti" : `il gruppo ne conosce ${n.noti}`}`;
+  return `<section class="al-sez gr"><h2>Oggetti della campagna</h2>
+      <p>Le cose della vostra storia, con quello che fanno. Il gruppo le legge solo quando decidi tu; dargliele da qui le mette nello zaino.</p>
+      <div class="gr-righe"><button class="riga" data-al="oggetti" type="button"><span class="riga-t"><b>Apri il catalogo</b><small>${quanti}</small></span>${icona("destra", "freccia")}</button></div>
+      ${n && n.mancano ? `<p class="hint">${n.mancano === 1 ? "Una cosa nello zaino di qualcuno non ha ancora una descrizione" : `${n.mancano} cose negli zaini non hanno ancora una descrizione`}.</p>` : ""}</section>`;
 }
 function htmlCopie() {
   const voci = [...Object.keys(PERSONAGGI).map(k => [k, PERSONAGGI[k].name]), ["dm-bestiario", "Bestiario"], [STORICO_GRUPPO, "Gruppo"]];
@@ -100,7 +109,7 @@ function htmlAccessi() {
 document.addEventListener("click", async e => {
   if (dm && clicGruppo(e)) return;
   const b = e.target.closest("#vistaAltro [data-al]"); if (!b || b.disabled) return;
-  const az = b.dataset.al;
+  const az = b.dataset.al; if (az === "oggetti") return apriCatalogo();
   try {
     if (az === "scheda") { scheda = b.dataset.k; lista = null; conferma = null; disegna(); lista = await versioni(scheda); return disegna(); }
     if (az === "rimetti") {

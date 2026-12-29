@@ -66,6 +66,8 @@ button.eff-riga{width:100%;border-bottom:0}
 .cosa-testa .aiuto{margin:6px 0 0}
 .cosa-valore{font-size:30px;font-weight:600;line-height:1.1}
 .cosa-testo{margin:0;max-width:68ch;font-size:16px;line-height:1.5;text-wrap:pretty}
+.cosa-testo+.cosa-testo{margin-top:8px}
+.passo > .cosa-testo+.cosa-testo{margin-top:-8px}   /* tra i pezzi della pagina c'è già lo spazio di .passo */
 section.cosa-parte{margin:6px 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .cosa-parte h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 8px;font-family:var(--f-body);font-size:15px;font-weight:800;color:var(--muted)}
 .cosa-parte h3 .num{font-size:17px;color:var(--ink)}

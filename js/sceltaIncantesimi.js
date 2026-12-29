@@ -8,7 +8,7 @@ import { invito } from "./schermo.js";
 import { icona } from "./icone.js";
 import { conto, metti, togli, cercaIncantesimi, riportaIncantesimo, togliMio } from "./regole/magieScelte.js";
 import { conLimite } from "./regole/aMano.js";
-import { etichettaIncantesimo } from "./regole/magia.js";
+import { etichettaIncantesimo, livelloDi } from "./regole/magia.js";
 import { aiPunti } from "./regole/testo.js";
 import { ELENCO } from "./classi/incantesimi.js";
 import { CLASSI } from "./classi/index.js";
@@ -17,7 +17,6 @@ import { apriPagina } from "./cose/pagina.js";
 
 function esc(t) { const e = document.createElement("span"); e.textContent = t; return e.innerHTML.replace(/"/g, "&quot;"); }
 const NOME = { trucchetti: "Trucchetti", preparati: "Preparati", conosciuti: "Conosciuti" };
-const livello = i => i.liv ? `${i.liv}° livello` : "Trucchetto";
 
 /** prima: com'era la finestra quando la si è lasciata per scriverne uno, o per cambiare quanti sceglierne. */
 export function apriIncantesimi(ctx, classe, parte, prima = null) {
@@ -54,7 +53,7 @@ export function apriIncantesimi(ctx, classe, parte, prima = null) {
   function riga(i, suo, sceltiQui, conLivello) {
     const on = sceltiQui.has(i.n), aperta = z.aperti.has(i.n);
     return `<div class="mag-riga${aperta ? " aperta" : ""}"><button type="button" class="mag-apri" data-mag-apri="${esc(i.n)}" aria-expanded="${aperta}"><b>${esc(i.n)}</b>
-        <small>${esc(aiPunti([conLivello ? livello(i) : "", etichettaIncantesimo(i), suo.has(i.n) ? "" : diChi(i)].filter(Boolean).join(" · ")))}</small></button>
+        <small>${esc(aiPunti([conLivello ? livelloDi(i) : "", etichettaIncantesimo(i), suo.has(i.n) ? "" : diChi(i)].filter(Boolean).join(" · ")))}</small></button>
       <button type="button" class="mag-tasto" data-mag-n="${esc(i.n)}" aria-pressed="${on}" aria-label="${on ? "Togli" : "Aggiungi"} ${esc(i.n)}">${icona("piu", "si-piu")}${icona("fatto", "si-fatto")}</button>
       <div class="mag-testo"${aperta ? "" : " hidden"}><p>${esc(i.t || "Nessuna descrizione.")}</p>${i.mio ? `<button type="button" class="btn link" data-mag-modifica="${esc(i.n)}">Modifica</button><button type="button" class="btn link" data-mag-cancella="${esc(i.n)}">${ELENCO.some(e => e.n === i.n) ? "Riporta com'era" : "Cancella"}</button>` : ""}</div></div>`;
   }

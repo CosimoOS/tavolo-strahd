@@ -31,7 +31,7 @@ export function esc(t) { const e = document.createElement("span"); e.textContent
 /** Il titolo della pagina: il nome, sotto che genere di cosa è, a destra un numero se ce l'ha. */
 export const testa = (nome, sotto = "", valore = "") => `<div class="cosa-testa"><div><h2 class="domanda">${esc(nome)}</h2>${sotto ? `<p class="aiuto">${esc(aiPunti(sotto))}</p>` : ""}</div>${valore ? `<b class="cosa-valore num">${esc(valore)}</b>` : ""}</div>`;
 /** Un testo com'è scritto, con gli a capo. */
-export const testo = t => t ? `<p class="cosa-testo">${esc(aiPunti(t)).replace(/\n/g, "<br>")}</p>` : "";
+export const testo = t => String(t || "").split(/\n+/).filter(x => x.trim()).map(x => `<p class="cosa-testo">${esc(aiPunti(x))}</p>`).join("");
 /** Una parte della pagina con il suo titoletto. */
 export const parte = (titolo, dentro) => dentro ? `<section class="cosa-parte"><h3>${esc(titolo)}</h3>${dentro}</section>` : "";
 /** Coppie nome e valore, una riga l'una: da dove viene un numero, quanti usi, quando tornano. Le cifre hanno il loro carattere, le parole no. */
@@ -40,6 +40,14 @@ export const voci = coppie => `<dl class="cosa-voci">${coppie.map(([n, q]) => `<
 export function cheCambia(ctx, N) {
   const v = N ? confronta(ctx.C, ctx.S, N) : [];
   return v.length ? `Cambia: <b>${esc(inBreve(v, 3))}</b>.` : "";
+}
+
+let adesso = null;   // la pagina aperta
+/** La scheda è cambiata sotto la pagina aperta (un altro telefono, il master, «Annulla»): la si ridisegna, se non è un modulo che si sta
+    compilando. Se quello che mostrava non c'è più, si chiude. */
+export function rinfresca() {
+  if (!adesso || !adesso.aperta() || adesso.scrive()) return;
+  try { adesso.disegna(); } catch (_) { adesso.chiudi(); }
 }
 
 export function apriPagina(ctx, c) {
@@ -106,6 +114,7 @@ export function apriPagina(ctx, c) {
       if (x.id === "modifica" && !x.fai) p.modulo(); else x.fai(p);
     },
   });
+  adesso = { disegna: () => disegna(), chiudi: p.chiudi, aperta: () => d.aperta, scrive: () => !!S0.v };
   if (c.vedi) disegna(true); else p.modulo();
   return p;
 }

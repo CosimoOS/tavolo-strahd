@@ -66,21 +66,25 @@ function pergamena(nome) {
   return { n: `Pergamena di ${i.n}`, tipo: "pergamena", raro, bevi: {}, inciso: i.n,
     t: `Sopra c'è scritto ${i.n}, ${i.liv ? `incantesimo di ${i.liv}° livello` : "un trucchetto"}. Se è nell'elenco della tua classe lo lanci leggendolo, senza spendere slot: CD ${cd}, +${colpire} per colpire. Se è di un livello che ancora non sai lanciare serve prima una prova con la tua caratteristica da incantatore, CD ${10 + (i.liv || 0)}. Poi la scritta svanisce.` };
 }
-function cerca(t) {
+/* solo: un elenco solo in cui guardare (il catalogo del master), invece della campagna e di ciò che l'app sa da sola */
+function cerca(t, solo = null) {
   const nome = quantita(t).nome.replace(MISURA, "").trim(); if (!nome) return null;
   /* con e senza ciò che sta tra parentesi: «Pozione di guarigione (superiore)», «Corda (15 m)»; un «(+1)» resta comunque */
   const n = +(nome.match(PIU) || [])[1] || 0, senza = nome.replace(/\([^)]*\)/g, " "), forme = [...new Set([nome.replace(/[()]/g, " "), n && !PIU.test(senza) ? `${senza} +${n}` : senza].map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean))];
-  const elenchi = [[campagna, "campagna"], [dizionario(), "app"]];
+  const elenchi = solo ? [[solo, ""]] : [[campagna, "campagna"], [dizionario(), "app"]];
   for (const [indice, da] of elenchi) for (const f of forme) { const o = indice.m.get(radici(f)); if (o) return { ...o, da }; }
-  const pg = pergamena(nome); if (pg) return { ...pg, da: "app" };
+  const pg = !solo && pergamena(nome); if (pg) return { ...pg, da: "app" };
   for (const [indice, da] of elenchi) for (const f of forme) {
     const k = radici(f.replace(PIU, " ")), o = indice.m.get(k) || parte(k, indice);
     if (o && (o.tipo !== "pozione" || !n)) return { ...(o.tipo === "pozione" ? o : variante(o, nome, n)), da };
   }
+  if (solo) return null;
   /* un'armatura si riconosce anche se il nome comincia con altro («La vecchia cotta di maglia») */
   const r = riconosci(nome), o = r && dizionario().m.get(radici(r.nome));
   return o ? { ...variante(o, nome, n), da: "app" } : null;
 }
+/** Chi riconosce un nome in un elenco solo, con le stesse regole: cercatore(elenco)(testo) → la voce, o null. */
+export const cercatore = elenco => { const indice = indicizza(elenco); return t => cerca(String(t || ""), indice); };
 
 /** Che cos'è un oggetto dello zaino, dal testo che c'è scritto. da: "mano", "campagna" o "app"; null se nessuno lo conosce. */
 export function definizione(S, t) {
@@ -161,7 +165,7 @@ export function difesaDi(S, t) {
     finora poteva averli letti dal nome. null se non si sa che cos'è. */
 export function daScrivere(S, t) {
   const d = definizione(S, t); if (!d) return null;
-  const { da, di, ...tutto } = d, suo = d.usi ? { ...tutto, usi: { ...d.usi, max: quanteUsi(S, chiaveUsi(chiave(t), d), d) } } : tutto, x = !d.difesa && difesaDi(S, t), scudo = x && x.tipo === "scudo";
+  const { da, di, ...senza } = d, tutto = da === "mano" && di ? { di, ...senza } : senza, suo = d.usi ? { ...tutto, usi: { ...d.usi, max: quanteUsi(S, chiaveUsi(chiave(t), d), d) } } : tutto, x = !d.difesa && difesaDi(S, t), scudo = x && x.tipo === "scudo";
   return x ? { ...suo, difesa: { ...(scudo ? { tipo: "scudo" } : {}), base: x.base, ...(scudo ? {} : { des: x.des }), bonus: x.bonus } } : suo;
 }
 /** Di quale arma si tratta e con che bonus: { da: "Spada lunga", magic: 1, … }; null se non è un'arma dell'elenco. */
@@ -176,9 +180,9 @@ const quanteUsi = (S, c, d) => ((((S.mano || {}).ris || {})[c] || {}).max) ?? d.
 export const contiDi = (k, d) => !d ? [] : [...(d.usi ? [chiaveUsi(k, d)] : []), ...(d.inc || []).filter(i => i.max).map(i => chiaveInc(k, i))];
 /* un incantesimo dato da un oggetto: il testo dell'elenco, con i numeri e gli usi suoi. Se costa cariche le prende da quelle dell'oggetto */
 function voceInc(S, i, k, t, d) {
-  const noto = ELENCO.find(x => x.n === i.n) || { liv: 1, t: "" }, conto = i.max ? { k: chiaveInc(k, i), max: i.max, riposo: i.riposo ?? "lungo" }
+  const noto = i.potere ? { t: "" } : ELENCO.find(x => x.n === i.n) || { liv: 1, t: "" }, conto = i.max ? { k: chiaveInc(k, i), max: i.max, riposo: i.riposo ?? "lungo" }
     : i.costo && d.usi ? { k: chiaveUsi(k, d), max: quanteUsi(S, chiaveUsi(k, d), d), riposo: d.usi.riposo, ...(i.costo > 1 ? { costo: i.costo } : {}), cariche: true } : {};
-  return { n: i.n, liv: i.liv ?? noto.liv ?? 0, t: i.t || noto.t || "", ...((i.conc ?? noto.conc) ? { conc: true } : {}), ...(i.tempo || noto.tempo ? { tempo: i.tempo || noto.tempo } : {}), extra: true, ogg: k, di: nomeOggetto(t),
+  return { n: i.n, liv: i.liv ?? noto.liv ?? 0, ...(i.potere ? { potere: true } : {}), t: i.t || noto.t || "", ...((i.conc ?? noto.conc) ? { conc: true } : {}), ...(i.tempo || noto.tempo ? { tempo: i.tempo || noto.tempo } : {}), extra: true, ogg: k, di: nomeOggetto(t),
     ...conto, ...(i.cd != null ? { cd: i.cd } : {}), ...(i.colpire != null ? { colpire: i.colpire } : {}), ...(i.nota ? { nota: i.nota } : {}), ...(i.att ? { att: i.att } : {}) };
 }
 /** Gli incantesimi che gli oggetti in uso fanno lanciare, scritti come quelli fuori dalle classi (magieScelte.js). */
