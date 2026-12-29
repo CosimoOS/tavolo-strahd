@@ -31,8 +31,8 @@ export default {
   quantiPreparati: (L, X) => Math.max(1, X.M.int + L),
   quantiTrucchetti: trucchetti,
   maxLivelloIncantesimi: L => Math.min(9, Math.ceil(L / 2)),
-  incantesimiClasse: () => incantesimiDi("mago"),
-  trucchettiClasse: () => trucchettiDi("mago"),
+  incantesimiClasse: opz => incantesimiDi("mago", opz),
+  trucchettiClasse: opz => trucchettiDi("mago", opz),
 
   novita(l) {
     const f = [];

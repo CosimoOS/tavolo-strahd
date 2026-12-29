@@ -78,3 +78,27 @@ test("trucchetti d'attacco delle classi nuove: si attacca dallo scontro, i dadi 
   assert.doesNotMatch(notaIncantesimo(eb, 4), /raggi/);
   assert.equal(notaIncantesimo(INCANTESIMI_ATTACCO["Produrre fiamma"], 5), "9 m");
 });
+
+test("gli incantesimi d'attacco dicono le stesse cose del loro testo: nome, livello, dadi, tiro salvezza", async () => {
+  const { ELENCO } = await import("../js/classi/incantesimi.js");
+  const TS = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
+  for (const [n, e] of Object.entries(INCANTESIMI_ATTACCO)) {
+    const i = ELENCO.find(x => x.n === n);
+    assert.ok(i, `${n}: non è nell'elenco degli incantesimi`);
+    assert.equal(!!e.trucchetto, !i.liv, `${n}: trucchetto o no?`);
+    if (e.slot) assert.equal(e.slot, i.liv, `${n}: lo slot`);
+    e.parti.forEach(p => assert.ok(i.t.includes(`${p.n}d${p.f}`), `${n}: ${p.n}d${p.f} non è nel testo`));
+    if (e.tipo === "ts" && /tiro salvezza su/.test(i.t)) assert.match(i.t, new RegExp(`tiro salvezza su ${TS[e.ts]}`), `${n}: tiro salvezza`);
+    if (e.tipo === "attacco") assert.match(i.t, /attacco/i, `${n}: è un tiro per colpire?`);
+  }
+});
+
+test("ci sono i trucchetti d'attacco di Tasha e gli incantesimi di livello più usati", () => {
+  assert.equal(INCANTESIMI_ATTACCO["Scheggia della mente"].ts, "int");
+  assert.equal(INCANTESIMI_ATTACCO["Turbine di spade"].area, true);
+  assert.equal(INCANTESIMI_ATTACCO["Lenza elettrizzante"].ts, "for");
+  assert.equal(INCANTESIMI_ATTACCO["Dardo tracciante"].slot, 1);
+  assert.equal(INCANTESIMI_ATTACCO["Palla di fuoco"].slot, 3);
+  assert.equal(raggiIncantesimo(INCANTESIMI_ATTACCO["Raggio rovente"], 5), 3, "tre raggi a ogni livello del personaggio");
+  assert.equal(raggiIncantesimo(INCANTESIMI_ATTACCO["Deflagrazione occulta"], 5), 2);
+});

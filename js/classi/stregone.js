@@ -48,8 +48,8 @@ export default {
   quantiConosciuti: conosciuti,
   quantiTrucchetti: trucchetti,
   maxLivelloIncantesimi: L => Math.min(9, Math.ceil(L / 2)),
-  incantesimiClasse: () => incantesimiDi("stregone"),
-  trucchettiClasse: () => trucchettiDi("stregone"),
+  incantesimiClasse: opz => incantesimiDi("stregone", opz),
+  trucchettiClasse: opz => trucchettiDi("stregone", opz),
 
   novita(l) {
     const f = [];

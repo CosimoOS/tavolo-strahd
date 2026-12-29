@@ -41,7 +41,7 @@ export const INCANTESIMI_PALADINO = [
   { n: "Cerchio magico", liv: 3, t: "Un cilindro che tiene fuori (o dentro) celestiali, elementali, folletti, immondi o non morti." },
   { n: "Rimuovi maledizione", liv: 3, t: "Termina le maledizioni su una creatura o un oggetto." },
   { n: "Rinascita", liv: 3, t: "Riporta in vita una creatura morta da non più di 1 minuto, con 1 PF (serve un diamante da 300 mo)." },
-  { n: "Mantello spirituale", liv: 3, conc: true, tasha: true, t: "Azione bonus: i tuoi colpi entro 3 m fanno +1d8 radianti (o necrotici o freddo) e impediscono di recuperare PF." },
+  { n: "Sudario spirituale", liv: 3, conc: true, tasha: true, t: "Azione bonus: i tuoi colpi entro 3 m fanno +1d8 radianti (o necrotici o freddo) e impediscono di recuperare PF." },
   { n: "Aura di vita", liv: 4, conc: true, t: "Tu e gli alleati entro 9 m resistete ai danni necrotici, e chi è a 0 PF si rialza con 1 PF." },
   { n: "Aura di purezza", liv: 4, conc: true, t: "Entro 9 m: niente malattie, resistenza al veleno e vantaggio contro molte condizioni." },
   { n: "Esilio", liv: 4, conc: true, t: "Tiro salvezza su Carisma o la creatura viene mandata via (per sempre, se viene da un altro piano)." },
@@ -54,7 +54,7 @@ export const INCANTESIMI_PALADINO = [
   { n: "Dissolvi il bene e il male", liv: 5, conc: true, t: "Svantaggio agli attacchi delle creature extraplanari contro di te; puoi scacciarle o liberare chi possiedono." },
   { n: "Costrizione", liv: 5, t: "Un ordine che il bersaglio deve seguire per 30 giorni, pena 5d10 psichici." },
   { n: "Rianimare morti", liv: 5, t: "Riporta in vita una creatura morta da non più di 10 giorni (serve un diamante da 500 mo)." },
-  { n: "Evoca celestiale", liv: 5, conc: true, tasha: true, t: "Evochi uno spirito celestiale che combatte al tuo fianco." },
+  { n: "Evoca celestiale (Tasha)", liv: 5, conc: true, tasha: true, t: "Evochi uno spirito celestiale che combatte al tuo fianco." },
 ];
 
 const GIURAMENTO = {
@@ -96,7 +96,7 @@ export default {
     r.push({ k: "senso", nome: "Percezione del divino", testo: "Azione · celestiali, immondi e non morti entro 18 m · riposo lungo", max: 1 + Math.max(0, X.M.car), riposo: "lungo" });
     return r;
   },
-  riserva: L => ({ k: "mani", nome: "Imposizione delle mani", testo: "Azione · tocca e cura; 5 punti curano una malattia o un veleno · riposo lungo", max: 5 * L }),
+  riserva: L => ({ k: "mani", nome: "Imposizione delle mani", testo: "Azione · tocca e cura; 5 punti curano una malattia o un veleno · riposo lungo", max: 5 * L, riposo: "lungo" }),
   atkNota: L => L >= 2 ? `Punizione divina: dopo un colpo in mischia spendi uno slot, +2d8 radianti con uno di 1°, +1d8 per ogni livello in più (+1d8 contro non morti e immondi). Con un critico raddoppiano anche questi dadi.${L >= 11 ? " Punizione migliorata: +1d8 radianti a ogni colpo in mischia." : ""}` : "",
 
   /* incantesimi: CD, preparati (Car + metà livello) e quelli del giuramento sempre pronti */

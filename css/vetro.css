@@ -341,8 +341,6 @@ body.con-pf .nav-tit{opacity:0!important}
 #spellSec.nudo{background:none;border:0;box-shadow:none;padding:0}
 .inc-classe{margin:26px 8px 0;font-family:var(--f-display);font-size:18px;font-weight:700;color:var(--ink)}
 .inc-classe small{display:block;font-family:var(--f-body);font-size:14px;font-weight:600;color:var(--muted)}
-.inc-testa{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 8px 0}
-.inc-testa .hint{margin:0}
 .inc-slot{display:inline-flex;align-items:center;gap:10px;letter-spacing:0;text-transform:none}
 .inc-slot .pips{gap:4px}
 .inc-slot .pip{width:18px;height:18px}
@@ -470,7 +468,6 @@ body.con-banda .dock{top:auto!important}
 
 /* l'indebolimento ha una riga sua, bassa; i tiri contro la morte stanno nella carta dei PF (vedi "a terra" più sotto) */
 .morte{padding-top:10px;padding-bottom:10px}
-.inc-cambia{display:flex;flex-wrap:wrap;gap:4px 16px;margin:14px 8px 0}
 .ico-chev{width:18px;height:18px;flex:none}
 .pf-tasti .canc svg{width:22px;height:22px}
 #vistaScheda .vista-tavolo .testa-pagina,#vistaScheda .vista-bestiario .testa-pagina{margin-top:8px}
@@ -946,8 +943,6 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 /* ---- ritocchi dal simulatore iPhone ---- */
 /* comandi in fondo a una carta o a una pagina: pulsanti veri a tutta larghezza, non scritte sottolineate */
 .attacchi .wedit{display:flex;width:calc(100% - 18px);margin:14px 0 16px}
-.inc-cambia{display:flex;flex-direction:column;gap:10px;margin:18px 4px 0}
-.inc-cambia .bv{width:100%;min-height:48px}
 .mun-nuova{display:flex;gap:8px;align-items:center;padding:12px 18px 4px 0;border-top:1px solid var(--line)}
 .mun-nuova[hidden]{display:none}
 .mun-nuova input{min-height:44px;padding:0 12px;min-width:0}

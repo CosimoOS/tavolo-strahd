@@ -21,3 +21,21 @@ export const scelteTutte = (S, id) => (S.scelte || []).filter(x => x.id === id).
 export const opzione = (id, titolo, opzioni, extra = {}) => ({ id, titolo, opzioni, ...extra });
 /** I valori di una scelta in cui se ne prendono più d'una (es. le due abilità della maestria), tutti in fila. */
 export const scelteElenco = (S, id) => (S.scelte || []).filter(x => x.id === id).flatMap(x => [].concat(x.valore));
+
+/** Una sottoclasse scritta come dati invece che come codice.
+      per: { livello: [[nome, testo, dettaglio?], …] }
+        testo      ciò che dice la finestra quando si arriva a quel livello
+        dettaglio  ciò che dice la scheda, quando serve altro: un testo, una funzione (L, X, S) => testo con i numeri del
+                   personaggio, oppure null se nella scheda non aggiunge una voce (fa crescere un privilegio già scritto)
+      pronti: { livello: [nomi] } gli incantesimi sempre pronti da quel livello
+    Tutto il resto (nome, testo, scelte, risorse, armature…) passa così com'è. */
+export function compatta({ per = {}, pronti = null, ...resto }) {
+  const inOrdine = o => Object.keys(o).map(Number).sort((a, b) => a - b);
+  return {
+    ...resto,
+    novita: l => (per[l] || []).map(([nome, testo]) => [nome, testo]),
+    privilegi: (L, X, S) => inOrdine(per).filter(l => l <= L).flatMap(l => per[l]).filter(v => v[2] !== null)
+      .map(([nome, testo, d]) => [nome, typeof d === "function" ? d(L, X, S || {}) : d || testo]),
+    ...(pronti ? { incantesimiPronti: L => inOrdine(pronti).filter(l => l <= L).flatMap(l => pronti[l]) } : {}),
+  };
+}

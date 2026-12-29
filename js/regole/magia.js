@@ -7,7 +7,7 @@
     trucchetto: i dadi crescono col livello del personaggio (5°, 11°, 17°). meta: con il tiro salvezza riuscito, metà danni.
     area: può colpire più creature. slot: spende uno slot di quel livello quando lo lanci.
     raggi: invece dei dadi crescono i raggi, ognuno con il suo tiro per colpire (Deflagrazione occulta).
-    Per ora ci sono i trucchetti e pochi incantesimi di livello: gli altri si lanciano dalla pagina Incantesimi. */
+    Ci sono i trucchetti d'attacco e gli incantesimi che fanno danni fino al 5° livello: gli altri si lanciano dalla pagina Incantesimi. */
 export const INCANTESIMI_ATTACCO = {
   "Dardo di fuoco": { tipo: "attacco", parti: [{ n: 1, f: 10, t: "fuoco" }], trucchetto: true, gittata: "36 m" },
   "Raggio di gelo": { tipo: "attacco", parti: [{ n: 1, f: 8, t: "freddo" }], trucchetto: true, gittata: "18 m", nota: "la velocità del bersaglio cala di 3 m fino al tuo prossimo turno" },
@@ -24,6 +24,40 @@ export const INCANTESIMI_ATTACCO = {
   "Lama infuocata": { tipo: "attacco", parti: [{ n: 3, f: 6, t: "fuoco" }], gittata: "mischia", nota: "dopo averla evocata, attacco a ogni turno" },
   "Sfera infuocata": { tipo: "ts", ts: "des", parti: [{ n: 2, f: 6, t: "fuoco" }], meta: true, nota: "chi finisce il turno accanto alla sfera" },
   "Raggio di luna": { tipo: "ts", ts: "cos", parti: [{ n: 2, f: 10, t: "radianti" }], meta: true, area: true, nota: "chi entra o inizia il turno nel raggio" },
+  /* Tasha */
+  "Scheggia della mente": { tipo: "ts", ts: "int", parti: [{ n: 1, f: 6, t: "psichici" }], trucchetto: true, gittata: "18 m", nota: "chi fallisce toglie 1d4 al suo prossimo tiro salvezza" },
+  "Turbine di spade": { tipo: "ts", ts: "des", parti: [{ n: 1, f: 6, t: "forza" }], trucchetto: true, area: true, gittata: "entro 1,5 m da te" },
+  "Lenza elettrizzante": { tipo: "ts", ts: "for", parti: [{ n: 1, f: 8, t: "fulmine" }], trucchetto: true, gittata: "4,5 m", nota: "tira il bersaglio di 3 m verso di te; i danni solo se finisce entro 1,5 m" },
+  "Scudiscio mentale": { tipo: "ts", ts: "int", parti: [{ n: 3, f: 6, t: "psichici" }], meta: true, slot: 2, gittata: "27 m", nota: "chi fallisce perde la reazione e nel prossimo turno fa una cosa sola" },
+  /* 1° livello */
+  "Dardo tracciante": { tipo: "attacco", parti: [{ n: 4, f: 6, t: "radianti" }], slot: 1, gittata: "36 m", nota: "il prossimo tiro per colpire contro il bersaglio ha vantaggio" },
+  "Infliggi ferite": { tipo: "attacco", parti: [{ n: 3, f: 10, t: "necrotici" }], slot: 1, gittata: "a contatto" },
+  "Mani brucianti": { tipo: "ts", ts: "des", parti: [{ n: 3, f: 6, t: "fuoco" }], meta: true, area: true, slot: 1, gittata: "cono di 4,5 m" },
+  "Globo cromatico": { tipo: "attacco", parti: [{ n: 3, f: 8, t: "a tua scelta" }], slot: 1, gittata: "27 m", nota: "acido, freddo, fulmine, fuoco, tuono o veleno" },
+  "Raggio di infermità": { tipo: "attacco", parti: [{ n: 2, f: 8, t: "veleno" }], slot: 1, gittata: "18 m", nota: "poi tiro su Costituzione o avvelenato" },
+  "Dardo stregato": { tipo: "attacco", parti: [{ n: 1, f: 12, t: "fulmine" }], slot: 1, gittata: "9 m", nota: "nei turni dopo, con l'azione, altri 1d12 senza tirare" },
+  "Sussurri dissonanti": { tipo: "ts", ts: "sag", parti: [{ n: 3, f: 6, t: "psichici" }], meta: true, slot: 1, gittata: "18 m", nota: "chi fallisce usa la reazione per fuggire" },
+  "Braccia di Hadar": { tipo: "ts", ts: "for", parti: [{ n: 2, f: 6, t: "necrotici" }], meta: true, area: true, slot: 1, gittata: "entro 3 m da te", nota: "chi fallisce perde la reazione" },
+  /* 2° livello */
+  "Frantumare": { tipo: "ts", ts: "cos", parti: [{ n: 3, f: 8, t: "tuono" }], meta: true, area: true, slot: 2, gittata: "18 m" },
+  "Freccia acida": { tipo: "attacco", parti: [{ n: 4, f: 4, t: "acido" }], slot: 2, gittata: "27 m", nota: "altri 2d4 alla fine del suo prossimo turno; se manchi, metà dei primi" },
+  "Raggio rovente": { tipo: "attacco", parti: [{ n: 2, f: 6, t: "fuoco" }], raggi: 3, slot: 2, gittata: "36 m" },
+  /* 3° livello */
+  "Palla di fuoco": { tipo: "ts", ts: "des", parti: [{ n: 8, f: 6, t: "fuoco" }], meta: true, area: true, slot: 3, gittata: "45 m, sfera di 6 m" },
+  "Fulmine": { tipo: "ts", ts: "des", parti: [{ n: 8, f: 6, t: "fulmine" }], meta: true, area: true, slot: 3, gittata: "linea di 30 m" },
+  "Guardiani spirituali": { tipo: "ts", ts: "sag", parti: [{ n: 3, f: 8, t: "radianti" }], meta: true, area: true, slot: 3, gittata: "entro 4,5 m da te" },
+  "Invocare il fulmine": { tipo: "ts", ts: "des", parti: [{ n: 3, f: 10, t: "fulmine" }], meta: true, area: true, slot: 3, nota: "nei turni dopo, con l'azione, un altro fulmine senza slot" },
+  "Tocco del vampiro": { tipo: "attacco", parti: [{ n: 3, f: 6, t: "necrotici" }], slot: 3, gittata: "a contatto", nota: "recuperi metà dei danni inflitti" },
+  "Raffica evocata": { tipo: "ts", ts: "des", parti: [{ n: 3, f: 8, t: "dell'arma" }], meta: true, area: true, slot: 3, gittata: "cono di 18 m" },
+  /* 4° e 5° livello */
+  "Inaridire": { tipo: "ts", ts: "cos", parti: [{ n: 8, f: 8, t: "necrotici" }], meta: true, slot: 4, gittata: "9 m" },
+  "Tempesta di ghiaccio": { tipo: "ts", ts: "des", parti: [{ n: 2, f: 8, t: "contundenti" }, { n: 4, f: 6, t: "freddo" }], meta: true, area: true, slot: 4, gittata: "90 m" },
+  "Colpo infuocato": { tipo: "ts", ts: "des", parti: [{ n: 4, f: 6, t: "fuoco" }, { n: 4, f: 6, t: "radianti" }], meta: true, area: true, slot: 5, gittata: "18 m" },
+  "Cono di freddo": { tipo: "ts", ts: "cos", parti: [{ n: 8, f: 8, t: "freddo" }], meta: true, area: true, slot: 5, gittata: "cono di 18 m" },
+  "Nube mortale": { tipo: "ts", ts: "cos", parti: [{ n: 5, f: 8, t: "veleno" }], meta: true, area: true, slot: 5, gittata: "36 m" },
+  "Piaga degli insetti": { tipo: "ts", ts: "cos", parti: [{ n: 4, f: 10, t: "perforanti" }], meta: true, area: true, slot: 5, gittata: "90 m" },
+  "Onda distruttiva": { tipo: "ts", ts: "cos", parti: [{ n: 5, f: 6, t: "tuono" }, { n: 5, f: 6, t: "radianti" }], meta: true, area: true, slot: 5, gittata: "entro 9 m da te", nota: "chi fallisce cade prono" },
+  "Raffica di proiettili": { tipo: "ts", ts: "des", parti: [{ n: 8, f: 8, t: "dell'arma" }], meta: true, area: true, slot: 5, gittata: "45 m" },
 };
 
 /** Gli extra che si aggiungono ai danni di un colpo con un'arma. Si accendono nel passo dei danni.
@@ -54,8 +88,9 @@ export function extraDisponibili({ noti = new Set(), scelte = [], liberi = () =>
 /** Dadi di un trucchetto al livello del personaggio: x2 dal 5°, x3 dall'11°, x4 dal 17°. */
 export const moltTrucchetto = l => 1 + (l >= 5) + (l >= 11) + (l >= 17);
 
-/** Quanti raggi ha un incantesimo a questo livello del personaggio: uno, tranne quelli «a raggi», che crescono come i trucchetti. */
-export const raggiIncantesimo = (e, L) => e.raggi ? moltTrucchetto(L) : 1;
+/** Quanti raggi ha un incantesimo a questo livello del personaggio: uno, tranne quelli «a raggi» (raggi: true crescono come i
+    trucchetti, raggi: 3 sono sempre tre). */
+export const raggiIncantesimo = (e, L) => typeof e.raggi === "number" ? e.raggi : e.raggi ? moltTrucchetto(L) : 1;
 /** I dadi di un incantesimo d'attacco a questo livello. Un trucchetto cresce (5°, 11°, 17°); quelli a raggi no: crescono i raggi.
     bonus: un numero in più ai danni dato da un privilegio (Deflagrazione agonizzante), che vale per ogni raggio. */
 export const dadiIncantesimo = (e, L, bonus = 0) => partiDanno(e.parti, { molt: e.trucchetto && !e.raggi ? moltTrucchetto(L) : 1 })

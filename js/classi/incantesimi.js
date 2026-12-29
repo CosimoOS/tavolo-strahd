@@ -5,7 +5,10 @@
    tempo: quanto ci vuole a lanciarlo, quando è più di un'azione ("1 minuto", "10 minuti", "1 ora"…).
    L'elenco è costruito dal testo ufficiale italiano dell'SRD 5.1 (CC BY 4.0, vedi LEGGIMI): nome, livello, classi,
    concentrazione, rituale e tempo vengono da lì; i riassunti sono scritti per l'app.
+   Quelli dei manuali del gruppo che non sono tra le regole libere stanno in incantesimiManuali.js; ELENCO li unisce tutti.
    Provati da test/incantesimi.test.js. */
+import { MANUALI, AGGIUNTE_TASHA } from "./incantesimiManuali.js";
+
 export const INCANTESIMI = [
   /* Trucchetti */
   { n: "Arte druidica", liv: 0, classi: ["druido"], t: "Piccoli effetti naturali: prevedi il tempo, fai sbocciare un fiore, accendi o spegni una piccola fiamma." },
@@ -338,11 +341,17 @@ export const INCANTESIMI = [
   { n: "Trasformazione", liv: 9, classi: ["druido", "mago"], conc: true, t: "Per 1 ora prendi la forma di una creatura che hai già visto, di grado di sfida pari o inferiore al tuo livello: ne ottieni statistiche e PF, tenendo mente e privilegi. Con un'azione cambi forma. (Serve un diadema da 1.500 mo.)" },
 ];
 
+/** Tutti gli incantesimi che l'app conosce: regole libere, Manuale del Giocatore, Calderone di Tasha. */
+export const ELENCO = [...INCANTESIMI, ...MANUALI];
+/* è nell'elenco di quella classe? Le aggiunte di Tasha contano solo se il master le ha accese (opz.tasha) */
+const diClasse = (i, classe, tasha) => i.fonte === "Tasha" ? tasha && i.classi.includes(classe)
+  : i.classi.includes(classe) || (tasha && (AGGIUNTE_TASHA[classe] || []).includes(i.n));
+
 /** Gli incantesimi (dal 1° livello in su) dell'elenco di una classe. */
-export const incantesimiDi = classe => INCANTESIMI.filter(i => i.liv > 0 && i.classi.includes(classe));
+export const incantesimiDi = (classe, { tasha = false } = {}) => ELENCO.filter(i => i.liv > 0 && diClasse(i, classe, tasha));
 /** I trucchetti dell'elenco di una classe. */
-export const trucchettiDi = classe => INCANTESIMI.filter(i => i.liv === 0 && i.classi.includes(classe));
+export const trucchettiDi = (classe, { tasha = false } = {}) => ELENCO.filter(i => i.liv === 0 && diClasse(i, classe, tasha));
 /** Gli incantesimi dell'elenco con quei nomi, nell'ordine dato (quelli che non ci sono si saltano). */
-export const perNome = nomi => nomi.map(n => INCANTESIMI.find(i => i.n === n)).filter(Boolean);
+export const perNome = nomi => nomi.map(n => ELENCO.find(i => i.n === n)).filter(Boolean);
 /** Incantesimi sempre pronti (di dominio, di giuramento…): quelli dell'elenco con quei nomi, segnati come fissi. */
 export const semprePronti = nomi => perNome(nomi).map(i => ({ ...i, giur: true }));

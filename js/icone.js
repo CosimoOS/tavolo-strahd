@@ -21,6 +21,8 @@ const D = {
   /* comandi */
   piu: `<path d="M5 12h14"/><path d="M12 5v14"/>`,
   giu: `<path d="m6 9 6 6 6-6"/>`,
+  destra: `<path d="m9 18 6-6-6-6"/>`,
+  fatto: `<path d="M20 6 9 17l-5-5"/>`,
   ordine: `<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>`,
   cerca: `<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>`,
   file: `<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/>`,

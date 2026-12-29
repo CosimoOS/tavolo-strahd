@@ -58,9 +58,9 @@ test("ranger cacciatore: le scelte arrivano ai livelli giusti", () => {
 });
 
 test("Tasha acceso: compaiono Versatilità marziale e Nemico favorito", () => {
-  const conTasha = componi({ ...rombosogliola, classe: "guerriero", sottoclasse: "campione", def: rombosogliola.def }, CLASSI, () => ({ tasha: true }));
-  assert.ok(conTasha.scelte(8, rombosogliola.def).some(c => c.tipo === "cambio-stile"));
-  assert.equal(rombosogliola.scelte(8, rombosogliola.def).length, 0);
+  const rombo = tasha => componi({ ...rombosogliola, classe: "guerriero", sottoclasse: "campione", def: rombosogliola.def }, CLASSI, () => ({ tasha }));
+  assert.ok(rombo(true).scelte(8, rombosogliola.def).some(c => c.tipo === "cambio-stile"));
+  assert.equal(rombo(false).scelte(8, rombosogliola.def).length, 0);
 });
 
 test("Petrus: Ranger 5 / Druido 1, i numeri della sua scheda", () => {
@@ -95,5 +95,5 @@ test("multiclasse: si sceglie quale classe sale", () => {
   assert.equal(r6.livello, 6); assert.equal(r6.pfMedia, 6);
   assert.deepEqual(r6.scelte.map(c => c.id), ["nemico-prescelto", "terreno"]);
   assert.equal(d2.livello, 2); assert.equal(d2.pfMedia, 5);
-  assert.deepEqual(d2.scelte.map(c => c.id), ["circolo"]);
+  assert.deepEqual(d2.scelte.map(c => c.id), ["sottoclasse"]);   // il circolo druidico: test/druido.test.js
 });

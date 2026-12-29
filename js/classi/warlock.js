@@ -93,10 +93,10 @@ export default {
   quantiTrucchetti: trucchetti,
   maxLivelloIncantesimi: livSlot,
   incantesimiClasse: (opz, sotto) => {
-    const suoi = incantesimiDi("warlock");
+    const suoi = incantesimiDi("warlock", opz);
     return [...suoi, ...perNome(DEL_PATRONO[sotto] || []).filter(i => !suoi.some(x => x.n === i.n))];
   },
-  trucchettiClasse: () => trucchettiDi("warlock"),
+  trucchettiClasse: opz => trucchettiDi("warlock", opz),
 
   novita(l) {
     const f = [], arc = ARCANUM.find(a => a[0] === l);

@@ -15,7 +15,7 @@ import { icona } from "./icone.js";
 const $ = id => document.getElementById(id);
 let aperta = null;   // la finestra aperta adesso (una alla volta)
 
-export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => {}, onIndietro = null, modificata = null }) {
+export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => {}, onInput = null, onIndietro = null, modificata = null }) {
   if (aperta && aperta.chiave !== chiave) aperta.chiudi(true);
   let el = $("passi");
   if (!el) {
@@ -62,6 +62,7 @@ export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => 
   };
   el.querySelector(".passi-ind").onclick = () => onIndietro && onIndietro();
   corpo.onclick = e => onClick(e);
+  corpo.oninput = e => onInput && onInput(e);
   aperta = d;
   return d;
 }

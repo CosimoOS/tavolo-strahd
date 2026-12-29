@@ -44,11 +44,9 @@ for (const id of TUTTE) {
     const zaino = espandi(cr.equip.oggetti);
     (cr.equip.indossa || []).forEach(o => { assert.ok(riconosci(o), `${o} non è un'armatura o uno scudo`); assert.ok(zaino.includes(o), `${o} si indossa ma non è tra gli oggetti`); });
     /* sottoclassi */
-    if (id !== "druido") {
-      assert.ok([1, 2, 3].includes(cl.sottoclasseAl), "sottoclasseAl");
-      assert.ok(cl.nomeSottoclasse);
-      assert.ok(Object.keys(cl.sottoclassi).length >= 1);
-    }
+    assert.ok([1, 2, 3].includes(cl.sottoclasseAl), "sottoclasseAl");
+    assert.ok(cl.nomeSottoclasse);
+    assert.ok(Object.keys(cl.sottoclassi).length >= 1);
     Object.values(cl.sottoclassi || {}).forEach(s => { assert.ok(s.nome); });
     /* da 1 a 20, con ogni sottoclasse scritta (e senza) */
     for (const sotto of [...Object.keys(cl.sottoclassi || {}), null]) {

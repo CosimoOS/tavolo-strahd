@@ -1,7 +1,8 @@
-/* Druido (Manuale del Giocatore 2014). Sottoclassi: Circolo della Terra e Circolo della Luna.
-   Incantesimi: trucchetti, 1° e 2° livello scritti qui sotto; dal 3° al 9° vengono dall'elenco comune (incantesimi.js). */
+/* Druido (Manuale del Giocatore 2014, con le opzioni del Calderone di Tasha). I circoli stanno in circoli.js.
+   Incantesimi: trucchetti, 1° e 2° livello scritti qui sotto; gli altri vengono dall'elenco comune (incantesimi.js). */
 import { scelta } from "./comune.js";
 import { incantesimiDi } from "./incantesimi.js";
+import { CIRCOLI, gradoForma } from "./circoli.js";
 
 export const TRUCCHETTI_DRUIDO = [
   { n: "Arte druidica", liv: 0, t: "Piccoli effetti naturali: prevedi il tempo, fai sbocciare un fiore, accendi o spegni una piccola fiamma." },
@@ -48,8 +49,10 @@ export const INCANTESIMI_DRUIDO = [
   { n: "Protezione dal veleno", liv: 2, t: "Neutralizza un veleno e protegge dai veleni per 1 ora." },
   { n: "Crescita spinosa", liv: 2, conc: true, t: "Un'area di 6 m diventa terreno difficile che fa 2d4 perforanti ogni 1,5 m percorsi." },
 ];
-/* tutto l'elenco: quelli scritti qui sopra, con il loro testo, più gli altri incantesimi da druido delle regole libere */
-const TUTTI = [...INCANTESIMI_DRUIDO, ...incantesimiDi("druido").filter(i => !INCANTESIMI_DRUIDO.some(d => d.n === i.n))];
+/* tutto l'elenco: quelli scritti qui sopra, con il loro testo, più gli altri incantesimi da druido */
+const tutti = opz => [...INCANTESIMI_DRUIDO, ...incantesimiDi("druido", opz).filter(i => !INCANTESIMI_DRUIDO.some(d => d.n === i.n))];
+/* il circolo: quello scelto adesso, o quello salvato dalla versione di prima (che offriva solo Terra e Luna, tra le scelte) */
+const circoloDi = S => ((S && S.sottoclassi) || {}).druido || (S ? scelta(S, "circolo") : null) || undefined;
 const trucchetti = l => l >= 10 ? 4 : l >= 4 ? 3 : 2;
 
 export default {
@@ -57,6 +60,7 @@ export default {
   armature: ["leggera", "media"], magia: () => true, incantatore: "pieno",
   asi: [4, 8, 12, 16, 19], stileAl: 0,
   attacchi: () => 1,
+  sottoclasseAl: 2, nomeSottoclasse: "Circolo druidico", sottoclasseDa: circoloDi,
   /* per creare un personaggio nuovo: abilità tra cui scegliere, competenze, dotazione di partenza */
   creazione: {
     abilita: { quante: 2, tra: ["Addestrare animali", "Arcano", "Intuizione", "Medicina", "Natura", "Percezione", "Religione", "Sopravvivenza"] },
@@ -64,36 +68,42 @@ export default {
     equip: { armi: ["Scimitarra"], oggetti: ["Armatura di cuoio", "Scudo di legno", "Focus druidico", "Dotazione da esploratore"], indossa: ["Armatura di cuoio", "Scudo di legno"] },
   },
 
-  risorse(L) {
-    return L >= 2 ? [{ k: "forma", nome: "Forma selvatica", testo: `Azione: ti trasformi in una bestia (GS ${L >= 8 ? 1 : L >= 4 ? "1/2" : "1/4"}) · riposo breve`, max: 2, riposo: "breve" }] : [];
+  risorse(L, X, S) {
+    const luna = circoloDi(S) === "luna";
+    return L >= 2 ? [{ k: "forma", nome: "Forma selvatica", testo: `${luna ? "Azione bonus" : "Azione"}: ti trasformi in una bestia (fino a GS ${gradoForma(L, luna)}) · riposo breve`, max: 2, riposo: "breve" }] : [];
   },
   carMagia: "sag",
   magiaTesto: (L, X) => `CD ${8 + X.P + X.M.sag} · ${X.P + X.M.sag >= 0 ? "+" : ""}${X.P + X.M.sag} per colpire`,
   quantiPreparati: (L, X) => Math.max(1, X.M.sag + L),
   quantiTrucchetti: trucchetti,
   maxLivelloIncantesimi: L => Math.min(9, Math.ceil(L / 2)),
-  incantesimiClasse: () => TUTTI,
+  incantesimiClasse: tutti,
   trucchettiClasse: () => TRUCCHETTI_DRUIDO,
 
-  novita(l) {
+  novita(l, opz = {}) {
     const f = [];
     if (l === 1) f.push(["Druidico e incantesimi", "La lingua segreta dei druidi; due trucchetti e incantesimi preparati ogni giorno (Saggezza + livello da druido)."]);
-    if (l === 2) f.push(["Forma selvatica e Circolo druidico", "Due trasformazioni in bestia per riposo breve; scegli il circolo."]);
+    if (l === 2) f.push(["Forma selvatica", "Con un'azione ti trasformi in una bestia che hai già visto, due volte per riposo breve."], ["Circolo druidico", "Scegli qui sotto a quale circolo appartieni."]);
+    if (l === 2 && opz.tasha) f.push(["Compagno selvatico (Tasha)", "Con un uso di Forma selvatica lanci Trova famiglio senza componenti."]);
+    if (l % 2 && l >= 3 && l <= 17) f.push([`Slot di ${(l + 1) / 2}° livello`, "Puoi preparare incantesimi fino a questo livello."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
-    if (l === 4) f.push(["Trucchetto in più", "Un terzo trucchetto da druido."]);
+    if (l === 4 || l === 10) f.push(["Un trucchetto in più", `Il ${l === 4 ? "terzo" : "quarto"} trucchetto da druido.`]);
+    if (l === 4 || l === 8) f.push(["Forma selvatica migliorata", l === 4 ? "Bestie più forti, anche con velocità di nuoto." : "Bestie più forti, anche con velocità di volo."]);
     if (l === 18) f.push(["Corpo senza tempo e Incantesimi bestiali", "Invecchi molto lentamente; lanci incantesimi anche in forma selvatica."]);
     if (l === 20) f.push(["Arcidruido", "Forma selvatica senza limiti."]);
     return f;
   },
-  privilegi(L) {
-    const f = [["Druidico", "Conosce la lingua segreta dei druidi e lascia messaggi nascosti che solo un druido riconosce."]];
-    if (L >= 2) f.push(["Forma selvatica", "Azione: diventa una bestia già vista, per metà del livello da druido in ore; due volte per riposo breve."]);
+  privilegi(L, X, S, opz = {}) {
+    const f = [["Druidico", "Conosci la lingua segreta dei druidi e lasci messaggi nascosti che solo un druido riconosce."]];
+    if (L >= 2) {
+      const luna = circoloDi(S) === "luna", ore = Math.floor(L / 2);
+      f.push(["Forma selvatica", `${luna ? "Azione bonus" : "Azione"}, due volte per riposo breve: diventi una bestia che hai già visto, di grado di sfida fino a ${gradoForma(L, luna)}${L < 4 ? ", che non nuoti né voli" : L < 8 ? ", che non voli" : ""}, per ${ore} ${ore === 1 ? "ora" : "ore"}. Hai i suoi PF e la sua CA; a 0 PF torni te stesso e i danni in più passano a te. Da bestia non lanci incantesimi${L >= 18 ? " con componenti materiali" : ", ma mantieni la concentrazione"}.`]);
+      if (!circoloDi(S)) f.push(["Circolo druidico", "Ancora da scegliere: lo trovi in «Le tue scelte», qui sopra."]);
+    }
+    if (L >= 2 && opz.tasha) f.push(["Compagno selvatico", `Azione e un uso di Forma selvatica: lanci Trova famiglio senza componenti; il famiglio è un folletto e resta ${Math.max(1, Math.floor(L / 2))} ${Math.floor(L / 2) > 1 ? "ore" : "ora"}.`]);
+    if (L >= 18) f.push(["Corpo senza tempo", "Invecchi di un anno ogni dieci."]);
+    if (L >= 20) f.push(["Arcidruido", "Forma selvatica quante volte vuoi, e gli incantesimi da druido senza componenti verbali, somatiche e materiali senza prezzo."]);
     return f;
   },
-  scelte(l) {
-    return l === 2 ? [{ id: "circolo", titolo: "Circolo druidico", opzioni: [{ id: "terra", nome: "Circolo della Terra", testo: "Incantesimi del circolo legati a un terreno e Recupero naturale degli slot." }, { id: "luna", nome: "Circolo della Luna", testo: "Forma selvatica da combattimento, come azione bonus e con bestie più forti." }] }] : [];
-  },
-  sottoclassi: {},
-  /* il circolo si sceglie al 2° livello: per ora resta nei privilegi come scelta fatta */
-  circolo: S => scelta(S, "circolo"),
+  sottoclassi: CIRCOLI,
 };

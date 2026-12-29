@@ -2,6 +2,7 @@
    Sottoclassi: Cacciatore e Signore delle bestie. Pronta per Petrus: quando arriva la sua scheda si completa. */
 import { STYLES } from "../regole/stili.js";
 import { risorseSlot, slotMezzo, scelta, scelteTutte } from "./comune.js";
+import { incantesimiDi } from "./incantesimi.js";
 
 const NEMICI = ["Aberrazioni", "Bestie", "Celestiali", "Costrutti", "Draghi", "Elementali", "Folletti", "Giganti", "Immondi",
   "Melme", "Mostruosità", "Non morti", "Vegetali", "Due razze di umanoidi"].map(n => ({ id: n, nome: n }));
@@ -80,7 +81,8 @@ export default {
   magiaTesto: (L, X) => `CD ${8 + X.P + X.M.sag} · ${X.P + X.M.sag >= 0 ? "+" : ""}${X.P + X.M.sag} per colpire`,
   quantiConosciuti: conosciuti,
   maxLivelloIncantesimi: L => slotMezzo(L).length,
-  incantesimiClasse: () => INCANTESIMI_RANGER,
+  /* i suoi, con il loro testo, più quelli che aggiunge Tasha (se è accesa) */
+  incantesimiClasse: opz => [...INCANTESIMI_RANGER, ...incantesimiDi("ranger", opz).filter(i => !INCANTESIMI_RANGER.some(r => r.n === i.n))],
 
   novita(l, opz) {
     const f = [];
@@ -117,14 +119,14 @@ export default {
   },
   scelte(l, S, opz) {
     const c = [];
-    if (opz.tasha && l === 1) c.push({ id: "nemico-favorito", titolo: "Nemico favorito (Tasha) al posto di Nemico prescelto?", opzioni: [{ id: "no", nome: "Tieni Nemico prescelto" }, { id: "si", nome: "Usa Nemico favorito" }] });
-    if (opz.tasha && l === 1) c.push({ id: "esploratore-abile", titolo: "Esploratore abile (Tasha) al posto di Esploratore naturale?", opzioni: [{ id: "no", nome: "Tieni Esploratore naturale" }, { id: "si", nome: "Usa Esploratore abile" }] });
+    if (opz.tasha && l === 1) c.push({ id: "nemico-favorito", predefinita: "no", titolo: "Nemico favorito (Tasha) al posto di Nemico prescelto?", opzioni: [{ id: "no", nome: "Tieni Nemico prescelto" }, { id: "si", nome: "Usa Nemico favorito" }] });
+    if (opz.tasha && l === 1) c.push({ id: "esploratore-abile", predefinita: "no", titolo: "Esploratore abile (Tasha) al posto di Esploratore naturale?", opzioni: [{ id: "no", nome: "Tieni Esploratore naturale" }, { id: "si", nome: "Usa Esploratore abile" }] });
     const favorito = opz.tasha && scelta(S, "nemico-favorito") === "si", abile = opz.tasha && scelta(S, "esploratore-abile") === "si";
     /* al 1° livello l'alternativa di Tasha si sceglie nella stessa finestra: chi la prende non deve scegliere quella di base */
     const senza = id => opz.tasha && l === 1 ? { senza: [id, "si"] } : {};
     if ([1, 6, 14].includes(l) && !favorito) c.push({ id: "nemico-prescelto", titolo: "Nemico prescelto", opzioni: NEMICI.filter(n => !scelteTutte(S, "nemico-prescelto").includes(n.id)), ...senza("nemico-favorito") });
     if ([1, 6, 10].includes(l) && !abile) c.push({ id: "terreno", titolo: "Terreno prescelto", opzioni: TERRENI.filter(n => !scelteTutte(S, "terreno").includes(n.id)), ...senza("esploratore-abile") });
-    if (opz.tasha && l === 3) c.push({ id: "primordiale", titolo: "Consapevolezza primordiale (Tasha) al posto di Consapevolezza primeva?", opzioni: [{ id: "no", nome: "Tieni Consapevolezza primeva" }, { id: "si", nome: "Usa Consapevolezza primordiale" }] });
+    if (opz.tasha && l === 3) c.push({ id: "primordiale", predefinita: "no", titolo: "Consapevolezza primordiale (Tasha) al posto di Consapevolezza primeva?", opzioni: [{ id: "no", nome: "Tieni Consapevolezza primeva" }, { id: "si", nome: "Usa Consapevolezza primordiale" }] });
     if (opz.tasha && this.asi.includes(l) && S.styles.length) c.push({ id: "versatilita", titolo: "Versatilità marziale: cambiare lo stile?", tipo: "cambio-stile" });
     return c;
   },

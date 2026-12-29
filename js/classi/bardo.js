@@ -4,7 +4,7 @@
    Factotum (metà competenza alle prove senza competenza) e la Maestria li calcola la scheda. */
 import { sg, SK } from "../regole/base.js";
 import { scelteElenco } from "./comune.js";
-import { INCANTESIMI, incantesimiDi, trucchettiDi } from "./incantesimi.js";
+import { ELENCO, incantesimiDi, trucchettiDi } from "./incantesimi.js";
 
 const CONOSCIUTI = [4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 15, 16, 18, 19, 19, 20, 22, 22, 22];   // i Segreti magici sono già contati
 const conosciuti = l => CONOSCIUTI[Math.max(1, Math.min(20, l)) - 1];
@@ -14,7 +14,7 @@ const dadoCanto = l => l >= 17 ? 12 : l >= 13 ? 10 : l >= 9 ? 8 : 6;   // Canto 
 const riposo = l => l >= 5 ? "breve" : "lungo";                        // Fonte di ispirazione
 /* da quando ha i Segreti magici (al 6° con il Collegio della Sapienza, se no al 10°) sceglie tra gli incantesimi di tutti */
 const segreti = (l, sotto) => l >= 10 || (sotto === "sapienza" && l >= 6);
-const DEGLI_ALTRI = () => INCANTESIMI.filter(i => i.liv > 0 && !i.classi.includes("bardo")).map(i => ({ ...i, nota: "Segreti magici" }));
+const DEGLI_ALTRI = (suoi, tasha) => ELENCO.filter(i => i.liv > 0 && (tasha || i.fonte !== "Tasha") && !suoi.some(x => x.n === i.n)).map(i => ({ ...i, nota: "Segreti magici" }));
 
 export default {
   id: "bardo", nome: "Bardo", dadoVita: 8, pfMedia: 5, ts: ["des", "car"],
@@ -40,8 +40,8 @@ export default {
   quantiConosciuti: conosciuti,
   quantiTrucchetti: trucchetti,
   maxLivelloIncantesimi: L => Math.min(9, Math.ceil(L / 2)),
-  incantesimiClasse: (opz, sotto, L = 1) => segreti(L, sotto) ? [...incantesimiDi("bardo"), ...DEGLI_ALTRI()] : incantesimiDi("bardo"),
-  trucchettiClasse: () => trucchettiDi("bardo"),
+  incantesimiClasse: (opz, sotto, L = 1) => { const suoi = incantesimiDi("bardo", opz); return segreti(L, sotto) ? [...suoi, ...DEGLI_ALTRI(suoi, (opz || {}).tasha)] : suoi; },
+  trucchettiClasse: opz => trucchettiDi("bardo", opz),
 
   novita(l) {
     const f = [];

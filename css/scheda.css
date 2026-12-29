@@ -300,8 +300,6 @@ textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:
 #extraRes .res:first-of-type{border-top:1px solid var(--line);padding-top:10px}
 
 /* incantesimi: elenco dei preparati e scelta */
-.inc-testa{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.inc-testa .hint{margin:0}
 .inc-liv{margin:14px 0 4px}
 .spell .top .pip{flex:none;width:22px;height:22px;margin:6px}
 .spell .top .pip:disabled{opacity:.35}

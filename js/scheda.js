@@ -15,6 +15,8 @@ import { riconosci, indossa, chiave } from "./regole/armature.js";
 import { cambiaSintonia, cambiaQuantita, togliOggetto, rigaZaino, SINTONIA_MAX } from "./regole/zaino.js";
 import { puoSalire, livelloPrima } from "./regole/livelli.js";
 import { attive, aElenco, opzioniDi, quanteDi, tocca, raccogli } from "./regole/scelte.js";
+import { mancanti } from "./regole/percorso.js";
+import { conto, daScegliere } from "./regole/magieScelte.js";
 import { sali, completaPrimo, pfDelLivello } from "./regole/salita.js";
 import { effettoAttivo, bonusColpire } from "./regole/effetti.js";
 import { spiega } from "./regole/condizioni.js";
@@ -24,6 +26,8 @@ import { stemma, avatar } from "./stemmi.js";
 import { icona } from "./icone.js";
 import { versione } from "./copie.js";
 import { finestra, rivelazione } from "./passi.js";
+import { apriIncantesimi } from "./sceltaIncantesimi.js";
+import { apriScelta, chiaveRiga, elencoScelte, giaTutte, portaHtml, rivelaLivello, sceltaHtml as disegnaScelta } from "./scelteFinestra.js";
 import { misure } from "./schermo.js";
 import { testoColpito } from "./regole/battaglia.js";
 
@@ -42,6 +46,13 @@ const saving = {}, pending = {}, timers = {};
 let lastMove = null, floatTimer = null, chiediUscita = () => {}, onScontro = () => {}, onScheda = () => {}, onAltro = () => {};
 
 function D() { return calcola(C, S); }
+/* ciò che serve alle finestre che cambiano la scheda: le regole, lo stato di adesso, i numeri e come si salva.
+   motivo: se c'è, prima si tiene una copia nello storico */
+const ctx = {
+  get C() { return C; }, get S() { return S; }, get X() { return D(); },
+  salva(N, motivo) { if (motivo) versione(cur, clone(S), motivo, true); Object.assign(S, N); change(); },
+  avvisa: (t, ms) => toast(t, ms),
+};
 
 function showFloat(t, undo, ms) {
   $("floatTxt").textContent = t; $("undoHp").hidden = !undo; $("float").classList.toggle("plain", !undo); $("float").hidden = false;
@@ -72,6 +83,12 @@ function render() {
   $("lvV").textContent = L; $("lvUp").hidden = viaDelMaster || !puoSalire({ livello: L, concesso, libera: opzioni().salitaLibera, master: perMaster });
   $("salitaFascia").hidden = !viaDelMaster; $("salitaFasciaTxt").textContent = `Sali al livello ${L + 1}`;
   $("primoFascia").hidden = !primoDaFare();
+  /* una scelta rimasta indietro (Petrus al 2° da druido, senza circolo): una fascia in cima finché non si fa */
+  const righe = C.percorso ? C.percorso(S) : [], daFare = mancanti(righe);
+  $("scelteFascia").hidden = !daFare.length || !canWrite || !$("primoFascia").hidden;
+  $("scelteFascia").innerHTML = daFare.length ? `<span><small>${daFare.length === 1 ? "Ti resta una scelta da fare" : `Ti restano ${daFare.length} scelte da fare`}</small><b>${esc(daFare[0].def.titolo)}</b></span>${icona("destra")}` : "";
+  $("scelteSec").hidden = !righe.length; $("scelteTxt").textContent = daFare.length ? `${daFare.length} da fare` : "";
+  $("scelteLista").innerHTML = elencoScelte(righe, canWrite);
   $("undoLv").hidden = !S.history.length || (!perMaster && !opzioni().salitaLibera && !concesso);
   $("caV").textContent = X.ca; $("iniV").textContent = sg(X.ini); $("iniL").textContent = C.ready(L) ? "Iniz. vant." : "Iniziativa"; $("spdV").textContent = X.vel;
   $("caV").parentNode.classList.toggle("cambiato", !!X.segni.ca); $("spdV").parentNode.classList.toggle("cambiato", !!X.segni.vel); $("iniV").parentNode.classList.toggle("cambiato", !!X.segni.ini);
@@ -89,11 +106,11 @@ function render() {
   /* gli slot degli incantesimi stanno nella pagina Incantesimi, accanto al loro livello */
   $("extraRes").innerHTML = (C.risorse ? C.risorse(L, X, S) : []).filter(r => r.max > 0 && !/^slot\d$/.test(r.k)).map(r => `<div class="res">
       <div class="what"><div>${esc(r.nome)}</div><small>${esc(r.testo)}</small></div>
-      <div class="act"><div class="pips" data-res="${r.k}" data-max="${r.max}"></div></div></div>`).join("") + (C.riserva && C.riserva(L, X) ? (() => {
-      const r = C.riserva(L, X), resto = Math.max(0, r.max - (S[r.k] || 0));
+      <div class="act"><div class="pips" data-res="${r.k}" data-max="${r.max}"></div></div></div>`).join("") + (C.riserve ? C.riserve(L) : []).map(r => {
+      const resto = Math.max(0, r.max - (S[r.k] || 0));
       return `<div class="res riserva"><div class="what"><div>${esc(r.nome)} <b class="num">${resto}</b><small class="di"> / ${r.max}</small></div><small>${esc(r.testo)}</small></div>
         <div class="act">${[-5, -1, 1].map(n => `<button class="btn step" data-pool="${r.k}" data-n="${n}" data-max="${r.max}" aria-label="${n < 0 ? "Spendi" : "Restituisci"} ${Math.abs(n)}">${n < 0 ? "−" : "+"}${Math.abs(n)}</button>`).join("")}</div></div>`;
-    })() : "");
+    }).join("");
   $("atkNota").hidden = !(C.atkNota && C.atkNota(L)); $("atkNota").textContent = C.atkNota ? C.atkNota(L) : "";
   /* munizioni: le speciali per nome; le comuni solo se il master ha spento "Munizioni comuni infinite" */
   $("munRow").innerHTML = scorte(S, opzioni().munizioniInfinite).map(m => `<div class="ammo">${editW && m.id !== "comuni" ? `<input class="mun-nome" data-munnome="${m.id}" value="${esc(m.nome)}" aria-label="Nome delle munizioni">` : `<span>${esc(m.nome)}</span>`}
@@ -196,10 +213,8 @@ function render() {
 }
 
 /* ---------- incantesimi ----------
-   Una sezione per ogni classe che lancia incantesimi (Petrus: Ranger e Druido).
-   Preparati (paladino, druido): si cambiano dopo un riposo lungo, scegliendo dalla lista completa; quelli della sottoclasse sono sempre pronti.
-   Conosciuti (ranger): un numero fisso, che cresce salendo di livello. I trucchetti si scelgono a parte. "Cambia" apre la lista. */
-let editInc = null;   // id della classe di cui si stanno cambiando gli incantesimi
+   In cima, per ogni classe che lancia incantesimi (Petrus: Ranger e Druido), quanti ne ha e il pulsante per sceglierli
+   (sceltaIncantesimi.js). Sotto, quelli che ha, divisi per livello con i loro slot; quelli della sottoclasse sono sempre pronti. */
 const ICONA_CONC = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg>`;
 /* gli slot di questo personaggio: [{ liv, max, usati }] */
 const slotDi = (L, X) => (C.risorse ? C.risorse(L, X, S) : []).filter(r => /^slot\d$/.test(r.k) && r.max > 0).map(r => ({ liv: +r.k.slice(4), max: r.max, usati: Math.min(r.max, S[r.k] || 0) }));
@@ -211,40 +226,33 @@ function renderIncantesimi(L, X) {
   $("spellTxt").innerHTML = magie.map(m => `${magie.length > 1 ? `${esc(m.nome)}: ` : ""}<b>${sg(m.colpire)}</b> per colpire · <b>CD ${m.cd}</b>`).join(" · ") || (C.armor ? "Quelli dell'Armatura Cremesi" : "");
   $("concBanner").innerHTML = S.conc ? `<div class="conc-banner vetro"><span class="icona">${ICONA_CONC}</span><span class="riga-t"><b>${esc(S.conc)}</b><small>Concentrazione in corso</small></span><button class="bv piccolo" data-conc-fine type="button">Termina</button></div>` : "";
   if (!magie.length) { $("spellList").innerHTML = ""; return; }
-  const scelti = (chiave, lista) => (S[chiave] || []).filter(n => lista.some(i => i.n === n));
-  /* cambiare i preparati o i conosciuti: la lista completa della classe, come prima */
-  const m = editInc && magie.find(x => x.id === editInc);
-  if (m) {
-    const lista = m.lista.filter(i => i.liv <= m.max), sc = scelti(m.chiave, lista), tr = m.trucchetti, scT = tr ? scelti(tr.chiave, tr.lista) : [];
-    const voce = (i, chiave, sel, limite) => { const on = sel.includes(i.n);
-      return `<div class="inc-riga"><span class="riga-t"><b>${esc(i.n)}</b><small>${esc(metaInc(i))}</small><p>${esc(i.t)}</p></span><span class="inc-az"><button class="pip${on ? " on" : ""}" data-inc-n="${esc(i.n)}" data-inc-k="${chiave}" data-inc-max="${limite}" aria-pressed="${on}" aria-label="${on ? "Togli" : "Aggiungi"} ${esc(i.n)}"${!on && sel.length >= limite ? " disabled" : ""}></button></span></div>`; };
-    $("spellList").innerHTML = `<div class="inc-testa"><p class="hint">${esc(m.nome)} · ${tr ? `${scT.length} su ${tr.limite} trucchetti · ` : ""}${sc.length} su ${m.limite} ${m.preparati ? "preparati (si cambiano dopo un riposo lungo)" : "conosciuti"}</p><button class="bv oro piccolo" data-inc="" type="button">Fatto</button></div>` +
-      (tr ? `<h2 class="sez">Trucchetti</h2><section class="lista">${tr.lista.map(i => voce(i, tr.chiave, scT, tr.limite)).join("")}</section>` : "") +
-      [...Array(m.max)].map((_, k) => { const v = lista.filter(i => i.liv === k + 1); return v.length ? `<h2 class="sez">${k + 1}° livello</h2><section class="lista">${v.map(i => voce(i, m.chiave, sc, m.limite)).join("")}</section>` : ""; }).join("");
-    return;
-  }
   /* di tutte le classi insieme, divisi per livello: gli slot sono in comune */
   const voci = [], visti = new Set(), multi = magie.length > 1;
   magie.forEach(mm => {
-    const lista = mm.lista.filter(i => i.liv <= mm.max), sc = scelti(mm.chiave, lista), tr = mm.trucchetti, scT = tr ? scelti(tr.chiave, tr.lista) : [];
     const metti = i => { if (!visti.has(i.n)) { visti.add(i.n); voci.push({ i, classe: multi ? mm.nome : "" }); } };
-    if (tr) tr.lista.filter(i => scT.includes(i.n)).forEach(metti);
-    mm.fissi.forEach(metti); lista.filter(i => sc.includes(i.n)).forEach(metti);
+    if (mm.trucchetti) mm.trucchetti.scelti.forEach(metti);
+    mm.fissi.forEach(metti); mm.scelti.forEach(metti);
   });
   const slot = slotDi(L, X), livelli = [...new Set([...voci.map(v => v.i.liv || 0), ...slot.map(x => x.liv)])].sort((a, b) => a - b);
   const pips = x => `<span class="pips" data-res="slot${x.liv}" data-max="${x.max}"></span>`;
   const azione = (i, liv) => S.conc === i.n ? `<span class="inc-attivo">attivo</span>`
     : liv ? `<button class="bv piccolo" data-lancia="${esc(i.n)}" data-liv="${liv}"${i.conc ? " data-conc-l" : ""} type="button">Lancia</button>`
     : i.conc ? `<button class="bv piccolo" data-conc="${esc(i.n)}" type="button">Concentrati</button>` : "";
-  /* un livello senza incantesimi: la prima volta spiega da dove si scelgono, poi a cosa servono comunque i suoi slot */
-  const comeScegliere = `Ancora nessun incantesimo: sceglili da «${magie[0] && magie[0].preparati ? "Cambia i preparati" : "Cambia gli incantesimi"}», qui sotto.`;
+  /* un livello senza incantesimi: la prima volta dice da dove si scelgono, poi a cosa servono comunque i suoi slot */
+  const comeScegliere = "Ancora nessun incantesimo: sceglili qui sopra.";
   const slotLiberi = `Nessun incantesimo di questo livello: gli slot servono ${C.punizione ? "anche per le punizioni o " : ""}per lanciare più in alto quelli che hai.`;
-  $("spellList").innerHTML = livelli.map((liv, n) => {
+  const quanti = magie.map(mm => {
+    const c = conto(mm.scelti.length, mm.limite), t = mm.trucchetti && conto(mm.trucchetti.scelti.length, mm.trucchetti.limite), manca = daScegliere([mm]).length > 0;
+    const testo = [t && `Trucchetti ${t.testo}`, `${mm.preparati ? "Preparati" : "Conosciuti"} ${c.testo}`].filter(Boolean).join(" · ");
+    const dentro = `<span class="riga-t"><b>${multi ? esc(mm.nome) : "I tuoi incantesimi"}</b><small>${testo}</small></span>`;
+    return canWrite ? `<button type="button" class="riga riga-scelta" data-inc="${mm.id}">${dentro}<span class="cosa${manca ? " ora" : ""}">${manca ? "Scegli" : "Cambia"}</span></button>` : `<div class="riga">${dentro}</div>`;
+  }).join("");
+  $("spellList").innerHTML = `<section class="lista mag-quanti">${quanti}</section>` + livelli.map((liv, n) => {
     const x = slot.find(s => s.liv === liv), v = voci.filter(e => (e.i.liv || 0) === liv);
     return `<h2 class="sez">${liv ? `${liv}° livello` : "Trucchetti"} <span class="inc-slot">${x ? `${pips(x)}${x.max - x.usati} su ${x.max}` : liv ? "" : "a volontà"}</span></h2>
       <section class="lista">${v.length ? v.map(({ i, classe }) => `<div class="inc-riga"><span class="riga-t"><b>${esc(i.n)}</b><small>${esc(metaInc(i, classe))}</small><p>${esc(i.t)}</p></span><span class="inc-az">${azione(i, liv)}</span></div>`).join("")
         : `<div class="inc-riga"><span class="riga-t"><small>${!voci.length && !n ? comeScegliere : slotLiberi}</small></span></div>`}</section>`;
-  }).join("") + `<div class="inc-cambia">${magie.map(mm => `<button class="bv" data-inc="${mm.id}" type="button">${mm.preparati ? `Cambia i preparati${multi ? ` (${esc(mm.nome)})` : ""}` : `Cambia gli incantesimi${multi ? ` (${esc(mm.nome)})` : ""}`}</button>`).join("")}</div>`;
+  }).join("");
 }
 
 /* ---------- salvataggio ----------
@@ -385,9 +393,9 @@ export function datiAttacco(k) {
   const magie = P.magie ? P.magie(L, X, St) : [], noti = new Set(), schede = {};
   const incantesimi = [];
   magie.forEach(m => {
-    const nomi = [...(St[m.chiave] || []), ...m.fissi.map(i => i.n), ...(m.trucchetti ? St[m.trucchetti.chiave] || [] : [])];
-    [...m.lista, ...m.fissi, ...(m.trucchetti ? m.trucchetti.lista : [])].forEach(i => { if (nomi.includes(i.n)) schede[i.n] = i; });
-    nomi.forEach(n => {
+    const suoi = [...m.scelti, ...m.fissi, ...(m.trucchetti ? m.trucchetti.scelti : [])];
+    suoi.forEach(i => { schede[i.n] = i; });
+    suoi.map(i => i.n).forEach(n => {
       noti.add(n);
       const e = INCANTESIMI_ATTACCO[n]; if (!e || incantesimi.some(i => i.n === n)) return;
       incantesimi.push({ n, tipo: e.tipo, hit: m.colpire + X.bonus.colpire, cd: m.cd, ts: e.ts, meta: !!e.meta, area: !!e.area, slot: e.slot || 0,
@@ -523,7 +531,7 @@ function sezione() {
 }
 function go(k) {
   if (!ids.includes(k)) k = ids[0];
-  cur = k; C = PERSONAGGI[k]; S = STATE[k]; editW = false; editInc = null; zainoAperto = null; hideLast();
+  cur = k; C = PERSONAGGI[k]; S = STATE[k]; editW = false; zainoAperto = null; hideLast();
   render(); disegnaNav(); avvisaSalita();
   /* le pagine in alto e la voce Incantesimi seguono il personaggio aperto, anche passando dall'uno all'altro con «indietro» */
   if (sezione() === "magia" && !haMagia()) vaiA("scheda"); else segnaBarra();
@@ -930,15 +938,15 @@ export function inizioTurno(k, chiave) {
 }
 
 /* ---------- riposi ---------- */
-/* le risorse dichiarate dal personaggio (slot, Incanalare divinità…) si ricaricano col riposo indicato */
-const risorseDi = riposi => (C.risorse ? C.risorse(S.level, D(), S) : []).filter(r => riposi.includes(r.riposo));
+/* le risorse e le riserve del personaggio (slot, Incanalare divinità, ki…) si ricaricano col riposo che indicano */
+const ricarica = riposo => (C.tornaCon ? C.tornaCon(riposo, S.level, D(), S) : []).forEach(k => S[k] = 0);
 $("shortRest").onclick = () => {
-  S.re = 0; S.ai = 0; risorseDi(["breve"]).forEach(r => S[r.k] = 0); change();
+  S.re = 0; S.ai = 0; ricarica("breve"); change();
   toast(C.surge || C.risorse ? "Riposo breve: risorse ricaricate" : "Riposo breve: Recuperare energie ricaricato");
 };
 $("longRest").onclick = () => {
   const back = Math.max(1, Math.floor(S.level / 2));
-  risorseDi(["breve", "lungo"]).forEach(r => S[r.k] = 0); if (C.riserva && C.riserva(S.level)) S[C.riserva(S.level).k] = 0; S.conc = "";
+  ricarica("lungo"); S.conc = "";
   Object.assign(S, dopoRiposoLungo(S)); S.effetti = effettiDopoRiposo(S); S.re = 0; S.ai = 0; S.ind = 0; S.dv = Math.max(0, S.dv - back); S.dardo = 0; S.fulmine = 0; S.deathS = 0; S.deathF = 0; if (S.exh > 0) S.exh--;
   hideLast(); change(); toast(`Riposo lungo: PF pieni, ${back} dadi vita recuperati${S.riduzione ? ` · il massimo resta ridotto di ${S.riduzione}` : ""}`, S.riduzione ? 5000 : undefined);
 };
@@ -992,22 +1000,9 @@ function riepilogoLivello() {
     nuove.map(([a, b]) => `<li class="new"><span>${esc(a)}</span><span class="nuovo-t">${esc(b)}</span></li>`).join("");
   $("lvChanges").hidden = !rows.length && !nuove.length;
 }
-/* una scelta della classe: scritta a mano, tra righe con la descrizione, o tra pulsanti quando bastano i nomi */
-const NUMERI = ["", "una", "due", "tre", "quattro", "cinque"];
-function sceltaHtml(c, chi) {
-  const o = opzioniDi(c, chi), v = pick.scelte[c.id], elenco = aElenco(c), n = quanteDi(c, o);
-  const presi = elenco ? (Array.isArray(v) ? v : []) : (v == null ? [] : [v]);
-  const campo = segnaposto => `<input class="sel-talento" type="text" data-sc-testo="${attr(c.id)}" value="${attr(pick.testi[c.id] || "")}" placeholder="${attr(segnaposto)}" aria-label="${attr(c.titolo)}" maxlength="60" autocomplete="off">`;
-  const tasto = (x, classe, dentro) => `<button type="button"${classe ? ` class="${classe}"` : ""} data-sc="${attr(c.id)}" data-v="${attr(x.id)}" aria-pressed="${presi.includes(x.id)}">${dentro}</button>`;
-  let h = `<div class="choice"><div class="lbl">${esc(c.titolo)}${elenco && n > 1 ? ` <small>${presi.length} di ${n}</small>` : ""}</div>`;
-  if (c.tipo === "testo") h += campo(c.segnaposto || "Scrivi qui");
-  else if (!o.length) h += `<div class="hint">Per ora non c'è niente tra cui scegliere: puoi andare avanti.</div>`;
-  else if (o.some(x => x.testo)) h += `<div class="opz-righe">${o.map(x => tasto(x, "opz-riga", `<span><b>${esc(x.nome)}</b>${x.testo ? `<small>${esc(x.testo)}</small>` : ""}</span>`)).join("")}</div>`;
-  else h += `<div class="seg">${o.map(x => tasto(x, "", esc(x.nome))).join("")}</div>`;
-  if (c.tipo === "sottoclasse" && v === "altra") h += campo("Il suo nome");
-  if (pick.msg[c.id]) h += `<div class="hint opz-msg" role="status">${esc(pick.msg[c.id])}</div>`;
-  return h + `</div>`;
-}
+/* una scelta della classe: lo stesso disegno della finestra «Le tue scelte» (scelteFinestra.js) */
+const sceltaHtml = (c, chi, st) => disegnaScelta(c, { opzioni: opzioniDi(c, chi), valore: pick.scelte[c.id], testo: pick.testi[c.id] || "", msg: pick.msg[c.id] || "",
+  sotto: v => c.tipo === "sottoclasse" ? portaHtml(C, S, st.id, v, st.livello) : "" });
 const seg = (attr, voci, attivo) => `<div class="seg">${voci.map(([v, t, dis]) => `<button ${attr}="${esc(v)}" aria-pressed="${attivo === v}"${dis ? " disabled" : ""}>${esc(t)}</button>`).join("")}</div>`;
 function sezioneTalento(L) {
   const presi = S.asi.filter(a => a.feat).map(a => a.feat);
@@ -1066,7 +1061,7 @@ function renderChoice() {
         <select id="stMetti" aria-label="Stile nuovo"${pick.togli ? "" : " disabled"}><option value="">…con</option>${nuovi.map(x => `<option${pick.metti === x.nome ? " selected" : ""}>${esc(x.nome)}</option>`).join("")}</select></div></div>`;
       return;
     }
-    h += sceltaHtml(c, chi);
+    h += sceltaHtml(c, chi, st);
   });
   if (opz.tasha === false && st.asi) h += `<p class="hint">Le opzioni del Calderone di Tasha sono spente: le accende il master.</p>`;
   $("lvChoice").innerHTML = h; $("lvOk").disabled = !choiceDone();
@@ -1093,16 +1088,31 @@ function confirmLevel() {
   if (pick.primo) {
     /* il 1° livello da completare: entrano le scelte (e i PF della sottoclasse), il livello resta quello */
     versione(cur, clone(S), "prima di completare il 1° livello", true);
-    const { stato, pf } = completaPrimo(S, st, fatto, C.passo(daDove(), pick.classe).pfExtra);
+    const era = fotografia(), { stato } = completaPrimo(S, st, fatto, C.passo(daDove(), pick.classe).pfExtra);
     Object.assign(S, stato);
-    $("veil").hidden = true; change(); toast(pf ? `1° livello completo: +${pf} PF massimi` : "1° livello completo");
+    $("veil").hidden = true; change(); mostraLivello(era, st, "Il personaggio è pronto.");
     return;
   }
   versione(cur, clone(S), "prima di salire di livello", true);
   if (st.asi) fatto.asi = pick.mode === "feat" ? { feat: pick.feat, scelta: pick.featAb, abilita: pick.abilita } : { abil: pick.sel, step: pick.mode === "one" ? 2 : 1 };
-  const { stato, pf } = sali(S, st, fatto, C.livelliDopo(S, st.id));
+  const era = fotografia(), { stato } = sali(S, st, fatto, C.livelliDopo(S, st.id));
   Object.assign(S, stato);
-  $("veil").hidden = true; change(); toast(`Livello ${stato.level}: +${pf} PF massimi`);
+  $("veil").hidden = true; change(); mostraLivello(era, st, C.multiclasse ? `${st.nome} al ${st.livello}° livello: ecco cosa è cambiato.` : "Ecco cosa è cambiato.");
+}
+/* la carta di fine salita: i numeri di prima a confronto con quelli di adesso, i privilegi nuovi e gli incantesimi da scegliere */
+function fotografia() { const X = D(); return { maxhp: S.maxhp, P: X.P, scores: { ...S.scores }, slot: slotDi(X.L, X), scelte: C.percorso(S).length, talenti: (S.asi || []).length }; }
+function mostraLivello(era, st, sopra) {
+  const X = D(), cose = [], cambia = (nome, a, b) => { if (a !== b) cose.push([nome, `${a} → ${b}`]); };
+  cambia("Punti ferita massimi", era.maxhp, S.maxhp); cambia("Bonus di competenza", sg(era.P), sg(X.P));
+  AB.forEach(k => cambia(ABL[k], era.scores[k], S.scores[k]));
+  slotDi(X.L, X).forEach(x => cambia(`Slot di ${x.liv}° livello`, (era.slot.find(y => y.liv === x.liv) || { max: 0 }).max, x.max));
+  /* ciò che è arrivato: i privilegi del livello (la sottoclasse per nome) e il talento preso */
+  const talento1 = S.asi.slice(era.talenti).filter(a => a.feat).map(a => (talento(a.feat) || { nome: a.feat }).nome);
+  const scelte = C.percorso(S).filter(r => r.classe === st.id && r.livello === st.livello && r.valore != null && r.valore !== r.def.predefinita).map(r => r.etichetta);
+  /* «Circolo druidico», «Aumento dei punteggi»: sono domande, e la risposta è già scritta qui accanto */
+  const domande = new Set(st.scelte.filter(c => c.tipo === "sottoclasse").map(c => c.titolo));
+  const nuovi = [...new Set([...st.novita.map(n => n[0]).filter(n => !/^Aumento dei punteggi/.test(n) && !domande.has(n)), ...talento1, ...scelte])];
+  rivelaLivello(ctx, { sopra, cose, nuovi, scegliMagia: (classe, parte) => { vaiA("magia"); apriIncantesimi(ctx, classe, parte); } });
 }
 /* tornare indietro di un livello: i conti stanno in regole/livelli.js; vale per la scheda aperta e, dal Tavolo, per il master */
 function applicaLivelloPrima(St) {
@@ -1149,7 +1159,7 @@ $("lvChoice").addEventListener("click", e => {
     const c = attive(passo().scelte, pick.scelte).find(x => x.id === b.dataset.sc); if (!c) return;
     const o = opzioniDi(c, chiSceglie()), prima = pick.scelte[c.id], dopo = tocca(c, prima, b.dataset.v, o), n = quanteDi(c, o);
     /* già scelte tutte: lo si dice, invece di non fare niente */
-    pick.msg = dopo === prima && aElenco(c) ? { [c.id]: `Ne hai già scelte ${NUMERI[n] || n}: toccane una per toglierla.` } : {};
+    pick.msg = dopo === prima && aElenco(c) ? { [c.id]: giaTutte(n) } : {};
     pick.scelte = { ...pick.scelte, [c.id]: dopo };
     if (c.tipo === "sottoclasse") riepilogoLivello();   /* la sottoclasse porta novità, scelte e a volte punti ferita */
   }
@@ -1202,7 +1212,7 @@ $("vistaScheda").addEventListener("click", e => {
   const la = e.target.closest("[data-lancia]");
   if (la) {
     const X = D(), liv = +la.dataset.liv, slot = slotDi(X.L, X).find(x => x.liv >= liv && x.usati < x.max);
-    if (!slot) { toast("Slot finiti per questo livello: tornano col riposo lungo", 4000); return; }
+    if (!slot) { toast(slotDi(X.L, X).some(x => x.liv >= liv) ? "Slot finiti per questo livello: tornano col riposo lungo" : `Non hai ancora slot di ${liv}° livello`, 4000); return; }
     S["slot" + slot.liv] = (S["slot" + slot.liv] || 0) + 1;
     const conc = la.hasAttribute("data-conc-l"), prima = S.conc;
     if (conc) S.conc = la.dataset.lancia;
@@ -1226,12 +1236,10 @@ $("vistaScheda").addEventListener("click", e => {
   const cc = e.target.closest("[data-conc]");
   if (cc) { S.conc = cc.dataset.conc; change(); toast(`Concentrazione: ${S.conc}`); return; }
   const ic = e.target.closest("[data-inc]");
-  if (ic) { editInc = ic.dataset.inc || null; render(); return; }
-  const icn = e.target.closest("[data-inc-n]");
-  if (icn && !icn.disabled) {
-    const k = icn.dataset.incK, n = icn.dataset.incN, lim = +icn.dataset.incMax, v = S[k] || [];
-    S[k] = v.includes(n) ? v.filter(x => x !== n) : [...v, n].slice(0, lim); change(); return;
-  }
+  if (ic) { apriIncantesimi(ctx, ic.dataset.inc); return; }
+  const sce = e.target.closest("[data-scelta]");
+  if (sce) { apriScelta(ctx, sce.dataset.scelta); return; }
+  if (e.target.closest("#scelteFascia")) { const r = mancanti(C.percorso(S))[0]; if (r) apriScelta(ctx, chiaveRiga(r), { avanti: true }); return; }
   const po = e.target.closest("[data-pool]");
   if (po) { const k = po.dataset.pool; S[k] = Math.max(0, Math.min(+po.dataset.max, (S[k] || 0) - +po.dataset.n)); change(); return; }
   const ex = e.target.closest("[data-exh]");

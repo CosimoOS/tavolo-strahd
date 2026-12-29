@@ -9,6 +9,7 @@
      "testo"         si scrive a mano
      "cambio-stile"  facoltativa: la disegna e la applica la finestra del livello
    `senza: [id, valore]` lega una scelta a un'altra dello stesso passaggio: sparisce quando quell'altra vale così.
+   `predefinita: valore` è ciò che vale se non si è mai scelto (le alternative facoltative di Tasha: "no").
 
    Chi sceglie: { abilita: tutte le abilità, competenti: quelle in cui ha competenza, maestrie: quelle già raddoppiate } */
 

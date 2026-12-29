@@ -37,9 +37,9 @@ export default {
   quantiTrucchetti: trucchetti,
   maxLivelloIncantesimi: L => Math.min(9, Math.ceil(L / 2)),
   /* quelli del dominio sono già pronti: non si scelgono tra i preparati */
-  incantesimiClasse: (opz, sotto, L = 1) => { const fissi = delDominio(sotto, L); return incantesimiDi("chierico").filter(i => !fissi.includes(i.n)); },
+  incantesimiClasse: (opz, sotto, L = 1) => { const fissi = delDominio(sotto, L); return incantesimiDi("chierico", opz).filter(i => !fissi.includes(i.n)); },
   incantesimiSottoclasse: (sotto, L) => semprePronti(delDominio(sotto, L)),
-  trucchettiClasse: () => trucchettiDi("chierico"),
+  trucchettiClasse: opz => trucchettiDi("chierico", opz),
 
   novita(l) {
     const f = [];

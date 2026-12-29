@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/passi.css">
 <link rel="stylesheet" href="css/altro.css">
 <link rel="stylesheet" href="css/vetro.css">
+<link rel="stylesheet" href="css/finestre.css">
 </head>
 <body>
 
@@ -71,6 +72,7 @@
       <div class="tags" id="tags"></div>
       <button class="salita-fascia" id="salitaFascia" type="button" hidden><span><small>Il master ti ha concesso un livello</small><b id="salitaFasciaTxt">Sali al livello 7</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button class="salita-fascia" id="primoFascia" type="button" hidden><span><small>Il 1° livello non è completo</small><b>Fai le scelte</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button class="salita-fascia scelte-fascia" id="scelteFascia" type="button" hidden></button>
       <div class="eroe-az"><button class="bv oro piccolo" id="lvUp" type="button">Sali di livello</button><button class="btn link" id="undoLv" type="button" hidden>Annulla l'ultimo</button></div>
     </header>
 
@@ -190,6 +192,10 @@
     <section><div class="abil" id="abil"></div></section>
     <h2 class="sez">Abilità <span>◆ con competenza</span></h2>
     <section class="lista"><div class="skills" id="skills"></div></section>
+    <div id="scelteSec" hidden>
+      <h2 class="sez">Le tue scelte <span id="scelteTxt"></span></h2>
+      <section class="lista"><div id="scelteLista"></div></section>
+    </div>
     <h2 class="sez">Privilegi e tratti</h2>
     <section class="lista"><div id="feats"></div></section>
     <h2 class="sez">Competenze</h2>
