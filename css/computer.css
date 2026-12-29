@@ -119,9 +119,6 @@
   .riposi{max-width:420px}
   /* i comandi secondari dentro un riquadro non devono essere larghi quanto lui: con il mouse basta la loro scritta */
   .attacchi .wedit,.eff-nuovo{width:fit-content;min-height:42px;padding-inline:20px}
-  /* monete: quella d'oro ha quattro pulsanti e prende due posti; le altre stanno in fila accanto e sotto */
-  .purse{grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
-  .purse .coin.big{grid-column:span 2}
   /* zaino: i comandi meno usati restano in ombra finché il mouse (o il tasto Tab) non arriva sulla riga */
   .inv li{min-height:50px;transition:background-color .15s}
   .inv li > .via{color:var(--muted-2);text-decoration-color:transparent}

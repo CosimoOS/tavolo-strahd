@@ -13,6 +13,7 @@ import { SK, ABL } from "./regole/base.js";
 import { COSE, TIPI_DANNO, conModifiche, descrivi, aggiungiEffetto, togliEffetto, dopoRiposoLungo as effettiDopoRiposo } from "./regole/modifiche.js";
 import { riconosci, indossa, chiave, dedotti } from "./regole/armature.js";
 import { cambiaSintonia, cambiaQuantita, togliOggetto, rigaZaino, mettiDaParte, riprendi, scorda, SINTONIA_MAX } from "./regole/zaino.js";
+import { apri as apriMoneta, htmlMonete, segnaMonete } from "./regole/monete.js";
 import { puoSalire, livelloPrima, viaFino } from "./regole/livelli.js";
 import { attive, aElenco, opzioniDi, quanteDi, tocca, raccogli } from "./regole/scelte.js";
 import { mancanti } from "./regole/percorso.js";
@@ -64,12 +65,9 @@ function showFloat(t, undo, ms) {
 export function toast(t, ms) { showFloat(t, false, ms); }
 function setSync(state, txt) { const el = $("sync"); el.className = "dot " + state; el.title = txt; $("syncTxt").textContent = txt; }
 
-/* le monete: ogni moneta ha il suo riquadro con il campo e i pulsanti sempre in vista, anche sul telefono (scelta di Cosimo:
-   le tessere compatte della v37 nascondevano i pulsanti dietro un tocco in più) */
-$("purse").innerHTML = COINS.map(([k, name, steps]) => `<div class="coin${k === "mo" ? " big" : ""}">
-  <span class="disc ${k}" title="${name}">${k.toUpperCase()}</span>
-  <input id="c_${k}" type="number" inputmode="numeric" min="0" aria-label="Monete di ${name.toLowerCase()}">
-  <div class="act">${steps.map(s => `<button class="btn" data-coin="${k}" data-step="${s}" aria-label="${s > 0 ? "Aggiungi" : "Togli"} ${Math.abs(s)} ${name.toLowerCase()}">${s > 0 ? "+" : "−"}${Math.abs(s)}</button>`).join("")}</div></div>`).join("");
+/* le monete: cinque tessere, e i pulsanti solo di quella toccata. Il disegno è fermo: vedi js/regole/monete.js */
+$("purse").innerHTML = htmlMonete();
+let monetaAperta = null;
 
 /* ---------- disegno della scheda ---------- */
 const losanga = piena => `<i class="losanga${piena ? " piena" : ""}" aria-hidden="true"></i>`;
@@ -194,7 +192,7 @@ function disegnaScheda() {
   $("condSpiega").hidden = !cosaFa.length;
   $("condSpiega").innerHTML = cosaFa.map(x => `<p><b>${esc(x.nome)}</b>${esc(x.testo)}</p>`).join("");
   $("exhTxt").hidden = !cosaInd; $("exhTxt").textContent = cosaInd ? cosaInd.testo : "";
-  COINS.forEach(([k]) => { const el = $("c_" + k); if (document.activeElement !== el) el.value = S.coins[k] || 0; });
+  segnaMonete($("purse"), S.coins, monetaAperta);
   const full = S.attuned.length >= 3;
   $("attTxt").textContent = `Sintonia ${S.attuned.length}/3`;
   /* Ogni riga ha due vesti. Sul computer i comandi stanno tutti in fila, come sempre. Sul telefono la riga mostra solo
@@ -1252,6 +1250,8 @@ $("vistaScheda").addEventListener("click", e => {
     S.weapons = S.weapons.map(w => w.mun === id ? (({ mun, ...resto }) => ({ ...resto, ammo: true }))(w) : w);
     change(); return;
   }
+  const ca = e.target.closest("[data-coin-apri]");
+  if (ca) { monetaAperta = apriMoneta(monetaAperta, ca.dataset.coinApri); segnaMonete($("purse"), S.coins, monetaAperta); return; }
   const co = e.target.closest("[data-coin]");
   if (co) { const k = co.dataset.coin; S.coins[k] = Math.max(0, (S.coins[k] || 0) + +co.dataset.step); change(); return; }
   const at = e.target.closest("[data-att]");

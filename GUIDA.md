@@ -143,8 +143,8 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
   - **Armature e scudi:** *Indossa* e la **CA la calcola l'app** da ciò che porti. Sotto c'è scritto da che cosa viene, e
     *Torna alla CA scritta a mano* se preferisci il tuo numero.
   - Il nome dorato con la losanga vuol dire **in sintonia** (al massimo tre oggetti).
-  - **Le monete** (oro, argento, rame, electrum, platino) hanno ognuna il suo riquadro, con il numero e i pulsanti
-    − e + sempre in vista; puoi anche scrivere il numero a mano.
+  - **Le monete** (oro, argento, rame, electrum, platino) sono cinque tessere con il numero. Toccane una: sotto compaiono
+    i pulsanti − e + e il campo per scrivere il numero a mano; ritoccala per chiudere.
 - **Munizioni:** con la regola del tavolo *Munizioni comuni infinite* (accesa) le frecce normali non si contano.
   Si contano solo le **munizioni speciali**, ognuna con il suo nome (es. *Frecce d'argento*), sotto gli attacchi.
   Ognuna è legata alla sua arma: nello scontro ogni tiro con quell'arma ne toglie una e l'app dice quante ne restano.

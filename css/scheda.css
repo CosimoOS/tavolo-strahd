@@ -163,19 +163,7 @@ h2 .wedit{order:4;font-family:var(--f-body);font-size:13px;letter-spacing:0;text
 .death .ko .pip.mark{background:var(--crimson);border-color:var(--crimson)}
 .exh{display:flex;align-items:center;gap:8px}
 
-/* borsa */
-.purse{display:grid;gap:8px;margin-bottom:16px}
-.coin{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center}
-.disc{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:12px;letter-spacing:.05em;color:#2a1d10}
-.disc.mr{background:radial-gradient(circle at 35% 30%,#e9a37a,#9a5530)}
-.disc.ma{background:radial-gradient(circle at 35% 30%,#f2f2f2,#9ba0a6)}
-.disc.me{background:radial-gradient(circle at 35% 30%,#efe2b4,#a39258)}
-.disc.mo{background:radial-gradient(circle at 35% 30%,#ffe597,#b4862c);box-shadow:0 0 0 2px var(--gold-deep)}
-.disc.mp{background:radial-gradient(circle at 35% 30%,#ffffff,#b8c3cc)}
-.coin input{width:100%;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:var(--f-num);font-size:18px}
-.coin.big input{font-size:22px;font-weight:600;color:var(--gold)}
-.coin .act{flex-wrap:nowrap;gap:5px}
-.coin .btn{padding:7px 9px;font-family:var(--f-num);font-size:14px}
+/* borsa (le monete stanno in monete.css) */
 .inv{list-style:none;margin:0;padding:0}
 .inv li{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
 .inv li:first-child{border-top:0}
@@ -288,10 +276,9 @@ textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:
 .death .ko .pip{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2a8 8 0 00-8 8c0 2.8 1.4 4.8 3.4 6V20h2v2h1.6v-2h2v2h1.6v-2h2v-4c2-1.2 3.4-3.2 3.4-6a8 8 0 00-8-8zm-3 7a2 2 0 110 4 2 2 0 010-4zm6 0a2 2 0 110 4 2 2 0 010-4zm-3 5l1.2 2h-2.4z'/%3E%3C/svg%3E")}
 .death .ok .pip.mark{background:var(--ok)!important}
 .death .ko .pip.mark{background:var(--crimson)!important}
-/* simbolo della sintonia nell'etichetta e monete su telefono */
+/* simbolo della sintonia nell'etichetta */
 .attnote{text-transform:none;letter-spacing:.02em;font-family:var(--f-body);font-size:12px}
 .att-mini{display:inline-block;width:8px;height:8px;border:1.3px solid currentColor;transform:rotate(45deg);margin:0 3px 1px;vertical-align:middle}
-@media (max-width:420px){.coin.big{grid-template-columns:44px 1fr}.coin.big .act{grid-column:1 / -1;justify-content:flex-end}}
 
 /* riserva di punti (Imposizione delle mani): quanti ne restano e tre pulsanti per spenderli */
 .riserva .act{display:flex;gap:6px;flex:none}
