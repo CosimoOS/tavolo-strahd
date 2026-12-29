@@ -97,3 +97,19 @@ test("multiclasse: si sceglie quale classe sale", () => {
   assert.equal(d2.livello, 2); assert.equal(d2.pfMedia, 5);
   assert.deepEqual(d2.scelte.map(c => c.id), ["sottoclasse"]);   // il circolo druidico: test/druido.test.js
 });
+
+test("i privilegi divisi per provenienza: ogni classe con la sua sottoclasse, poi talenti, razza e background, quelli scritti a mano", () => {
+  const petrus = PERSONAGGI.petrus, S = clone(petrus.def); S.asi = [{ level: 4, feat: "osservatore", scelta: "sag" }]; S.privilegi = [["Dono oscuro", "Una voce nella testa."]];
+  petrus.vediStato(S);
+  const g = petrus.gruppiPrivilegi(null, calcola(petrus, S), S), voci = t => (g.find(x => x.titolo === t) || { voci: [] }).voci.map(v => v[0]);
+  assert.deepEqual(g.map(x => x.titolo), ["Cacciatore", "Ranger", "Druido", "Talenti", "Razza e background", "Aggiunti a mano"]);
+  assert.deepEqual(voci("Talenti"), ["Osservatore"], "sotto il titolo «Talenti» il nome basta");
+  assert.ok(voci("Razza e background").includes("Scurovisione"));
+  assert.deepEqual(voci("Aggiunti a mano"), ["Dono oscuro"]);
+  assert.ok(g.every(x => x.voci.length), "un gruppo vuoto non compare");
+  /* l'elenco di fila (lo leggono la ricerca e la pagina del turno) resta quello di sempre */
+  const tutti = petrus.feats(null, calcola(petrus, S), S).map(v => v[0]);
+  assert.equal(tutti.length, g.reduce((n, x) => n + x.voci.length, 0));
+  assert.ok(tutti.includes("Talento: Osservatore"));
+  petrus.vediStato(petrus.def);
+});

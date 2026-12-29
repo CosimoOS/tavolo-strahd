@@ -41,7 +41,7 @@ export function apriIncantesimi(ctx, classe, parte) {
     return tr ? "Si lanciano a volontà. Se ne impara uno nuovo solo salendo di livello." : mm.preparati ? "Si possono cambiare dopo ogni riposo lungo." : "Se ne imparano di nuovi salendo di livello: in quel momento puoi anche cambiarne uno.";
   }
   const scelti = mm => { const p = pezzo(mm);
-    return p.scelti.length ? p.scelti.map(i => `<button type="button" class="mag-scelto" data-mag-n="${esc(i.n)}" aria-pressed="true" aria-label="Togli ${esc(i.n)}">${esc(i.n)}<i aria-hidden="true">×</i></button>`).join("")
+    return p.scelti.length ? p.scelti.map(i => `<button type="button" class="mag-scelto" data-mag-n="${esc(i.n)}" aria-pressed="true" aria-label="Togli ${esc(i.n)}">${esc(i.n)}${icona("chiudi")}</button>`).join("")
       : `<span class="mag-vuoto">Ancora nessuno: ${invito("tocca")} ${icona("piu")} accanto a quelli che vuoi.</span>`; };
   /* di chi è un incantesimo che non sta nell'elenco della propria classe */
   const diChi = i => i.mio ? "scritto da te" : (i.classi || []).map(k => (CLASSI[k] || {}).nome || k).join(", ");

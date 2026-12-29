@@ -2,7 +2,7 @@
    Ogni test fa un conto che sappiamo fare a mano e controlla che l'app dia lo stesso numero. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mod, prof, calcola, attacchiOrdinati, normalizza, clone } from "../js/regole/base.js";
+import { mod, prof, sg, calcola, attacchiOrdinati, normalizza, clone } from "../js/regole/base.js";
 import { PERSONAGGI } from "../js/personaggi/index.js";
 const { rombosogliola, ireena, rex } = PERSONAGGI;
 
@@ -13,6 +13,10 @@ test("modificatori delle caratteristiche", () => {
   assert.equal(mod(14), 2);
   assert.equal(mod(20), 5);
   assert.equal(mod(1), -5);
+});
+
+test("un numero con il suo segno: il meno è quello vero, largo come il più, non il trattino", () => {
+  assert.deepEqual([3, 0, -1, -12].map(sg), ["+3", "+0", "−1", "−12"]);
 });
 
 test("bonus di competenza per livello", () => {

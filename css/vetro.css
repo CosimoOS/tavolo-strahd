@@ -73,6 +73,10 @@ h2::after{display:none!important}
 h2 small{font-family:var(--f-body);letter-spacing:.02em;text-transform:none;font-weight:700;color:var(--muted-2);margin-left:auto}
 .sez{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 8px 10px;font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .sez span{font-weight:700;letter-spacing:.02em;text-transform:none;color:var(--muted-2)}
+/* la losanga accanto a un nome: piena, o solo il contorno. È disegnata: il carattere cambiava forma da un telefono all'altro */
+.losanga{display:inline-block;flex:none;width:8px;height:8px;margin:0 8px 0 2px;border:1.4px solid currentColor;transform:rotate(45deg);vertical-align:baseline}
+.losanga.piena{background:currentColor}
+.sez .losanga{width:7px;height:7px;color:var(--gold)}
 .lbl{font-family:var(--f-body)!important;font-size:12px!important;font-weight:800;letter-spacing:.08em!important;text-transform:uppercase;color:var(--muted)}
 .hint{color:var(--muted-2)}
 .num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
@@ -114,6 +118,7 @@ body.master .btn.up,body.master .bv.oro{color:#12142e;background:linear-gradient
 .btn.step{min-width:40px;min-height:40px;padding:0;border-radius:50%;font-size:18px}
 .btn.rosso{color:#ffb3bf;box-shadow:inset 0 1px 0 rgba(255,220,225,.3),inset 0 0 0 1px rgba(210,58,82,.5)}
 input,select,textarea{font:inherit;color:var(--ink);background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px}
+input,textarea{caret-color:var(--gold)}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 
 /* losanghe: VUOTE = ancora disponibili, piene = già usate (risorse, slot); solo l'ispirazione è al contrario (piena = ce l'hai) */
@@ -296,7 +301,7 @@ body.con-pf .nav-tit{opacity:0!important}
 .att-num{display:flex;gap:6px;flex:none}
 .att-num span{font-family:var(--f-num);font-weight:600;font-size:15px;padding:6px 10px;border-radius:12px;background:rgba(255,240,220,.06);border:1px solid var(--line)}
 .att-num span.oro{color:var(--gold);border-color:rgba(226,189,112,.35);background:var(--gold-soft)}
-.att-riga .x{width:34px;height:34px;border:0;border-radius:50%;background:var(--crimson-soft);color:#ffb3bf;font-size:18px}
+.att-riga .x{width:34px;height:34px;border:0;border-radius:50%;background:var(--crimson-soft);color:#ffb3bf}
 /* «Modifica armi» sul telefono: il nome sta su una riga sua, sotto i numeri e i due comandi */
 @media (max-width:640px){
   .att-riga.modifica{flex-wrap:wrap;row-gap:8px;padding-top:14px;padding-bottom:14px}
@@ -315,7 +320,7 @@ body.con-pf .nav-tit{opacity:0!important}
 .attacchi .ammo{display:flex;align-items:center;gap:10px;min-height:56px;padding-top:8px;padding-bottom:8px;border-top:1px solid var(--line)}
 .attacchi .ammo span{flex:1;font-weight:700}
 .attacchi .ammo .num{min-width:2ch;text-align:center}
-.attacchi .ammo .x{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:var(--crimson-soft);color:#ffb3bf;font-size:18px}
+.attacchi .ammo .x{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:var(--crimson-soft);color:#ffb3bf}
 .attacchi .wf-mun{display:flex;flex-direction:column;gap:8px}
 .attacchi .wf-mun > label{display:flex;flex-direction:column;gap:4px}
 .attacchi .wedit{margin:4px 0 10px}
@@ -364,7 +369,9 @@ body.con-pf .nav-tit{opacity:0!important}
 .sk.p .num{color:var(--gold)}
 .sk.p .n::before{content:"";display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:var(--gold);margin-right:10px;vertical-align:1px}
 #feats .feat{padding:12px 18px 12px 0;border-top:1px solid var(--line)}
-#feats .feat:first-child{border-top:0}
+#feats .feat-da{margin:0;padding:18px 18px 4px 0;border-top:1px solid var(--line);font-family:var(--f-display);font-size:17px;font-weight:700;line-height:1.25;letter-spacing:.02em;color:var(--gold)}
+#feats .feat-da:first-child{border-top:0}
+#feats .feat-da + .feat{border-top:0;padding-top:6px}
 #feats .feat b{display:block;font-family:var(--f-body);font-size:17px;font-weight:700}
 #feats .feat p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}
@@ -382,10 +389,11 @@ body.con-pf .nav-tit{opacity:0!important}
 .inv li:first-child{border-top:0}
 .inv li .nome-ogg{flex:1;min-width:0;font-size:16px;font-weight:600}
 .inv li.magic .nome-ogg{color:var(--gold)}
-.inv .att{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,240,220,.05);color:var(--gold);font-size:14px}
+.inv .att{width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,240,220,.05);color:var(--gold)}
+.inv .att .losanga{width:9px;height:9px;margin:0}
 .inv .att.on{background:var(--gold-soft)}
 .inv .qta{display:flex;align-items:center;gap:6px}
-.inv .x{width:34px;height:34px;border:0;border-radius:50%;background:var(--crimson-soft);color:#ffb3bf;font-size:18px}
+.inv .x{width:34px;height:34px;border:0;border-radius:50%;background:var(--crimson-soft);color:#ffb3bf}
 .add{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 14px 0;border-top:1px solid var(--line)}
 .add input#newItem{flex:1 1 12em;min-height:44px;padding:0 14px}
 .add .isw{width:100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
@@ -487,6 +495,7 @@ body.con-banda .dock{top:auto!important}
 .tav-livelli .scelta small{margin-left:auto;color:var(--muted);font-size:14px}
 .tav-liv-azioni{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tav-attesa{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tav-attesa .chip svg{width:14px;height:14px;margin-left:6px;vertical-align:-2px;opacity:.7}
 
 /* ---------- il master ha concesso un livello: finestra grande e fascia in cima alla scheda ---------- */
 .sheet.salita{text-align:center;padding-top:30px}
@@ -542,7 +551,7 @@ body.master .salita-fascia{color:#12142e;background:linear-gradient(180deg,rgba(
 .passi-scheda{background:linear-gradient(180deg,rgba(40,30,44,.92),rgba(22,16,26,.96))}
 @media (min-width:640px){.passi-scheda{border:0;border-radius:30px;box-shadow:inset 0 1px 0 rgba(255,251,240,.28),0 24px 60px rgba(0,0,0,.5)}}
 .passi-testa{border-bottom:0;min-height:64px;padding:6px 10px}
-.passi-ind,.passi-x{width:44px;height:44px;border-radius:50%;font-size:26px;color:var(--ink);background:rgba(255,246,232,.07);box-shadow:inset 0 1px 0 rgba(255,251,240,.22)}
+.passi-ind,.passi-x{width:44px;height:44px;border-radius:50%;color:var(--ink);background:rgba(255,246,232,.07);box-shadow:inset 0 1px 0 rgba(255,251,240,.22)}
 .passi-tit b{font-size:14px}
 .passi-pallini i{border-radius:1px}
 .passo{gap:18px}
@@ -667,7 +676,7 @@ i.lato-alleati{background:var(--ok)}
 /* chi è in campo: nome, quanti, togli; sotto, le scelte a due con il loro titolo */
 .prep-campo .schierati li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px 12px;padding:14px 0}
 .prep-campo .schierati .nome{display:flex;align-items:center;font-size:18px;font-weight:700}
-.prep-campo .schierati .x{width:36px;height:36px;border:0;border-radius:50%;background:var(--crimson-soft);color:#ffb3bf;font-size:18px}
+.prep-campo .schierati .x{width:36px;height:36px;border:0;border-radius:50%;background:var(--crimson-soft);color:#ffb3bf}
 .prep-campo .sch-opz{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 18px}
 .due-scelte{display:flex;flex-direction:column;gap:5px}
 .due-scelte .lbl{font-size:12px}
@@ -891,7 +900,7 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .inv li > .att,.inv li > .nome-ogg,.inv li > .qta,.inv li > .x{display:none}
   .apri-ogg{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:10px 16px 10px 0;border:0;background:none;color:var(--ink);text-align:left;font-size:17px;font-weight:600;line-height:1.3}
   .apri-ogg .no{flex:1;min-width:0;overflow-wrap:anywhere}
-  .apri-ogg .rombo{flex:none;font-style:normal;font-size:12px;color:var(--gold)}
+  .apri-ogg .losanga{margin:0 1px;color:var(--gold)}
   .inv li.magic .apri-ogg .no{color:var(--gold)}
   .apri-ogg .quanti{flex:none;font-size:15px;font-weight:500;color:var(--muted)}
   .apri-ogg .freccia{flex:none;width:18px;height:18px;color:var(--muted-2);transition:transform .28s cubic-bezier(.16,1,.3,1)}
@@ -903,6 +912,7 @@ html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .passo-q b{min-width:2.4ch;text-align:center;font-size:17px;font-weight:500}
   .comandi-ogg .bv.piccolo{min-height:42px;padding:0 14px}
   .comandi-ogg .sint{flex:1 1 36%;white-space:nowrap}
+  .sint .losanga{margin:0 1px 0 0}
   .comandi-ogg .via{flex:1 1 52%;white-space:nowrap}
   .comandi-ogg .sint.on{color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,240,200,.35),inset 0 0 0 1px rgba(226,189,112,.45),0 6px 16px rgba(0,0,0,.30)}
   .comandi-ogg .sint.piena{opacity:.5}
@@ -1102,8 +1112,9 @@ body.scontro-leggero [data-at="m-nuovo"]{display:none}
 .dp-riga:first-child{border-top:0}
 .dp-riga .riga-t b{font-size:16px;color:var(--muted)}
 .dp-riga .bv,.dp-riga .x{flex:none}
-.dp-riga .x{min-width:44px;height:44px;border:0;border-radius:22px;background:none;color:var(--muted);font-size:20px}
-.dp-riga .x.armed{padding:0 12px;background:var(--crimson-soft);color:#ffb3bf;font-size:14px}
+.dp-riga .x{min-width:44px;height:44px;border:0;border-radius:22px;background:none;color:var(--muted)}
+/* «Togli?»: dopo il primo tocco la croce lascia il posto alla parola, e il tasto si allarga quanto serve */
+.att-riga .x.armed,.dp-riga .x.armed{width:auto;padding:0 12px;border-radius:999px;background:var(--crimson-soft);color:#ffb3bf;font-size:14px}
 .ca-da{margin:14px 0 6px;padding:0 4px}
 .ca-da p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
 .ca-da p b{color:var(--ink)}
@@ -1197,7 +1208,8 @@ body.scontro-leggero [data-at="m-nuovo"]{display:none}
 /* i testi d'esempio dentro i campi ("Aggiungi un oggetto", "es. Morso"): prima avevano il grigio del browser, troppo scuro su questo fondo */
 ::placeholder{color:var(--muted-2);opacity:1}
 /* i testi d'aiuto e le descrizioni non lasciano una parola da sola sull'ultima riga */
-.hint,.inc-riga .riga-t p,#feats .feat p{text-wrap:pretty}
+p{text-wrap:pretty}
+.pmodo,.eff-vuoto{text-wrap:balance}
 /* A terra (0 PF): il numero diventa rosso, accanto a "Punti ferita" compare lo stato e sotto la barra stanno i tiri contro la morte,
    con due righe che dicono che cosa fare. Prima a 0 PF la carta restava identica e i tiri erano più giù, fra condizioni e indebolimento. */
 .pf-testa .pf-stato{margin-right:auto;font-size:12px;font-weight:800;line-height:1;padding:5px 10px;border-radius:999px;color:#ffb3bf;background:var(--crimson-soft)}

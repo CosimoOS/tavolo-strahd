@@ -9,6 +9,7 @@ import { finestra } from "./passi.js";
 import { reazioneLibera } from "./regole/turno.js";
 import { versione } from "./copie.js";
 import { icona } from "./icone.js";
+import { sg } from "./regole/base.js";
 import { conMouse, invito, suComputer } from "./schermo.js";
 
 const BEST = "dm/bestiario", CAMPO = "dm/campo", PNG = "dm/png";
@@ -16,7 +17,6 @@ const BEST = "dm/bestiario", CAMPO = "dm/campo", PNG = "dm/png";
    si portano dietro ferite e slot da uno scontro all'altro, finché il master non segna un riposo lungo. */
 const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
-const sg = n => (n >= 0 ? "+" : "−") + Math.abs(n);
 
 let arch = null, ridisegna = () => {}, toast = () => {}, ascolti = [];
 let B = { creature: [], gruppi: [] }, C = { scontro: null, creature: [], gruppi: [] }, R = {};
@@ -72,7 +72,7 @@ export function htmlPreparazione({ largo = false } = {}) {
   const fresca = Date.now() - appena.t < 1500 ? appena.id : null;
   const righe = scelte.map((s, i) => `<li${s.creatura === fresca ? ' class="appena"' : ""}><span class="nome"><i class="lato-${lato(s) === "alleato" ? "alleati" : "mostri"}" aria-hidden="true"></i>${esc(P[s.creatura]?.nome || s.creatura)}</span>
       <span class="stepper"><button class="btn step" data-nz="meno" data-i="${i}" aria-label="Uno in meno">−</button><b class="num">${s.quanti}</b><button class="btn step" data-nz="piu" data-i="${i}" aria-label="Uno in più">+</button></span>
-      <button class="x" data-nz="togli" data-i="${i}" aria-label="Togli ${esc(P[s.creatura]?.nome || s.creatura)} dallo scontro">×</button>
+      <button class="x" data-nz="togli" data-i="${i}" aria-label="Togli ${esc(P[s.creatura]?.nome || s.creatura)} dallo scontro">${icona("chiudi")}</button>
       <div class="sch-opz">
         ${due("Da che parte", "lato-scelta", i, lato(s) !== "alleato", "Contro di voi", "Con voi", "lato")}
         ${s.quanti > 1 ? due("Il turno", "modo", i, s.modo === "branco", "Tutti insieme", "Uno per uno") : ""}

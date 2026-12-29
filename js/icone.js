@@ -24,6 +24,7 @@ const D = {
   destra: `<path d="m9 18 6-6-6-6"/>`,
   sinistra: `<path d="m15 18-6-6 6-6"/>`,
   fatto: `<path d="M20 6 9 17l-5-5"/>`,
+  chiudi: `<path d="M18 6 6 18"/><path d="m6 6 12 12"/>`,
   ordine: `<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>`,
   cerca: `<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>`,
   tastiera: `<rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/>`,

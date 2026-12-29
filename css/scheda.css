@@ -129,7 +129,6 @@ h2 .wedit{order:4;font-family:var(--f-body);font-size:13px;letter-spacing:0;text
 @media (max-width:420px){.skills{columns:1}}
 .sk{display:flex;justify-content:space-between;gap:8px;padding:4px 0;break-inside:avoid;border-bottom:1px dotted var(--line)}
 .sk.p{font-weight:700}
-.sk.p .n::before{content:"◆";color:var(--gold);font-size:9px;margin-right:6px;vertical-align:2px}
 .sk small{color:var(--muted);font-weight:400}
 
 .feat{padding:9px 0;border-top:1px solid var(--line)}
@@ -182,7 +181,8 @@ h2 .wedit{order:4;font-family:var(--f-body);font-size:13px;letter-spacing:0;text
 .inv li:first-child{border-top:0}
 .inv li span{flex:1;min-width:0;overflow-wrap:anywhere}
 .inv li.magic span{color:var(--gold);font-weight:700}
-.x{border:0;background:transparent;color:var(--muted);font-size:22px;line-height:1;padding:2px 8px}
+.x{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--muted);line-height:1;padding:0}
+.x svg{width:18px;height:18px}
 .x:hover{color:var(--crimson)}
 .add{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 .isw{flex-basis:100%;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);margin-top:4px}
@@ -209,7 +209,7 @@ textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:
 .chg li:first-child{border-top:0}
 .chg li span:last-child{font-family:var(--f-num);text-align:right}
 .chg li.new span:first-child{font-weight:700}
-.chg li.new span:first-child::before{content:"◆";color:var(--gold);font-size:9px;margin-right:6px;vertical-align:2px}
+.chg li.new span:first-child::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;transform:rotate(45deg);background:var(--gold);vertical-align:2px}
 .choice{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px;background:var(--bg)}
 .choice .lbl{margin-bottom:8px}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
@@ -268,7 +268,7 @@ textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:
   background:var(--crimson-soft);border-radius:8px;padding:5px 10px}
 
 /* sintonia */
-.att{border:0;background:transparent;padding:4px 6px;color:var(--muted);font-size:16px;line-height:1}
+.att{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;padding:0;color:var(--muted)}
 .att.on{color:var(--gold)}
 .att:disabled{opacity:.3;cursor:not-allowed}
 

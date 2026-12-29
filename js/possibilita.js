@@ -13,12 +13,12 @@ import { htmlATerra, bersagliGiocatore } from "./attacco.js";
 import { finestra, tastierino, vibra } from "./passi.js";
 import { opzioni } from "./campagna.js";
 import { icona } from "./icone.js";
+import { sg } from "./regole/base.js";
 
 const CAR = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
 const PUNTI = { ki: "ki", stregoneria: "punti stregoneria" };
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
 const attr = t => esc(t).replace(/"/g, "&quot;");
-const sg = n => (n >= 0 ? "+" : "−") + Math.abs(n);
 
 let SC = null, dati = () => null, stato = () => null, modifica = () => {}, munizione = () => null, cura = () => null, consuma = () => {}, toast = () => {}, ridisegna = () => {}, passa = () => {};
 let T = null;   // la pagina del mio turno: che cosa è aperto, su chi, che cosa è già stato segnato

@@ -14,7 +14,7 @@
    La CA non viene mai scritta lì: il giocatore vede solo "colpito" o "mancato". */
 import { tiroPerColpire, esito, sommaDanni, danniFinali, partiFormula, conResistenze, balzaDardo, primoPasso, dopoBersaglio } from "./regole/attacco.js";
 import { partiDanno, curaDi, danniTs } from "./regole/magia.js";
-import { quantita } from "./regole/base.js";
+import { quantita, sg } from "./regole/base.js";
 import { creaturaInCampo, ferisci, ferisciMolti, azioneDi, bersagliCreature, latoGruppo, segnaReazioneCreatura } from "./nemici.js";
 import { finestra, finestraAperta, tastierino, caselleDadi, rivelazione, vibra } from "./passi.js";
 import { chiaveTurno, statoTurno, impetuosaPronta, dopoAttacco, dopoRaggio, dopoAzione, dopoBonus, conImpetuosa, giraAzione, giraBonus, reazioneLibera, puoIncantesimo } from "./regole/turno.js";
@@ -26,7 +26,6 @@ import { icona } from "./icone.js";
 const ATT = "scontro/attuale/attacchi";
 const CAR = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
-const sg = n => (n >= 0 ? "+" : "−") + Math.abs(n);
 const vuoto = v => v == null || v === "";
 /* sotto i dadi dei danni, finché ne manca qualcuno: quanti ne mancano */
 const dadiMancanti = parti => { const n = parti.reduce((t, p) => t + p.valori.filter(vuoto).length, 0); return n === 1 ? "Manca un dado" : n ? `Mancano ${n} dadi` : "Mancano dei dadi"; };

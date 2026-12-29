@@ -13,7 +13,7 @@ import { gruppoAttuale, PERSONAGGI, suGruppo } from "./personaggi/index.js";
 import { elencoNomi, persona } from "./regole/gruppo.js";
 import { motivoCongedo } from "./gruppo.js";
 import { alCambioSchermo, invito, suComputer, tieniPosto } from "./schermo.js";
-import { AB, ABN, ABL } from "./regole/base.js";
+import { AB, ABN, ABL, sg } from "./regole/base.js";
 
 const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
@@ -44,7 +44,6 @@ function cartaPg(r) {
 }
 /* computer: i numeri di tutti in una tabella sola. Il master non deve più chiedere «chi ha la Percezione passiva più alta?»:
    in ogni colonna il valore migliore del gruppo è in evidenza */
-const sg = n => (n >= 0 ? "+" : "−") + Math.abs(n);
 function numeriGruppo(gruppo) {
   const metri = r => parseFloat(String(r.vel).replace(",", ".")) || 0;
   const COL = [["CA", "Classe armatura", r => r.ca], ["Iniz.", "Iniziativa", r => r.ini, sg], ["Velocità", "Velocità", metri, (n, r) => esc(r.vel)],
@@ -69,7 +68,7 @@ function cartaLivelli(gruppo) {
     <ul class="scelta">${gruppo.map(r => `<li><label><input type="checkbox" data-sal="${r.id}"${sal.has(r.id) ? " checked" : ""}${r.livello >= 20 ? " disabled" : ""}>
       <span>${esc(r.nome)}</span><small>livello ${r.livello} → ${Math.min(20, r.livello + 1)}</small></label></li>`).join("")}</ul>
     <div class="tav-liv-azioni"><button class="bv" data-liv="no" type="button">Annulla</button><button class="bv oro" data-liv="ok" type="button">Dai il via</button></div></section>`;
-  return `<section class="tav-livelli">${attesa.length ? `<p class="tav-attesa"><b>Devono ancora salire:</b> ${attesa.map(id => `<button class="chip on" data-liv-togli="${id}" type="button" aria-label="Togli il via a ${esc(nome(id))}">${esc(nome(id))} ×</button>`).join("")}</p>
+  return `<section class="tav-livelli">${attesa.length ? `<p class="tav-attesa"><b>Devono ancora salire:</b> ${attesa.map(id => `<button class="chip on" data-liv-togli="${id}" type="button" aria-label="Togli il via a ${esc(nome(id))}">${esc(nome(id))}${icona("chiudi")}</button>`).join("")}</p>
       <p class="hint">${invito("Tocca un nome per togliergli il via.")}</p>` : `<p class="vuoto">Decidi tu quando il gruppo sale di livello.</p>`}
     ${daSoli.length ? `<p class="hint">${daSoli.map(s => `${esc(nome(s.id))} sta salendo fino al ${s.finoAl}: è il livello scelto quando è nato il personaggio.`).join(" ")}</p>` : ""}
     ${dietro.chi.length ? `<p class="tav-attesa tav-dietro"><span>${esc(elencoNomi(dietro.chi.map(id => `${nome(id)} è al ${gruppo.find(r => r.id === id).livello}`)))}, il gruppo al ${dietro.gruppo}.</span> <button class="chip" data-liv="raggiungi" type="button">${dietro.chi.length === 1 ? "Portalo" : "Portali"} al ${dietro.gruppo}</button></p>` : ""}

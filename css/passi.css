@@ -8,7 +8,9 @@ body.passi-aperta{overflow:hidden}
 .passi[data-tono="rosso"] .passi-scheda{background:linear-gradient(180deg,color-mix(in srgb,var(--crimson-soft) 70%,var(--bg2)),var(--bg2) 40%)}
 
 .passi-testa{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;min-height:60px;padding:4px 8px;border-bottom:1px solid var(--line)}
-.passi-ind,.passi-x{width:48px;height:48px;border:0;background:transparent;color:var(--muted);font-size:30px;line-height:1;border-radius:10px}
+.passi-ind,.passi-x{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;background:transparent;color:var(--muted);border-radius:10px}
+.passi-ind[hidden]{display:none}
+.passi-ind svg,.passi-x svg{width:22px;height:22px}
 .passi-ind:hover,.passi-x:hover{color:var(--ink);background:var(--panel)}
 .passi-tit{display:flex;flex-direction:column;align-items:center;gap:6px}
 .passi-tit b{font-family:var(--f-display);letter-spacing:.12em;text-transform:uppercase;font-size:15px;color:var(--gold)}

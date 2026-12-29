@@ -47,7 +47,7 @@
   kbd{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:7px;font-family:var(--f-num);font-size:12.5px;font-weight:600;line-height:1;color:var(--ink);background:rgba(255,246,232,.07);box-shadow:inset 0 0 0 1px var(--line)}
 
   /* la barra di scorrimento ha sempre il suo posto: passando da una pagina corta a una lunga niente si sposta di lato */
-  html{scrollbar-gutter:stable}
+  html{scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:rgba(255,246,232,.2) transparent}
 
   /* ---------- la griglia ----------
      #vistaScheda è una griglia; .pagine e la pagina «scheda» non hanno un riquadro loro (display:contents),
@@ -112,7 +112,10 @@
   .res .what > div,.riga-t b,.inc-riga .riga-t b,#feats .feat b{font-size:16px}
   .res .what small,.riga-t small{font-size:13.5px}
   .res .pips{max-width:340px}
-  .skills{margin:0}
+  .skills{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(9,auto);grid-auto-flow:column;column-gap:28px}
+  .sk:nth-child(9n+1){border-top:0}
+  /* una riga di testo più lunga di così stanca: sul computer le spiegazioni si fermano prima del bordo */
+  .inc-riga .riga-t p,.al-sez .hint,#feats .feat p{max-width:74ch}
   .riposi{max-width:420px}
   /* i comandi secondari dentro un riquadro non devono essere larghi quanto lui: con il mouse basta la loro scritta */
   .attacchi .wedit,.eff-nuovo{width:fit-content;min-height:42px;padding-inline:20px}
@@ -388,7 +391,8 @@
   .pz-numeri .testa-pagina p{margin:0;font-size:14px}
   .pz-numeri > section:has(> .abil){padding:0;border:0;border-radius:0;background:none;box-shadow:none}
   .pz-numeri .abil{gap:6px}
-  .pz-numeri .skills{columns:1}
+  .pz-numeri .skills{display:block;columns:1}
+  .pz-numeri .sk:nth-child(10){border-top:1px solid var(--line)}
   .pz-numeri .ab{position:relative;gap:4px;padding:8px 2px 7px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel))}
   .pz-numeri .ab .shield .mod{font-size:20px;line-height:1.15}
   .pz-numeri .ab .shield .sc{line-height:1.2}

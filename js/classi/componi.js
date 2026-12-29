@@ -207,12 +207,18 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     /* dadi vita: "5d10 + 1d8" per i multiclasse */
     dadiVita: S => parti(S).map(p => `${p.lv}d${p.cl.dadoVita}`).join(" + "),
 
-    /* privilegi mostrati nella scheda */
-    feats(L, X, S) {
-      const f = parti(S, L).flatMap(p => [...(p.sub.privilegi ? p.sub.privilegi(p.lv, X, S, opz()) : []), ...p.cl.privilegi(p.lv, X, S, opz())]);
-      talentiPresi(S).forEach(({ a, t }) => f.push(t ? [`Talento: ${t.nome}`, t.testo] : [`Talento (livello ${a.level})`, a.feat]));
-      return f.concat(P.privilegi || [], ((S || St) && (S || St).privilegi) || []);
+    /* privilegi mostrati nella scheda, divisi per provenienza: [{ titolo, voci: [[nome, testo]] }], senza gruppi vuoti */
+    gruppiPrivilegi(L, X, S) {
+      S = S || St;
+      return [
+        ...parti(S, L).flatMap(p => [{ titolo: p.sub.nome, voci: p.sub.privilegi ? p.sub.privilegi(p.lv, X, S, opz()) : [] }, { titolo: p.cl.nome, voci: p.cl.privilegi(p.lv, X, S, opz()) }]),
+        { titolo: "Talenti", talenti: true, voci: talentiPresi(S).map(({ a, t }) => t ? [t.nome, t.testo] : [`Dal livello ${a.level}`, a.feat]) },
+        { titolo: "Razza e background", voci: P.privilegi || [] },
+        { titolo: "Aggiunti a mano", voci: S.privilegi || [] },
+      ].filter(g => g.voci.length);
     },
+    /* gli stessi in un elenco di fila; i talenti si riconoscono dal nome */
+    feats: (L, X, S) => C.gruppiPrivilegi(L, X, S).flatMap(g => g.talenti ? g.voci.map(([n, t]) => [`Talento: ${n}`, t]) : g.voci),
     opzioni: opz,
   };
   return C;

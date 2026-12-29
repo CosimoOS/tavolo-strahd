@@ -21,8 +21,8 @@ export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => 
   if (!el) {
     el = document.createElement("div");
     el.id = "passi"; el.className = "passi"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true");
-    el.innerHTML = `<div class="passi-scheda"><header class="passi-testa"><button class="passi-ind" aria-label="Passo precedente" hidden>‹</button>
-      <div class="passi-tit"><b></b><span class="passi-pallini"></span></div><button class="passi-x" aria-label="Chiudi">×</button></header>
+    el.innerHTML = `<div class="passi-scheda"><header class="passi-testa"><button class="passi-ind" aria-label="Passo precedente" hidden>${icona("sinistra")}</button>
+      <div class="passi-tit"><b></b><span class="passi-pallini"></span></div><button class="passi-x" aria-label="Chiudi">${icona("chiudi")}</button></header>
       <div class="passi-corpo"></div>
       <div class="passi-chiedi" hidden><div role="alertdialog" aria-labelledby="passiChiediTit"><b id="passiChiediTit">Hai modifiche non salvate</b>
         <button class="btn up" type="button" data-passi-resta>Continua a modificare</button><button class="btn rosso" type="button" data-passi-esci>Esci senza salvare</button></div></div></div>`;

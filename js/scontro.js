@@ -16,6 +16,7 @@ import { avviaAttacchi, fermaAttacchi, aggiornaScontro, htmlGiocatore, htmlMaste
 import { avviaPossibilita, htmlPossibilita, htmlAttesa, apriPossibilita, notaPossibilita, aggiornaPossibilita, clicPossibilita } from "./possibilita.js";
 import { sistemaEvocati, puoIniziare, tuttiHannoTirato, nemiciCaduti } from "./regole/nemici.js";
 import { icona } from "./icone.js";
+import { sg } from "./regole/base.js";
 import { schermoBattaglia, tornaAlloScontro, scontroLeggero, partiScontro, firmaPf, delGruppo } from "./regole/battaglia.js";
 import { opzioni, suOpzioni } from "./campagna.js";
 import { cifra } from "./regole/tastiera.js";
@@ -25,7 +26,6 @@ import { totaleIniziativa, ordina, pariConPrecedente, avanza, indietro } from ".
 const DOC = "scontro/attuale", TIRI = "scontro/attuale/tiri";
 const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t; return e.innerHTML; }
-const sg = n => (n >= 0 ? "+" : "−") + Math.abs(n);
 
 let arch = null, dm = false, miei = [], info = () => null, toast = () => {};
 let ascolti = [], SC = null, TIRATI = {}, vista = false, rimandato = null, ultimoAvviso = "", inVolo = false;

@@ -72,6 +72,7 @@ $("purse").innerHTML = COINS.map(([k, name, steps]) => `<div class="coin${k === 
   <div class="act">${steps.map(s => `<button class="btn" data-coin="${k}" data-step="${s}" aria-label="${s > 0 ? "Aggiungi" : "Togli"} ${Math.abs(s)} ${name.toLowerCase()}">${s > 0 ? "+" : "−"}${Math.abs(s)}</button>`).join("")}</div></div>`).join("");
 
 /* ---------- disegno della scheda ---------- */
+const losanga = piena => `<i class="losanga${piena ? " piena" : ""}" aria-hidden="true"></i>`;
 /* sul computer, dopo il disegno, il fuoco della tastiera torna sul comando premuto. Il «change» qui passa: il nome delle munizioni si salva così */
 function render() { if (S) tieniPosto($("vistaScheda"), disegnaScheda, { fermaChange: false }); }
 function disegnaScheda() {
@@ -123,7 +124,7 @@ function disegnaScheda() {
   $("munRow").innerHTML = scorte(S, opzioni().munizioniInfinite).map(m => `<div class="ammo">${editW && m.id !== "comuni" ? `<input class="mun-nome" data-munnome="${m.id}" value="${esc(m.nome)}" aria-label="Nome delle munizioni">` : `<span>${esc(m.nome)}</span>`}
     <button class="btn step" data-mun="${m.id}" data-d="-1" aria-label="Togli una: ${esc(m.nome)}">−</button><b class="num">${m.n}</b>
     <button class="btn step" data-mun="${m.id}" data-d="1" aria-label="Aggiungi una: ${esc(m.nome)}">+</button>
-    ${editW && m.id !== "comuni" ? `<button class="x" data-mundel="${m.id}" aria-label="Togli la scorta ${esc(m.nome)}">×</button>` : ""}</div>`).join("");
+    ${editW && m.id !== "comuni" ? `<button class="x" data-mundel="${m.id}" aria-label="Togli la scorta ${esc(m.nome)}">${icona("chiudi")}</button>` : ""}</div>`).join("");
   renderIncantesimi(L, X);
   $("aiRow").hidden = !C.surge; $("aiPips").dataset.max = C.surges(L) || 1;
   $("inspRow").hidden = !C.insp; $("armorSec").hidden = !C.armor || !(C.incantesimiOggetto || []).some(o => !o.richiede || S.attuned.some(a => o.richiede.test(a)));
@@ -153,11 +154,10 @@ function disegnaScheda() {
   $("abil").innerHTML = AB.map(k => `<div class="ab${X.segni[k] ? " cambiato" : ""}" data-eff-cosa="${k}" role="button" tabindex="0" aria-label="${ABN[k]}: tocca per cambiarla"><div class="shield"><div class="lbl">${ABN[k]}</div><div class="mod">${sg(X.M[k])}</div><div class="sc">${X.scores[k]}</div></div><div class="ts${C.saves.includes(k) ? " p" : ""}">TS ${sg(X.saves[k])}</div></div>`).join("");
   $("skills").innerHTML = X.skills.map(s => `<div class="sk${s.p ? " p" : ""}"><span class="n">${s.n} <small>${ABN[s.a]}</small></span><span class="num">${sg(s.v)}</span></div>`).join("");
   $("atkBody").innerHTML = attacchiOrdinati(X).map(a => `<div class="att-riga${editW ? " modifica" : ""}"><span class="riga-t"><b>${esc(a.n)}${a.magic ? `<span class="plus">+${a.magic}</span>` : ""}</b><small>${esc(a.d)}</small></span>
-    <span class="att-num"><span class="oro" title="Per colpire">${sg(a.hit)}</span><span title="Danni">${a.dice[0]}d${a.dice[1]}${a.mod ? sg(a.mod) : ""}</span></span>${editW ? `<button class="btn link" type="button" data-da-parte-arma="${a.id}" aria-label="Metti da parte ${esc(a.n)}">Da parte</button><button class="x" data-wdel="${a.id}" aria-label="Togli ${esc(a.n)}">×</button>` : ""}</div>`).join("");
+    <span class="att-num"><span class="oro" title="Per colpire">${sg(a.hit)}</span><span title="Danni">${a.dice[0]}d${a.dice[1]}${a.mod ? sg(a.mod) : ""}</span></span>${editW ? `<button class="btn link" type="button" data-da-parte-arma="${a.id}" aria-label="Metti da parte ${esc(a.n)}">Da parte</button><button class="x" data-wdel="${a.id}" aria-label="Togli ${esc(a.n)}">${icona("chiudi")}</button>` : ""}</div>`).join("");
   $("wEdit").textContent = editW ? "Fatto" : "Modifica armi e munizioni"; $("munNuova").hidden = !editW; $("wForm").hidden = !editW;
 
-  $("feats").innerHTML = C.feats(L, X, S)
-    .map(([t, p]) => `<div class="feat"><b>${esc(t)}</b><p>${esc(p)}</p></div>`).join("");
+  $("feats").innerHTML = C.gruppiPrivilegi(L, X, S).map(g => `<h3 class="feat-da">${esc(g.titolo)}</h3>${g.voci.map(([t, p]) => `<div class="feat"><b>${esc(t)}</b><p>${esc(p)}</p></div>`).join("")}`).join("");
   $("kv").innerHTML = C.kv.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join("");
 
   /* le losanghe: VUOTE = ancora disponibili, piene = già usate (scelta di Cosimo). Solo l'ispirazione va al contrario:
@@ -204,14 +204,14 @@ function disegnaScheda() {
     const pezzo = riconosci(t), su = pezzo && addosso.includes(chiave(t));
     const cosE = pezzo ? (pezzo.tipo === "scudo" ? `scudo · +${pezzo.base + pezzo.bonus} alla CA` : `armatura · CA ${pezzo.base + pezzo.bonus}${pezzo.des === "si" ? " + Des" : pezzo.des === "max2" ? " + Des (max 2)" : ""}`) : "";
     const porta = (cls) => pezzo ? `<button class="${cls} porta${su ? " on" : ""}" data-porta="${i}" type="button" aria-pressed="${su}">${su ? "Addosso" : "Indossa"}</button>` : "";
-    return `<li class="${on ? "magic" : ""}${aperta ? " aperta" : ""}"><button class="att${on ? " on" : ""}" data-att="${i}" ${!on && full ? "disabled" : ""} aria-pressed="${on}" title="${on ? "In sintonia" : "Metti in sintonia"}">${on ? "◆" : "◇"}</button><span class="nome-ogg">${esc(r.nome)}${pezzo ? `<small>${cosE}</small>` : ""}</span>${porta("btn link")}
+    return `<li class="${on ? "magic" : ""}${aperta ? " aperta" : ""}"><button class="att${on ? " on" : ""}" data-att="${i}" ${!on && full ? "disabled" : ""} aria-pressed="${on}" title="${on ? "In sintonia" : "Metti in sintonia"}" aria-label="Sintonia: ${esc(r.nome)}">${losanga(on)}</button><span class="nome-ogg">${esc(r.nome)}${pezzo ? `<small>${cosE}</small>` : ""}</span>${porta("btn link")}
       <span class="qta${r.n > 1 ? " piu" : ""}">${r.n > 1 ? `<button class="btn step" data-qta-ogg="${i}" data-d="-1" aria-label="Uno in meno">−</button><b class="num">${r.n}</b>` : ""}<button class="btn step" data-qta-ogg="${i}" data-d="1" aria-label="Uno in più">+</button></span>
       <button class="btn link via" data-da-parte="${i}" type="button" aria-label="Metti da parte ${esc(r.nome)}">Da parte</button>
-      <button class="x" data-del="${i}" aria-label="Togli ${esc(r.nome)}">×</button>
-      <button class="apri-ogg" data-apri-ogg="${i}" type="button" aria-expanded="${aperta}">${on ? `<i class="rombo" aria-hidden="true">◆</i>` : ""}<span class="no">${esc(r.nome)}${su ? `<small>addosso</small>` : ""}</span>${on ? `<span class="visually-hidden"> in sintonia</span>` : ""}${r.n > 1 ? `<b class="num quanti">×${r.n}</b>` : ""}${FRECCIA_GIU}</button>
+      <button class="x" data-del="${i}" aria-label="Togli ${esc(r.nome)}">${icona("chiudi")}</button>
+      <button class="apri-ogg" data-apri-ogg="${i}" type="button" aria-expanded="${aperta}">${on ? losanga(true) : ""}<span class="no">${esc(r.nome)}${su ? `<small>addosso</small>` : ""}</span>${on ? `<span class="visually-hidden"> in sintonia</span>` : ""}${r.n > 1 ? `<b class="num quanti">×${r.n}</b>` : ""}${FRECCIA_GIU}</button>
       ${aperta ? `<div class="comandi-ogg${zainoAppena ? " entra" : ""}${pezzo ? " con-porta" : ""}">${pezzo ? `<p class="cos-e">${cosE}</p>` : ""}
         ${pezzo && r.n === 1 ? "" : `<span class="passo-q"><button type="button" data-qta-ogg="${i}" data-d="-1" aria-label="Uno in meno"${r.n > 1 ? "" : " disabled"}>−</button><b class="num" aria-live="polite">${r.n}</b><button type="button" data-qta-ogg="${i}" data-d="1" aria-label="Uno in più">+</button></span>`}
-        ${porta("bv piccolo")}<button class="bv piccolo sint${on ? " on" : ""}${!on && full ? " piena" : ""}" data-att="${i}" type="button" aria-pressed="${on}">${on ? "◆" : "◇"} Sintonia</button>
+        ${porta("bv piccolo")}<button class="bv piccolo sint${on ? " on" : ""}${!on && full ? " piena" : ""}" data-att="${i}" type="button" aria-pressed="${on}">${losanga(on)}Sintonia</button>
         <button class="bv piccolo via" data-da-parte="${i}" type="button">Metti da parte</button><button class="bv piccolo rosso" data-del="${i}" type="button">Togli</button></div>` : ""}</li>`;
   }).join("");
   zainoAppena = false;
@@ -221,7 +221,7 @@ function disegnaScheda() {
     const nome = rigaZaino(v.t, []).nome, era = [v.indossato && "addosso", v.sintonia && "in sintonia", v.armi.length && "tra gli attacchi"].filter(Boolean);
     const dal = v.dal ? `dal ${new Date(v.dal).toLocaleDateString("it-IT", { day: "numeric", month: "long" })}` : "";
     return `<div class="dp-riga"><span class="riga-t"><b>${esc(nome)}</b><small>${esc([dal, era.length ? `era ${elencoNomi(era)}` : ""].filter(Boolean).join(" · "))}</small></span>
-      <button class="bv piccolo oro" type="button" data-riprendi="${v.id}">Riprendi</button><button class="x" type="button" data-scorda="${v.id}" aria-label="Togli per sempre ${esc(nome)}">×</button></div>`;
+      <button class="bv piccolo oro" type="button" data-riprendi="${v.id}">Riprendi</button><button class="x" type="button" data-scorda="${v.id}" aria-label="Togli per sempre ${esc(nome)}">${icona("chiudi")}</button></div>`;
   }).join("");
   if (document.activeElement !== $("notes")) $("notes").value = S.notes;
   aggiornaNavPf();
@@ -1167,9 +1167,9 @@ function riprendiOggetto(id) {
 /* un comando che non si annulla: il primo tocco chiede, il secondo (entro pochi secondi) conferma */
 function dueTocchi(b) {
   if (b.dataset.armed) return true;
-  const prima = b.textContent;
+  const prima = b.innerHTML;
   b.dataset.armed = "1"; b.textContent = "Togli?"; b.classList.add("armed");
-  setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = prima; b.classList.remove("armed"); } }, 3500);
+  setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.innerHTML = prima; b.classList.remove("armed"); } }, 3500);
   return false;
 }
 

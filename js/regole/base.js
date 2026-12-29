@@ -23,8 +23,8 @@ export const SK = ["Acrobazia:des", "Addestrare animali:sag", "Arcano:int", "Atl
 export const mod = sc => Math.floor((sc - 10) / 2);
 /** Bonus di competenza per livello: +2 ai livelli 1-4, +3 ai 5-8, e così via. */
 export const prof = l => 2 + Math.floor((l - 1) / 4);
-/** Numero con segno: 3 → "+3", -1 → "-1". */
-export const sg = n => (n >= 0 ? "+" : "") + n;
+/** Numero con segno: 3 → "+3", -1 → "−1" (il meno vero, largo come il più: in colonna i numeri restano allineati). */
+export const sg = n => (n >= 0 ? "+" : "−") + Math.abs(n);
 export const clone = o => JSON.parse(JSON.stringify(o));
 
 /** Danno medio di un attacco: serve solo per ordinare la lista. 1d8+5 → 9,5. */
