@@ -2,9 +2,10 @@
    effetti legati a un oggetto (valgono solo finché lo porti). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { riconosci, caCalcolata, indossa, chiave, portati } from "../js/regole/armature.js";
+import { riconosci, caCalcolata, indossa, chiave, portati, dedotti } from "../js/regole/armature.js";
 import { conModifiche } from "../js/regole/modifiche.js";
 import { calcola } from "../js/regole/base.js";
+import { PERSONAGGI } from "../js/personaggi/index.js";
 
 test("riconosce le armature del manuale dal nome, anche con altre parole attorno", () => {
   assert.deepEqual(riconosci("Armatura completa Cremesi"), { tipo: "armatura", nome: "Armatura completa", base: 18, des: "no", bonus: 0 });
@@ -95,4 +96,26 @@ test("effetto di un oggetto: vale solo finché l'oggetto è indossato o in sinto
   assert.deepEqual(conModifiche({ ...base, attuned: ["Armatura completa Cremesi"] }, 0).res, ["Fulmine"]);
   assert.deepEqual(conModifiche({ ...base, indossati: ["armatura completa cremesi"] }, 0).res, ["Fulmine"]);
   assert.deepEqual(conModifiche({ ...base, inv: ["Scudo"], attuned: ["Armatura completa Cremesi"] }, 0).res, [], "persa: non vale");
+});
+
+/* ---------- la resistenza che viene da un oggetto, e la CA scritta a mano ---------- */
+test("una resistenza che viene da un oggetto vale solo finché l'oggetto si porta addosso", () => {
+  const S = { ca: 21, speed: "9 m", scores: { for: 20, des: 14, cos: 14, int: 11, sag: 10, car: 14 }, res: ["Fulmine", "Fuoco"], inv: ["Armatura completa Cremesi"], attuned: ["Armatura completa Cremesi"] };
+  const legate = [{ res: "fulmine", richiede: /cremesi/i }];
+  assert.deepEqual(conModifiche(S, 0, null, legate).res, ["Fulmine", "Fuoco"]);
+  assert.deepEqual(conModifiche({ ...S, attuned: [] }, 0, null, legate).res, ["Fuoco"], "nello zaino ma non addosso");
+  assert.deepEqual(conModifiche({ ...S, inv: [], attuned: [] }, 0, null, legate).res, ["Fuoco"], "messa da parte");
+  assert.deepEqual(conModifiche({ ...S, inv: [], attuned: [], effetti: [{ id: "e1", cosa: "res", testo: "Fulmine", dura: "riposo" }] }, 0, null, legate).res, ["Fuoco", "Fulmine"], "se arriva da altro, vale");
+});
+test("Rombosogliola: tolta la Cremesi non resiste più al fulmine", () => {
+  const C = PERSONAGGI.rombosogliola, S = JSON.parse(JSON.stringify(C.def));
+  assert.deepEqual(calcola(C, S).res, ["Fulmine"]); assert.deepEqual(calcola(C, { ...S, attuned: [], inv: S.inv.filter(t => !/cremesi/i.test(t)) }).res, []);
+});
+test("CA scritta a mano: se il numero torna con ciò che è nello zaino, si sa che cosa indossa", () => {
+  const S = { inv: ["Zaino", "Armatura completa Cremesi", "Scudo", "Cotta di maglia"], ca: 21, des: 2, stili: ["Difesa"] };
+  assert.deepEqual(dedotti(S), ["armatura completa cremesi", "scudo"]);
+  assert.deepEqual(dedotti({ ...S, ca: 19 }), ["armatura completa cremesi"], "senza scudo");
+  assert.deepEqual(dedotti({ ...S, ca: 17 }), ["cotta di maglia"]);
+  assert.deepEqual(dedotti({ ...S, ca: 14 }), ["scudo"]);
+  assert.equal(dedotti({ ...S, ca: 23 }), null, "un numero che non torna: non si indovina"); assert.equal(dedotti({ ...S, inv: [], ca: 12 }), null);
 });

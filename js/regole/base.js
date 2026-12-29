@@ -43,7 +43,7 @@ export function calcola(C, S) {
   const abExtra = tal.flatMap(x => x.a.abilita || []);
   const somma = k => tal.reduce((n, x) => n + ((x.t.effetti || {})[k] || 0), 0);
   /* gli effetti in corso (bonus temporanei, valori messi a mano) si applicano sopra i numeri veri della scheda */
-  const E = conModifiche(S, C.caBonus ? C.caBonus(L) : 0, C.caSenza ? C.caSenza(L) : null);
+  const E = conModifiche(S, C.caBonus ? C.caBonus(L) : 0, C.caSenza ? C.caSenza(L) : null, C.resOggetto);
   AB.forEach(k => M[k] = mod(E.scores[k]));
   const half = Math.ceil(P / 2), ath = C.athlete(L);
   /* maestria: competenza doppia; factotum: metà competenza (per difetto) alle prove senza competenza, iniziativa compresa */

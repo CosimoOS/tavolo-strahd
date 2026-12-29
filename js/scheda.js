@@ -11,8 +11,8 @@ import { colpo, statoMorte, avvisoMorte, notaDanno, anteprimaPf } from "./regole
 import { pulisciIdentita, pulisciNumeri, pulisciPrivilegi } from "./regole/identita.js";
 import { SK, ABL } from "./regole/base.js";
 import { COSE, TIPI_DANNO, conModifiche, descrivi, aggiungiEffetto, togliEffetto, dopoRiposoLungo as effettiDopoRiposo } from "./regole/modifiche.js";
-import { riconosci, indossa, chiave } from "./regole/armature.js";
-import { cambiaSintonia, cambiaQuantita, togliOggetto, rigaZaino, SINTONIA_MAX } from "./regole/zaino.js";
+import { riconosci, indossa, chiave, dedotti } from "./regole/armature.js";
+import { cambiaSintonia, cambiaQuantita, togliOggetto, rigaZaino, mettiDaParte, riprendi, scorda, SINTONIA_MAX } from "./regole/zaino.js";
 import { puoSalire, livelloPrima, viaFino } from "./regole/livelli.js";
 import { attive, aElenco, opzioniDi, quanteDi, tocca, raccogli } from "./regole/scelte.js";
 import { mancanti } from "./regole/percorso.js";
@@ -22,7 +22,7 @@ import { effettoAttivo, bonusColpire } from "./regole/effetti.js";
 import { spiega } from "./regole/condizioni.js";
 import { titoloFinestra } from "./regole/schermo.js";
 import { PERSONAGGI, gruppoAttuale, profilo as profiloDi, suGruppo } from "./personaggi/index.js";
-import { persona } from "./regole/gruppo.js";
+import { elencoNomi, persona } from "./regole/gruppo.js";
 import { CAMPAGNA_BASE } from "./regole/campagne.js";
 import { apriChiSei, chiudiChiSei } from "./chiSei.js";
 import { stemma, avatar } from "./stemmi.js";
@@ -150,8 +150,8 @@ function render() {
 
   $("abil").innerHTML = AB.map(k => `<div class="ab${X.segni[k] ? " cambiato" : ""}" data-eff-cosa="${k}" role="button" tabindex="0" aria-label="${ABN[k]}: tocca per cambiarla"><div class="shield"><div class="lbl">${ABN[k]}</div><div class="mod">${sg(X.M[k])}</div><div class="sc">${X.scores[k]}</div></div><div class="ts${C.saves.includes(k) ? " p" : ""}">TS ${sg(X.saves[k])}</div></div>`).join("");
   $("skills").innerHTML = X.skills.map(s => `<div class="sk${s.p ? " p" : ""}"><span class="n">${s.n} <small>${ABN[s.a]}</small></span><span class="num">${sg(s.v)}</span></div>`).join("");
-  $("atkBody").innerHTML = attacchiOrdinati(X).map(a => `<div class="att-riga"><span class="riga-t"><b>${esc(a.n)}${a.magic ? `<span class="plus">+${a.magic}</span>` : ""}</b><small>${esc(a.d)}</small></span>
-    <span class="att-num"><span class="oro" title="Per colpire">${sg(a.hit)}</span><span title="Danni">${a.dice[0]}d${a.dice[1]}${a.mod ? sg(a.mod) : ""}</span></span>${editW ? `<button class="x" data-wdel="${a.id}" aria-label="Togli ${esc(a.n)}">×</button>` : ""}</div>`).join("");
+  $("atkBody").innerHTML = attacchiOrdinati(X).map(a => `<div class="att-riga${editW ? " modifica" : ""}"><span class="riga-t"><b>${esc(a.n)}${a.magic ? `<span class="plus">+${a.magic}</span>` : ""}</b><small>${esc(a.d)}</small></span>
+    <span class="att-num"><span class="oro" title="Per colpire">${sg(a.hit)}</span><span title="Danni">${a.dice[0]}d${a.dice[1]}${a.mod ? sg(a.mod) : ""}</span></span>${editW ? `<button class="btn link" type="button" data-da-parte-arma="${a.id}" aria-label="Metti da parte ${esc(a.n)}">Da parte</button><button class="x" data-wdel="${a.id}" aria-label="Togli ${esc(a.n)}">×</button>` : ""}</div>`).join("");
   $("wEdit").textContent = editW ? "Fatto" : "Modifica armi e munizioni"; $("munNuova").hidden = !editW; $("wForm").hidden = !editW;
 
   $("feats").innerHTML = C.feats(L, X, S)
@@ -204,14 +204,23 @@ function render() {
     const porta = (cls) => pezzo ? `<button class="${cls} porta${su ? " on" : ""}" data-porta="${i}" type="button" aria-pressed="${su}">${su ? "Addosso" : "Indossa"}</button>` : "";
     return `<li class="${on ? "magic" : ""}${aperta ? " aperta" : ""}"><button class="att${on ? " on" : ""}" data-att="${i}" ${!on && full ? "disabled" : ""} aria-pressed="${on}" title="${on ? "In sintonia" : "Metti in sintonia"}">${on ? "◆" : "◇"}</button><span class="nome-ogg">${esc(r.nome)}${pezzo ? `<small>${cosE}</small>` : ""}</span>${porta("btn link")}
       <span class="qta${r.n > 1 ? " piu" : ""}">${r.n > 1 ? `<button class="btn step" data-qta-ogg="${i}" data-d="-1" aria-label="Uno in meno">−</button><b class="num">${r.n}</b>` : ""}<button class="btn step" data-qta-ogg="${i}" data-d="1" aria-label="Uno in più">+</button></span>
-      <button class="x" data-del="${i}" aria-label="Rimuovi">×</button>
+      <button class="btn link via" data-da-parte="${i}" type="button" aria-label="Metti da parte ${esc(r.nome)}">Da parte</button>
+      <button class="x" data-del="${i}" aria-label="Togli ${esc(r.nome)}">×</button>
       <button class="apri-ogg" data-apri-ogg="${i}" type="button" aria-expanded="${aperta}">${on ? `<i class="rombo" aria-hidden="true">◆</i>` : ""}<span class="no">${esc(r.nome)}${su ? `<small>addosso</small>` : ""}</span>${on ? `<span class="visually-hidden"> in sintonia</span>` : ""}${r.n > 1 ? `<b class="num quanti">×${r.n}</b>` : ""}${FRECCIA_GIU}</button>
       ${aperta ? `<div class="comandi-ogg${zainoAppena ? " entra" : ""}${pezzo ? " con-porta" : ""}">${pezzo ? `<p class="cos-e">${cosE}</p>` : ""}
-        <span class="passo-q"><button type="button" data-qta-ogg="${i}" data-d="-1" aria-label="Uno in meno"${r.n > 1 ? "" : " disabled"}>−</button><b class="num" aria-live="polite">${r.n}</b><button type="button" data-qta-ogg="${i}" data-d="1" aria-label="Uno in più">+</button></span>
+        ${pezzo && r.n === 1 ? "" : `<span class="passo-q"><button type="button" data-qta-ogg="${i}" data-d="-1" aria-label="Uno in meno"${r.n > 1 ? "" : " disabled"}>−</button><b class="num" aria-live="polite">${r.n}</b><button type="button" data-qta-ogg="${i}" data-d="1" aria-label="Uno in più">+</button></span>`}
         ${porta("bv piccolo")}<button class="bv piccolo sint${on ? " on" : ""}${!on && full ? " piena" : ""}" data-att="${i}" type="button" aria-pressed="${on}">${on ? "◆" : "◇"} Sintonia</button>
-        <button class="bv piccolo rosso" data-del="${i}" type="button">Togli</button></div>` : ""}</li>`;
+        <button class="bv piccolo via" data-da-parte="${i}" type="button">Metti da parte</button><button class="bv piccolo rosso" data-del="${i}" type="button">Togli</button></div>` : ""}</li>`;
   }).join("");
   zainoAppena = false;
+  /* ciò che adesso non ha con sé ma può tornare, con com'era quando se n'è andato */
+  $("daParteSec").hidden = !(S.daParte || []).length;
+  $("daParte").innerHTML = (S.daParte || []).map(v => {
+    const nome = rigaZaino(v.t, []).nome, era = [v.indossato && "addosso", v.sintonia && "in sintonia", v.armi.length && "tra gli attacchi"].filter(Boolean);
+    const dal = v.dal ? `dal ${new Date(v.dal).toLocaleDateString("it-IT", { day: "numeric", month: "long" })}` : "";
+    return `<div class="dp-riga"><span class="riga-t"><b>${esc(nome)}</b><small>${esc([dal, era.length ? `era ${elencoNomi(era)}` : ""].filter(Boolean).join(" · "))}</small></span>
+      <button class="bv piccolo oro" type="button" data-riprendi="${v.id}">Riprendi</button><button class="x" type="button" data-scorda="${v.id}" aria-label="Togli per sempre ${esc(nome)}">×</button></div>`;
+  }).join("");
   if (document.activeElement !== $("notes")) $("notes").value = S.notes;
   aggiornaNavPf();
   document.dispatchEvent(new Event("scheda:aggiornata"));
@@ -1178,6 +1187,31 @@ $("wRanged").addEventListener("change", e => {
 });
 $("wMun").addEventListener("change", e => { $("wMunNuove").hidden = e.target.value !== "+"; if (e.target.value === "+") $("wMunNome").focus(); });
 
+/* ---------- da parte: un oggetto perso, rubato o prestato, che può tornare ---------- */
+const seCambiaCa = era => { const ora = D().ca; return ora === era ? "" : ` CA da ${era} a ${ora}.`; };
+function metti(quale) {
+  const arma = quale.arma && S.weapons.find(w => w.id === quale.arma), t = arma ? arma.n : S.inv[quale.i], pezzo = riconosci(t), era = D().ca;
+  /* la CA scritta a mano è proprio quella di ciò che portava: da qui in poi la conta l'app, così cambia quando l'armatura non c'è */
+  if (pezzo && !Array.isArray(S.indossati)) { const d = dedotti({ inv: S.inv, ca: S.ca, des: mod(S.scores.des), stili: S.styles }); if (d && d.includes(chiave(t))) S.indossati = d; }
+  const r = mettiDaParte(S, quale, Date.now());
+  Object.assign(S, r.campi); zainoAperto = null; change();
+  toast(`${r.nome}: da parte.${seCambiaCa(era)} ${pezzo && !Array.isArray(S.indossati) ? "La CA è scritta a mano: correggila da «Modifica»." : "Quando torna, «Riprendi» è in fondo allo zaino."}`, 5200);
+}
+function riprendiOggetto(id) {
+  const era = D().ca, r = riprendi(S, id); if (!r) return;
+  Object.assign(S, r.campi); change();
+  const come = [r.indossato && "addosso", r.sintonia && "in sintonia"].filter(Boolean);
+  toast(`${r.nome}: di nuovo con te${come.length ? `, ${elencoNomi(come)}` : ""}.${seCambiaCa(era)}${r.sintoniaPiena ? ` La sintonia no: hai già ${SINTONIA_MAX} oggetti.` : ""}`, 5200);
+}
+/* un comando che non si annulla: il primo tocco chiede, il secondo (entro pochi secondi) conferma */
+function dueTocchi(b) {
+  if (b.dataset.armed) return true;
+  const prima = b.textContent;
+  b.dataset.armed = "1"; b.textContent = "Togli?"; b.classList.add("armed");
+  setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = prima; b.classList.remove("armed"); } }, 3500);
+  return false;
+}
+
 /* ---------- tocchi sulla scheda ---------- */
 $("vistaScheda").addEventListener("click", e => {
   if (!S) return;
@@ -1263,9 +1297,7 @@ $("vistaScheda").addEventListener("click", e => {
   if (e.target.closest("[data-ca-mano]")) { delete S.indossati; change(); toast(`La CA torna quella scritta a mano: ${D().ca}`, 3600); return; }
   const wd = e.target.closest("[data-wdel]");
   if (wd) {
-    const id = wd.dataset.wdel;
-    if (wd.dataset.armed) { S.weapons = S.weapons.filter(w => w.id !== id); change(); }
-    else { wd.dataset.armed = "1"; wd.textContent = "Togli?"; wd.classList.add("armed"); setTimeout(() => { if (wd.isConnected) { delete wd.dataset.armed; wd.textContent = "×"; wd.classList.remove("armed"); } }, 3500); }
+    if (dueTocchi(wd)) { S.weapons = S.weapons.filter(w => w.id !== wd.dataset.wdel); change(); }
     return;
   }
   const qo = e.target.closest("[data-qta-ogg]");
@@ -1273,6 +1305,12 @@ $("vistaScheda").addEventListener("click", e => {
     const r = cambiaQuantita({ inv: S.inv, inSintonia: S.attuned }, +qo.dataset.qtaOgg, +qo.dataset.d);
     S.inv = r.inv; S.attuned = r.inSintonia; change(); return;
   }
+  const dp0 = e.target.closest("[data-da-parte],[data-da-parte-arma]");
+  if (dp0) { metti(dp0.dataset.daParteArma ? { arma: dp0.dataset.daParteArma } : { i: +dp0.dataset.daParte }); return; }
+  const ri = e.target.closest("[data-riprendi]");
+  if (ri) { riprendiOggetto(ri.dataset.riprendi); return; }
+  const sco = e.target.closest("[data-scorda]");
+  if (sco) { if (dueTocchi(sco)) { S.daParte = scorda(S, sco.dataset.scorda); change(); } return; }
   const del = e.target.closest("[data-del]");
   if (del) {
     const r = togliOggetto({ inv: S.inv, inSintonia: S.attuned }, +del.dataset.del);

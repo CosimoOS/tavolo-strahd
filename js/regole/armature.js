@@ -70,3 +70,14 @@ export function portati(S) {
   const zaino = new Set((S.inv || []).map(chiave));
   return [...new Set([...(S.indossati || []), ...(S.attuned || []).map(chiave)])].filter(k => zaino.has(k));
 }
+
+/** Chi non ha mai usato «Indossa» ha la CA scritta a mano. Se quel numero è proprio quello di un'armatura e uno scudo che ha nello
+    zaino, è ciò che porta addosso: il conto può passare all'app senza che cambi niente. null se il numero non torna. */
+export function dedotti({ inv, ca, des, stili, senza = null }) {
+  const di = tipo => [...new Set((inv || []).map(chiave))].filter(k => (riconosci(k) || {}).tipo === tipo);
+  for (const a of [...di("armatura"), null]) for (const s of [...di("scudo"), null]) {
+    const v = [a, s].filter(Boolean);
+    if (v.length && caCalcolata({ indossati: v, des, stili, senza }).ca === ca) return v;
+  }
+  return null;
+}

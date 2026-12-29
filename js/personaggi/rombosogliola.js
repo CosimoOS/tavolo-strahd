@@ -16,6 +16,7 @@ export default {
     { n: "Fulmine", tipo: "ts", ts: "des", cd: 13, parti: [{ n: 8, f: 6, t: "fulmine" }], meta: true, area: true, richiede: /cremesi/i, uso: "fulmine", max: 1,
       nota: "linea di 30 m" },
   ],
+  resOggetto: [{ res: "Fulmine", richiede: /cremesi/i }],   /* la resistenza al fulmine la dà l'armatura */
   kv: [["Armature", "Leggere, medie, pesanti, scudi"], ["Armi", "Semplici e da guerra"], ["Strumenti", "Un tipo di gioco"],
     ["Lingue", "Comune, Elfico, Nanico"], ["Fazione", "Le Sogliole"], ["Aspetto", "27 anni, 189 cm, 107 kg"]],
   magic: /cremesi|spada del sole|inestinguibile/i,
