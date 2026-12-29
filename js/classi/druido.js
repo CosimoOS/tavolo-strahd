@@ -7,7 +7,7 @@ import { CIRCOLI, gradoForma } from "./circoli.js";
 export const TRUCCHETTI_DRUIDO = [
   { n: "Arte druidica", liv: 0, t: "Piccoli effetti naturali: prevedi il tempo, fai sbocciare un fiore, accendi o spegni una piccola fiamma." },
   { n: "Guida", liv: 0, conc: true, t: "Una creatura toccata aggiunge 1d4 a una prova di caratteristica a sua scelta." },
-  { n: "Riparare", liv: 0, t: "Ripari una rottura o uno strappo in un oggetto." },
+  { n: "Riparare", liv: 0, tempo: "1 minuto", t: "Ripari una rottura o uno strappo in un oggetto." },
   { n: "Spruzzo velenoso", liv: 0, t: "Una creatura entro 3 m, tiro salvezza su Costituzione o 1d12 veleno (2d12 dal 5° livello del personaggio)." },
   { n: "Produrre fiamma", liv: 0, t: "Una fiamma in mano fa luce; puoi lanciarla: attacco con incantesimo, 1d8 fuoco (2d8 dal 5° livello del personaggio)." },
   { n: "Resistenza", liv: 0, conc: true, t: "Una creatura toccata aggiunge 1d4 a un tiro salvezza a sua scelta." },

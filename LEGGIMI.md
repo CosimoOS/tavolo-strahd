@@ -98,7 +98,7 @@ npm test
 | Cartella / file | Cosa contiene |
 |---|---|
 | `index.html` | L'unica pagina dell'app: profili, PIN, scheda |
-| `css/` | Tema Cremesi (`tema.css`), scheda, profili, scontro; `vetro.css` (caricato per ultimo) è lo stile "Vetro di Barovia": menu in basso a sole icone, controlli di vetro, carte, pagine |
+| `css/` | Tema Cremesi (`tema.css`), scheda, profili, scontro; `vetro.css` è lo stile "Vetro di Barovia": menu in basso a sole icone, controlli di vetro, carte, pagine; `turno.css` la pagina «Tocca a te»; `computer.css` (caricato per ultimo) vale solo da 1000 pixel di larghezza in su |
 | `js/app.js` | Avvio: decide quale schermata mostrare |
 | `js/config.js` | Prova locale o Firebase; PIN di prova |
 | `js/archivio.js` | L'unico file che parla col database |
@@ -111,9 +111,12 @@ npm test
 | `js/altro.js` | La pagina Campagna del master: gruppo, copie di sicurezza, regole del tavolo, accessi |
 | `js/gruppoMaster.js` | La sezione *Gruppo* della pagina Campagna: nome della campagna, giocatori, personaggi (chi li gioca, congedarli, eliminarli) |
 | `js/creazioneGuidata.js` | La creazione guidata di un personaggio, un passo per schermata |
+| `js/sceltaIncantesimi.js`, `js/scelteFinestra.js` | Le finestre per scegliere trucchetti e incantesimi, e per fare le scelte rimaste indietro (stile, circolo, dominio…) |
+| `js/possibilita.js` | La pagina «Tocca a te» dello scontro leggero: che cosa può fare chi gioca, nell'ordine del turno. Sul telefono, fuori dal turno, è la finestra «Che cosa puoi fare» |
+| `js/computer.js`, `js/ricerca.js` | La versione per computer: ordine dei blocchi, tasti rapidi, ricerca (⌘K) |
 | `js/copie.js` | Storico automatico delle schede, del bestiario e del gruppo; copia su file |
 | `js/scontro.js` | Iniziativa e turni, condivisi fra i telefoni |
-| `js/classi/` | Le dodici classi come dati (più il Seguace): cosa arriva e cosa si sceglie a ogni livello, risorse, incantesimi. `componi.js` le mette insieme (anche in multiclasse); `incantesimi.js` è il catalogo dei 319 incantesimi delle regole libere |
+| `js/classi/` | Le dodici classi come dati (più il Seguace): cosa arriva e cosa si sceglie a ogni livello, risorse, incantesimi. `componi.js` le mette insieme (anche in multiclasse); `incantesimi.js` è il catalogo dei 319 incantesimi delle regole libere, `incantesimiManuali.js` quelli degli altri manuali (nomi e una riga nostra), `circoli.js` i circoli del druido |
 | `js/regole/talenti.js`, `stili.js` | Talenti (Manuale del Giocatore e Tasha) e stili di combattimento |
 | `js/campagna.js` | Regole del tavolo decise dal master (opzioni di Tasha) |
 | `js/attacco.js` | Attacco dal telefono: bersaglio, d20, esito deciso dal telefono del master, danni da applicare |
@@ -126,12 +129,15 @@ npm test
 | `js/regole/scelte.js`, `salita.js` | Le scelte di un livello (sottoclasse, maestrie, suppliche…) e che cosa mostra la finestra del passaggio di livello |
 | `js/regole/armi.js`, `equipaggiamento.js` | Le armi e le dotazioni di partenza delle classi |
 | `js/regole/` | Conti della 5e, funzioni pure provate dai test |
-| `js/regole/zaino.js` | Zaino: sintonia (massimo tre), quantità, togliere un oggetto |
+| `js/regole/zaino.js` | Zaino: sintonia (massimo tre), quantità, togliere un oggetto, metterlo da parte e riprenderlo com'era |
 | `js/regole/schermo.js`, `js/schermo.js` | iPhone con l'app installata: tiene la pagina alta quanto lo schermo vero (altrimenti la barra in basso resta sollevata nelle pagine corte) e legge le misure dello schermo; decide anche il titolo della finestra |
 | `js/regole/condizioni.js` | Che cosa comporta ogni condizione e ogni livello di indebolimento: i testi che la scheda mostra sotto le condizioni attive |
 | `js/regole/morte.js` | Danni a 0 PF e tiri contro la morte; anche i testi della scheda: l'etichetta *A terra / Stabile / Morto* (`avvisoMorte`), l'avviso unico dopo un danno (`notaDanno`) e la riga sotto il numero nel tastierino dei PF (`anteprimaPf`) |
 | `js/regole/battaglia.js` | Che cosa mostra lo scontro (completo o leggero); `firmaPf` fa seguire subito al master i PF dei personaggi |
 | `js/regole/attacco.js`, `js/regole/nemici.js` | Conti dell'attacco e dei nemici; `primoPasso` salta *Chi attacchi?* se il nemico è uno solo, `dopoBersaglio` salta *Con cosa attacchi?* a metà di un incantesimo a raggi, `nemiciCaduti` conta i nemici davvero sconfitti a fine scontro |
+| `js/regole/possibilita.js`, `datiTurno.js` | Che cosa può fare un personaggio nel suo turno e fuori: voci, costi, perché una cosa adesso non si può, «Annulla». `datiTurno.js` dice quando si usa ogni privilegio e incantesimo |
+| `js/regole/percorso.js`, `magieScelte.js` | Tutte le scelte di un personaggio livello per livello e quelle che mancano; quanti trucchetti e incantesimi restano da scegliere |
+| `js/regole/tastiera.js`, `cerca.js` | Quale tasto fa che cosa; quali voci trova la ricerca e in che ordine |
 | `js/regole/turno.js`, `magia.js` | Le azioni del turno (attacco extra, raggi, azione bonus, reazione) e gli incantesimi: slot, trucchetti d'attacco, quali si usano nell'attacco guidato |
 | `js/passi.js` | La finestra a passi (attacco, iniziativa, moduli). Con `modificata` la × chiede prima di chiudere se c'è qualcosa di non salvato (modifica scheda, editor dei mostri) |
 | `js/regole/tocchi.js` | Avviso quando si tocca un comando spento (il motivo sta sul comando, in `data-perche`) |
@@ -143,7 +149,8 @@ npm test
 ## Crediti e licenze
 
 Le classi, le razze, gli incantesimi e l'equipaggiamento aggiunti dall'app vengono dalle regole libere di D&D 5ª edizione
-(testo ufficiale italiano). I contenuti dei manuali a pagamento non stanno nel progetto pubblico.
+(testo ufficiale italiano). Di ciò che viene dagli altri manuali del gruppo (sottoclassi, opzioni di Tasha, qualche incantesimo) qui ci sono solo
+il nome e riassunti brevi scritti per l'app: il testo dei manuali a pagamento non sta nel progetto pubblico.
 
 Questo lavoro include materiale del System Reference Document 5.1 (“SRD 5.1”) di Wizards of the Coast LLC disponibile
 al sito https://dnd.wizards.com/it/resources/systems-reference-document. L'SRD 5.1 è concesso in licenza sotto

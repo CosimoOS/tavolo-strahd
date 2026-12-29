@@ -72,7 +72,7 @@ const EXTRA = {
   "Esilio": { liv: 4, conc: true, t: "Tiro salvezza su Carisma o la creatura viene mandata via." },
   "Porta dimensionale": { liv: 4, t: "Teletrasporto fino a 150 m, anche con un compagno." },
   "Blocca mostri": { liv: 5, conc: true, t: "Una creatura, tiro salvezza su Saggezza o paralizzata." },
-  "Scrutare": { liv: 5, conc: true, t: "Spii una creatura a distanza attraverso un sensore invisibile." },
+  "Scrutare": { liv: 5, conc: true, tempo: "10 minuti", t: "Spii una creatura a distanza attraverso un sensore invisibile." },
 };
 
 export default {

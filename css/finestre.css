@@ -219,6 +219,5 @@ body.master .lv-stemma{background:linear-gradient(135deg,#eef1ff,var(--gold) 60%
   .passi[data-chiave="scelta"] .passi-scheda{max-width:680px}
   .mag-gruppo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;align-items:start}
   .mag-gruppo .mag-riga:nth-child(2){border-top:0}
-  .mag-scrivi{width:auto}
-  .mag-scrivi + .mag-scrivi{margin-left:10px}
+  .mag-scrivi,.mag-scrivi + .mag-scrivi{width:auto;margin:16px 10px 0 0;vertical-align:top}
 }

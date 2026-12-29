@@ -551,7 +551,8 @@ async function importa(file) {
   dati.creature.forEach(c => c && c.id && c.nome && nuove.set(c.id, c));
   (dati.gruppi || []).forEach(g => g && g.id && gruppi.set(g.id, g));
   await salvaBestiario([...nuove.values()], [...gruppi.values()]);
-  toast(`Importati ${dati.creature.length} modelli e ${(dati.gruppi || []).length} gruppi`, 5000);
+  const n = dati.creature.length, g = (dati.gruppi || []).length;
+  toast(`${n === 1 ? "Importato un modello" : `Importati ${n} modelli`}${g ? ` e ${g === 1 ? "un gruppo" : `${g} gruppi`}` : ""}`, 5000);
 }
 
 /* ---------- pulsanti ---------- */
@@ -684,7 +685,7 @@ export async function clic(b, SC, scrivi) {
     }
     case "danno": case "cura": {
       const id = b.dataset.id, n = Math.max(0, parseInt(qta[id], 10) || 0);
-      if (!n) { toast("Tocca quanti PF"); return true; }
+      if (!n) { toast("Scegli quanti PF"); return true; }
       qta[id] = ""; scriviIn = id;
       const campi = await colpisci(id, n, az === "cura", SC);
       if (az === "danno" && campi.campo.find(x => x.id === id)?.ferite === "sconfitto") aperte.delete(id);

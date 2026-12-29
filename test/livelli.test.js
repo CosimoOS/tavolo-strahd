@@ -1,7 +1,7 @@
 /* Test della salita di livello decisa dal master (regola del nostro tavolo). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { puoSalire, concedi, revoca, inAttesa, viaFino, livelloGruppo, indietro, porta } from "../js/regole/livelli.js";
+import { puoSalire, concedi, revoca, inAttesa, viaFino, livelloGruppo, indietro, porta, fraseIndietro } from "../js/regole/livelli.js";
 import { impostaOpzioni, opzioni } from "../js/campagna.js";
 
 test("regola del tavolo: i giocatori NON salgono di livello da soli, se il master non dice altro", () => {
@@ -78,4 +78,10 @@ test("portare qualcuno al livello del gruppo: il via vale per tutti i livelli ch
   assert.deepEqual(salite, { rex: 7, ireena: 7 });
   assert.equal(puoSalire({ livello: 5, concesso: salite.ireena }), true);
   assert.equal(puoSalire({ livello: 7, concesso: salite.ireena }), false);
+});
+
+test("chi è rimasto indietro si dice in una frase sola: insieme quelli allo stesso livello", () => {
+  assert.equal(fraseIndietro([{ nome: "Ireena", livello: 6 }], 7), "Ireena è al 6, il gruppo al 7.");
+  assert.equal(fraseIndietro([{ nome: "Ireena", livello: 6 }, { nome: "Rex", livello: 6 }], 7), "Ireena e Rex sono al 6, il gruppo al 7.");
+  assert.equal(fraseIndietro([{ nome: "Ireena", livello: 6 }, { nome: "Lia", livello: 4 }, { nome: "Rex", livello: 6 }], 7), "Ireena e Rex sono al 6 e Lia è al 4, il gruppo al 7.");
 });

@@ -67,11 +67,14 @@ test("Gli incantesimi a freccia del ranger si lanciano con l'azione bonus, come 
   for (const n of ["Colpo intrappolante", "Grandine di spine", "Freccia folgorante"]) assert.equal(comeSiLancia(INCANTESIMI_RANGER.find(i => i.n === n)), "Azione bonus", n);
 });
 
-test("Gli elenchi scritti a mano di ranger e paladino hanno gli stessi tempi di lancio dell'elenco comune", () => {
-  for (const i of [...INCANTESIMI_RANGER, ...INCANTESIMI_PALADINO]) {
-    const e = ELENCO.find(x => x.n === i.n); if (!e) continue;
-    assert.equal(comeSiLancia(i), comeSiLancia(e), i.n);
-    assert.deepEqual([!!i.conc, !!i.rituale], [!!e.conc, !!e.rituale], i.n);
+test("Gli elenchi scritti a mano dalle classi dicono le stesse cose dell'elenco comune: livello, tempo di lancio, concentrazione, rituale", () => {
+  for (const c of Object.values(CLASSI)) {
+    const suoi = [...(c.incantesimiClasse ? c.incantesimiClasse({ tasha: true }, null, 20) : []), ...(c.trucchettiClasse ? c.trucchettiClasse({ tasha: true }) : []),
+      ...(c.incantesimiSottoclasse ? Object.keys(c.sottoclassi).flatMap(s => c.incantesimiSottoclasse(s, 20) || []) : [])];
+    for (const i of suoi) {
+      const e = ELENCO.find(x => x.n === i.n); if (!e) { assert.ok(i.xanathar, `${c.id}: ${i.n} non è nell'elenco comune`); continue; }
+      assert.deepEqual([i.liv, comeSiLancia(i), !!i.conc, !!i.rituale], [e.liv, comeSiLancia(e), !!e.conc, !!e.rituale], `${c.id}: ${i.n}`);
+    }
   }
 });
 

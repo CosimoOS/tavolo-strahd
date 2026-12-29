@@ -86,7 +86,7 @@ function comandi(x, v) {
   if (x.cura) {   /* si tira il dado al tavolo e si tocca il numero uscito */
     const tot = v.dado ? v.dado + x.piu : 0;
     return `<p class="tt-chiedi">Che cosa è uscito sul d${x.dado}? Poi si aggiunge ${x.piu}.</p>${tastierino(x.dado, v.dado, `data-tt="dado" data-n`)}
-      <div class="tt-comandi"><button class="btn up" type="button" data-tt="cura"${tot ? "" : ` disabled data-perche="Tocca prima il numero uscito sul dado"`}>${tot ? `Recupera ${tot} PF` : "Recupera"}</button></div>`;
+      <div class="tt-comandi"><button class="btn up" type="button" data-tt="cura"${tot ? "" : ` disabled data-perche="Scegli prima il numero uscito sul dado"`}>${tot ? `Recupera ${tot} PF` : "Recupera"}</button></div>`;
   }
   if (x.slot || x.rende) {
     const lista = x.slot || x.rende, liberi = x.rende ? lista : lista.filter(s => s.liberi > 0), [primo, ...altri] = liberi;

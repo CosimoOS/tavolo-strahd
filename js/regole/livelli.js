@@ -1,6 +1,7 @@
 /* Salita di livello decisa dal master (regola del nostro tavolo). Funzioni pure, provate da test/livelli.test.js.
    In campagna/impostazioni:  salitaLibera = i giocatori salgono da soli (spenta);
                               salite = { petrus: 7, … } il livello a cui il master ha dato il via per ogni scheda. */
+import { elencoNomi } from "./gruppo.js";
 
 /** Questa scheda può salire adesso? Il master sempre; i giocatori con la salita libera o fino al livello concesso. */
 export function puoSalire({ livello, concesso, libera, master }) {
@@ -26,6 +27,12 @@ export function livelloGruppo(livelli) {
 export function indietro(schede, salite) {
   const gruppo = livelloGruppo(schede.map(s => s.livello));
   return { gruppo, chi: schede.filter(s => s.livello < gruppo && viaFino(salite, s.id, s.finoAl) < gruppo).map(s => s.id) };
+}
+/** Come si dice: "Ireena e Rex sono al 6, il gruppo al 7." chi: [{ nome, livello }] */
+export function fraseIndietro(chi, gruppo) {
+  const livelli = [...new Set(chi.map(c => c.livello))];
+  const parti = livelli.map(l => { const nomi = chi.filter(c => c.livello === l).map(c => c.nome); return `${elencoNomi(nomi)} ${nomi.length === 1 ? "è" : "sono"} al ${l}`; });
+  return `${elencoNomi(parti)}, il gruppo al ${gruppo}.`;
 }
 /** Il via fino a un livello preciso, anche più d'uno alla volta. */
 export const porta = (salite, ids, livello) => ({ ...(salite || {}), ...Object.fromEntries(ids.map(id => [id, livello])) });

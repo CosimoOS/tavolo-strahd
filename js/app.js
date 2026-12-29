@@ -167,7 +167,7 @@ function apri(id, dove = {}) {
   if (dove.scheda && p.personaggi.includes(dove.scheda)) { try { history.replaceState(null, "", "#" + dove.scheda); } catch (_) {} }
   avviaAltro({ archivio: A, profilo: p, avvisa: toast, nuovoPersonaggio });
   avviaTavolo({ riepilogo: riepilogoPg, schede: () => p.personaggi, apriScheda: apriSchedaMaster, apriPg, nuovoPersonaggio, vai: vaiSezione, scontro: statoScontroBreve, tornaIndietro: k => { const l = tornaIndietroPg(k); if (l != null) toast(`Tornato al livello ${l}`); },
-    salvaSalite: salite => A.scrivi("campagna/impostazioni", { ...opzioni(), salite }).then(() => toast("Fatto: i giocatori vedono il passaggio di livello")).catch(() => toast("Non salvato: controlla la connessione", 4000)) });
+    salvaSalite: (salite, detto) => A.scrivi("campagna/impostazioni", { ...opzioni(), salite }).then(() => toast(detto || "Fatto: i giocatori vedono il passaggio di livello")).catch(() => toast("Non salvato: controlla la connessione", 4000)) });
   apriScheda({ archivio: A, personaggi: p.personaggi, master: p.master, profilo: p, sezione: dove.sezione === "scontro" ? null : dove.sezione,
     scontro: { apri: () => mostraVista(true), chiudi: () => mostraVista(false), aperto: () => !!statoScontroBreve() }, altro: { apri: mostraAltro },
     tavolo: { apri: mostraTavolo }, bestiario: { apri: mostraBestiario } });

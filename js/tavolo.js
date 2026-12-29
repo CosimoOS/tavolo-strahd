@@ -8,9 +8,9 @@ import { avatar } from "./stemmi.js";
 import { icona } from "./icone.js";
 import { htmlBarraPf } from "./barrapf.js";
 import { opzioni, suOpzioni } from "./campagna.js";
-import { concedi, revoca, inAttesa, indietro, porta, viaFino } from "./regole/livelli.js";
+import { concedi, revoca, inAttesa, indietro, porta, viaFino, fraseIndietro } from "./regole/livelli.js";
 import { gruppoAttuale, PERSONAGGI, suGruppo } from "./personaggi/index.js";
-import { elencoNomi, persona } from "./regole/gruppo.js";
+import { persona } from "./regole/gruppo.js";
 import { motivoCongedo } from "./gruppo.js";
 import { alCambioSchermo, invito, suComputer, tieniPosto } from "./schermo.js";
 import { AB, ABN, ABL, sg } from "./regole/base.js";
@@ -71,7 +71,7 @@ function cartaLivelli(gruppo) {
   return `<section class="tav-livelli">${attesa.length ? `<p class="tav-attesa"><b>Devono ancora salire:</b> ${attesa.map(id => `<button class="chip on" data-liv-togli="${id}" type="button" aria-label="Togli il via a ${esc(nome(id))}">${esc(nome(id))}${icona("chiudi")}</button>`).join("")}</p>
       <p class="hint">${invito("Tocca un nome per togliergli il via.")}</p>` : `<p class="vuoto">Decidi tu quando il gruppo sale di livello.</p>`}
     ${daSoli.length ? `<p class="hint">${daSoli.map(s => `${esc(nome(s.id))} sta salendo fino al ${s.finoAl}: è il livello scelto quando è nato il personaggio.`).join(" ")}</p>` : ""}
-    ${dietro.chi.length ? `<p class="tav-attesa tav-dietro"><span>${esc(elencoNomi(dietro.chi.map(id => `${nome(id)} è al ${gruppo.find(r => r.id === id).livello}`)))}, il gruppo al ${dietro.gruppo}.</span> <button class="chip" data-liv="raggiungi" type="button">${dietro.chi.length === 1 ? "Portalo" : "Portali"} al ${dietro.gruppo}</button></p>` : ""}
+    ${dietro.chi.length ? `<p class="tav-attesa tav-dietro"><span>${esc(fraseIndietro(dietro.chi.map(id => ({ nome: nome(id), livello: gruppo.find(r => r.id === id).livello })), dietro.gruppo))}</span> <button class="chip" data-liv="raggiungi" type="button">${dietro.chi.length === 1 ? "Portalo" : "Portali"} al ${dietro.gruppo}</button></p>` : ""}
     <button class="bv oro" data-liv="apri" type="button">Fai salire di livello</button>
     ${gruppo.some(r => r.tornaA != null) ? `<p class="tav-torna"><b>Un errore?</b> ${gruppo.filter(r => r.tornaA != null).map(r => `<button class="chip${armato === r.id ? " on" : ""}" data-liv-indietro="${r.id}" type="button">${armato === r.id ? `${invito("Tocca di nuovo")}: ${esc(r.nome)} torna al ${r.tornaA}` : `${esc(r.nome)}: torna al ${r.tornaA}`}</button>`).join("")}</p>
       <p class="hint">Fa tornare indietro di un livello, anche più volte. Se deve risalire, ridagli il via.</p>` : ""}</section>`;
@@ -134,7 +134,7 @@ document.addEventListener("click", e => {
     disegna(); return;
   }
   const togli = e.target.closest("[data-liv-togli]");
-  if (togli) { D.salvaSalite(revoca(opzioni().salite, togli.dataset.livTogli)); return; }
+  if (togli) { const id = togli.dataset.livTogli; D.salvaSalite(revoca(opzioni().salite, id), `Tolto il via a ${(gruppo().find(r => r.id === id) || {}).nome || "chi doveva salire"}`); return; }
   const t = e.target.closest("[data-tav]"); if (t) D.vai(t.dataset.tav);
 });
 /* le schede cambiano (PF, condizioni) o lo scontro va avanti: il Tavolo si aggiorna da solo */

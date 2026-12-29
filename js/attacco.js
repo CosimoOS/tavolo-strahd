@@ -116,7 +116,7 @@ function disegnaTiroMorte(nuovo = true) {
   if (!TM.esito) {
     return TM.f.mostra(`<p class="domanda">Tira il d20</p><p class="aiuto">Senza modificatori. 10 o più: un successo. 1: due fallimenti. 20: ti rialzi con 1 PF.</p>
       ${tastierino(20, TM.d20, "data-tm")}
-      <div class="fondo"><button class="btn up" data-tm-ok${TM.d20 ? "" : ` disabled data-perche="Tocca prima il numero uscito sul d20"`}>Vedi l'esito</button></div>`, { nuovoPasso: nuovo, tono: "rosso" });
+      <div class="fondo"><button class="btn up" data-tm-ok${TM.d20 ? "" : ` disabled data-perche="Scegli prima il numero uscito sul d20"`}>Vedi l'esito</button></div>`, { nuovoPasso: nuovo, tono: "rosso" });
   }
   const m = dati(TM.pg.id).morte, conto = `${m.s} ${m.s === 1 ? "successo" : "successi"} · ${m.f} ${m.f === 1 ? "fallimento" : "fallimenti"}`;
   const R = {
@@ -236,13 +236,13 @@ function disegnaGiocatore(nuovo = true) {
         <button class="carta" data-marchio="no"><span class="c-nome"><b>No, attacco e basta</b><small>${esc(op.n)}</small></span></button></div>`;
   } else if (P.fase === "area") {
     const b = bersagliGiocatore().filter(c => c.id !== P.bersaglio);
-    h = `<p class="domanda">Chi altro è nell'area?</p><p class="aiuto">${esc(op.n)} colpisce ${esc(nomeBersaglio())}. Tocca le altre creature coinvolte, poi Lancia.</p>
+    h = `<p class="domanda">Chi altro è nell'area?</p><p class="aiuto">${esc(op.n)} colpisce ${esc(nomeBersaglio())}. Scegli le altre creature coinvolte, poi Lancia.</p>
       <div class="carte">${b.map(c => `<button class="carta nemico" data-altro="${c.id}" aria-pressed="${P.altri.includes(c.id)}"><span class="c-nome"><b>${esc(c.nome)}</b><small>${esc(c.ferite)}</small></span></button>`).join("")}</div>
       <div class="fondo"><button class="btn up" data-att="lancia-ts">Lancia ${esc(op.n)}${P.altri.length ? ` su ${P.altri.length + 1}` : ""}</button></div>`;
   } else if (P.fase === "tiro") {
     const n = P.modo === "normale" ? 1 : 2, t = tiroCorrente(d), rg = raggioInCorso(d);
     const quale = op.raggi > 1 ? `, raggio ${rg && rg.nome === op.n ? rg.n : 1} di ${op.raggi},` : "";
-    h = `<p class="domanda">Tira il d20</p><p class="aiuto">${esc(op.n)}${quale} contro ${esc(nomeBersaglio())}. Tocca il numero uscito.</p>
+    h = `<p class="domanda">Tira il d20</p><p class="aiuto">${esc(op.n)}${quale} contro ${esc(nomeBersaglio())}. Scegli il numero uscito.</p>
       <div class="seg">${[["normale", "Normale"], ["vantaggio", "Vantaggio"], ["svantaggio", "Svantaggio"]].map(([m, l]) => `<button data-modo="${m}" aria-pressed="${P.modo === m}">${l}</button>`).join("")}</div>
       ${d.insp > 0 ? `<button class="extra" data-insp="1" aria-pressed="${!!P.insp}"><span class="ex-spia"></span><span class="ex-testo">Usa l'ispirazione<small>vantaggio a questo tiro · ne hai ${d.insp}</small></span></button>` : ""}
       ${caselleDadi(P.d20, n, 20, "d20")}
@@ -271,7 +271,7 @@ function disegnaGiocatore(nuovo = true) {
     const slotDi = liv => d.slot.find(s => s.liv === liv);
     const extra = op.tipo === "arma" ? d.extra.filter(e => !e.mischia || !op.distanza) : [];
     const doppio = !!op.balzo && balzaDardo(P.dadi.p0);
-    h = `<p class="domanda">Tira i danni</p><p class="aiuto">${crit ? "Critico: i dadi sono doppi. " : ""}${extra.length || slot.length ? "Accendi gli extra che valgono, poi tocca" : "Tocca"} il numero di ogni dado.</p>
+    h = `<p class="domanda">Tira i danni</p><p class="aiuto">${crit ? "Critico: i dadi sono doppi. " : ""}${extra.length || slot.length ? "Accendi gli extra che valgono, poi scegli" : "Scegli"} il numero di ogni dado.</p>
       ${extra.length ? `<div class="extra-lista">${extra.map(e => `<button class="extra" data-acceso="${e.id}" aria-pressed="${P.accesi.includes(e.id)}"${e.disponibile ? "" : " disabled"}><span class="ex-spia"></span><span class="ex-testo">${esc(e.nome)}<small>${(P.auto || []).includes(e.id) ? "attivo: acceso da solo · " : ""}${esc(e.nota || "")}${e.slot ? ` · slot di ${e.slot}° ${slotDi(e.slot) ? pips(slotDi(e.slot)) : ""}` : ""}${e.slot ? " · azione bonus" : ""}</small></span><span class="ex-dadi">+${e.parti.map(p => `${p.n * (crit ? 2 : 1)}d${p.f}`).join("+")}</span></button>`).join("")}</div>` : ""}
       ${slot.length ? `<div class="riga-danni"><b>Punizione divina <small>spendi uno slot: più è alto, più dadi</small></b><div class="slot-scelta">
         <button data-pun="0" aria-pressed="${!P.pun}"><b>No</b></button>${slot.map(s => `<button data-pun="${s.liv}" aria-pressed="${P.pun === s.liv}"${s.liberi ? "" : ` disabled data-perche="Nessuno slot libero di questo livello"`}><b>${s.liv}° livello</b>${pips(s)}<small>${s.liberi ? `${s.liv + 1}d8` : "finiti"}</small></button>`).join("")}</div>
@@ -494,7 +494,7 @@ function disegnaScelta(nuovo = true) {
     const v = AB.voce, x = AB.dado[0];
     h = `<p class="domanda">Tira 1d${v.dado}</p><p class="aiuto">${esc(v.n)}: recuperi il dado + ${v.piu} PF</p>
       ${caselleDadi(AB.dado, 1, v.dado, "ab")}${tastierino(v.dado, null, "data-ab-f")}
-      <div class="totale">${x ? `Recuperi<b>${x + v.piu}</b>` : `<span>Tocca il numero uscito</span>`}</div>
+      <div class="totale">${x ? `Recuperi<b>${x + v.piu}</b>` : `<span>Scegli il numero uscito</span>`}</div>
       <div class="fondo"><button class="btn up" data-ab-ok${x ? "" : ` disabled data-perche="Scrivi prima il numero uscito sul dado"`}>${x ? `Recupera ${x + v.piu} PF` : "Recupera"}</button></div>`;
   }
   AB.f.mostra(h, opz);
@@ -576,7 +576,7 @@ function disegnaOggetto(nuovo = true) {
     const p = O.cura.parti[0], vals = Array.from({ length: p.n }, (_, i) => O.dadi[i] ?? ""), tot = vals.every(v => !vuoto(v)) ? vals.reduce((x, y) => x + y, 0) + p.mod : null;
     h = `<p class="domanda">Tira ${p.n}d${p.f}${p.mod ? sg(p.mod) : ""}</p><p class="aiuto">${esc(O.cura.nome)} per ${esc((SC.ordine || []).find(v => v.id === O.bersaglio)?.nome || "")}</p>
       ${caselleDadi(vals, p.n, p.f, "cura")}${vals.some(vuoto) ? tastierino(p.f, null, "data-cura-f") : ""}
-      <div class="totale">${tot != null ? `Cura<b>${tot}</b>` : `<span>Tocca il numero di ogni dado</span>`}</div>
+      <div class="totale">${tot != null ? `Cura<b>${tot}</b>` : `<span>Scegli il numero di ogni dado</span>`}</div>
       <div class="fondo"><button class="btn up" data-cura-ok${tot != null ? "" : ` disabled data-perche="Scrivi prima i dadi della cura"`}>${tot != null ? `Cura ${tot} PF` : "Cura"}</button></div>`;
   } else if (O.fase === "fine") {
     h = rivelazione("cura", `+${O.tot}`, `<b>${esc(O.nomeBersaglio)}</b>${O.ora != null ? ` ora ha ${O.ora} PF` : ""}`) + `<div class="fondo"><button class="btn up" data-ogg-chiudi>Fatto</button></div>`;

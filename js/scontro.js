@@ -290,6 +290,9 @@ function controllaVittoria() {
     if (resta <= 0) { clearInterval(vittoriaTimer); vittoriaTimer = null; f.chiudi(true); await chiudiScontro(true); }
   }, 1000);
 }
+/* chiuderlo a mano vale per tutti e non si annulla: il primo tocco chiede, il secondo (entro quattro secondi) chiude */
+let chiude = false, tChiude = 0;
+const tastoChiudi = (nome, chiede) => `<button class="btn rosso${chiude ? " armed" : ""}" data-az="chiudi">${chiude ? chiede : nome}</button>`;
 async function chiudiScontro(vittoria) {
   const fine = { round: SC.round || 1, giocato: SC.stato === "in corso", vittoria: !!vittoria,
     sconfitti: nemiciCaduti(statoNemici(SC.id)), danni: danniPerGiocatore(SC.id) };
@@ -558,13 +561,13 @@ function vistaTiri() {
   const mancano = parts.filter(p => !tiroDi(p.id)).map(p => p.nome);
   if (dm && suComputer()) return `<div class="sc-tiri"><header class="sc-testa"><div><h1>Tirate l'iniziativa</h1>
         <p>${mancano.length ? `${mancano.length === 1 ? "Manca" : "Mancano"} <b>${esc(mancano.join(", "))}</b>. Quando avranno tirato tutti, lo scontro parte da solo.` : "Hanno tirato tutti: lo scontro parte adesso."}</p></div>
-      <div class="sc-comandi"><button class="btn rosso" data-az="chiudi">Annulla lo scontro</button></div></header>
+      <div class="sc-comandi">${tastoChiudi("Annulla lo scontro", "Annullare davvero?")}</div></header>
     <section><h2>Hanno tirato <small>${fatti} su ${parts.length}</small></h2><ul class="tiri">${righe}</ul>
       ${mancano.length ? `<p class="hint">Per chi non può farlo dal suo telefono, usa «Tira» accanto al nome.</p>` : ""}</section></div>`;
   return `<section><h2>Tirate l'iniziativa <small>${fatti} su ${parts.length}</small></h2>
     <ul class="tiri">${righe}</ul>
     ${dm ? `<p class="hint">${mancano.length ? `${mancano.length === 1 ? "Manca" : "Mancano"} ${esc(mancano.join(", "))}. Quando avranno tirato tutti lo scontro parte da solo: per chi non può, ${invito("tocca")} Tira accanto al suo nome.` : "Hanno tirato tutti: lo scontro parte adesso."}</p>
-      <div class="azioni tiri-az"><button class="btn rosso" data-az="chiudi">Annulla lo scontro</button></div>`
+      <div class="azioni tiri-az">${tastoChiudi("Annulla lo scontro", "Annullare davvero?")}</div>`
       : `<p class="hint">Quando avranno tirato tutti, lo scontro parte da solo.</p>`}</section>`;
 }
 
@@ -708,7 +711,7 @@ function turniMasterPc(a, parti, M) {
         ${br && !br.ultimo ? `<button class="btn" data-az="fine"${spento}>Fine turno del branco</button><button class="btn up" data-nz="branco-avanti">Avanti: ${esc(br.prossimo)}${N}</button>`
           : `<button class="btn up" data-az="fine"${spento}>${br ? "Fine turno del branco" : `Fine turno${a ? ` di ${nomeConConta(a, true)}` : ""}`}${N}</button>`}</div></header>
     <div class="sc-due"><div class="sc-ordine" data-scorre="ordine"><h2 class="coda-testa">Round ${SC.round}</h2><div class="coda-blocco"><ol class="coda">${lista}</ol>${legenda()}</div>
-        <div class="in-fondo">${M.sconfitti}${M.rinforzi}<div class="chiudi-m"><button class="btn rosso" data-az="chiudi">Chiudi lo scontro</button></div></div></div>
+        <div class="in-fondo">${M.sconfitti}${M.rinforzi}<div class="chiudi-m">${tastoChiudi("Chiudi lo scontro", "Chiudere davvero?")}</div></div></div>
       <div class="sc-scheda" data-scorre="scheda-${a && M.rapida ? esc(a.id) : poi ? esc(poi.id) : ""}">${M.rapida || (poi ? `<h2 class="coda-testa">${nomeConConta(voce, true)} <span>${poi.passi === 1 ? "gioca subito dopo" : `gioca tra ${poi.passi} turni`}</span></h2><div class="rapida">${poi.html}</div>` : "")}</div></div></div>`;
 }
 function vistaTurni() {
@@ -747,7 +750,7 @@ function vistaTurni() {
   return `${pc ? `<div class="sc-pagina">${testa}</div>` : testa}
     <div class="coda-blocco">${pc ? `<h2 class="coda-testa">Round ${SC.round}</h2>` : mioTurno ? `<h3>Dopo di te</h3>` : ""}<ol class="coda">${lista}</ol>${legenda()}</div>
     ${dm ? `<div class="in-fondo">${M.sconfitti}${M.rinforzi}
-      <div class="chiudi-m"><button class="btn rosso" data-az="chiudi">Chiudi lo scontro</button><button class="btn" data-az="indietro"${SC.round <= 1 && SC.turno === 0 ? ` disabled data-perche="È il primo turno: prima non c'è niente"` : ""}>Turno precedente</button></div></div>` : ""}`;
+      <div class="chiudi-m">${tastoChiudi("Chiudi lo scontro", "Chiudere davvero?")}<button class="btn" data-az="indietro"${SC.round <= 1 && SC.turno === 0 ? ` disabled data-perche="È il primo turno: prima non c'è niente"` : ""}>Turno precedente</button></div></div>` : ""}`;
 }
 
 /* dall'iniziativa al round 1: chi ha tirato entra nell'ordine dei turni */
@@ -843,9 +846,13 @@ $("vistaScontro").addEventListener("click", async e => {
       [o[i - 1], o[i]] = [o[i], o[i - 1]];
       await arch.aggiorna(DOC, { ordine: o, ...timbro() });
     } else if (az === "chiudi") {
-      /* "fine" serve a tutti per il pannello di fine: round, nemici sconfitti, danni di ciascuno */
+      clearTimeout(tChiude);
+      if (!chiude) { chiude = true; tChiude = setTimeout(() => { chiude = false; if (SC && SC.stato !== "chiuso") disegna(); }, 4000); disegna(); return; }
+      chiude = false;
+      /* "fine" serve a tutti per il pannello di fine: round, nemici sconfitti, danni di ciascuno. Se non era ancora partito, lo dice l'avviso */
+      const giocato = SC.stato === "in corso";
       await chiudiScontro(false);
-      toast("Scontro chiuso");
+      if (!giocato) toast("Scontro annullato");
     }
   } catch (err) {
     toast(err && err.solaLettura ? "Non è il tuo turno" : "Non salvato: controlla la connessione", 4000);

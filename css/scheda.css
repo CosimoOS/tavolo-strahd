@@ -296,7 +296,7 @@ textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:
 /* riserva di punti (Imposizione delle mani): quanti ne restano e tre pulsanti per spenderli */
 .riserva .act{display:flex;gap:6px;flex:none}
 .riserva .what .num{font-family:var(--f-num);color:var(--gold);margin-left:6px}
-.riserva .what .di{font-family:var(--f-num)}
+.res.riserva .what .di{display:inline;font-family:var(--f-num);white-space:nowrap}
 #extraRes .res:first-of-type{border-top:1px solid var(--line);padding-top:10px}
 
 /* incantesimi: elenco dei preparati e scelta */
