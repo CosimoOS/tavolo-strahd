@@ -58,6 +58,35 @@ export const INCANTESIMI_ATTACCO = {
   "Piaga degli insetti": { tipo: "ts", ts: "cos", parti: [{ n: 4, f: 10, t: "perforanti" }], meta: true, area: true, slot: 5, gittata: "90 m" },
   "Onda distruttiva": { tipo: "ts", ts: "cos", parti: [{ n: 5, f: 6, t: "tuono" }, { n: 5, f: 6, t: "radianti" }], meta: true, area: true, slot: 5, gittata: "entro 9 m da te", nota: "chi fallisce cade prono" },
   "Raffica di proiettili": { tipo: "ts", ts: "des", parti: [{ n: 8, f: 8, t: "dell'arma" }], meta: true, area: true, slot: 5, gittata: "45 m" },
+  /* Guida di Xanathar */
+  "Creare falò": { tipo: "ts", ts: "des", parti: [{ n: 1, f: 8, t: "fuoco" }], trucchetto: true, area: true, gittata: "18 m", nota: "anche chi ci entra o ci finisce il turno" },
+  "Ferocia primordiale": { tipo: "attacco", parti: [{ n: 1, f: 10, t: "acido" }], trucchetto: true, gittata: "mischia" },
+  "Infestazione": { tipo: "ts", ts: "cos", parti: [{ n: 1, f: 6, t: "veleno" }], trucchetto: true, gittata: "9 m", nota: "chi fallisce si sposta di 1,5 m a caso (1d4)" },
+  "Morsa del gelo": { tipo: "ts", ts: "cos", parti: [{ n: 1, f: 6, t: "freddo" }], trucchetto: true, gittata: "18 m", nota: "chi fallisce ha svantaggio al prossimo attacco con un'arma" },
+  "Parola radiosa": { tipo: "ts", ts: "cos", parti: [{ n: 1, f: 6, t: "radianti" }], trucchetto: true, area: true, gittata: "entro 1,5 m da te" },
+  "Rintocco dei morti": { tipo: "ts", ts: "sag", parti: [{ n: 1, f: 8, t: "necrotici" }], trucchetto: true, gittata: "18 m", nota: "d12 invece dei d8 se al bersaglio manca anche un solo PF" },
+  "Rombo di tuono": { tipo: "ts", ts: "cos", parti: [{ n: 1, f: 6, t: "tuono" }], trucchetto: true, area: true, gittata: "entro 1,5 m da te" },
+  "Catapulta": { tipo: "ts", ts: "des", parti: [{ n: 3, f: 8, t: "contundenti" }], slot: 1, gittata: "18 m, poi 27 m in linea retta" },
+  "Coltello di ghiaccio": { tipo: "attacco", parti: [{ n: 1, f: 10, t: "perforanti" }], slot: 1, gittata: "18 m", nota: "poi scoppia, anche se manchi: 2d6 da freddo entro 1,5 m, tiro su Destrezza" },
+  "Dardo del caos": { tipo: "attacco", parti: [{ n: 2, f: 8, t: "a caso" }, { n: 1, f: 6, t: "a caso" }], slot: 1, gittata: "36 m", nota: "d8: 1 acido, 2 freddo, 3 fuoco, 4 forza, 5 fulmine, 6 veleno, 7 psichico, 8 tuono; due uguali: salta" },
+  "Tremito della terra": { tipo: "ts", ts: "des", parti: [{ n: 1, f: 6, t: "contundenti" }], area: true, slot: 1, gittata: "entro 3 m da te", nota: "chi fallisce cade prono" },
+  "Presa della terra": { tipo: "ts", ts: "for", parti: [{ n: 2, f: 6, t: "contundenti" }], slot: 2, gittata: "9 m", nota: "chi fallisce è trattenuto" },
+  "Sciame di palle di neve": { tipo: "ts", ts: "des", parti: [{ n: 3, f: 6, t: "freddo" }], meta: true, area: true, slot: 2, gittata: "27 m, sfera di 1,5 m" },
+  "Stiletto mentale": { tipo: "ts", ts: "sag", parti: [{ n: 3, f: 8, t: "psichici" }], meta: true, slot: 2, gittata: "18 m", nota: "chi fallisce non può nascondersi da te" },
+  "Vampa di Aganazzar": { tipo: "ts", ts: "des", parti: [{ n: 3, f: 8, t: "fuoco" }], meta: true, area: true, slot: 2, gittata: "linea di 9 m" },
+  "Eruzione di terra": { tipo: "ts", ts: "des", parti: [{ n: 3, f: 12, t: "contundenti" }], meta: true, area: true, slot: 3, gittata: "36 m, cubo di 6 m" },
+  "Onda di marea": { tipo: "ts", ts: "des", parti: [{ n: 4, f: 8, t: "contundenti" }], meta: true, area: true, slot: 3, gittata: "36 m", nota: "chi fallisce cade prono" },
+  "Passo tonante": { tipo: "ts", ts: "cos", parti: [{ n: 3, f: 10, t: "tuono" }], meta: true, area: true, slot: 3, gittata: "entro 3 m da dove eri" },
+  "Bagliore nauseante": { tipo: "ts", ts: "cos", parti: [{ n: 4, f: 10, t: "radianti" }], area: true, slot: 4, gittata: "36 m, sfera di 9 m", nota: "chi fallisce prende un livello di indebolimento" },
+  "Sfera al vetriolo": { tipo: "ts", ts: "des", parti: [{ n: 10, f: 4, t: "acido" }], meta: true, area: true, slot: 4, gittata: "45 m, sfera di 6 m", nota: "chi fallisce subisce altri 5d4 alla fine del suo prossimo turno" },
+  "Alba": { tipo: "ts", ts: "cos", parti: [{ n: 4, f: 10, t: "radianti" }], meta: true, area: true, slot: 5, gittata: "18 m, raggio di 9 m" },
+  "Colpo del vento d'acciaio": { tipo: "attacco", parti: [{ n: 6, f: 10, t: "forza" }], slot: 5, area: true, gittata: "9 m", nota: "fino a cinque creature, un tiro per ciascuna" },
+  "Flusso di energia negativa": { tipo: "ts", ts: "cos", parti: [{ n: 5, f: 12, t: "necrotici" }], meta: true, slot: 5, gittata: "18 m" },
+  "Immolazione": { tipo: "ts", ts: "des", parti: [{ n: 8, f: 6, t: "fuoco" }], meta: true, slot: 5, gittata: "27 m", nota: "chi fallisce brucia: 4d6 a fine turno finché non riesce" },
+  "Maelstrom": { tipo: "ts", ts: "for", parti: [{ n: 6, f: 6, t: "contundenti" }], area: true, slot: 5, gittata: "36 m, raggio di 9 m", nota: "chi fallisce è tirato di 3 m verso il centro" },
+  "Muro di luce": { tipo: "ts", ts: "cos", parti: [{ n: 4, f: 8, t: "radianti" }], meta: true, area: true, slot: 5, gittata: "36 m", nota: "chi fallisce è accecato" },
+  "Snervare": { tipo: "ts", ts: "des", parti: [{ n: 4, f: 8, t: "necrotici" }], meta: true, slot: 5, gittata: "18 m", nota: "recuperi metà dei danni; nei turni dopo altri 4d8 con l'azione" },
+  "Statica sinaptica": { tipo: "ts", ts: "int", parti: [{ n: 8, f: 6, t: "psichici" }], meta: true, area: true, slot: 5, gittata: "36 m, sfera di 6 m", nota: "chi fallisce toglie 1d6 ad attacchi e prove" },
 };
 
 /** Gli extra che si aggiungono ai danni di un colpo con un'arma. Si accendono nel passo dei danni.
@@ -113,7 +142,7 @@ export const etichettaIncantesimo = (i, classe) => [comeSiLancia(i), i.conc ? "c
 /** Quali numeri servono a quell'incantesimo, dal suo testo: { cd: chi lo subisce tira un salvezza, colpire: lo lancia con un attacco }.
     Uno scritto a mano che non lo dice li ha tutti e due, tranne i numeri che gli si sono dati. */
 export function chiedeTiro(i) {
-  const cd = i.cd != null || /tiro salvezza|fallisce il tiro|\bTS\b/i.test(i.t || ""), colpire = i.colpire != null || /attacc(o|hi) con incantesimo|tiro per colpire con incantesimo/i.test(i.t || "");
+  const cd = i.cd != null || /tiro salvezza|fallisce il tiro|\bTS\b/i.test(i.t || ""), colpire = i.colpire != null || /attacc(o|hi)( a distanza| in mischia)? con incantesimo|tiro per colpire con incantesimo/i.test(i.t || "");
   return !cd && !colpire && (i.mio || i.extra) ? { cd: true, colpire: true } : { cd, colpire };
 }
 

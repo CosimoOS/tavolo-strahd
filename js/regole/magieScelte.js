@@ -19,7 +19,7 @@ export const togli = (S, chiave, nome) => ({ ...S, [chiave]: (S[chiave] || []).f
 /** Cerca nel nome e nel testo, senza badare a maiuscole e accenti; prima chi ha la parola nel nome. */
 export function cercaIncantesimi(lista, parola) {
   const p = semplice(pulito(parola)); if (!p) return lista;
-  const nel = lista.filter(i => semplice(i.n).includes(p));
+  const nel = lista.filter(i => semplice(i.n).includes(p) || semplice(i.en || "").includes(p));
   return [...nel, ...lista.filter(i => !nel.includes(i) && semplice(i.t).includes(p))];
 }
 

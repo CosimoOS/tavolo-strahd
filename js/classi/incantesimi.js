@@ -5,9 +5,11 @@
    tempo: quanto ci vuole a lanciarlo, quando è più di un'azione ("1 minuto", "10 minuti", "1 ora"…).
    L'elenco è costruito dal testo ufficiale italiano dell'SRD 5.1 (CC BY 4.0, vedi LEGGIMI): nome, livello, classi,
    concentrazione, rituale e tempo vengono da lì; i riassunti sono scritti per l'app.
-   Quelli dei manuali del gruppo che non sono tra le regole libere stanno in incantesimiManuali.js; ELENCO li unisce tutti.
+   Quelli dei manuali del gruppo che non sono tra le regole libere stanno in incantesimiManuali.js e incantesimiXanathar.js;
+   ELENCO li unisce tutti.
    Provati da test/incantesimi.test.js. */
 import { MANUALI, AGGIUNTE_TASHA, DA_ARTEFICE } from "./incantesimiManuali.js";
+import { XANATHAR } from "./incantesimiXanathar.js";
 
 export const INCANTESIMI = [
   /* Trucchetti */
@@ -341,9 +343,9 @@ export const INCANTESIMI = [
   { n: "Trasformazione", liv: 9, classi: ["druido", "mago"], conc: true, t: "Per 1 ora prendi la forma di una creatura che hai già visto, di grado di sfida pari o inferiore al tuo livello: ne ottieni statistiche e PF, tenendo mente e privilegi. Con un'azione cambi forma. (Serve un diadema da 1.500 mo.)" },
 ];
 
-/** Tutti gli incantesimi che l'app conosce: regole libere, Manuale del Giocatore, Calderone di Tasha. */
+/** Tutti gli incantesimi che l'app conosce: regole libere, Manuale del Giocatore, Calderone di Tasha, Guida di Xanathar. */
 const artefice = new Set(DA_ARTEFICE);
-export const ELENCO = [...INCANTESIMI, ...MANUALI].map(i => artefice.has(i.n) ? { ...i, classi: ["artefice", ...i.classi] } : i);
+export const ELENCO = [...INCANTESIMI, ...MANUALI, ...XANATHAR].map(i => artefice.has(i.n) ? { ...i, classi: ["artefice", ...i.classi] } : i);
 /* è nell'elenco di quella classe? Le aggiunte di Tasha contano solo se il master le ha accese (opz.tasha) */
 const diClasse = (i, classe, tasha) => classe === "artefice" ? i.classi.includes(classe) : i.fonte === "Tasha" ? tasha && i.classi.includes(classe)
   : i.classi.includes(classe) || (tasha && (AGGIUNTE_TASHA[classe] || []).includes(i.n));

@@ -13,7 +13,7 @@ import { requisiti, talento } from "./talenti.js";
 
 const PHB = "Manuale del Giocatore", TASHA = "Calderone di Tasha";
 /** Il nome per esteso di un manuale, dalla sua sigla nei dati. */
-export const MANUALI = { PHB, Tasha: TASHA, DMG: "Guida del Dungeon Master", Xanathar: "Guida Omnicomprensiva di Xanathar", Volo: "Guida di Volo ai Mostri", Ravenloft: "Guida di Van Richten a Ravenloft",
+export const MANUALI = { PHB, Tasha: TASHA, DMG: "Guida del Dungeon Master", Xanathar: "Guida di Xanathar", Volo: "Guida di Volo ai Mostri", Ravenloft: "Guida di Van Richten a Ravenloft",
   "Elemental Evil": "Elemental Evil Player's Companion", "Tortle Package": "The Tortle Package", "Curse of Strahd": "La Maledizione di Strahd" };
 const manuale = f => MANUALI[f] || f || "";
 const nudo = t => chiaveVoce(String(t || "").replace(/\s*\([^)]*\)/g, "").replace(/^[^:]+: /, "")).trim();

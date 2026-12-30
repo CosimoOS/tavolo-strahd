@@ -126,3 +126,6 @@ test("chiedeTiro: uno scritto a mano senza dirlo li mostra tutti e due, per non 
   assert.deepEqual(chiedeTiro({ n: "Mio", t: "TS su Costituzione o avvelenato", mio: true }), { cd: true, colpire: false });
   assert.deepEqual(chiedeTiro({ n: "Dono", t: "Una luce", extra: true, cd: 15 }), { cd: true, colpire: false });
 });
+test("un attacco a distanza o in mischia con incantesimo chiede il bonus per colpire, non la CD", () => {
+  for (const t of ["Attacco a distanza con incantesimo entro 36 m: 1d10 danni da fuoco.", "Attacco in mischia con incantesimo: 3d10 danni.", "Attacco con incantesimo entro 18 m."]) assert.deepEqual(chiedeTiro({ t }), { cd: false, colpire: true }, t);
+});

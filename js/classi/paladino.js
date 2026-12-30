@@ -1,6 +1,7 @@
 /* Paladino (Manuale del Giocatore 2014) con i privilegi opzionali del Calderone di Tasha.
    Sottoclasse in uso: Giuramento di Vendetta; gli altri giuramenti stanno in sottoclassi/paladino.js. */
 import { slotMezzo, risorseSlot, perRiposo } from "./comune.js";
+import { XANATHAR } from "./incantesimiXanathar.js";
 import { PALADINO } from "./sottoclassi/paladino.js";
 
 /* incantesimi da paladino, riassunti. tasha: aggiunti dal Calderone (solo se il master usa le opzioni di Tasha) */
@@ -108,7 +109,7 @@ export default {
   magiaTesto: (L, X) => `CD ${8 + X.P + X.M.car} · ${X.P + X.M.car >= 0 ? "+" : ""}${X.P + X.M.car} per colpire`,
   quantiPreparati: (L, X) => Math.max(1, X.M.car + Math.floor(L / 2)),
   maxLivelloIncantesimi: L => slotMezzo(L).length,
-  incantesimiClasse: (opz) => INCANTESIMI_PALADINO.filter(i => opz.tasha || !i.tasha),
+  incantesimiClasse: (opz) => [...INCANTESIMI_PALADINO.filter(i => opz.tasha || !i.tasha), ...XANATHAR.filter(i => i.classi.includes("paladino"))],
   incantesimiSottoclasse(sotto, L) {
     return (GIURAMENTO[sotto] || []).filter(([l]) => l <= L).flatMap(([, v]) => v)
       .map(n => ({ n, ...(EXTRA[n] || INCANTESIMI_PALADINO.find(i => i.n === n) || { liv: 1, t: "" }), giur: true }));

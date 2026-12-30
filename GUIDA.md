@@ -497,6 +497,8 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 50** ci sono anche i 95 incantesimi della *Guida di Xanathar*. I nomi italiani li abbiamo scelti noi, quindi possono
+  essere diversi da quelli del manuale tradotto: cercandoli si trovano anche con il nome inglese (*toll the dead*, *shadow blade*…).
 - **Con la versione 49**: le pozioni di guarigione *maggiore* e *superiore* erano scambiate rispetto al testo italiano. Adesso la
   maggiore cura 4d4 + 4 e la superiore 8d4 + 8: chi ne ha una nello zaino controlli con il master quale intendeva.
 - **Con la versione 45 non c'è niente da preparare**: *Le tue scelte* non è più una sezione, si apre da *Rivedi le scelte* in fondo ai privilegi.

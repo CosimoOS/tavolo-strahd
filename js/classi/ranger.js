@@ -22,7 +22,7 @@ export const INCANTESIMI_RANGER = [
   { n: "Saltare", liv: 1, t: "Triplica la distanza di salto di una creatura per 1 minuto." },
   { n: "Passo veloce", liv: 1, t: "+3 m di velocità per 1 ora." },
   { n: "Parlare con gli animali", liv: 1, rituale: true, t: "Capisci e parli con le bestie per 10 minuti." },
-  { n: "Colpo di zefiro", liv: 1, conc: true, xanathar: true, t: "Azione bonus: per 1 minuto i tuoi movimenti non provocano attacchi di opportunità; una volta, vantaggio a un attacco con arma che fa +1d8 forza e ti dà +9 m di velocità per quel turno." },
+  { n: "Colpo di zefiro", liv: 1, conc: true, t: "Azione bonus: per 1 minuto i tuoi movimenti non provocano attacchi di opportunità; una volta, vantaggio a un attacco con arma che fa +1d8 forza e ti dà +9 m di velocità per quel turno." },
   { n: "Messaggero animale", liv: 2, rituale: true, t: "Una bestia Minuscola porta un messaggio di 25 parole." },
   { n: "Pelle di corteccia", liv: 2, conc: true, t: "La CA di una creatura non può scendere sotto 16." },
   { n: "Sensi animali", liv: 2, conc: true, rituale: true, t: "Vedi e senti attraverso una bestia consenziente." },

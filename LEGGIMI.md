@@ -123,7 +123,7 @@ npm test
 | `js/computer.js`, `js/ricerca.js` | Sul computer: i tasti rapidi e il loro elenco, il tasto Tab dentro le finestre; la ricerca (⌘K) |
 | `js/copie.js` | Storico automatico delle schede, del bestiario e del gruppo; copia su file |
 | `js/scontro.js` | Iniziativa e turni, condivisi fra i telefoni |
-| `js/classi/` | Le dodici classi e l'artefice come dati (più il Seguace): cosa arriva e cosa si sceglie a ogni livello, risorse, incantesimi. `componi.js` le mette insieme (anche in multiclasse); `incantesimi.js` è il catalogo dei 319 incantesimi delle regole libere, `incantesimiManuali.js` quelli degli altri manuali (nomi e una riga nostra); `terzi.js` chi lancia incantesimi per un terzo (Cavaliere Mistico, Mistificatore Arcano) |
+| `js/classi/` | Le dodici classi e l'artefice come dati (più il Seguace): cosa arriva e cosa si sceglie a ogni livello, risorse, incantesimi. `componi.js` le mette insieme (anche in multiclasse); `incantesimi.js` è il catalogo dei 319 incantesimi delle regole libere, `incantesimiManuali.js` quelli degli altri manuali (nomi e una riga nostra), `incantesimiXanathar.js` i 95 della Guida di Xanathar, con il nome inglese per cercarli; `terzi.js` chi lancia incantesimi per un terzo (Cavaliere Mistico, Mistificatore Arcano) |
 | `js/classi/sottoclassi/` | Un file per classe con le sottoclassi del Manuale del Giocatore e del Calderone di Tasha, più le due della Guida del Dungeon Master (quella delle regole libere sta nel file della classe). Nomi e meccaniche riassunte con parole nostre, mai il testo dei manuali |
 | `js/regole/talenti.js`, `stili.js` | Talenti (Manuale del Giocatore e Tasha) e stili di combattimento |
 | `js/campagna.js` | Regole del tavolo decise dal master (opzioni di Tasha) |
@@ -162,7 +162,7 @@ npm test
 ## Crediti e licenze
 
 Le classi, le razze, gli incantesimi e l'equipaggiamento aggiunti dall'app vengono dalle regole libere di D&D 5ª edizione
-(testo ufficiale italiano). Di ciò che viene dagli altri manuali del gruppo (sottoclassi, opzioni di Tasha, qualche incantesimo) qui ci sono solo
+(testo ufficiale italiano). Di ciò che viene dagli altri manuali del gruppo (sottoclassi, opzioni di Tasha, incantesimi, oggetti magici, talenti) qui ci sono solo
 il nome e riassunti brevi scritti per l'app: il testo dei manuali a pagamento non sta nel progetto pubblico.
 
 Questo lavoro include materiale del System Reference Document 5.1 (“SRD 5.1”) di Wizards of the Coast LLC disponibile
