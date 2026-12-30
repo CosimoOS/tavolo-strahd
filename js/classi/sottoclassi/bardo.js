@@ -52,32 +52,32 @@ const creazione = { fonte: "Calderone di Tasha", ...compatta({
 const XANATHAR = "Guida di Xanathar";
 const pfManto = l => l >= 15 ? 14 : l >= 10 ? 11 : l >= 5 ? 8 : 5, car = X => almeno1(X.M.car), quanti = (n, chi) => n === 1 ? `una ${chi[0]}` : `fino a ${n} ${chi[1]}`;
 const fascino = { fonte: XANATHAR, ...compatta({
-  nome: "Collegio del Fascino", testo: "L'arte imparata nella Selva Fatata: chi ti ascolta ti adora, e chi vuole colpirti non ne ha il coraggio. In inglese: Glamour.",
+  nome: "Collegio dell'Incanto", testo: "L'arte imparata nella Selva Fatata: chi ti ascolta ti adora, e chi vuole colpirti non ne ha il coraggio. In inglese: Glamour.",
   per: {
-    3: [["Manto dell'ispirazione", "Azione bonus e un uso di Ispirazione bardica: i compagni ricevono PF temporanei e si spostano subito, senza rischi.",
+    3: [["Manto di ispirazione", "Azione bonus e un uso di Ispirazione bardica: i compagni ricevono PF temporanei e si spostano subito, senza rischi.",
         (L, X) => `Azione bonus e un uso di Ispirazione bardica: ${quanti(car(X), ["creatura che vedi", "creature che vedi"])} entro 18 m ${car(X) === 1 ? "riceve" : "ricevono"} ${pfManto(L)} PF temporanei, e con la reazione ${car(X) === 1 ? "può" : "possono"} muoversi subito della loro velocità senza attacchi di opportunità.`],
-      ["Esibizione incantevole", "Dopo almeno un minuto di spettacolo, chi ti ha ascoltato può restare affascinato per un'ora. Una volta per riposo breve.",
+      ["Esibizione estasiante", "Dopo almeno un minuto di spettacolo, chi ti ha ascoltato può restare affascinato per un'ora. Una volta per riposo breve.",
         (L, X) => `Dopo esserti esibito per almeno 1 minuto: ${quanti(car(X), ["persona", "umanoidi"])} entro 18 m che ti ${car(X) === 1 ? "ha" : "hanno"} visto e sentito fino alla fine, tiro salvezza su Saggezza CD ${cdDi(X, "car")}, o affascinati per 1 ora: parlano bene di te e ostacolano chi ti si oppone, senza arrivare a combattere. Una volta per riposo breve.`]],
     6: [["Manto di maestà", "Azione bonus: lanci Comando senza slot, e per un minuto puoi rifarlo a ogni turno. Una volta per riposo lungo.",
       "Azione bonus (concentrazione): lanci Comando senza slot, e per 1 minuto puoi rilanciarlo così a ogni tuo turno. Chi è affascinato da te fallisce il tiro salvezza da solo. Una volta per riposo lungo."]],
-    14: [["Maestà infrangibile", "Azione bonus: per un minuto chi prova ad attaccarti deve prima vincere la tua presenza. Una volta per riposo breve.",
+    14: [["Maestà inviolabile", "Azione bonus: per un minuto chi prova ad attaccarti deve prima vincere la tua presenza. Una volta per riposo breve.",
       (L, X) => `Azione bonus: per 1 minuto, chi ti attacca per la prima volta in un turno fa un tiro salvezza su Carisma CD ${cdDi(X, "car")}. Se fallisce deve scegliere un altro bersaglio, o perde l'attacco; se riesce, ha svantaggio al prossimo tiro salvezza contro un tuo incantesimo, fino alla fine del tuo prossimo turno. Una volta per riposo breve.`]],
   },
-  risorse: L => [{ k: "esibizioneIncantevole", nome: "Esibizione incantevole", testo: "Dopo 1 minuto di spettacolo · riposo breve", max: 1, riposo: "breve" },
+  risorse: L => [{ k: "esibizioneIncantevole", nome: "Esibizione estasiante", testo: "Dopo 1 minuto di spettacolo · riposo breve", max: 1, riposo: "breve" },
     ...(L >= 6 ? [{ k: "mantoMaesta", nome: "Manto di maestà", testo: "Azione bonus: Comando senza slot per 1 minuto · riposo lungo", max: 1, riposo: "lungo" }] : []),
-    ...(L >= 14 ? [{ k: "maestaInfrangibile", nome: "Maestà infrangibile", testo: "Azione bonus: attaccarti diventa difficile · riposo breve", max: 1, riposo: "breve" }] : [])],
+    ...(L >= 14 ? [{ k: "maestaInfrangibile", nome: "Maestà inviolabile", testo: "Azione bonus: attaccarti diventa difficile · riposo breve", max: 1, riposo: "breve" }] : [])],
 }) };
 
 const spade = { fonte: XANATHAR, armature: ["media"], attacchi: l => l >= 6 ? 2 : 1, stileExtraAl: 3, ...compatta({
   nome: "Collegio delle Spade", testo: "La lama è lo strumento e il duello è lo spettacolo: ogni colpo diventa una figura di danza. In inglese: Swords.",
   per: {
     3: [["Competenze bonus", "Competenza nelle armature medie e nella scimitarra. Un'arma da mischia semplice o da guerra che sai usare vale come focus per i tuoi incantesimi. In più scegli uno stile di combattimento, tra Duellare e Combattere con due armi."],
-      ["Fioritura di lama", "Quando attacchi con l'azione ti muovi 3 m in più, e una volta per turno un colpo a segno può spendere un uso di Ispirazione bardica per diventare una fioritura.",
+      ["Virtuosismo della lama", "Quando attacchi con l'azione ti muovi 3 m in più, e una volta per turno un colpo a segno può spendere un uso di Ispirazione bardica per diventare un virtuosismo.",
         (L, X) => `Quando colpisci con l'azione di attacco, una volta per turno, spendi un uso di Ispirazione bardica: +1d${dadoIsp(L)} danni e un effetto a scelta. Difensiva: aggiungi il dado anche alla CA, fino all'inizio del tuo prossimo turno. Tagliente: lo stesso numero di danni va a un'altra creatura entro 1,5 m da te. Mobile: spingi il bersaglio di 1,5 m più 30 cm per ogni punto del dado, e con la reazione lo segui. In quel turno hai anche +3 m di velocità.`]],
     6: [["Attacco extra", "Due attacchi quando usi l'azione di attacco."]],
-    14: [["Fioritura del maestro", "Quando fai una fioritura di lama puoi tirare un d6 al posto del dado di Ispirazione bardica, senza spenderne un uso."]],
+    14: [["Virtuosismo del maestro", "Quando usi il Virtuosismo della lama puoi tirare un d6 al posto del dado di Ispirazione bardica, senza spenderne un uso."]],
   },
-  extraDanni: l => [{ id: "fioritura", nome: "Fioritura di lama", parti: [{ n: 1, f: dadoIsp(l), t: "arma" }], volte: "turno", nota: `un uso di Ispirazione bardica${l >= 14 ? ", o un d6 gratis" : ""}, una volta per turno` }],
+  extraDanni: l => [{ id: "fioritura", nome: "Virtuosismo della lama", parti: [{ n: 1, f: dadoIsp(l), t: "arma" }], volte: "turno", nota: `un uso di Ispirazione bardica${l >= 14 ? ", o un d6 gratis" : ""}, una volta per turno` }],
 }) };
 
 const dadiSussurri = l => l >= 15 ? 8 : l >= 10 ? 5 : l >= 5 ? 3 : 2;
@@ -88,14 +88,14 @@ const sussurri = { fonte: XANATHAR, ...compatta({
         L => `Una volta per turno, quando colpisci con un'arma, un uso di Ispirazione bardica: +${dadiSussurri(L)}d6 danni psichici.`],
       ["Parole di terrore", "Parli da solo con un umanoide per almeno un minuto, e gli lasci addosso la paura. Una volta per riposo breve.",
         (L, X) => `Dopo almeno 1 minuto a tu per tu con un umanoide: tiro salvezza su Saggezza CD ${cdDi(X, "car")}, o per 1 ora è spaventato da te o da un'altra creatura che scegli tu, finché non viene attaccato o ferito. Se riesce, non si accorge di niente. Una volta per riposo breve.`]],
-    6: [["Manto dei sussurri", "Reazione, quando un umanoide muore entro 9 m da te: ne catturi l'ombra, fino al prossimo riposo lungo. Con l'azione la indossi: per 1 ora hai il suo aspetto e i ricordi di tutti i giorni, non i segreti. Chi sospetta ti smaschera con Intuizione contro il tuo Inganno, che ha +5. Una volta per riposo breve."]],
-    14: [["Tradizione dell'ombra", "Azione: fai credere a qualcuno di conoscere il suo segreto più terribile, e per otto ore ti ubbidisce. Una volta per riposo lungo.",
+    6: [["Manto di sussurri", "Reazione, quando un umanoide muore entro 9 m da te: ne catturi l'ombra, fino al prossimo riposo lungo. Con l'azione la indossi: per 1 ora hai il suo aspetto e i ricordi di tutti i giorni, non i segreti. Chi sospetta ti smaschera con Intuizione contro il tuo Inganno, che ha +5. Una volta per riposo breve."]],
+    14: [["Conoscenze dell'ombra", "Azione: fai credere a qualcuno di conoscere il suo segreto più terribile, e per otto ore ti ubbidisce. Una volta per riposo lungo.",
       (L, X) => `Azione: sussurri a una creatura entro 9 m, che ti sente e capisce la tua lingua. Tiro salvezza su Saggezza CD ${cdDi(X, "car")}: se fallisce, per 8 ore è affascinata, crede che tu conosca il suo segreto più terribile e ti asseconda per non farlo uscire, ma non rischia la vita. Finisce se tu o i tuoi alleati la attaccate. Se riesce, sente solo un mormorio. Una volta per riposo lungo.`]],
   },
   extraDanni: l => [{ id: "lame-psichiche-bardo", nome: "Lame psichiche", parti: [{ n: dadiSussurri(l), f: 6, t: "psichici" }], volte: "turno", nota: "un uso di Ispirazione bardica, una volta per turno" }],
   risorse: L => [{ k: "paroleTerrore", nome: "Parole di terrore", testo: "Dopo 1 minuto da soli con qualcuno · riposo breve", max: 1, riposo: "breve" },
-    ...(L >= 6 ? [{ k: "mantoSussurri", nome: "Manto dei sussurri", testo: "Reazione: catturi l'ombra di chi muore · riposo breve", max: 1, riposo: "breve" }] : []),
-    ...(L >= 14 ? [{ k: "tradizioneOmbra", nome: "Tradizione dell'ombra", testo: "Azione: una creatura ti asseconda per 8 ore · riposo lungo", max: 1, riposo: "lungo" }] : [])],
+    ...(L >= 6 ? [{ k: "mantoSussurri", nome: "Manto di sussurri", testo: "Reazione: catturi l'ombra di chi muore · riposo breve", max: 1, riposo: "breve" }] : []),
+    ...(L >= 14 ? [{ k: "tradizioneOmbra", nome: "Conoscenze dell'ombra", testo: "Azione: una creatura ti asseconda per 8 ore · riposo lungo", max: 1, riposo: "lungo" }] : [])],
 }) };
 
 export const BARDO = { valore, creazione, eloquenza, fascino, spade, sussurri };

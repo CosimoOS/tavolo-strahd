@@ -41,7 +41,7 @@ export default {
     styles: ["Tiro"], asi: [], history: [],
     scelte: [{ livello: 1, classe: "ranger", id: "nemico-prescelto", valore: "Bestie" }, { livello: 1, classe: "ranger", id: "terreno", valore: "Foresta" },
       { livello: 3, classe: "ranger", id: "preda", valore: "colosso" }],
-    conosciuti: ["Marchio del cacciatore", "Parlare con gli animali", "Colpo di zefiro", "Passare senza tracce"],
+    conosciuti: ["Marchio del cacciatore", "Parlare con gli animali", "Colpo dello zefiro", "Passare senza tracce"],
     trucchetti_druido: ["Produrre fiamma", "Guida"], preparati_druido: [],
     weapons: [
       { id: "w1", n: "Arco lungo", t: "Perforanti", note: "frecce d'argento", ab: "des", dice: [1, 8], magic: 0, ranged: true, mun: "frecce-argento" },

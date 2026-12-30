@@ -31,7 +31,7 @@ const doni = opz => DONI.filter(d => !d[3] || (opz || {}).tasha);
 /* Suppliche occulte: [nome-chiave, nome, livello da warlock richiesto (0: nessuno), altro requisito, cosa fa, usi contati e regola].
    L'altro requisito è un dono del patto oppure "deflagrazione" (conoscere il trucchetto Deflagrazione occulta).
    cosa fa: un testo, o (X, L) => testo · usi: { k, conta: come si legge accanto alle losanghe, max: X => n (se no uno) }, sempre
-   per riposo lungo · tasha: true: solo con il Calderone di Tasha. */
+   per riposo lungo (riposo: "breve" se tornano con uno breve) · tasha: true: solo con il Calderone di Tasha. */
 const unaVolta = (k, nome, come = "Azione (concentrazione), uno slot del patto") => [`${come}: lanci ${nome}. Una volta per riposo lungo.`, { k, conta: `${nome}, con uno slot del patto` }];
 const SUPPLICHE = [
   ["agonizzante", "Deflagrazione agonizzante", 0, "deflagrazione", X => `Ogni raggio di Deflagrazione occulta che colpisce aggiunge ${X ? sg(X.M.car) : "il modificatore di Carisma"} ai danni.`],
@@ -76,12 +76,31 @@ const SUPPLICHE = [
   ["schiavitu-immortale", "Schiavitù immortale", 5, "", "Un minuto di tempo: lanci Animare morti senza slot. Una volta per riposo lungo.", { tasha: true, k: "schiavituImmortale", conta: "Animare morti, senza slot" }],
   ["scrittura-lontana", "Scrittura lontana", 5, "tomo", X => `Azione: lanci Inviare, senza slot né componenti materiali, a una creatura che ha scritto il suo nome su una pagina del Libro delle ombre (${X ? `fino a ${X.P} nomi` : "tanti nomi quanto il tuo bonus di competenza"}). Tu scrivi il messaggio, lei lo sente nella mente, e la sua risposta resta sulla pagina per 1 minuto.`, { tasha: true }],
 ];
+/* le suppliche della Guida di Xanathar */
+const slotGratis = (k, nome, come) => [`${come} Una volta per riposo lungo.`, { k, conta: `${nome}, senza slot` }], colBreve = (k, conta) => ({ k, conta, riposo: "breve" });
+const MALEDETTO = "il bersaglio di Sortilegio, o di una maledizione che ti dà il patrono,";
+SUPPLICHE.push(
+  ["arma-migliorata", "Arma del patto migliorata", 0, "lama", "L'arma del patto fa da focus per i tuoi incantesimi da warlock e ha +1 per colpire e ai danni, se non è un'arma magica che ha già un suo bonus: segnalo nell'arma. Può anche essere un arco, corto o lungo, o una balestra leggera o pesante."],
+  ["aspetto-luna", "Aspetto della luna", 0, "tomo", "Non hai più bisogno di dormire, e niente può addormentarti. In un riposo lungo puoi passare tutte le 8 ore in attività leggere, come leggere o fare la guardia."],
+  ["dono-imperituri", "Dono degli imperituri", 0, "catena", "Quando recuperi PF con il famiglio entro 30 m da te, ogni dado della cura vale il massimo."],
+  ["dono-profondita", "Dono delle profondità", 5, "", ...slotGratis("donoProfondita", "Respirare sott'acqua", "Respiri sott'acqua, e nuoti alla tua velocità. In più lanci Respirare sott'acqua senza slot.")],
+  ["fuga-ingannatore", "Fuga dell'ingannatore", 7, "", ...slotGratis("fugaIngannatore", "Libertà di movimento", "Azione: lanci Libertà di movimento su di te, senza slot.")],
+  ["lancia-letargia", "Lancia della letargia", 0, "deflagrazione", "Una volta per turno, quando colpisci una creatura con Deflagrazione occulta: la sua velocità scende di 3 m fino alla fine del tuo prossimo turno."],
+  ["mantello-mosche", "Mantello di mosche", 5, "", X => `Azione bonus: un'aura di mosche entro 1,5 m da te, finché non la congedi (azione bonus) o non sei incapacitato. Hai vantaggio a Intimidire e svantaggio alle altre prove di Carisma; chi inizia lì il suo turno subisce ${X ? Math.max(0, X.M.car) : "il tuo modificatore di Carisma in"} danni da veleno. Una volta per riposo breve.`, colBreve("mantelloMosche", "Azione bonus: l'aura di mosche")],
+  ["punizione-occulta", "Punizione occulta", 5, "lama", (X, L) => `Una volta per turno, quando colpisci con l'arma del patto, spendi uno slot del patto: +1d8 danni da forza e un altro 1d8 per livello dello slot (${livSlot(L) + 1}d8 in tutto con i tuoi). Se il bersaglio è di taglia Enorme o più piccolo, puoi anche buttarlo a terra prono.`],
+  ["sguardo-fantasma", "Sguardo fantasma", 7, "", "Azione (concentrazione): per 1 minuto vedi attraverso gli oggetti solidi fino a 9 m, e fin lì vedi anche al buio. Le cose ti appaiono come immagini trasparenti. Una volta per riposo breve.", colBreve("sguardoFantasma", "Azione: vedi attraverso gli oggetti")],
+  ["sortilegio-pazzia", "Sortilegio della pazzia", 5, "", X => `Azione bonus, se ${MALEDETTO} è entro 9 m e lo vedi: ${X ? `${Math.max(1, X.M.car)} danni psichici` : "danni psichici pari al modificatore di Carisma (almeno 1)"} a lui e a chi vuoi tu tra quelli che vedi entro 1,5 m da lui.`],
+  ["sortilegio-implacabile", "Sortilegio implacabile", 7, "", `Azione bonus, se vedi ${MALEDETTO.replace(/,$/, "")}: ti teletrasporti fino a 9 m, in uno spazio libero che vedi entro 1,5 m da lui.`],
+  ["stretta-hadar", "Stretta di Hadar", 0, "deflagrazione", "Una volta per turno, quando colpisci una creatura con Deflagrazione occulta puoi tirarla verso di te di 3 m, in linea retta."],
+  ["sudario-ombre", "Sudario delle ombre", 15, "", "Azione (concentrazione): lanci Invisibilità a volontà, senza slot."],
+  ["tomba-levistus", "Tomba di Levistus", 5, "", (X, L) => `Reazione, quando subisci danni: il ghiaccio ti chiude e hai ${10 * L} PF temporanei, che assorbono anche quel colpo. Subito dopo, e fino alla fine del tuo prossimo turno, sei vulnerabile al fuoco, incapacitato e con velocità 0; poi il ghiaccio si scioglie e i PF temporanei rimasti spariscono. Una volta per riposo breve.`, colBreve("tombaLevistus", "Reazione: PF temporanei nel ghiaccio")],
+);
 const requisito = ([, , liv, r]) => [liv ? `${liv}° livello` : "", r === "deflagrazione" ? "trucchetto Deflagrazione occulta" : r ? DONI.find(d => d[0] === r)[1] : ""].filter(Boolean).join(", ");
 const testoDi = (s, X, L) => typeof s[4] === "function" ? s[4](X, L) : s[4];
 const doniTesto = (d, X, S) => typeof d[2] === "function" ? d[2](X, S) : d[2];
 /* le suppliche prese che hanno usi contati, come risorse della scheda */
 const supplicheContate = (X, S) => { const prese = scelteElenco(S, "suppliche");
-  return SUPPLICHE.filter(s => s[5] && s[5].k && prese.includes(s[0])).map(([, nome, , , , u]) => ({ k: u.k, nome, testo: `${u.conta} · riposo lungo`, max: u.max ? u.max(X) : 1, riposo: "lungo" })); };
+  return SUPPLICHE.filter(s => s[5] && s[5].k && prese.includes(s[0])).map(([, nome, , , , u]) => ({ k: u.k, nome, testo: `${u.conta} · riposo ${u.riposo || "lungo"}`, max: u.max ? u.max(X) : 1, riposo: u.riposo || "lungo" })); };
 /* gli incantesimi tra cui scegliere un Arcanum mistico: quelli da warlock di quel livello, più Desiderio per chi ha un genio come patrono */
 const perArcanum = (n, S, opz) => [...incantesimiDi("warlock", opz).filter(i => i.liv === n), ...(n === 9 && scelta(S, "tipo-genio") ? perNome(["Desiderio"]) : [])];
 /* un Arcanum sulla scheda: come si lancia e che cosa fa; di un nome scritto a mano si sa solo il nome */

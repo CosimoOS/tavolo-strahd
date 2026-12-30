@@ -31,7 +31,7 @@ test("Ogni privilegio di classe finisce nel momento giusto del turno", () => {
   const attesi = {
     prima: ["Ira", "Attacco irruento", "Voto di inimicizia"],
     colpisci: ["Colpo divino", "Attacco furtivo", "Colpo stordente", "Palmo tremante", "Tecnica della Mano Aperta", "Uccisore di colossi", "Avversario prescelto", "Scagliare all'inferno", "Colpo di fortuna"],
-    bonus: ["Frenesia", "Ispirazione bardica", "Forma selvatica da combattimento", "Forma siderale", "Diffusione di spore", "Spirito totem", "Recuperare energie", "Azione scaltra", "Mani veloci", "Arti marziali", "Raffica di colpi", "Difesa paziente", "Imbrigliare il potere divino", "Svanire", "Fonte di magia", "Ali di drago"],
+    bonus: ["Frenesia", "Ispirazione bardica", "Forma selvatica da combattimento", "Forma siderale", "Diffusione di spore", "Totem spirituale", "Recuperare energie", "Azione scaltra", "Mani veloci", "Arti marziali", "Raffica di colpi", "Difesa paziente", "Imbrigliare il potere divino", "Svanire", "Fonte di magia", "Ali di drago"],
     azione: ["Presenza intimidatoria", "Controfascino", "Scacciare non morti", "Intervento divino", "Forma selvatica", "Spirito della Fiamma", "Entità simbiotica", "Mente lucida", "Corpo vuoto", "Integrità del corpo", "Abiura nemico", "Tocco purificatore", "Presenza draconica", "Compagno del ranger"],
     reazione: ["Ritorsione", "Parole taglienti", "Alone di spore", "Infestazione fungina", "Profezia cosmica", "Fiamme cauterizzanti", "Schivata prodigiosa", "Deviare proiettili", "Caduta lenta", "Vendicatore implacabile", "Anima della vendetta", "Parata"],
   };
@@ -63,7 +63,7 @@ test("I talenti: quelli che si usano in un turno stanno al loro posto, gli altri
 
 test("Gli incantesimi che preparano i colpi vanno prima degli attacchi; gli altri bonus no", () => {
   const m = n => { const i = [...INCANTESIMI_PALADINO, ...INCANTESIMI_RANGER, ...ELENCO].find(x => x.n === n); return momento(i.n, i.t, i); };
-  for (const n of ["Marchio del cacciatore", "Sortilegio", "Favore divino", "Arma magica", "Punizione tonante", "Punizione accecante", "Colpo intrappolante", "Grandine di spine", "Freccia folgorante", "Colpo di zefiro", "Randello incantato", "Sudario spirituale", "Lama infuocata"]) assert.equal(m(n), "prima", n);
+  for (const n of ["Marchio del cacciatore", "Sortilegio", "Favore divino", "Arma magica", "Punizione tonante", "Punizione accecante", "Colpo intrappolante", "Grandine di spine", "Freccia folgorante", "Colpo dello zefiro", "Randello incantato", "Sudario spirituale", "Lama infuocata"]) assert.equal(m(n), "prima", n);
   for (const n of ["Scudo della fede", "Parola guaritrice", "Passo velato", "Arma spirituale", "Santuario", "Duello obbligato"]) assert.equal(m(n), "bonus", n);
   assert.equal(m("Scudo"), "reazione"); assert.equal(m("Benedizione"), "azione"); assert.equal(m("Lentezza"), "azione", "parla di azione bonus ma è un'azione");
   assert.equal(m("Allarme"), null, "ci vuole un minuto: in un turno non si lancia");

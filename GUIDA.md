@@ -153,7 +153,7 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
     solo come infusione (*Scudo della repulsione*, *Mente affilata*…) si mettono nello zaino con il loro nome, e l'app li riconosce.
   - **Le sottoclassi:** ci sono tutte quelle del *Manuale del Giocatore* e del *Calderone di Tasha*, le due della *Guida del Dungeon Master*
     (Dominio della Morte e Paladino spergiuro, da scegliere solo se il master è d'accordo), e tutte quelle della
-    *Guida di Xanathar*. Di queste ultime i nomi italiani li abbiamo scelti noi: nella descrizione c'è quello inglese. Toccandone una leggi che cosa porta subito e, in *Più avanti*,
+    *Guida di Xanathar*, con i nomi del manuale italiano (quello inglese sta nella descrizione). Toccandone una leggi che cosa porta subito e, in *Più avanti*,
     che cosa arriva dopo e a che livello. Sono **riassunti** scritti per l'app: per la regola intera si apre il manuale.
     Se quella che vuoi non c'è, *Un'altra* la aggiunge con il suo nome, e i privilegi li scrivi tu con *+ Aggiungi*.
   - **Le scelte fatte:** se ne manca una, in cima alla pagina *Privilegi* compare *Da scegliere*, che sparisce appena hai scelto.
@@ -497,10 +497,13 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 52** tutto quello che viene dalla *Guida di Xanathar* ha i nomi del manuale italiano: *Colpo di zefiro* adesso è
+  *Colpo dello zefiro*, e tre punizioni del paladino si chiamano *incandescente*, *collerica* e *demoralizzante*. Le schede già salvate si
+  aggiornano da sole. Il warlock ha quattordici suppliche in più da scegliere.
 - **Con la versione 51** ci sono anche le sottoclassi della *Guida di Xanathar* e i suoi quindici talenti di razza: li trovi in fondo ai
   talenti, e quelli di un'altra razza dicono che cosa servirebbe. Chi gioca con il barbaro non consuma più un'Ira usando i suoi poteri *mentre è in ira*.
-- **Con la versione 50** ci sono anche i 95 incantesimi della *Guida di Xanathar*. I nomi italiani li abbiamo scelti noi, quindi possono
-  essere diversi da quelli del manuale tradotto: cercandoli si trovano anche con il nome inglese (*toll the dead*, *shadow blade*…).
+- **Con la versione 50** ci sono anche i 95 incantesimi della *Guida di Xanathar*: cercandoli si trovano anche
+  con il nome inglese (*toll the dead*, *shadow blade*…).
 - **Con la versione 49**: le pozioni di guarigione *maggiore* e *superiore* erano scambiate rispetto al testo italiano. Adesso la
   maggiore cura 4d4 + 4 e la superiore 8d4 + 8: chi ne ha una nello zaino controlli con il master quale intendeva.
 - **Con la versione 45 non c'è niente da preparare**: *Le tue scelte* non è più una sezione, si apre da *Rivedi le scelte* in fondo ai privilegi.

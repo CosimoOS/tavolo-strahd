@@ -1,5 +1,5 @@
 /* Gli archetipi del guerriero oltre al Campione: Maestro di Battaglia e Cavaliere Mistico (Manuale del Giocatore),
-   Guerriero Psionico e Cavaliere Runico (Calderone di Tasha), Arciere Arcano, Cavaliere e Samurai (Guida di Xanathar).
+   Guerriero Psionico e Cavaliere Runico (Calderone di Tasha), Arciere Arcano, Cavaliere Errante e Samurai (Guida di Xanathar).
    Riassunti con parole nostre, non il testo dei manuali. Provati da test/sottoclassi.test.js. */
 import { compatta, scelta, scelteElenco, cdDi, volte, perRiposo, almeno1, conMod, dadoPsi, energiaPsionica, recuperoPsionico } from "../comune.js";
 import { unTerzo, conMagia } from "../terzi.js";
@@ -159,10 +159,10 @@ const cavaliereRunico = { fonte: "Calderone di Tasha", resiste: (l, S) => runeDi
 const XANATHAR = "Guida di Xanathar";
 /* I tiri dell'Arciere arcano: [nome-chiave, nome, che cosa fa]. d: i dadi, che raddoppiano al 18° livello; cd: vuota mentre si sceglie */
 const TIRI = [
-  ["esilio", "Freccia dell'esilio", (l, cd) => `il bersaglio fa un tiro salvezza su Carisma${cd}, o sparisce in un luogo innocuo fino alla fine del suo prossimo turno: intanto ha velocità 0 ed è incapacitato.${l >= 18 ? " In più subisce 2d6 danni da forza." : ""}`],
+  ["esilio", "Freccia esiliante", (l, cd) => `il bersaglio fa un tiro salvezza su Carisma${cd}, o sparisce in un luogo innocuo fino alla fine del suo prossimo turno: intanto ha velocità 0 ed è incapacitato.${l >= 18 ? " In più subisce 2d6 danni da forza." : ""}`],
   ["ammaliante", "Freccia ammaliante", (l, cd) => `+${l >= 18 ? 4 : 2}d6 danni psichici. Scegli un tuo alleato entro 9 m dal bersaglio, che fa un tiro salvezza su Saggezza${cd}, o resta affascinato da lui fino all'inizio del tuo prossimo turno; finisce se l'alleato lo attacca o lo ferisce.`],
   ["esplosiva", "Freccia esplosiva", l => `${l >= 18 ? 4 : 2}d6 danni da forza al bersaglio e a tutti quelli entro 3 m da lui.`],
-  ["debilitante", "Freccia debilitante", (l, cd) => `+${l >= 18 ? 4 : 2}d6 danni necrotici. Il bersaglio fa un tiro salvezza su Costituzione${cd}, o fino all'inizio del tuo prossimo turno i suoi attacchi con armi fanno metà danni.`],
+  ["debilitante", "Freccia indebolente", (l, cd) => `+${l >= 18 ? 4 : 2}d6 danni necrotici. Il bersaglio fa un tiro salvezza su Costituzione${cd}, o fino all'inizio del tuo prossimo turno i suoi attacchi con armi fanno metà danni.`],
   ["afferrante", "Freccia afferrante", l => `+${l >= 18 ? 4 : 2}d6 danni da veleno, e per 1 minuto rovi stringono il bersaglio: ha 3 m di velocità in meno, e subisce ${l >= 18 ? 4 : 2}d6 danni taglienti la prima volta che in un turno si muove. Per toglierli ci vuole un'azione e una prova di Atletica contro la tua CD.`],
   ["perforante", "Freccia perforante", (l, cd) => `invece di tirare per colpire, la freccia vola in linea retta per 9 m e attraversa tutto. Ogni creatura sulla linea fa un tiro salvezza su Destrezza${cd}, o subisce i danni della freccia più ${l >= 18 ? 2 : 1}d6 perforanti; la metà se riesce.`, true],
   ["cercatrice", "Freccia cercatrice", (l, cd) => `invece di tirare per colpire, scegli una creatura vista nell'ultimo minuto: la freccia la raggiunge girando gli angoli, se c'è un passaggio e la gittata basta. Tiro salvezza su Destrezza${cd}, o subisce i danni della freccia più ${l >= 18 ? 2 : 1}d6 da forza e tu sai dov'è; la metà se riesce.`, true],
@@ -172,7 +172,7 @@ const quandoTiro = alPosto => alPosto ? "Prima di tirare per colpire con un arco
 const arciere = { fonte: XANATHAR, ...compatta({
   nome: "Arciere Arcano", testo: "La magia degli elfi intrecciata alle frecce: ognuna può esplodere, accecare o inseguire. In inglese: Arcane Archer.",
   per: {
-    3: [["Sapere dell'arciere arcano", "Competenza in Arcano o in Natura, e un trucchetto a scelta tra Prestidigitazione e Arte druidica."],
+    3: [["Conoscenze dell'arciere arcano", "Competenza in Arcano o in Natura, e un trucchetto a scelta tra Prestidigitazione e Arte druidica."],
       ["Tiro arcano", "Impari due tiri arcani. Una volta per turno, quando tiri con un arco corto o lungo durante l'azione di attacco, ne usi uno: due usi, che tornano con un riposo breve.",
         (L, X, S) => `Una volta per turno, con un arco corto o lungo e l'azione di attacco: due usi in tutto, che tornano con un riposo breve. CD ${cdDi(X, "int")}.${scelteElenco(S, "tiri-arcani").length ? "" : " I tiri sono ancora da scegliere."}`]],
     7: [["Un altro tiro arcano", "Lo scegli qui sotto.", null],
@@ -180,34 +180,34 @@ const arciere = { fonte: XANATHAR, ...compatta({
       ["Tiro curvo", "Azione bonus, quando manchi con una freccia magica: la fai ripartire contro un altro bersaglio entro 18 m dal primo, con un nuovo tiro per colpire."]],
     10: [["Un altro tiro arcano", "Lo scegli qui sotto.", null]],
     15: [["Un altro tiro arcano", "Lo scegli qui sotto.", null], ["Tiro sempre pronto", "Se tiri l'iniziativa e non hai più usi di Tiro arcano, ne recuperi uno."]],
-    18: [["Un altro tiro arcano, e tutti più forti", "I dadi dei tiri raddoppiano; la Freccia dell'esilio adesso ferisce.", null]],
+    18: [["Un altro tiro arcano, e tutti più forti", "I dadi dei tiri raddoppiano; la Freccia esiliante adesso ferisce.", null]],
   },
   voci: (L, X, S) => TIRI.filter(t => scelteElenco(S, "tiri-arcani").includes(t[0])).map(([, nome, fa, alPosto]) => [`Tiro arcano: ${nome}`, `${quandoTiro(alPosto)}: ${fa(L, ` CD ${cdDi(X, "int")}`)}`]),
   scelte: (l, S) => { const presi = scelteElenco(S, "tiri-arcani"), n = l === 3 ? 2 : [7, 10, 15, 18].includes(l) ? 1 : 0;
-    return n ? [...(l === 3 ? [{ id: "abilita-arciere", tipo: "abilita", quante: 1, tra: ["Arcano", "Natura"], titolo: "Sapere dell'arciere arcano: un'abilità" },
-        { id: "trucchetto-arciere", titolo: "Sapere dell'arciere arcano: un trucchetto", opzioni: [{ id: "Prestidigitazione", nome: "Prestidigitazione", testo: "Piccoli trucchi: accendere, pulire, scaldare, colorare." }, { id: "Arte druidica", nome: "Arte druidica", testo: "Piccoli segni della natura: prevedere il tempo, far sbocciare un fiore." }] }] : []),
+    return n ? [...(l === 3 ? [{ id: "abilita-arciere", tipo: "abilita", quante: 1, tra: ["Arcano", "Natura"], titolo: "Conoscenze dell'arciere arcano: un'abilità" },
+        { id: "trucchetto-arciere", titolo: "Conoscenze dell'arciere arcano: un trucchetto", opzioni: [{ id: "Prestidigitazione", nome: "Prestidigitazione", testo: "Piccoli trucchi: accendere, pulire, scaldare, colorare." }, { id: "Arte druidica", nome: "Arte druidica", testo: "Piccoli segni della natura: prevedere il tempo, far sbocciare un fiore." }] }] : []),
       { id: "tiri-arcani", titolo: n > 1 ? "Tiri arcani: scegline due" : "Un altro tiro arcano", quante: n, opzioni: TIRI.filter(t => !presi.includes(t[0])).map(([id, nome, fa]) => ({ id, nome, testo: maiuscola(fa(l, "")) })) }] : []; },
   risorse: () => [{ k: "tiriArcani", nome: "Tiro arcano", testo: "Uno per turno, con l'arco · riposo breve", max: 2, riposo: "breve" }],
 }) };
 
 const for1 = X => almeno1(X.M.for), cos1 = X => almeno1(X.M.cos), O_LINGUA = "Se preferisci, al suo posto impari una lingua: scrivila nella scheda.";
 const cavaliere = { fonte: XANATHAR, ...compatta({
-  nome: "Cavaliere", testo: "Nato in sella e addestrato a proteggere: chi ti sta davanti deve vedersela con te. In inglese: Cavalier.",
+  nome: "Cavaliere Errante", testo: "Nato in sella e addestrato a proteggere: chi ti sta davanti deve vedersela con te. In inglese: Cavalier.",
   per: {
     3: [["Competenza bonus", `Competenza in un'abilità tra Addestrare animali, Intrattenere, Intuizione, Persuasione e Storia. ${O_LINGUA}`],
       ["Nato in sella", "Hai vantaggio ai tiri salvezza per non cadere dalla cavalcatura; se cadi da non più di 3 m, atterri in piedi. Montare e smontare ti costa solo 1,5 m."],
-      ["Segno incrollabile", "Quando colpisci in mischia segni il bersaglio: se ti sta vicino fatica ad attaccare altri, e se li ferisce tu gliela fai pagare.",
+      ["Marchio incrollabile", "Quando colpisci in mischia segni il bersaglio: se ti sta vicino fatica ad attaccare altri, e se li ferisce tu gliela fai pagare.",
         (L, X) => `Quando colpisci una creatura in mischia: fino alla fine del tuo prossimo turno è segnata, e se è entro 1,5 m da te ha svantaggio ad attaccare chiunque altro. Se ferisce qualcun altro, nel tuo turno dopo puoi farle un attacco con un'arma come azione bonus, con vantaggio e +${Math.floor(L / 2)} danni: ${perRiposo(for1(X)).toLowerCase()}`]],
-    7: [["Manovra di protezione", "Reazione, con uno scudo o un'arma da mischia: aggiungi 1d8 alla CA di chi sta per essere colpito.",
+    7: [["Manovra protettrice", "Reazione, con uno scudo o un'arma da mischia: aggiungi 1d8 alla CA di chi sta per essere colpito.",
       (L, X) => `Reazione, quando tu o una creatura che vedi entro 1,5 m venite colpiti da un attacco, se impugni un'arma da mischia o uno scudo: +1d8 alla CA contro quell'attacco. Se colpisce lo stesso, il bersaglio resiste ai danni. ${perRiposo(cos1(X))}`]],
-    10: [["Tieni la linea", "Una creatura che si muove di 1,5 m o più nella tua portata provoca un attacco di opportunità; se la colpisci, la sua velocità scende a 0 fino alla fine del turno."]],
+    10: [["Mantenere la posizione", "Una creatura che si muove di 1,5 m o più nella tua portata provoca un attacco di opportunità; se la colpisci, la sua velocità scende a 0 fino alla fine del turno."]],
     15: [["Carica feroce", "Quando colpisci dopo esserti mosso di almeno 3 m in linea retta, puoi buttare a terra il bersaglio. Una volta per turno.",
       (L, X) => `Quando colpisci con l'azione di attacco, dopo esserti mosso di almeno 3 m in linea retta: tiro salvezza su Forza CD ${cdDi(X, "for")}, o il bersaglio cade prono. Una volta per turno.`]],
     18: [["Difensore vigile", "In ogni turno degli altri hai una reazione speciale, solo per un attacco di opportunità. Non puoi usarla nello stesso turno in cui usi la reazione normale."]],
   },
   scelte: l => l === 3 ? [{ id: "abilita-cavaliere", tipo: "abilita", quante: 1, tra: ["Addestrare animali", "Intrattenere", "Intuizione", "Persuasione", "Storia"], titolo: "Competenza bonus: un'abilità" }] : [],
-  risorse: (L, X) => [{ k: "segnoIncrollabile", nome: "Segno incrollabile", testo: "L'attacco in più contro chi hai segnato · riposo lungo", max: for1(X), riposo: "lungo" },
-    ...(L >= 7 ? [{ k: "manovraProtezione", nome: "Manovra di protezione", testo: "Reazione: +1d8 alla CA · riposo lungo", max: cos1(X), riposo: "lungo" }] : [])],
+  risorse: (L, X) => [{ k: "segnoIncrollabile", nome: "Marchio incrollabile", testo: "L'attacco in più contro chi hai segnato · riposo lungo", max: for1(X), riposo: "lungo" },
+    ...(L >= 7 ? [{ k: "manovraProtezione", nome: "Manovra protettrice", testo: "Reazione: +1d8 alla CA · riposo lungo", max: cos1(X), riposo: "lungo" }] : [])],
 }) };
 
 const pfSamurai = l => l >= 15 ? 15 : l >= 10 ? 10 : 5;
@@ -221,11 +221,11 @@ const samurai = { fonte: XANATHAR, tsExtra: l => l >= 7 ? ["sag"] : [], abilitaP
       (L, X) => `+${Math.max(0, X.M.sag)} alle prove di Persuasione e competenza nei tiri salvezza su Saggezza: sono già nei numeri. Se quella competenza l'avevi già, al suo posto prendi Intelligenza o Carisma: accendila tu, toccando il tiro salvezza.`]],
     10: [["Spirito instancabile", "Se tiri l'iniziativa e non hai più usi di Spirito combattivo, ne recuperi uno."]],
     15: [["Colpo rapido", "Una volta per turno, quando attacchi con l'azione e hai vantaggio contro un bersaglio, puoi rinunciare al vantaggio di quel tiro per fare subito un altro attacco contro di lui."]],
-    18: [["Forza prima della morte", "Reazione, quando i danni ti portano a 0 PF senza ucciderti: prima di cadere giochi subito un turno intero. Se durante quel turno subisci danni, contano come tiri salvezza contro la morte falliti; alla fine, se sei ancora a 0 PF, perdi i sensi. Una volta per riposo lungo."]],
+    18: [["Forza di fronte alla morte", "Reazione, quando i danni ti portano a 0 PF senza ucciderti: prima di cadere giochi subito un turno intero. Se durante quel turno subisci danni, contano come tiri salvezza contro la morte falliti; alla fine, se sei ancora a 0 PF, perdi i sensi. Una volta per riposo lungo."]],
   },
   scelte: l => l === 3 ? [{ id: "abilita-samurai", tipo: "abilita", quante: 1, tra: ["Intrattenere", "Intuizione", "Persuasione", "Storia"], titolo: "Competenza bonus: un'abilità" }] : [],
   risorse: L => [{ k: "spiritoCombattivo", nome: "Spirito combattivo", testo: "Azione bonus: vantaggio agli attacchi e PF temporanei · riposo lungo", max: 3, riposo: "lungo" },
-    ...(L >= 18 ? [{ k: "forzaMorte", nome: "Forza prima della morte", testo: "Reazione: un turno in più a 0 PF · riposo lungo", max: 1, riposo: "lungo" }] : [])],
+    ...(L >= 18 ? [{ k: "forzaMorte", nome: "Forza di fronte alla morte", testo: "Reazione: un turno in più a 0 PF · riposo lungo", max: 1, riposo: "lungo" }] : [])],
 }) };
 
 export const GUERRIERO = { "maestro-battaglia": maestroBattaglia, "cavaliere-mistico": cavaliereMistico, "guerriero-psionico": guerrieroPsionico, "cavaliere-runico": cavaliereRunico, "arciere-arcano": arciere, cavaliere, samurai };

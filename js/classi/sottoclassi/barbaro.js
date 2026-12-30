@@ -92,10 +92,10 @@ const guardiano = { fonte: XANATHAR, ...compatta({
   per: {
     3: [["Protettori ancestrali", "Mentre sei in ira, la prima creatura che colpisci nel tuo turno è circondata dagli spiriti: fatica a colpire i tuoi compagni, e fa loro metà danni.",
       "Quando colpisci in ira la prima creatura del tuo turno: fino all'inizio del tuo prossimo turno ha svantaggio ad attaccare chiunque non sia tu, e se colpisce un altro quello resiste ai danni. Finisce prima se finisce l'ira."]],
-    6: [["Scudo degli spiriti", "Reazione, mentre sei in ira: riduci i danni a una creatura entro 9 m. Di 2d6, che diventano 3d6 al 10° livello e 4d6 al 14°.",
+    6: [["Spiriti protettori", "Reazione, mentre sei in ira: riduci i danni a una creatura entro 9 m. Di 2d6, che diventano 3d6 al 10° livello e 4d6 al 14°.",
       L => `Reazione, in ira, quando un'altra creatura che vedi entro 9 m subisce danni: li riduci di ${L >= 14 ? 4 : L >= 10 ? 3 : 2}d6.${L >= 14 ? " Chi ha attaccato subisce altrettanti danni da forza." : ""}`]],
     10: [["Consultare gli spiriti", "Lanci Presagio o Chiaroveggenza senza slot né componenti materiali, chiedendo agli antenati: la caratteristica è la Saggezza, e con Chiaroveggenza a guardare è uno spirito invisibile. Una volta per riposo breve."]],
-    14: [["Antenati vendicativi", "Quando lo Scudo degli spiriti riduce i danni di un attacco, chi ha attaccato subisce altrettanti danni da forza.", null]],
+    14: [["Antenati vendicativi", "Quando gli Spiriti protettori riducono i danni di un attacco, chi ha attaccato subisce altrettanti danni da forza.", null]],
   },
   risorse: L => L >= 10 ? [{ k: "consultareSpiriti", nome: "Consultare gli spiriti", testo: "Presagio o Chiaroveggenza senza slot · riposo breve", max: 1, riposo: "breve" }] : [],
 }) };
@@ -117,13 +117,13 @@ const ambienteDi = S => AMBIENTI[scelta(S || {}, "ambiente-tempesta")] || null, 
 const tempesta = { fonte: XANATHAR, resiste: (l, S) => l >= 6 && ambienteDi(S) ? [ambienteDi(S).res] : [], ...compatta({
   nome: "Cammino dell'Araldo della Tempesta", testo: "La tua ira diventa una tempesta: il deserto che brucia, il mare che fulmina, la tundra che ripara. In inglese: Storm Herald.",
   per: {
-    3: [["Aura della tempesta", "Mentre sei in ira un'aura di 3 m ti circonda. Fa effetto quando entri in ira, e poi con l'azione bonus: che cosa fa dipende dall'ambiente che scegli.",
+    3: [["Aura tempestosa", "Mentre sei in ira un'aura di 3 m ti circonda. Fa effetto quando entri in ira, e poi con l'azione bonus: che cosa fa dipende dall'ambiente che scegli.",
       (L, X, S) => { const a = ambienteDi(S); return `Azione bonus, in ira (e subito, quando ci entri): entro 3 m da te ${a ? a.aura(L, X) : "l'aura fa effetto"}. ${a ? `${a.nome}: salendo di livello puoi cambiare ambiente, da «Rivedi le scelte».` : DA_SCEGLIERE}`; }]],
-    6: [["Anima della tempesta", "Il tuo ambiente ti protegge sempre, anche fuori dall'ira: una resistenza ai danni e un piccolo potere.", (L, X, S) => (ambienteDi(S) || { anima: DA_SCEGLIERE }).anima]],
-    10: [["Tempesta protettrice", "Finché sono nella tua aura, le creature che scegli hanno la stessa resistenza che ti dà l'Anima della tempesta."]],
-    14: [["Tempesta furente", "La tempesta si scaglia contro i nemici nell'aura, in un modo diverso per ogni ambiente.", (L, X, S) => ambienteDi(S) ? ambienteDi(S).furia(L, X) : DA_SCEGLIERE]],
+    6: [["Anima tempestosa", "Il tuo ambiente ti protegge sempre, anche fuori dall'ira: una resistenza ai danni e un piccolo potere.", (L, X, S) => (ambienteDi(S) || { anima: DA_SCEGLIERE }).anima]],
+    10: [["Tempesta protettrice", "Finché sono nella tua aura, le creature che scegli hanno la stessa resistenza che ti dà l'Anima tempestosa."]],
+    14: [["Tempesta furibonda", "La tempesta si scaglia contro i nemici nell'aura, in un modo diverso per ogni ambiente.", (L, X, S) => ambienteDi(S) ? ambienteDi(S).furia(L, X) : DA_SCEGLIERE]],
   },
-  scelte: l => l === 3 ? [{ id: "ambiente-tempesta", titolo: "Aura della tempesta: quale ambiente?", opzioni: Object.entries(AMBIENTI).map(([id, a]) => ({ id, nome: a.nome, testo: `${a.breve} Mentre la usi, ${a.aura(3)}.` })) }] : [],
+  scelte: l => l === 3 ? [{ id: "ambiente-tempesta", titolo: "Aura tempestosa: quale ambiente?", opzioni: Object.entries(AMBIENTI).map(([id, a]) => ({ id, nome: a.nome, testo: `${a.breve} Mentre la usi, ${a.aura(3)}.` })) }] : [],
 }) };
 
 const furore = S => scelta(S || {}, "furia-divina") === "necrotici" ? "necrotici" : "radianti";
@@ -133,10 +133,10 @@ const zelota = { fonte: XANATHAR, ...compatta({
     3: [["Furia divina", "Mentre sei in ira, il primo colpo a segno di ogni tuo turno fa più danni: 1d6 più metà del livello da barbaro.",
         (L, X, S) => `Quando colpisci in ira la prima creatura del tuo turno con un'arma: +1d6+${Math.floor(L / 2)} danni ${furore(S)}.`],
       ["Guerriero degli dèi", "Un incantesimo che ti riporta in vita, ma non ti trasforma in un non morto, non ha bisogno di componenti materiali."]],
-    6: [["Fervore fanatico", "Una volta per ogni ira, se fallisci un tiro salvezza lo ritiri e tieni il nuovo risultato."]],
+    6: [["Concentrazione fanatica", "Una volta per ogni ira, se fallisci un tiro salvezza lo ritiri e tieni il nuovo risultato."]],
     10: [["Presenza zelante", "Azione bonus: il tuo grido dà vantaggio ai compagni, agli attacchi e ai tiri salvezza. Una volta per riposo lungo.",
       "Azione bonus: fino a dieci altre creature entro 18 m che ti sentono hanno vantaggio ai tiri per colpire e ai tiri salvezza fino all'inizio del tuo prossimo turno. Una volta per riposo lungo."]],
-    14: [["Ira oltre la morte", "Mentre sei in ira, a 0 PF non perdi i sensi. I tiri salvezza contro la morte li fai lo stesso, e i danni contano come sempre; ma se dovresti morire, muori solo quando l'ira finisce, e soltanto se in quel momento sei ancora a 0 PF."]],
+    14: [["Ira imperitura", "Mentre sei in ira, a 0 PF non perdi i sensi. I tiri salvezza contro la morte li fai lo stesso, e i danni contano come sempre; ma se dovresti morire, muori solo quando l'ira finisce, e soltanto se in quel momento sei ancora a 0 PF."]],
   },
   scelte: l => l === 3 ? [{ id: "furia-divina", titolo: "Furia divina: che danni fa?", opzioni: [{ id: "radianti", nome: "Radianti", testo: "La luce del tuo dio." }, { id: "necrotici", nome: "Necrotici", testo: "La sua ombra." }] }] : [],
   extraDanni: (l, X, S) => [{ id: "furia-divina", nome: "Furia divina", parti: [{ n: 1, f: 6, mod: Math.floor(l / 2), t: furore(S) }], volte: "turno", nota: "in ira, il primo colpo a segno del turno" }],

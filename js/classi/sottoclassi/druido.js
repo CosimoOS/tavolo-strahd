@@ -110,14 +110,14 @@ export const CIRCOLI = {
   sogni: { fonte: "Guida di Xanathar", ...compatta({
     nome: "Circolo dei Sogni", testo: "Legati alla Selva Fatata: curi a distanza, proteggi i riposi e passi da un luogo all'altro. In inglese: Dreams.",
     per: {
-      2: [["Balsamo della corte d'estate", "Una riserva di d6, uno per livello da druido: con l'azione bonus curi una creatura entro 36 m, che riceve anche PF temporanei.",
+      2: [["Balsamo della corte dell'estate", "Una riserva di d6, uno per livello da druido: con l'azione bonus curi una creatura entro 36 m, che riceve anche PF temporanei.",
         L => `Azione bonus: una creatura entro 36 m recupera fino a ${Math.max(1, Math.floor(L / 2))}d6 PF, presi dalla tua riserva di ${L}d6, più 1 PF temporaneo per ogni dado speso. La riserva torna con un riposo lungo.`]],
-      6: [["Focolare di luna e ombra", "Durante un riposo, entro 9 m da un punto che tocchi, tu e gli alleati avete +5 a Furtività e Percezione e le luci non si vedono da fuori."]],
+      6: [["Focolare della luce lunare e dell'ombra", "Durante un riposo, entro 9 m da un punto che tocchi, tu e gli alleati avete +5 a Furtività e Percezione e le luci non si vedono da fuori."]],
       10: [["Sentieri nascosti", "Azione bonus: ti teletrasporti fino a 18 m; oppure, con un'azione, teletrasporti fino a 9 m una creatura consenziente che tocchi.",
         (L, X) => `Azione bonus: ti teletrasporti fino a 18 m in un punto che vedi; oppure, con un'azione, sposti fino a 9 m una creatura consenziente che tocchi. ${volte(sagMin1(X)).replace(/^./, c => c.toUpperCase())} per riposo lungo.`]],
       14: [["Viandante dei sogni", "Dopo un riposo breve lanci senza slot Sogno, Scrutare o Cerchio di teletrasporto (verso l'ultimo posto in cui hai fatto un riposo lungo). Una volta per riposo lungo."]],
     },
-    riserva: L => ({ k: "balsamo", nome: "Balsamo della corte d'estate (d6)", testo: `Azione bonus: curi entro 36 m, fino a ${Math.max(1, Math.floor(L / 2))}d6 alla volta · riposo lungo`, max: L, riposo: "lungo" }),
+    riserva: L => ({ k: "balsamo", nome: "Balsamo della corte dell'estate (d6)", testo: `Azione bonus: curi entro 36 m, fino a ${Math.max(1, Math.floor(L / 2))}d6 alla volta · riposo lungo`, max: L, riposo: "lungo" }),
     risorse: (l, X) => [...(l >= 10 ? [{ k: "sentieri", nome: "Sentieri nascosti", testo: "Azione bonus: teletrasporto di 18 m · riposo lungo", max: sagMin1(X), riposo: "lungo" }] : []),
       ...(l >= 14 ? [{ k: "viandante", nome: "Viandante dei sogni", testo: "Sogno, Scrutare o Cerchio di teletrasporto senza slot · riposo lungo", max: 1, riposo: "lungo" }] : [])],
   }) },
@@ -125,14 +125,14 @@ export const CIRCOLI = {
   pastore: { fonte: "Guida di Xanathar", ...compatta({
     nome: "Circolo del Pastore", testo: "Amici delle bestie e dei folletti: spiriti totem che proteggono il gruppo ed evocazioni più robuste. In inglese: Shepherd.",
     per: {
-      2: [["Linguaggio dei boschi", "Parli Silvano; le bestie capiscono le tue parole e tu i loro versi."],
-        ["Spirito totem", "Azione bonus: per 1 minuto uno spirito d'orso, di falco o di unicorno aiuta chi è entro 9 m da lui.",
+      2: [["Lingua dei boschi", "Parli Silvano; le bestie capiscono le tue parole e tu i loro versi."],
+        ["Totem spirituale", "Azione bonus: per 1 minuto uno spirito d'orso, di falco o di unicorno aiuta chi è entro 9 m da lui.",
           L => `Azione bonus, una volta per riposo breve: per 1 minuto uno spirito entro 18 m aiuta chi è entro 9 m da lui; con l'azione bonus lo sposti di 18 m. Orso: ${5 + L} PF temporanei e vantaggio a prove e tiri salvezza su Forza. Falco: con la reazione dai vantaggio a un attacco contro chi è nell'aura; vantaggio a Percezione. Unicorno: vantaggio alle prove per accorgersi di chi è nell'aura, e quando curi con uno slot, tutti quelli che scegli nell'aura recuperano ${L} PF.`]],
       6: [["Evocatore possente", "Le bestie e i folletti che evochi hanno 2 PF in più per dado vita e i loro attacchi naturali sono magici."]],
       10: [["Spirito guardiano", "Le bestie e i folletti evocati che finiscono il turno nell'aura del totem recuperano PF.", L => `Le bestie e i folletti che hai evocato e che finiscono il turno nell'aura del totem recuperano ${Math.floor(L / 2)} PF.`]],
-      14: [["Evocazione fedele", "Se scendi a 0 PF o vieni incapacitato, quattro bestie di grado di sfida 2 o inferiore compaiono a proteggerti per 1 ora. Una volta per riposo lungo."]],
+      14: [["Evocazioni fedeli", "Se scendi a 0 PF o vieni incapacitato, quattro bestie di grado di sfida 2 o inferiore compaiono a proteggerti per 1 ora. Una volta per riposo lungo."]],
     },
-    risorse: l => [{ k: "totem", nome: "Spirito totem", testo: "Azione bonus: orso, falco o unicorno per 1 minuto · riposo breve", max: 1, riposo: "breve" },
-      ...(l >= 14 ? [{ k: "evocazioneFedele", nome: "Evocazione fedele", testo: "A 0 PF: quattro bestie ti proteggono · riposo lungo", max: 1, riposo: "lungo" }] : [])],
+    risorse: l => [{ k: "totem", nome: "Totem spirituale", testo: "Azione bonus: orso, falco o unicorno per 1 minuto · riposo breve", max: 1, riposo: "breve" },
+      ...(l >= 14 ? [{ k: "evocazioneFedele", nome: "Evocazioni fedeli", testo: "A 0 PF: quattro bestie ti proteggono · riposo lungo", max: 1, riposo: "lungo" }] : [])],
   }) },
 };

@@ -1,5 +1,5 @@
 /* Le tradizioni arcane del mago oltre alla Scuola di Invocazione: Abiurazione, Ammaliamento, Divinazione, Evocazione, Illusione,
-   Necromanzia e Trasmutazione (Manuale del Giocatore), Canto della Lama e Ordine degli Scribi (Calderone di Tasha), Magia da Guerra (Guida di Xanathar).
+   Necromanzia e Trasmutazione (Manuale del Giocatore), Canto della Lama e Ordine degli Scribi (Calderone di Tasha), Magia della Guerra (Guida di Xanathar).
    Riassunti con parole nostre, non il testo dei manuali. Provati da test/sottoclassi.test.js. */
 import { compatta, cdDi, perRiposo, almeno1, scelta } from "../comune.js";
 
@@ -146,18 +146,18 @@ const scribi = { fonte: TASHA, ...compatta({
 /* ---------- Guida di Xanathar ---------- */
 const metaMago = L => Math.floor(L / 2);
 const magiaGuerra = { fonte: "Guida di Xanathar", bonusIni: (l, P, M) => Math.max(0, M.int), ...compatta({
-  nome: "Magia da Guerra", testo: "Invocazione e abiurazione insieme: ti difendi con la magia, e la magia degli altri la restituisci. In inglese: War Magic.",
+  nome: "Magia della Guerra", testo: "Invocazione e abiurazione insieme: ti difendi con la magia, e la magia degli altri la restituisci. In inglese: War Magic.",
   per: {
     2: [["Deviazione arcana", "Reazione: +2 alla CA contro il colpo che ti ha preso, o +4 al tiro salvezza che hai fallito. Poi, fino alla fine del tuo prossimo turno, solo trucchetti.",
         L => `Reazione, quando un attacco ti colpisce o fallisci un tiro salvezza: +2 alla CA contro quell'attacco, oppure +4 a quel tiro salvezza. Poi, fino alla fine del tuo prossimo turno, puoi lanciare solo trucchetti.${L >= 14 ? ` In più fino a tre creature a tua scelta che vedi entro 18 m subiscono ${metaMago(L)} danni da forza.` : ""}`],
-      ["Astuzia tattica", "Sommi l'Intelligenza all'iniziativa.", (L, X) => `+${Math.max(0, X.M.int)} all'iniziativa, già nel numero.`]],
-    6: [["Scarica di potere", "Quando annulli una magia con Dissolvi magie o Controincantesimo guadagni una scarica. Una volta per turno ne spendi una per fare più danni con un incantesimo da mago.",
-      (L, X) => `Una volta per turno, quando un tuo incantesimo da mago ferisce una creatura, spendi una scarica: +${metaMago(L)} danni da forza. Ne tieni ${mente(X)} al massimo: ne guadagni una quando annulli una magia con Dissolvi magie o Controincantesimo. Dopo un riposo lungo ne hai una sola; dopo uno breve, se le hai finite, ne torna una.`]],
-    10: [["Magia resistente", "Mentre mantieni la concentrazione su un incantesimo hai +2 alla CA e a tutti i tiri salvezza."]],
-    14: [["Scudo deviante", "La Deviazione arcana ferisce i nemici vicini: fino a tre creature che vedi entro 18 m subiscono danni da forza pari a metà del tuo livello da mago.", null]],
+      ["Ingegno tattico", "Sommi l'Intelligenza all'iniziativa.", (L, X) => `+${Math.max(0, X.M.int)} all'iniziativa, già nel numero.`]],
+    6: [["Impulso di potere", "Quando annulli una magia con Dissolvi magie o Controincantesimo guadagni un impulso. Una volta per turno ne spendi uno per fare più danni con un incantesimo da mago.",
+      (L, X) => `Una volta per turno, quando un tuo incantesimo da mago ferisce una creatura, spendi un impulso: +${metaMago(L)} danni da forza. Ne tieni ${mente(X)} al massimo: ne guadagni uno quando annulli una magia con Dissolvi magie o Controincantesimo. Dopo un riposo lungo ne hai uno solo; dopo uno breve, se li hai finiti, ne torna uno.`]],
+    10: [["Magia durevole", "Mentre mantieni la concentrazione su un incantesimo hai +2 alla CA e a tutti i tiri salvezza."]],
+    14: [["Sudario di deviazione", "La Deviazione arcana ferisce i nemici vicini: fino a tre creature che vedi entro 18 m subiscono danni da forza pari a metà del tuo livello da mago.", null]],
   },
   /* alLungo: quante ne restano dopo un riposo lungo (non tornano tutte); quando sono finite, un riposo breve ne ridà una (regole/riposo.js) */
-  risorse: (L, X) => L >= 6 ? [{ k: "scariche", nome: "Scarica di potere", testo: "Danni in più con un incantesimo · dopo un riposo lungo ne hai una sola", max: mente(X), riposo: "lungo", alLungo: 1 }] : [],
+  risorse: (L, X) => L >= 6 ? [{ k: "scariche", nome: "Impulso di potere", testo: "Danni in più con un incantesimo · dopo un riposo lungo ne hai uno solo", max: mente(X), riposo: "lungo", alLungo: 1 }] : [],
 }) };
 
 export const MAGO = { abiurazione, ammaliamento, divinazione, evocazione, illusione, necromanzia, trasmutazione, "canto-lama": cantoLama, scribi, "magia-guerra": magiaGuerra };

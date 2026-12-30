@@ -1,5 +1,5 @@
 /* I patroni del warlock oltre all'Immondo: Signore Fatato e Grande Antico (Manuale del Giocatore), Genio e Insondabile
-   (Calderone di Tasha), Celestiale e Lama Maledetta (Guida di Xanathar). Riassunti con parole nostre, non il testo dei manuali. Provati da test/sottoclassi.test.js. */
+   (Calderone di Tasha), Celestiale e Lama del sortilegio (Guida di Xanathar). Riassunti con parole nostre, non il testo dei manuali. Provati da test/sottoclassi.test.js. */
 import { compatta, cdDi, conMod, perRiposo, scelta } from "../comune.js";
 import { INCANTESIMI_ATTACCO } from "../../regole/magia.js";
 import { dueMani, senzArmi } from "../../regole/stili.js";
@@ -131,7 +131,7 @@ const celestiale = { fonte: XANATHAR, resiste: l => l >= 6 ? ["Radioso"] : [], e
     nome: "Il Celestiale", testo: "Un patto con un essere dei piani superiori, un unicorno o un angelo: un po' della sua luce adesso è tua. In inglese: Celestial.",
     pronti: { 1: ["Luce", "Fiamma sacra"] },
     per: {
-      1: [...celeste.voci(1), ["Trucchetti del Celestiale", "Conosci Luce e Fiamma sacra, senza contarli tra gli altri."],
+      1: [...celeste.voci(1), ["Trucchetti bonus", "Conosci Luce e Fiamma sacra, senza contarli tra gli altri."],
         ["Luce guaritrice", "Azione bonus: curi una creatura entro 18 m con una riserva di d6, tanti quanto 1 più il tuo livello da warlock. Tornano con un riposo lungo.",
           (L, X) => `Azione bonus: una creatura che vedi entro 18 m recupera ${car(X) === 1 ? "1d6" : `fino a ${car(X)}d6`} PF, presi dalla tua riserva di ${L + 1}d6. La riserva torna con un riposo lungo.`]],
       3: celeste.voci(3), 5: celeste.voci(5),
@@ -140,33 +140,33 @@ const celestiale = { fonte: XANATHAR, resiste: l => l >= 6 ? ["Radioso"] : [], e
       7: celeste.voci(7), 9: celeste.voci(9),
       10: [["Resilienza celestiale", "Dopo ogni riposo, breve o lungo, tu e fino a cinque compagni ricevete PF temporanei.",
         (L, X) => `Dopo ogni riposo, breve o lungo, ricevi ${L + X.M.car} PF temporanei, e fino a cinque creature che vedi ne ricevono ${Math.floor(L / 2) + X.M.car}.`]],
-      14: [["Vendetta bruciante", "Quando all'inizio del turno dovresti tirare contro la morte, ti rialzi in una vampata di luce. Una volta per riposo lungo.",
+      14: [["Vendetta incandescente", "Quando all'inizio del turno dovresti tirare contro la morte, ti rialzi in una vampata di luce. Una volta per riposo lungo.",
         (L, X) => `All'inizio del tuo turno, al posto di un tiro salvezza contro la morte: ti rialzi con metà dei tuoi PF massimi. Le creature che scegli entro 9 m subiscono ${conMod("2d8", X.M.car)} danni radianti e sono accecate fino alla fine del turno. Una volta per riposo lungo.`]],
     },
     riserva: (L, X) => ({ k: "luceGuaritrice", nome: "Luce guaritrice", testo: `Azione bonus: d6 per curare, ${X && car(X) > 1 ? `fino a ${car(X)} alla volta` : "uno alla volta"} · riposo lungo`, max: 1 + L, riposo: "lungo" }),
-    risorse: L => L >= 14 ? [una("vendettaBruciante", "Vendetta bruciante", "Al posto di un tiro contro la morte ti rialzi", "lungo")] : [],
+    risorse: L => L >= 14 ? [una("vendettaBruciante", "Vendetta incandescente", "Al posto di un tiro contro la morte ti rialzi", "lungo")] : [],
   }) };
 
-const lame = delPatrono("Incantesimi della Lama maledetta", { 1: ["Punizione iraconda", "Scudo"], 3: ["Punizione marchiante", "Sfocatura"], 5: ["Arma elementale", "Intermittenza"], 7: ["Allucinazione mortale", "Punizione sbilanciante"], 9: ["Cono di freddo", "Punizione esiliante"] });
+const lame = delPatrono("Incantesimi della Lama del sortilegio", { 1: ["Punizione collerica", "Scudo"], 3: ["Punizione marchiante", "Sfocatura"], 5: ["Arma elementale", "Intermittenza"], 7: ["Allucinazione mortale", "Punizione demoralizzante"], 9: ["Cono di freddo", "Punizione esiliante"] });
 const lamaMaledetta = { fonte: XANATHAR, armature: ["media"], elencoInPiu: lame.elenco,
   /* il Carisma per colpire e ferire: con le armi che non vogliono due mani, o con qualunque arma per chi ha il Patto della Lama */
   carArma: (l, a, magica, S) => !senzArmi(a) && (!dueMani(a) || scelta(S || {}, "dono-patto") === "lama") ? "car" : null,
   ...compatta({
-    nome: "La Lama Maledetta", testo: "Un patto con un'arma senziente venuta dalla Coltre Oscura: combatti con il Carisma e maledici chi ti sta davanti. In inglese: Hexblade.",
+    nome: "La Lama del Sortilegio", testo: "Un patto con un'arma senziente venuta dalla Coltre Oscura: combatti con il Carisma e maledici chi ti sta davanti. In inglese: Hexblade.",
     per: {
       1: [...lame.voci(1),
-        ["Guerriero maledetto", "Competenza nelle armature medie, negli scudi e nelle armi da guerra. Con un'arma che non vuole due mani usi il Carisma per colpire e per i danni.",
+        ["Combattente del sortilegio", "Competenza nelle armature medie, negli scudi e nelle armi da guerra. Con un'arma che non vuole due mani usi il Carisma per colpire e per i danni.",
           (L, X, S) => `Competenza nelle armature medie, negli scudi e nelle armi da guerra. Dopo ogni riposo lungo tocchi un'arma che sai usare e che non vuole due mani: con quella usi il Carisma al posto di Forza o Destrezza. ${scelta(S, "dono-patto") === "lama" ? "Vale anche per ogni arma del patto, comprese quelle a due mani. " : ""}È già nei numeri.`],
-        ["Maledizione della lama", "Azione bonus: maledici una creatura per 1 minuto, e la colpisci più forte. Una volta per riposo breve.",
+        ["Maledizione della lama del sortilegio", "Azione bonus: maledici una creatura per 1 minuto, e la colpisci più forte. Una volta per riposo breve.",
           (L, X) => `Azione bonus: maledici una creatura che vedi entro 9 m, per 1 minuto. Contro di lei fai +${X.P} a ogni tiro di danno, e i tuoi attacchi sono critici con 19 o 20. Se muore recuperi ${Math.max(1, L + X.M.car)} PF. Una volta per riposo breve.`]],
       3: lame.voci(3), 5: lame.voci(5),
       6: [["Spettro maledetto", "Quando uccidi un umanoide puoi far sorgere il suo spettro, che ti ubbidisce fino al tuo prossimo riposo lungo.",
         (L, X) => `Quando uccidi un umanoide: dal corpo sorge uno spettro, con i numeri del Manuale dei Mostri, ${Math.floor(L / 2)} PF temporanei e +${Math.max(0, X.M.car)} per colpire. Agisce nel suo turno e ti ubbidisce fino al tuo prossimo riposo lungo. Una volta per riposo lungo.`]],
       7: lame.voci(7), 9: lame.voci(9),
-      10: [["Armatura delle maledizioni", "Reazione, quando la creatura che hai maledetto ti colpisce con un attacco: tiri 1d6, e con 4 o più il colpo va a vuoto."]],
-      14: [["Signore delle maledizioni", "Quando la creatura maledetta muore puoi spostare la maledizione su un'altra che vedi entro 9 m, se non sei incapacitato. In quel caso non recuperi i PF."]],
+      10: [["Armatura dei sortilegi", "Reazione, quando la creatura che hai maledetto ti colpisce con un attacco: tiri 1d6, e con 4 o più il colpo va a vuoto."]],
+      14: [["Maestro dei sortilegi", "Quando la creatura maledetta muore puoi spostare la maledizione su un'altra che vedi entro 9 m, se non sei incapacitato. In quel caso non recuperi i PF."]],
     },
-    risorse: L => [una("maledizioneLama", "Maledizione della lama", "Azione bonus: più danni e critico con 19 o 20"), ...(L >= 6 ? [una("spettroMaledetto", "Spettro maledetto", "Uno spettro al tuo servizio", "lungo")] : [])],
+    risorse: L => [una("maledizioneLama", "Maledizione della lama del sortilegio", "Azione bonus: più danni e critico con 19 o 20"), ...(L >= 6 ? [una("spettroMaledetto", "Spettro maledetto", "Uno spettro al tuo servizio", "lungo")] : [])],
   }) };
 
 export const WARLOCK = { "signore-fatato": signoreFatato, "grande-antico": grandeAntico, genio, insondabile, celestiale, "lama-maledetta": lamaMaledetta };

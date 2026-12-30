@@ -1,5 +1,5 @@
 /* Gli archetipi del ladro oltre al Furfante: Assassino e Mistificatore Arcano (Manuale del Giocatore), Fantasma e Lama
-   Spirituale (Calderone di Tasha), Inquisitore, Stratega, Esploratore e Spadaccino (Guida di Xanathar).
+   Spirituale (Calderone di Tasha), Indagatore, Pianificatore, Esploratore e Spadaccino (Guida di Xanathar).
    Riassunti con parole nostre, non il testo dei manuali. Provati da test/sottoclassi.test.js. */
 import { compatta, cdDi, volte, conMod, dadoPsi, energiaPsionica, recuperoPsionico } from "../comune.js";
 import { unTerzo, conMagia } from "../terzi.js";
@@ -85,28 +85,28 @@ const lamaSpirituale = { fonte: "Calderone di Tasha", ...compatta({
 /* ---------- Guida di Xanathar ---------- */
 const XANATHAR = "Guida di Xanathar";
 const inquisitore = { fonte: XANATHAR, ...compatta({
-  nome: "Inquisitore", testo: "Niente ti sfugge: una bugia, una porta nascosta, il punto debole di chi hai davanti. In inglese: Inquisitive.",
+  nome: "Indagatore", testo: "Niente ti sfugge: una bugia, una porta nascosta, il punto debole di chi hai davanti. In inglese: Inquisitive.",
   per: {
     3: [["Orecchio per l'inganno", "Nelle prove di Intuizione per capire se qualcuno mente, un 7 o meno sul d20 vale come un 8."],
       ["Occhio per i dettagli", "Azione bonus: una prova di Percezione per trovare una creatura o un oggetto nascosto, o una di Indagare per scoprire e capire gli indizi."],
       ["Combattimento intuitivo", "Azione bonus: capisci come si muove una creatura che vedi e non è incapacitata, con la tua Intuizione contro il suo Inganno. Se vinci, per 1 minuto puoi farle l'Attacco furtivo anche senza vantaggio, purché tu non abbia svantaggio. Finisce se lo usi su un'altra."]],
-    9: [["Occhio fermo", "Hai vantaggio alle prove di Percezione e di Indagare nei turni in cui ti muovi al massimo di metà della tua velocità."]],
+    9: [["Occhio di lince", "Hai vantaggio alle prove di Percezione e di Indagare nei turni in cui ti muovi al massimo di metà della tua velocità."]],
     13: [["Occhio infallibile", "Azione: senti se intorno a te c'è qualcosa che inganna i sensi.",
       (L, X) => `Azione: senti se entro 9 m ci sono illusioni, mutaforma fuori dalla loro forma o altra magia che inganna i sensi, ma non che cosa nascondono. ${maiuscola(volte(Math.max(1, X.M.sag)))} per riposo lungo.`]],
-    17: [["Occhio per i punti deboli", "Finché il Combattimento intuitivo vale contro una creatura, l'Attacco furtivo le fa 3d6 danni in più."]],
+    17: [["Individuare il punto debole", "Finché il Combattimento intuitivo vale contro una creatura, l'Attacco furtivo le fa 3d6 danni in più."]],
   },
-  extraDanni: l => l >= 17 ? [{ id: "occhio-debolezza", nome: "Occhio per i punti deboli", parti: [{ n: 3, f: 6, t: "arma" }], volte: "turno", nota: "insieme all'Attacco furtivo, contro chi hai studiato con il Combattimento intuitivo" }] : [],
+  extraDanni: l => l >= 17 ? [{ id: "occhio-debolezza", nome: "Individuare il punto debole", parti: [{ n: 3, f: 6, t: "arma" }], volte: "turno", nota: "insieme all'Attacco furtivo, contro chi hai studiato con il Combattimento intuitivo" }] : [],
   risorse: (l, X) => l >= 13 ? [{ k: "occhioInfallibile", nome: "Occhio infallibile", testo: "Azione: senti illusioni e mutaforma · riposo lungo", max: Math.max(1, X.M.sag), riposo: "lungo" }] : [],
 }) };
 
 const stratega = { fonte: XANATHAR, ...compatta({
-  nome: "Stratega", testo: "La mente dietro le quinte: segreti, travestimenti, e i compagni al posto giusto. In inglese: Mastermind.",
+  nome: "Pianificatore", testo: "La mente dietro le quinte: segreti, travestimenti, e i compagni al posto giusto. In inglese: Mastermind.",
   per: {
-    3: [["Maestro d'intrighi", "Competenza nei trucchi per il camuffamento, negli arnesi da falsario e in un gioco. Impari due lingue. Dopo aver sentito parlare qualcuno per 1 minuto ne imiti l'accento e il modo di parlare, se conosci la sua lingua."],
-      ["Maestro di tattica", "Azione bonus: aiuti un compagno, come con l'azione Aiutare. Se lo aiuti ad attaccare, il nemico può essere fino a 9 m da te, purché ti veda o ti senta."]],
-    9: [["Manipolatore perspicace", "Osservi o parli con una creatura per almeno 1 minuto, fuori dallo scontro: il master ti dice se in due cose a tua scelta ti è superiore, pari o inferiore. Intelligenza, Saggezza, Carisma, livelli di classe."]],
-    13: [["Deviare l'attacco", "Reazione, quando un attacco ha te come bersaglio e una creatura entro 1,5 m da te ti fa da copertura: il colpo va contro di lei."]],
-    17: [["Anima dell'inganno", "Nessuno legge i tuoi pensieri se non lo vuoi tu, e puoi mostrarne di falsi: Inganno contro l'Intuizione di chi ci prova. La magia che scopre le bugie dice che sei sincero, se vuoi, e nessuna magia può costringerti a dire la verità."]],
+    3: [["Maestro di intrighi", "Competenza nei trucchi per il camuffamento, negli arnesi da falsario e in un gioco. Impari due lingue. Dopo aver sentito parlare qualcuno per 1 minuto ne imiti l'accento e il modo di parlare, se conosci la sua lingua."],
+      ["Maestro di tattiche", "Azione bonus: aiuti un compagno, come con l'azione Aiutare. Se lo aiuti ad attaccare, il nemico può essere fino a 9 m da te, purché ti veda o ti senta."]],
+    9: [["Manipolatore intuitivo", "Osservi o parli con una creatura per almeno 1 minuto, fuori dallo scontro: il master ti dice se in due cose a tua scelta ti è superiore, pari o inferiore. Intelligenza, Saggezza, Carisma, livelli di classe."]],
+    13: [["Fuorviare", "Reazione, quando un attacco ha te come bersaglio e una creatura entro 1,5 m da te ti fa da copertura: il colpo va contro di lei."]],
+    17: [["Anima ingannevole", "Nessuno legge i tuoi pensieri se non lo vuoi tu, e puoi mostrarne di falsi: Inganno contro l'Intuizione di chi ci prova. La magia che scopre le bugie dice che sei sincero, se vuoi, e nessuna magia può costringerti a dire la verità."]],
   },
 }) };
 
@@ -114,9 +114,9 @@ const esploratore = { fonte: XANATHAR, abilita: () => ["Natura", "Sopravvivenza"
   nome: "Esploratore", testo: "Sempre un passo avanti: conosci le terre selvagge, colpisci e sei già altrove. In inglese: Scout.",
   per: {
     3: [["Schermagliatore", "Reazione, quando un nemico finisce il turno entro 1,5 m da te: ti muovi fino a metà della tua velocità, senza attacchi di opportunità."],
-      ["Sopravvissuto", "Competenza in Natura e in Sopravvivenza, e il bonus di competenza conta doppio.", "Competenza doppia in Natura e in Sopravvivenza: è già nei numeri."]],
+      ["Survivalista", "Competenza in Natura e in Sopravvivenza, e il bonus di competenza conta doppio.", "Competenza doppia in Natura e in Sopravvivenza: è già nei numeri."]],
     9: [["Mobilità superiore", "La tua velocità cresce di 3 m; anche quella di nuotare e di scalare, se ce l'hai.", "+3 m di velocità, già inclusi; anche per nuotare e scalare, se hai quelle velocità."]],
-    13: [["Maestro d'imboscate", "Hai vantaggio ai tiri di iniziativa. La prima creatura che colpisci nel primo round diventa un bersaglio facile: fino all'inizio del tuo prossimo turno chi la attacca ha vantaggio."]],
+    13: [["Maestro di imboscate", "Hai vantaggio ai tiri di iniziativa. La prima creatura che colpisci nel primo round diventa un bersaglio facile: fino all'inizio del tuo prossimo turno chi la attacca ha vantaggio."]],
     17: [["Colpo improvviso", "Azione bonus, se usi l'azione per attaccare: un altro attacco. Può essere un Attacco furtivo anche se in questo turno ne hai già fatto uno, ma non contro lo stesso bersaglio."]],
   },
 }) };
@@ -125,9 +125,9 @@ const spadaccino = { fonte: XANATHAR, bonusIni: (l, P, M) => Math.max(0, M.car),
   nome: "Spadaccino", testo: "Duelli, battute e uscite di scena: colpisci e te ne vai prima che se ne accorgano. In inglese: Swashbuckler.",
   per: {
     3: [["Gioco di gambe", "Se nel tuo turno attacchi in mischia una creatura, che tu la colpisca o no, lei non può farti attacchi di opportunità fino alla fine del turno."],
-      ["Audacia sfrontata", "Sommi il Carisma all'iniziativa. L'Attacco furtivo ti riesce anche senza vantaggio, se accanto a te c'è solo il tuo bersaglio.",
+      ["Audacia del fanfarone", "Sommi il Carisma all'iniziativa. L'Attacco furtivo ti riesce anche senza vantaggio, se accanto a te c'è solo il tuo bersaglio.",
         (L, X) => `${X.M.car > 0 ? `+${X.M.car} all'iniziativa, già nel numero. ` : ""}Fai l'Attacco furtivo anche senza vantaggio contro chi è entro 1,5 m da te, se nessun'altra creatura ti è così vicina e non hai svantaggio.`]],
-    9: [["Panache", "Azione: la tua Persuasione contro l'Intuizione di una creatura che ti sente e capisce la tua lingua. Se vinci e ti è ostile, per 1 minuto ha svantaggio ad attaccare altri e non può fare attacchi di opportunità contro di loro; finisce se un tuo compagno la attacca o se vi allontanate più di 18 m. Se non ti è ostile, per 1 minuto è affascinata."]],
+    9: [["Spavalderia", "Azione: la tua Persuasione contro l'Intuizione di una creatura che ti sente e capisce la tua lingua. Se vinci e ti è ostile, per 1 minuto ha svantaggio ad attaccare altri e non può fare attacchi di opportunità contro di loro; finisce se un tuo compagno la attacca o se vi allontanate più di 18 m. Se non ti è ostile, per 1 minuto è affascinata."]],
     13: [["Manovra elegante", "Azione bonus: hai vantaggio alla prossima prova di Acrobazia o di Atletica che fai in questo turno."]],
     17: [["Maestro duellante", "Se manchi un attacco lo ritiri, con vantaggio. Una volta per riposo breve."]],
   },

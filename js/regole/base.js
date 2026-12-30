@@ -7,6 +7,7 @@ import { conModifiche } from "./modifiche.js";
 import { bonusStile, senzArmi } from "./stili.js";
 import { portati } from "./armature.js";
 import { difesaDi } from "./oggetti.js";
+import { nomiDiAdesso } from "./nomiVecchi.js";
 export { AB, ABN, ABL, SK };
 export { STYLES } from "./stili.js";
 
@@ -139,7 +140,7 @@ export function normalizza(def, v) {
   if (!Array.isArray(s.asi)) s.asi = [];
   if (!Array.isArray(s.styles)) s.styles = [];
   s.conds = (s.conds || []).filter(c => CONDS.includes(c));
-  return s;
+  return nomiDiAdesso(s);
 }
 
 /* ---------- quantità degli oggetti ----------

@@ -235,7 +235,7 @@ export const ALTRE = [
     risorse: [{ k: "crea-acqua", nome: "Creare o distruggere acqua", testo: "Come incantesimo di 2° livello, con la Costituzione · riposo lungo", max: 1, riposo: "lungo", dal: 3 }],
     testo: "+2 Costituzione, +1 Saggezza. Nuota, respira sott'acqua e la modella con un gesto.",
     privilegi: [["Resistenza all'acido", "Resistenza ai danni da acido."], ["Anfibio", "Respiri aria e acqua."],
-      ["Richiamo dell'onda", "Conosci il trucchetto Modellare l'acqua. Dal 3° livello lanci Creare o distruggere acqua (come di 2° livello) una volta per riposo lungo. Usi la Costituzione."]] },
+      ["Richiamo dell'onda", "Conosci il trucchetto Modellare acqua. Dal 3° livello lanci Creare o distruggere acqua (come di 2° livello) una volta per riposo lungo. Usi la Costituzione."]] },
 ];
 export const UN_ALTRA = { id: "altra", nome: "Un'altra", bonus: {}, vel: 9, altra: true,
     testo: "Scrivi tu il nome e i bonus: i tratti li aggiungi poi dalla scheda.", kv: [], privilegi: [] };

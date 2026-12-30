@@ -17,8 +17,8 @@ export const MANUALI = [
   { n: "Duello obbligato", liv: 1, fonte: "PHB", classi: ["paladino"], conc: true, t: "Azione bonus: una creatura entro 9 m, tiro salvezza su Saggezza o ha svantaggio ad attaccare chiunque non sia tu e deve ritentare il tiro per allontanarsi più di 9 m da te." },
   { n: "Globo cromatico", liv: 1, fonte: "PHB", classi: ["mago", "stregone"], t: "Attacco a distanza con incantesimo entro 27 m: 3d8 danni da acido, freddo, fulmine, fuoco, tuono o veleno, a tua scelta. +1d8 per slot sopra il 1°. (Serve un diamante da 50 mo.)" },
   { n: "Grandine di spine", liv: 1, fonte: "PHB", classi: ["ranger"], conc: true, t: "Azione bonus: il prossimo colpo con un'arma a distanza scoppia in spine: il bersaglio e chi gli sta entro 1,5 m, tiro salvezza su Destrezza, 1d10 danni perforanti o la metà." },
-  { n: "Punizione ardente", liv: 1, fonte: "PHB", classi: ["paladino"], conc: true, t: "Azione bonus: il prossimo colpo in mischia fa +1d6 danni da fuoco e incendia il bersaglio: 1d6 a ogni suo turno finché non supera un tiro salvezza su Costituzione o qualcuno spegne le fiamme." },
-  { n: "Punizione iraconda", liv: 1, fonte: "PHB", classi: ["paladino"], conc: true, t: "Azione bonus: il prossimo colpo in mischia fa +1d6 danni psichici e il bersaglio, se fallisce un tiro salvezza su Saggezza, è spaventato da te." },
+  { n: "Punizione incandescente", liv: 1, fonte: "PHB", classi: ["paladino"], conc: true, t: "Azione bonus: il prossimo colpo in mischia fa +1d6 danni da fuoco e incendia il bersaglio: 1d6 a ogni suo turno finché non supera un tiro salvezza su Costituzione o qualcuno spegne le fiamme." },
+  { n: "Punizione collerica", liv: 1, fonte: "PHB", classi: ["paladino"], conc: true, t: "Azione bonus: il prossimo colpo in mischia fa +1d6 danni psichici e il bersaglio, se fallisce un tiro salvezza su Saggezza, è spaventato da te." },
   { n: "Punizione tonante", liv: 1, fonte: "PHB", classi: ["paladino"], conc: true, t: "Azione bonus: il prossimo colpo in mischia fa +2d6 danni da tuono e il bersaglio, se fallisce un tiro salvezza su Forza, viene spinto via di 3 m e cade prono." },
   { n: "Raggio di infermità", liv: 1, fonte: "PHB", classi: ["mago", "stregone"], t: "Attacco a distanza con incantesimo entro 18 m: 2d8 danni da veleno, e tiro salvezza su Costituzione o avvelenato fino alla fine del tuo prossimo turno. +1d8 per slot sopra il 1°." },
   { n: "Sortilegio", liv: 1, fonte: "PHB", classi: ["warlock"], conc: true, t: "Azione bonus: una creatura entro 27 m, per 1 ora, subisce +1d6 danni necrotici a ogni tuo attacco che la colpisce e ha svantaggio alle prove di una caratteristica a tua scelta. Se scende a 0 PF lo sposti su un'altra." },
@@ -41,7 +41,7 @@ export const MANUALI = [
 
   { n: "Aura di purezza", liv: 4, fonte: "PHB", classi: ["paladino"], conc: true, t: "Per 10 minuti tu e gli alleati entro 9 m non vi ammalate, resistete al veleno e avete vantaggio ai tiri salvezza contro accecato, affascinato, assordato, avvelenato, paralizzato, spaventato e stordito." },
   { n: "Aura di vita", liv: 4, fonte: "PHB", classi: ["paladino"], conc: true, t: "Per 10 minuti tu e gli alleati entro 9 m resistete ai danni necrotici e i vostri PF massimi non calano; un alleato a 0 PF torna a 1 PF quando comincia il turno nell'aura." },
-  { n: "Punizione sbilanciante", liv: 4, fonte: "PHB", classi: ["paladino"], conc: true, t: "Azione bonus: il prossimo colpo in mischia fa +4d6 danni psichici; se il bersaglio fallisce un tiro salvezza su Saggezza ha svantaggio a tiri per colpire e prove e niente reazioni fino al tuo prossimo turno." },
+  { n: "Punizione demoralizzante", liv: 4, fonte: "PHB", classi: ["paladino"], conc: true, t: "Azione bonus: il prossimo colpo in mischia fa +4d6 danni psichici; se il bersaglio fallisce un tiro salvezza su Saggezza ha svantaggio a tiri per colpire e prove e niente reazioni fino al tuo prossimo turno." },
   { n: "Vite afferrante", liv: 4, fonte: "PHB", classi: ["druido", "ranger"], conc: true, t: "Azione bonus: una vite spunta da terra entro 9 m; subito, e poi con l'azione bonus a ogni turno, tira di 6 m verso di sé una creatura entro 9 m da lei che fallisce un tiro salvezza su Destrezza." },
 
   { n: "Cerchio di potere", liv: 5, fonte: "PHB", classi: ["paladino"], conc: true, t: "Per 10 minuti tu e gli alleati entro 9 m avete vantaggio ai tiri salvezza contro incantesimi ed effetti magici, e se il tiro riesce non subite nessun danno dove ne subireste la metà." },
@@ -88,7 +88,7 @@ export const AGGIUNTE_TASHA = {
   druido: ["Protezione dal bene e dal male", "Fiamma perenne", "Ingrandire/Ridurre", "Presagio", "Arma elementale", "Aura di vitalità", "Rinascita", "Divinazione", "Scudo di fuoco", "Cono di freddo", "Carne in pietra", "Simbolo", "Nube incendiaria"],
   mago: ["Potenziare caratteristica", "Presagio", "Parlare con i morti", "Divinazione"],
   paladino: ["Preghiera di guarigione", "Riposo inviolato", "Legame protettivo"],
-  ranger: ["Intralciare", "Punizione ardente", "Aiuto", "Arma magica", "Potenziare caratteristica", "Folata di vento", "Arma elementale", "Fondersi nella pietra", "Rinascita", "Dominare bestie", "Ristorare superiore"],
+  ranger: ["Intralciare", "Punizione incandescente", "Aiuto", "Arma magica", "Potenziare caratteristica", "Folata di vento", "Arma elementale", "Fondersi nella pietra", "Rinascita", "Dominare bestie", "Ristorare superiore"],
   stregone: ["Unto", "Arma magica", "Lama infuocata", "Sfera infuocata", "Tocco del vampiro", "Scudo di fuoco", "Mano arcana", "Carne in pietra", "Sfera congelante", "Semipiano"],
   warlock: ["Cerchio di teletrasporto", "Fuorviare", "Legame planare", "Fatale", "Portale"],
 };

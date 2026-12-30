@@ -109,7 +109,7 @@ const conquista = { fonte: XANATHAR, ...compatta({
       [canale("Colpo guidato"), "Quando tiri per colpire: +10 al tiro, deciso dopo aver visto il dado ma prima di sapere com'è andata."]],
     7: [["Aura di conquista", "Chi ha paura di te, entro 3 m, resta inchiodato e soffre; dal 18° livello entro 9 m.",
       L => `Se non sei incapacitato, chi è spaventato da te entro ${raggio(L)} ha velocità 0, e subisce ${Math.floor(L / 2)} danni psichici quando comincia lì il suo turno.`]],
-    15: [["Rimprovero sprezzante", "Chi ti colpisce con un attacco subisce danni psichici, quanto il tuo Carisma.", (L, X) => `Chi ti colpisce con un attacco, se non sei incapacitato, subisce ${car(X)} danni psichici.`]],
+    15: [["Intimorire sprezzante", "Chi ti colpisce con un attacco subisce danni psichici, quanto il tuo Carisma.", (L, X) => `Chi ti colpisce con un attacco, se non sei incapacitato, subisce ${car(X)} danni psichici.`]],
     20: [["Conquistatore invincibile", "Azione: per 1 minuto resisti a tutti i danni, attacchi una volta in più quando usi l'azione di attacco, e i tuoi attacchi in mischia sono critici con 19 o 20. Una volta per riposo lungo."]],
   }),
   risorse: L => L >= 20 ? [unaVolta("conquistatoreInvincibile", "Conquistatore invincibile", "Azione: 1 minuto senza rivali")] : [],
@@ -119,11 +119,11 @@ const redenzione = { fonte: XANATHAR, ...compatta({
   nome: "Giuramento di Redenzione", testo: "La violenza è l'ultima strada: prima si parla, e quando non basta i colpi li prendi tu. In inglese: Redemption.",
   ...conGiuramento({ 3: ["Santuario", "Sonno"], 5: ["Blocca persone", "Calmare emozioni"], 9: ["Controincantesimo", "Trama ipnotica"], 13: ["Pelle di pietra", "Sfera elastica"], 17: ["Blocca mostri", "Muro di forza"] }, {
     3: [[canale("Emissario di pace"), "Azione bonus: per 10 minuti hai +5 alle prove di Persuasione."],
-      [canale("Rimproverare il violento"), "Reazione: chi ha appena ferito qualcuno vicino a te subisce altrettanti danni radianti.",
+      [canale("Intimorire i violenti"), "Reazione: chi ha appena ferito qualcuno vicino a te subisce altrettanti danni radianti.",
         (L, X) => `Reazione, quando un attacco entro 9 m da te ferisce una creatura che non sei tu: chi ha attaccato fa un tiro salvezza su Saggezza CD ${cd(X)}, o subisce tanti danni radianti quanti ne ha fatti; la metà se riesce.`]],
     7: [["Aura del guardiano", "Reazione: prendi tu i danni di chi ti sta vicino, entro 3 m; dal 18° livello entro 9 m.",
       L => `Reazione, quando una creatura entro ${raggio(L)} subisce danni: li subisci tu al suo posto, e non si possono ridurre. Gli altri effetti del colpo restano a lei.`]],
-    15: [["Spirito protettore", "Se finisci il turno con meno di metà dei PF e non sei incapacitato, ne recuperi un po'.", L => `Se finisci il tuo turno con meno di metà dei PF e non sei incapacitato: recuperi 1d6+${Math.floor(L / 2)} PF.`]],
+    15: [["Spirito protettivo", "Se finisci il turno con meno di metà dei PF e non sei incapacitato, ne recuperi un po'.", L => `Se finisci il tuo turno con meno di metà dei PF e non sei incapacitato: recuperi 1d6+${Math.floor(L / 2)} PF.`]],
     20: [["Emissario di redenzione", "Resisti a tutti i danni che ti fanno le altre creature, e chi ti ferisce subisce danni radianti pari alla metà di quelli che ti ha fatto. Se attacchi una creatura, le lanci un incantesimo o la ferisci in altro modo, contro di lei non vale più fino al prossimo riposo lungo."]],
   }),
 }) };

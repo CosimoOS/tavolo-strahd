@@ -124,7 +124,7 @@ npm test
 | `js/copie.js` | Storico automatico delle schede, del bestiario e del gruppo; copia su file |
 | `js/scontro.js` | Iniziativa e turni, condivisi fra i telefoni |
 | `js/classi/` | Le dodici classi e l'artefice come dati (più il Seguace): cosa arriva e cosa si sceglie a ogni livello, risorse, incantesimi. `componi.js` le mette insieme (anche in multiclasse); `incantesimi.js` è il catalogo dei 319 incantesimi delle regole libere, `incantesimiManuali.js` quelli degli altri manuali (nomi e una riga nostra), `incantesimiXanathar.js` i 95 della Guida di Xanathar, con il nome inglese per cercarli; `terzi.js` chi lancia incantesimi per un terzo (Cavaliere Mistico, Mistificatore Arcano) |
-| `js/classi/sottoclassi/` | Un file per classe con le sottoclassi del Manuale del Giocatore e del Calderone di Tasha e della Guida di Xanathar (nomi italiani nostri, l'inglese sta in `testo`), più le due della Guida del Dungeon Master (quella delle regole libere sta nel file della classe). Nomi e meccaniche riassunte con parole nostre, mai il testo dei manuali |
+| `js/classi/sottoclassi/` | Un file per classe con le sottoclassi del Manuale del Giocatore e del Calderone di Tasha e della Guida di Xanathar (nomi del manuale italiano, l'inglese sta in `testo`), più le due della Guida del Dungeon Master (quella delle regole libere sta nel file della classe). Nomi e meccaniche riassunte con parole nostre, mai il testo dei manuali |
 | `js/regole/talenti.js`, `stili.js` | Talenti (Manuale del Giocatore, Tasha e quelli di razza di Xanathar) e stili di combattimento |
 | `js/campagna.js` | Regole del tavolo decise dal master (opzioni di Tasha) |
 | `js/attacco.js` | Attacco dal telefono: bersaglio, d20, esito deciso dal telefono del master, danni da applicare |

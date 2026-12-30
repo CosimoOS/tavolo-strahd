@@ -57,7 +57,7 @@ test("quello che danno si vede nei numeri: iniziativa, tiri salvezza, abilità, 
   assert.deepEqual([araldo("deserto"), araldo("mare"), araldo("tundra")], [["Fuoco"], ["Fulmine"], ["Freddo"]]);
 });
 
-test("la Lama maledetta usa il Carisma, ma non con le armi a due mani se non ha il Patto della Lama", () => {
+test("la Lama del Sortilegio usa il Carisma, ma non con le armi a due mani se non ha il Patto della Lama", () => {
   const colpo = (a, scelte = []) => pg("warlock", 3, "lama-maledetta", { scores: { ...SCORES, for: 10, des: 10 }, weapons: [a], scelte }).X.atk[0].hit;
   assert.equal(colpo(arma("Spada lunga")), 5); assert.equal(colpo(arma("Spadone", { mani: 2 })), 2);
   assert.equal(colpo(arma("Spadone", { mani: 2 }), [fatta("warlock", 3, "dono-patto", "lama")]), 5);
@@ -71,7 +71,7 @@ test("i danni in più si propongono quando si attacca", () => {
   assert.deepEqual([3, 11].map(l => p("ranger", l, "viandante-orizzonte", "guerriero-planare")[0]), [1, 2]); assert.deepEqual(p("ranger", 3, "uccisore-mostri", "preda-uccisore"), [1, 6, 0, "arma"]);
   assert.deepEqual(p("ladro", 17, "inquisitore", "occhio-debolezza"), [3, 6, 0, "arma"]); assert.equal(p("ladro", 13, "inquisitore", "occhio-debolezza"), undefined);
   assert.deepEqual(p("monaco", 6, "kensei", "colpo-abile"), [1, 6, 0, "arma"]);
-  const sole = pg("monaco", 5, "anima-solare").X.atk.find(a => a.n === "Dardo solare"); assert.deepEqual([sole.dice, sole.hit, sole.ranged], [[1, 6], 5, true]);
+  const sole = pg("monaco", 5, "anima-solare").X.atk.find(a => a.n === "Dardo del sole radioso"); assert.deepEqual([sole.dice, sole.hit, sole.ranged], [[1, 6], 5, true]);
 });
 
 test("incantesimi: quelli dati dalla sottoclasse, e l'Anima divina impara anche dal chierico", () => {
@@ -87,18 +87,18 @@ test("incantesimi: quelli dati dalla sottoclasse, e l'Anima divina impara anche 
 
 test("ogni privilegio compare nel momento giusto del turno, con i suoi usi", () => {
   const RIGHE = [
-    ["barbaro", "guardiano", 3, "Protettori ancestrali", "colpisci"], ["barbaro", "guardiano", 6, "Scudo degli spiriti", "reazioni"], ["barbaro", "tempesta", 3, "Aura della tempesta", "bonus"],
-    ["barbaro", "zelota", 10, "Presenza zelante", "prima", "presenzaZelante", 1], ["bardo", "fascino", 3, "Manto dell'ispirazione", "bonus", "ispirazione", 1], ["bardo", "fascino", 6, "Manto di maestà", "bonus", "mantoMaesta", 1],
-    ["bardo", "spade", 3, "Fioritura di lama", "colpisci", "ispirazione", 1], ["bardo", "sussurri", 3, "Lame psichiche", "colpisci", "ispirazione", 1], ["bardo", "sussurri", 14, "Tradizione dell'ombra", "azioni", "tradizioneOmbra", 1],
-    ["chierico", "tomba", 2, "Incanalare divinità: Via per la tomba", "azioni", "canale", 1], ["chierico", "tomba", 6, "Sentinella alla porta della morte", "reazioni", "sentinellaMorte", 1], ["chierico", "tomba", 1, "Occhi della tomba", "azioni", "occhiTomba", 1],
-    ["guerriero", "samurai", 3, "Spirito combattivo", "prima", "spiritoCombattivo", 1], ["guerriero", "samurai", 18, "Forza prima della morte", "reazioni", "forzaMorte", 1], ["guerriero", "cavaliere", 7, "Manovra di protezione", "reazioni", "manovraProtezione", 1],
-    ["guerriero", "arciere-arcano", 7, "Tiro curvo", "bonus"], ["ladro", "stratega", 13, "Deviare l'attacco", "reazioni"], ["ladro", "esploratore", 3, "Schermagliatore", "reazioni"], ["ladro", "inquisitore", 3, "Combattimento intuitivo", "bonus"],
-    ["ladro", "spadaccino", 9, "Panache", "azioni"], ["mago", "magia-guerra", 2, "Deviazione arcana", "reazioni"], ["monaco", "maestro-ubriaco", 6, "Reindirizzare l'attacco", "reazioni", "ki", 1], ["monaco", "kensei", 11, "Affilare la lama", "prima", "ki", 1],
+    ["barbaro", "guardiano", 3, "Protettori ancestrali", "colpisci"], ["barbaro", "guardiano", 6, "Spiriti protettori", "reazioni"], ["barbaro", "tempesta", 3, "Aura tempestosa", "bonus"],
+    ["barbaro", "zelota", 10, "Presenza zelante", "prima", "presenzaZelante", 1], ["bardo", "fascino", 3, "Manto di ispirazione", "bonus", "ispirazione", 1], ["bardo", "fascino", 6, "Manto di maestà", "bonus", "mantoMaesta", 1],
+    ["bardo", "spade", 3, "Virtuosismo della lama", "colpisci", "ispirazione", 1], ["bardo", "sussurri", 3, "Lame psichiche", "colpisci", "ispirazione", 1], ["bardo", "sussurri", 14, "Conoscenze dell'ombra", "azioni", "tradizioneOmbra", 1],
+    ["chierico", "tomba", 2, "Incanalare divinità: Verso la tomba", "azioni", "canale", 1], ["chierico", "tomba", 6, "Sentinella alla porta della morte", "reazioni", "sentinellaMorte", 1], ["chierico", "tomba", 1, "Occhi della tomba", "azioni", "occhiTomba", 1],
+    ["guerriero", "samurai", 3, "Spirito combattivo", "prima", "spiritoCombattivo", 1], ["guerriero", "samurai", 18, "Forza di fronte alla morte", "reazioni", "forzaMorte", 1], ["guerriero", "cavaliere", 7, "Manovra protettrice", "reazioni", "manovraProtezione", 1],
+    ["guerriero", "arciere-arcano", 7, "Tiro curvo", "bonus"], ["ladro", "stratega", 13, "Fuorviare", "reazioni"], ["ladro", "esploratore", 3, "Schermagliatore", "reazioni"], ["ladro", "inquisitore", 3, "Combattimento intuitivo", "bonus"],
+    ["ladro", "spadaccino", 9, "Spavalderia", "azioni"], ["mago", "magia-guerra", 2, "Deviazione arcana", "reazioni"], ["monaco", "maestro-ubriaco", 6, "Ridirigere attacco", "reazioni", "ki", 1], ["monaco", "kensei", 11, "Affilare la lama", "prima", "ki", 1],
     ["monaco", "anima-solare", 11, "Esplosione solare", "azioni"], ["monaco", "anima-solare", 17, "Scudo solare", "reazioni"], ["paladino", "conquista", 3, "Incanalare divinità: Presenza conquistatrice", "azioni", "canale", 1],
-    ["paladino", "conquista", 3, "Incanalare divinità: Colpo guidato", "sempre", "canale", 1], ["paladino", "redenzione", 3, "Incanalare divinità: Rimproverare il violento", "reazioni", "canale", 1], ["paladino", "redenzione", 7, "Aura del guardiano", "reazioni"],
-    ["ranger", "viandante-orizzonte", 3, "Guerriero planare", "prima"], ["ranger", "viandante-orizzonte", 7, "Passo etereo", "bonus", "passoEtereo", 1], ["ranger", "uccisore-mostri", 3, "Preda dell'uccisore", "bonus"], ["ranger", "uccisore-mostri", 3, "Sensi del cacciatore", "azioni", "sensiCacciatore", 1],
-    ["stregone", "ombra", 6, "Segugio della sventura", "bonus", "stregoneria", 3], ["stregone", "ombra", 14, "Cammino nelle ombre", "bonus"], ["stregone", "tempesta", 1, "Magia della tempesta", "bonus"], ["stregone", "anima-divina", 18, "Recupero ultraterreno", "bonus", "recuperoUltraterreno", 1],
-    ["warlock", "celestiale", 1, "Luce guaritrice", "bonus", "luceGuaritrice", 1], ["warlock", "lama-maledetta", 1, "Maledizione della lama", "prima", "maledizioneLama", 1], ["warlock", "lama-maledetta", 10, "Armatura delle maledizioni", "reazioni"],
+    ["paladino", "conquista", 3, "Incanalare divinità: Colpo guidato", "sempre", "canale", 1], ["paladino", "redenzione", 3, "Incanalare divinità: Intimorire i violenti", "reazioni", "canale", 1], ["paladino", "redenzione", 7, "Aura del guardiano", "reazioni"],
+    ["ranger", "viandante-orizzonte", 3, "Combattente planare", "prima"], ["ranger", "viandante-orizzonte", 7, "Passo etereo", "bonus", "passoEtereo", 1], ["ranger", "uccisore-mostri", 3, "Preda dell'uccisore", "bonus"], ["ranger", "uccisore-mostri", 3, "Percezione del cacciatore", "azioni", "sensiCacciatore", 1],
+    ["stregone", "ombra", 6, "Segugio dei presagi nefasti", "bonus", "stregoneria", 3], ["stregone", "ombra", 14, "Camminare nelle ombre", "bonus"], ["stregone", "tempesta", 1, "Magia tempestosa", "bonus"], ["stregone", "anima-divina", 18, "Recupero ultraterreno", "bonus", "recuperoUltraterreno", 1],
+    ["warlock", "celestiale", 1, "Luce guaritrice", "bonus", "luceGuaritrice", 1], ["warlock", "lama-maledetta", 1, "Maledizione della lama del sortilegio", "prima", "maledizioneLama", 1], ["warlock", "lama-maledetta", 10, "Armatura dei sortilegi", "reazioni"],
   ];
   for (const [c, s, l, nome, dove, k, costo] of RIGHE) { const v = pg(c, l, s), t = turno(v), chi = `${s} ${l}: ${nome}`; assert.ok(v.testo(nome), `${chi}: non c'è`); assert.equal(t.dove(nome), dove, `${chi} · ${v.testo(nome)}`);
     const u = t.voce(nome).uso; assert.equal(u ? u.k : undefined, k, chi); if (k) assert.equal(u.costo, costo, `${chi}: costo`); }
@@ -112,7 +112,7 @@ test("Arciere arcano: due tiri al 3° livello, un altro al 7°, 10°, 15° e 18�
   assert.deepEqual([con(3).risorsa("tiriArcani").max, con(3).risorsa("tiriArcani").riposo], [2, "breve"]); assert.equal(turno(con(3)).voce("Tiro arcano: Freccia esplosiva").uso.k, "tiriArcani");
 });
 
-test("Magia da guerra: dopo un riposo lungo resta una scarica sola, dopo uno breve se ne ha almeno una", () => {
+test("Magia della Guerra: dopo un riposo lungo resta una scarica sola, dopo uno breve se ne ha almeno una", () => {
   const v = sp => pg("mago", 6, "magia-guerra", { scariche: sp }), dopo = (sp, q) => { const x = v(sp), c = riposo(x.C, x.S, q).campi; return 3 - ("scariche" in c ? c.scariche : sp); };
   assert.equal(v(0).risorsa("scariche").max, 3); assert.deepEqual([dopo(0, "lungo"), dopo(2, "lungo"), dopo(3, "lungo")], [1, 1, 1]); assert.deepEqual([dopo(3, "breve"), dopo(2, "breve"), dopo(0, "breve")], [1, 1, 3]);
 });

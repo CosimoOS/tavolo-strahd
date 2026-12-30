@@ -99,43 +99,43 @@ const XANATHAR = "Guida di Xanathar", contata = (k, nome, testo, max, riposo = "
 const tenebre = { fonte: XANATHAR, bonusIni: (l, P, M) => Math.max(0, M.sag), tsExtra: l => l >= 7 ? ["sag"] : [], ...compatta({
   nome: "Cacciatore delle Tenebre", testo: "A casa dove gli altri hanno paura: colpisci per primo, dal buio, e nessuno ti vede arrivare. In inglese: Gloom Stalker.",
   ...conosciuti("Magia del cacciatore delle tenebre", { 3: ["Camuffare se stesso"], 5: ["Trucco della corda"], 9: ["Paura"], 13: ["Invisibilità superiore"], 17: ["Sembrare"] }, {
-    3: [["Imboscata terribile", "Sommi la Saggezza all'iniziativa. Nel tuo primo turno di uno scontro ti muovi 3 m in più, e se attacchi con l'azione fai un attacco in più, che se va a segno fa +1d8 danni.",
+    3: [["Imboscata terrificante", "Sommi la Saggezza all'iniziativa. Nel tuo primo turno di uno scontro ti muovi 3 m in più, e se attacchi con l'azione fai un attacco in più, che se va a segno fa +1d8 danni.",
         (L, X) => `${X.M.sag > 0 ? `+${X.M.sag} all'iniziativa, già nel numero. ` : ""}Nel tuo primo turno di uno scontro ti muovi 3 m in più, e se attacchi con l'azione fai un attacco in più: se va a segno, +1d8 danni.`],
-      ["Vista nell'ombra", "Vedi al buio entro 18 m, o 9 m più lontano se già ci vedevi. Finché sei al buio, chi conta sulla sua scurovisione per vederti non ti vede."]],
+      ["Vista dell'ombra", "Vedi al buio entro 18 m, o 9 m più lontano se già ci vedevi. Finché sei al buio, chi conta sulla sua scurovisione per vederti non ti vede."]],
     7: [["Mente di ferro", "Competenza nei tiri salvezza su Saggezza.", "Competenza nei tiri salvezza su Saggezza: è già nei numeri. Se l'avevi già, al suo posto prendi Intelligenza o Carisma: accendila tu, toccando il tiro salvezza."]],
     11: [["Raffica del cacciatore", "Una volta per ogni tuo turno, se manchi un attacco con un'arma ne fai subito un altro."]],
-    15: [["Schivata d'ombra", "Reazione, quando una creatura tira per colpirti senza avere vantaggio: il suo tiro ha svantaggio. Lo decidi prima di sapere com'è andato."]],
+    15: [["Schivata dell'ombra", "Reazione, quando una creatura tira per colpirti senza avere vantaggio: il suo tiro ha svantaggio. Lo decidi prima di sapere com'è andato."]],
   }),
-  extraDanni: () => [{ id: "agguato-tenebre", nome: "Imboscata terribile", parti: [{ n: 1, f: 8, t: "arma" }], volte: "turno", nota: "l'attacco in più del tuo primo turno" }],
+  extraDanni: () => [{ id: "agguato-tenebre", nome: "Imboscata terrificante", parti: [{ n: 1, f: 8, t: "arma" }], volte: "turno", nota: "l'attacco in più del tuo primo turno" }],
 }) };
 
 const orizzonte = { fonte: XANATHAR, ...compatta({
   nome: "Viandante dell'Orizzonte", testo: "Sorvegli le porte tra i mondi, e impari a passare dove non c'è una porta. In inglese: Horizon Walker.",
   ...conosciuti("Magia del viandante dell'orizzonte", { 3: ["Protezione dal bene e dal male"], 5: ["Passo velato"], 9: ["Velocità"], 13: ["Esilio"], 17: ["Cerchio di teletrasporto"] }, {
-    3: [["Individuare portali", "Azione: sai quanto è lontano e in che direzione il portale planare più vicino, entro 1,5 km. Una volta per riposo breve."],
-      ["Guerriero planare", "Azione bonus: il tuo prossimo colpo contro una creatura fa solo danni da forza, e 1d8 in più; 2d8 dall'11° livello.",
+    3: [["Individuazione dei portali", "Azione: sai quanto è lontano e in che direzione il portale planare più vicino, entro 1,5 km. Una volta per riposo breve."],
+      ["Combattente planare", "Azione bonus: il tuo prossimo colpo contro una creatura fa solo danni da forza, e 1d8 in più; 2d8 dall'11° livello.",
         L => `Azione bonus: scegli una creatura che vedi entro 9 m. Il tuo prossimo colpo a segno con un'arma contro di lei, in questo turno, fa tutti danni da forza, e +${L >= 11 ? 2 : 1}d8.`]],
     7: [["Passo etereo", "Azione bonus: lanci Forma eterea su di te senza slot, ma finisce alla fine del turno. Una volta per riposo breve."]],
-    11: [["Colpo a distanza", "Quando attacchi con l'azione, prima di ogni attacco puoi teletrasportarti fino a 3 m, in un posto libero che vedi. Se attacchi almeno due creature diverse, fai un terzo attacco contro una terza."]],
+    11: [["Colpo distante", "Quando attacchi con l'azione, prima di ogni attacco puoi teletrasportarti fino a 3 m, in un posto libero che vedi. Se attacchi almeno due creature diverse, fai un terzo attacco contro una terza."]],
     15: [["Difesa spettrale", "Reazione, quando un attacco ti ferisce: resisti a tutti i danni di quell'attacco."]],
   }),
-  extraDanni: l => [{ id: "guerriero-planare", nome: "Guerriero planare", parti: [{ n: l >= 11 ? 2 : 1, f: 8, t: "forza" }], volte: "turno", nota: "dopo l'azione bonus; anche gli altri danni diventano da forza" }],
-  risorse: L => [contata("individuarePortali", "Individuare portali", "Azione: il portale più vicino", 1, "breve"), ...(L >= 7 ? [contata("passoEtereo", "Passo etereo", "Azione bonus: nel Piano Etereo per un turno", 1, "breve")] : [])],
+  extraDanni: l => [{ id: "guerriero-planare", nome: "Combattente planare", parti: [{ n: l >= 11 ? 2 : 1, f: 8, t: "forza" }], volte: "turno", nota: "dopo l'azione bonus; anche gli altri danni diventano da forza" }],
+  risorse: L => [contata("individuarePortali", "Individuazione dei portali", "Azione: il portale più vicino", 1, "breve"), ...(L >= 7 ? [contata("passoEtereo", "Passo etereo", "Azione bonus: nel Piano Etereo per un turno", 1, "breve")] : [])],
 }) };
 
 const uccisore = { fonte: XANATHAR, ...compatta({
   nome: "Uccisore di Mostri", testo: "Vampiri, draghi, streghe: li studi, li bracchi, e quando provano a colpirti sai già che cosa fare. In inglese: Monster Slayer.",
   ...conosciuti("Magia dell'uccisore di mostri", { 3: ["Protezione dal bene e dal male"], 5: ["Zona di verità"], 9: ["Cerchio magico"], 13: ["Esilio"], 17: ["Blocca mostri"] }, {
-    3: [["Sensi del cacciatore", "Azione: scopri a che cosa una creatura è immune, resistente o vulnerabile.",
+    3: [["Percezione del cacciatore", "Azione: scopri a che cosa una creatura è immune, resistente o vulnerabile.",
         (L, X) => `Azione: di una creatura che vedi entro 18 m sai subito se ha immunità, resistenze o vulnerabilità, e quali. Se è protetta dalla divinazione, sembra non averne. ${perRiposo(almeno1(X.M.sag))}`],
       ["Preda dell'uccisore", "Azione bonus: scegli come preda una creatura che vedi entro 18 m. Ogni primo colpo del turno contro di lei fa 1d6 danni in più. Dura fino a un riposo, o finché non ne scegli un'altra."]],
     7: [["Difesa soprannaturale", "Quando la tua preda ti costringe a un tiro salvezza, o provi a liberarti dalla sua presa, aggiungi 1d6 al tiro."]],
-    11: [["Nemesi dell'incantatore", "Reazione: fai fallire un incantesimo o un teletrasporto. Una volta per riposo breve.",
+    11: [["Nemesi degli incantatori", "Reazione: fai fallire un incantesimo o un teletrasporto. Una volta per riposo breve.",
       (L, X) => `Reazione, quando una creatura che vedi entro 18 m lancia un incantesimo o si teletrasporta: tiro salvezza su Saggezza CD ${cd(X)}, o non le riesce, e lo ha sprecato. Una volta per riposo breve.`]],
     15: [["Contrattacco dell'uccisore", "Reazione, quando la tua preda ti costringe a un tiro salvezza: prima di tirarlo, un attacco con un'arma contro di lei. Se la colpisci, il tiro salvezza ti riesce da solo."]],
   }),
   extraDanni: () => [{ id: "preda-uccisore", nome: "Preda dell'uccisore", parti: [{ n: 1, f: 6, t: "arma" }], volte: "turno", nota: "il primo colpo del turno contro la tua preda" }],
-  risorse: (L, X) => [contata("sensiCacciatore", "Sensi del cacciatore", "Azione: i punti forti e deboli di una creatura", almeno1(X.M.sag)), ...(L >= 11 ? [contata("nemesiIncantatore", "Nemesi dell'incantatore", "Reazione: un incantesimo non riesce", 1, "breve")] : [])],
+  risorse: (L, X) => [contata("sensiCacciatore", "Percezione del cacciatore", "Azione: i punti forti e deboli di una creatura", almeno1(X.M.sag)), ...(L >= 11 ? [contata("nemesiIncantatore", "Nemesi degli incantatori", "Reazione: un incantesimo non riesce", 1, "breve")] : [])],
 }) };
 
 export const RANGER = { "signore-bestie": bestie, "viandante-fatato": conFolletto(viandante), "custode-sciami": sciami, "cacciatore-tenebre": tenebre, "viandante-orizzonte": orizzonte, "uccisore-mostri": uccisore };
