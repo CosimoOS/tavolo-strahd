@@ -37,8 +37,8 @@ export function scegliPg(k) { if (k !== scelto) V = new Map(); scelto = k; }
 const classe = r => /\d/.test(r.classe) ? r.classe : `${r.classe} ${r.livello}`;
 const chiGioca = r => { const g = gruppoAttuale(); return persona(g, (g.personaggi[r.id] || {}).di); };
 const numeri = r => `<b>${r.hp}</b><span>/${r.max}</span>${r.temp ? `<em title="Punti ferita temporanei">+${r.temp}</em>` : ""}`;
-/* come sta in poco posto: la prima cosa e quante altre; passandoci sopra si leggono tutte */
-const breve = r => { const s = comeSta(r); return s.length ? `<span class="sta ${s[0].tono}" title="${attr(s.map(x => x.testo).join(" · "))}">${esc(s[0].testo)}${s.length > 1 ? ` <i>+${s.length - 1}</i>` : ""}</span>` : ""; };
+/* come sta in poco posto: la prima cosa e quante altre; passandoci sopra si leggono tutte. Della concentrazione basta l'incantesimo: con la parola davanti non ci sta */
+const breve = r => { const s = comeSta(r); return s.length ? `<span class="sta ${s[0].tono}" title="${attr(s.map(x => x.testo).join(" · "))}">${s[0].tono === "conc" ? `<span class="sr">concentrazione: </span>${esc(r.conc)}` : esc(s[0].testo)}${s.length > 1 ? ` <i>+${s.length - 1}</i>` : ""}</span>` : ""; };
 
 /* ---------- la tabella del Tavolo ---------- */
 export function tabellaGruppo(gruppo) {
