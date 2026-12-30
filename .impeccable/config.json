@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-11-14T17:03:23.510Z",
         "reason": "Titolo in sfumatura ereditato dalla scheda originale dell'utente, che ha chiesto di mantenere il tema invariato"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-30T04:25:47.531Z",
+        "reason": "Agente: guardato a 375 e a 1440 px. .conc-cd sul telefono è un riquadro con 12px 14px di margine interno; sul computer (css/pc.css) non ha riquadro, solo una riga sopra a 14px. Il controllo unisce le due regole senza guardare la media query"
       }
     ]
   }
