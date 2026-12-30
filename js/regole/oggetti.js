@@ -95,7 +95,9 @@ export function definizione(S, t) {
   return memoria.get(k);
 }
 /** La riga sotto il nome: «Anello · raro · richiede sintonia». */
-export const sottoOggetto = d => !d ? "" : [CATEGORIE[d.tipo] || CATEGORIE.altro, d.raro, d.sint && (d.sint === "sì" ? "richiede sintonia" : `richiede sintonia (${d.sint})`)].filter(Boolean).join(" · ");
+export const sottoOggetto = d => !d ? "" : [CATEGORIE[d.tipo] || CATEGORIE.altro, d.raro, d.sint && (d.sint === "sì" ? "richiede sintonia" : `richiede sintonia (${d.sint.replace(/^sì, /, "")})`)].filter(Boolean).join(" · ");
+/** Chi può mettersi in sintonia («un druido») o come si fa («sì, di notte e all'aperto»), in una frase. */
+export const sintoniaDi = d => !d || !d.sint || d.sint === "sì" ? "" : /^sì, /.test(d.sint) ? `Si mette in sintonia ${d.sint.slice(4)}.` : `Può metterlo in sintonia solo ${d.sint}.`;
 /** Il nome con cui sta nello zaino, senza quantità e con la maiuscola. */
 export const nomeOggetto = t => maiuscola(quantita(t).nome);
 
@@ -110,15 +112,16 @@ export function cercaOggetti(parola, elenco = null) {
 
 /* ---------- l'elenco da sfogliare ----------
    Diviso in reparti, e dentro ogni reparto in gruppi: chi cerca «una spada» o «qualcosa per arrampicarsi» sa dove guardare. */
+const MERAVIGLIE = { "comune": "Oggetti meravigliosi: comuni", "non comune": "Oggetti meravigliosi: non comuni", "raro": "Oggetti meravigliosi: rari", "molto raro": "Oggetti meravigliosi: molto rari", "leggendario": "Oggetti meravigliosi: leggendari" }, ALTRI = "Altri oggetti meravigliosi";
 const REPARTI = [["avventura", "Avventura", ["Equipaggiamento", "Dotazioni pronte", "Strumenti", "Focus per incantesimi", "Munizioni"]], ["armi", "Armi", ["Semplici", "Semplici, a distanza", "Da guerra", "Da guerra, a distanza"]],
-  ["armature", "Armature", ["Leggere", "Medie", "Pesanti", "Scudi"]], ["pozioni", "Pozioni", ["Di guarigione", "Altre pozioni", "Pergamene"]], ["magici", "Magici", ["Armi", "Armature e scudi", "Anelli", "Bacchette", "Bastoni e verghe", "Oggetti meravigliosi"]]];
-const MAGICI = { arma: "Armi", armatura: "Armature e scudi", scudo: "Armature e scudi", anello: "Anelli", bacchetta: "Bacchette", bastone: "Bastoni e verghe", verga: "Bastoni e verghe", meraviglioso: "Oggetti meravigliosi" };
+  ["armature", "Armature", ["Leggere", "Medie", "Pesanti", "Scudi"]], ["pozioni", "Pozioni", ["Di guarigione", "Altre pozioni", "Pergamene"]], ["magici", "Magici", ["Armi", "Armature e scudi", "Anelli", "Bacchette", "Bastoni e verghe", ...Object.values(MERAVIGLIE), ALTRI, "Artefatti"]]];
+const MAGICI = { arma: "Armi", munizioni: "Armi", armatura: "Armature e scudi", scudo: "Armature e scudi", anello: "Anelli", bacchetta: "Bacchette", bastone: "Bastoni e verghe", verga: "Bastoni e verghe" };
 const PESO = { si: "Leggere", max2: "Medie", no: "Pesanti" }, SOLO_MAGICI = ["meraviglioso", "anello", "bacchetta", "bastone", "verga"];
 function posto(o) {
   if (o.tipo === "pergamena") return ["pozioni", "Pergamene"];
   if (o.tipo === "pozione") return ["pozioni", (o.bevi || {}).cura ? "Di guarigione" : "Altre pozioni"];
   const a = o.tipo === "arma" ? arma(o.n) : null;
-  if (o.raro || o.sint || SOLO_MAGICI.includes(o.tipo) || (o.tipo === "arma" && !a)) return ["magici", MAGICI[o.tipo] || "Oggetti meravigliosi"];
+  if (o.raro || o.sint || SOLO_MAGICI.includes(o.tipo) || (o.tipo === "arma" && !a)) return ["magici", o.raro === "artefatto" ? "Artefatti" : MAGICI[o.tipo] || MERAVIGLIE[o.raro] || ALTRI];
   if (a) return ["armi", `${a.cat === "semplice" ? "Semplici" : "Da guerra"}${a.dist ? ", a distanza" : ""}`];
   if (o.tipo === "scudo") return ["armature", "Scudi"];
   if (o.tipo === "armatura") return ["armature", PESO[(riconosci(o.n) || {}).des] || "Pesanti"];

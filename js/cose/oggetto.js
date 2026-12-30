@@ -12,7 +12,7 @@ import { sg } from "../regole/base.js";
 import { livelloDi } from "../regole/magia.js";
 import { confronta, inBreve } from "../regole/confronta.js";
 import { descrivi } from "../regole/modifiche.js";
-import { CATEGORIE, RARITA, aCariche, armaDi, bevi, beviECura, daScrivere, definizione, difesaDi, formula, incantesimiDellOggetto, quantoCosta, radici, sottoOggetto, tornaUsi } from "../regole/oggetti.js";
+import { CATEGORIE, RARITA, aCariche, armaDi, bevi, beviECura, daScrivere, definizione, difesaDi, formula, incantesimiDellOggetto, quantoCosta, radici, sottoOggetto, sintoniaDi, tornaUsi } from "../regole/oggetti.js";
 import { comEra, conPezzo, eQuesto, incDefinito, nuovoOggetto, scriviOggetto, valoriDi, valoriInc, valoriOggetto } from "../regole/oggettoMio.js";
 import { conMassimo } from "../regole/pf.js";
 import { aiPunti } from "../regole/testo.js";
@@ -142,7 +142,7 @@ export function apriOggetto(ctx, i, { indietro = null } = {}) {
         : `<p class="cosa-nota">Se è una cosa della vostra storia può descriverla il master, e la leggete tutti.</p>`}`;
   }
   function serve(x, d) {
-    if (x.serve === "sintonia") return `<p class="cosa-nota">${parla(ctx, "Finché non è in sintonia con te non ti dà niente.", "Finché non è in sintonia con chi lo porta non dà niente.")}${d.sint === "sì" ? "" : ` Può metterlo in sintonia solo ${esc(d.sint)}.`}</p>`;
+    if (x.serve === "sintonia") return `<p class="cosa-nota">${parla(ctx, "Finché non è in sintonia con te non ti dà niente.", "Finché non è in sintonia con chi lo porta non dà niente.")}${sintoniaDi(d) && ` ${esc(sintoniaDi(d))}`}</p>`;
     return x.serve === "addosso" ? `<p class="cosa-nota">Conta solo quando ${d.tipo === "scudo" ? parla(ctx, "lo imbracci", "lo imbraccia") : `${d.tipo === "armatura" ? "la" : "lo"} ${parla(ctx, "indossi", "indossa")}`}.</p>` : "";
   }
   function cariche(x, d) {
@@ -166,7 +166,7 @@ export function apriOggetto(ctx, i, { indietro = null } = {}) {
     vedi() {
       const x = r(); if (!x) return `${testa("Non c'è più")}<p class="cosa-nota">${NON_CE}</p>`;
       const d = x.d, sa = ctx.segreto && ctx.segreto(t), inciso = d && d.inciso && ELENCO.find(e => e.n === d.inciso), tasti = [(!d || d.sint || x.sintonia) && tasto("data-o-sint", x.sintonia, "In sintonia", "Metti in sintonia"), (x.indossa || x.addosso) && tasto("data-o-su", x.addosso, "Addosso", "Indossa")].filter(Boolean);
-      return `${testa(x.nome, sottoOggetto(d), x.n > 1 ? `×${x.n}` : x.n ? "" : "finite")}
+      return `${testa(x.nome, [sottoOggetto(d), d && d.fonte].filter(Boolean).join(" · "), x.n > 1 ? `×${x.n}` : x.n ? "" : "finite")}
         ${sa && !d ? avvisoMaster(sa) : ""}
         ${d ? testo(d.t) || `<p class="cosa-nota">Nessuna descrizione: scrivila con «Modifica».</p>` : sa ? "" : sconosciuto()}
         ${tasti.length ? `<div class="ogg-stato"><div class="ogg-tasti">${tasti.join("")}</div>${d ? serve(x, d) : ""}</div>` : ""}

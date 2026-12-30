@@ -18,7 +18,7 @@ test("extra: prendono il tipo dell'arma e raddoppiano col critico", () => {
 
 test("pozioni e tiri salvezza", () => {
   assert.equal(curaDi("Pozione di guarigione ×2").nome, "Pozione di guarigione");
-  assert.equal(curaDi("pozione di guarigione superiore").parti[0].n, 4);
+  assert.equal(curaDi("pozione di guarigione superiore").parti[0].n, 8); assert.equal(curaDi("Pozione di guarigione maggiore").parti[0].n, 4);
   assert.equal(curaDi("Corda"), null);
   assert.equal(danniTs(13, false, true), 13);
   assert.equal(danniTs(13, true, true), 6);

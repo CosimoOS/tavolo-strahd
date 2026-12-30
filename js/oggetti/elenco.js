@@ -7,6 +7,8 @@ import { ARMATURE, comeDifende } from "./armature.js";
 import { DOTAZIONI } from "../regole/equipaggiamento.js";
 import { DOTAZIONE, FOCUS, MUNIZIONI, STRUMENTI } from "./comuni.js";
 import { ARMI_MAGICHE, BACCHETTE, DA_PORTARE, DEL_GRUPPO, DIFESE, INDOSSATI, POZIONI } from "./magici.js";
+import { MAGICI_ALTRI } from "./magiciAltri.js";
+import { MAGICI_MANUALI } from "./magiciManuali.js";
 
 /* quanto costano, in monete d'oro se non è scritto altro, e come si chiamano in inglese */
 const PREZZI = { "Ascia": [5, "Handaxe"], "Bastone ferrato": ["2 ma", "Quarterstaff"], "Falcetto": [1, "Sickle"], "Giavellotto": ["5 ma", "Javelin"], "Lancia": [1, "Spear"], "Martello leggero": [2, "Light hammer"], "Mazza": [5, "Mace"], "Pugnale": [2, "Dagger"],
@@ -25,4 +27,4 @@ const armature = ARMATURE.map(([n, , base, des]) => ({ n, tipo: "armatura", cost
 const scudo = { n: "Scudo", tipo: "scudo", costo: "10 mo", di: ["Scudo di legno", "Shield"], t: comeDifende({ tipo: "scudo", base: 2 }) };
 const dotazioni = Object.entries(DOTAZIONI).map(([n, dentro]) => ({ n, tipo: "dotazione", t: `Dentro ci sono: ${dentro.map(x => x.charAt(0).toLowerCase() + x.slice(1)).join(", ")}.`, di: [n.replace("Dotazione", "Zaino")], dentro }));
 
-export const ELENCO_OGGETTI = [...DEL_GRUPPO, ...DOTAZIONE, ...FOCUS, ...MUNIZIONI, ...STRUMENTI, ...dotazioni, ...armi, ...armature, scudo, ...POZIONI, ...INDOSSATI, ...DA_PORTARE, ...BACCHETTE, ...ARMI_MAGICHE, ...DIFESE, ...INFUSI];
+export const ELENCO_OGGETTI = [...DEL_GRUPPO, ...DOTAZIONE, ...FOCUS, ...MUNIZIONI, ...STRUMENTI, ...dotazioni, ...armi, ...armature, scudo, ...POZIONI, ...INDOSSATI, ...DA_PORTARE, ...BACCHETTE, ...ARMI_MAGICHE, ...DIFESE, ...INFUSI, ...MAGICI_ALTRI, ...MAGICI_MANUALI];

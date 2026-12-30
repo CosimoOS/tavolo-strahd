@@ -131,8 +131,8 @@ export function partiDanno(parti, { critico = false, tipoArma = "", molt = 1 } =
 /** Pozioni e oggetti che curano: quanti PF (formula da tirare). */
 export const CURE = [
   { re: /pozione di guarigione suprema/i, nome: "Pozione di guarigione suprema", parti: [{ n: 10, f: 4, mod: 20, t: "cura" }] },
-  { re: /pozione di guarigione maggiore/i, nome: "Pozione di guarigione maggiore", parti: [{ n: 8, f: 4, mod: 8, t: "cura" }] },
-  { re: /pozione di guarigione superiore/i, nome: "Pozione di guarigione superiore", parti: [{ n: 4, f: 4, mod: 4, t: "cura" }] },
+  { re: /pozione di guarigione superiore/i, nome: "Pozione di guarigione superiore", parti: [{ n: 8, f: 4, mod: 8, t: "cura" }] },
+  { re: /pozione di guarigione maggiore/i, nome: "Pozione di guarigione maggiore", parti: [{ n: 4, f: 4, mod: 4, t: "cura" }] },
   { re: /pozione di guarigione|pozione curativa/i, nome: "Pozione di guarigione", parti: [{ n: 2, f: 4, mod: 2, t: "cura" }] },
 ];
 export const curaDi = nome => CURE.find(c => c.re.test(nome)) || null;

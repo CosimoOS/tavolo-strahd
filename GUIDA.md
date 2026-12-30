@@ -180,8 +180,10 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
 - **Zaino:** una lista, con le cose che porti addosso in cima. Tocca un oggetto e si apre la **sua pagina**: che cos'è, che cosa ti dà,
   che cosa gli manca per contare (*Metti in sintonia*, *Indossa*), quante cariche gli restano, e i comandi *Modifica*,
   *Metti da parte* e *Togli*.
-  - **L'app conosce già circa 400 oggetti**, dalla torcia al bastone del fuoco. *+ Aggiungi* apre l'elenco: cerchi per nome, leggi che
+  - **L'app conosce già circa 700 oggetti**, dalla torcia agli artefatti. *+ Aggiungi* apre l'elenco: cerchi per nome, leggi che
     cos'è e lo metti nello zaino; un'arma va anche tra gli attacchi, con i suoi numeri. Quello che non c'è lo scrivi tu.
+    In *Magici* ci sono tutti quelli delle regole libere e quelli della Guida del Dungeon Master, di Tasha e di Xanathar: gli oggetti
+    meravigliosi sono divisi per rarità e gli **artefatti** stanno in fondo. Nella pagina di un oggetto c'è scritto da quale manuale viene.
   - **Già dall'elenco leggi che cos'è ogni cosa** (sul computer nella colonna *Che cos'è*). Dove c'è scritto *da descrivere* l'app
     non lo sa: aprila e cercala nell'elenco (*È questo*), o scrivi tu che cosa fa. Se viene dalla vostra storia può descriverla il
     master, e da quel momento la leggono tutti.
@@ -495,6 +497,8 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 49**: le pozioni di guarigione *maggiore* e *superiore* erano scambiate rispetto al testo italiano. Adesso la
+  maggiore cura 4d4 + 4 e la superiore 8d4 + 8: chi ne ha una nello zaino controlli con il master quale intendeva.
 - **Con la versione 45 non c'è niente da preparare**: *Le tue scelte* non è più una sezione, si apre da *Rivedi le scelte* in fondo ai privilegi.
 - **Con la versione 44**: chi aveva scritto a mano uno stile o un talento del manuale (per esempio *Duellare*) lo trova già al suo
   posto; per farlo contare nei numeri lo apre e tocca *Fallo contare*.
