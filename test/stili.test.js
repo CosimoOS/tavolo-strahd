@@ -100,6 +100,12 @@ test("cosa si può aggiungere a mano: tra gli stili ci sono tutti, prima quelli 
   assert.match(stile.opzioni.find(o => o.id === "Guerriero druidico").nota, /ranger/i, "e lo dice");
   assert.deepEqual(conAggiunta(rombosogliola, S, "stile", "Duellare").styles, ["Difesa", "Duellare"]);
 });
+test("degli stili che la propria classe non dà si dice di chi sono, come si scrive una lista", () => {
+  const mago = { ...rombosogliola, partiDi: () => [{ id: "mago", cl: {}, sub: {} }] }, stile = aggiunte(mago, conPaladino({ styles: [] })).find(a => a.id === "stile");
+  const nota = n => stile.opzioni.find(o => o.nome === n).nota;
+  assert.equal(nota("Duellare"), "Nel manuale è del guerriero, del paladino e del ranger");
+  assert.equal(nota("Protezione"), "Nel manuale è del guerriero e del paladino");
+});
 
 test("salito al 2° da paladino, lo stile messo a mano prima diventa la scelta del livello: non se ne chiede un altro", () => {
   const S = conPaladino({ styles: ["Difesa", "Duellare"] });

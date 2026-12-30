@@ -248,3 +248,71 @@ test("Un gruppo tutto a terra si salta; se non resta nessuno, niente", () => {
   assert.equal(prossimoGruppo({ ordine: inFila, turno: 0 }, branchi, vive.map(c => ({ ...c, pf: 0 }))), null);
   assert.equal(prossimoGruppo({}, branchi, vive), null);
 });
+
+/* ---------- il campo dei PF di una creatura, sul computer ---------- */
+import { anteprimaCreatura, dettoCreatura } from "../js/regole/nemici.js";
+
+test("prima di premere si legge che cosa succederà alla creatura", () => {
+  const c = { pf: 11, max: 11 };
+  assert.deepEqual(anteprimaCreatura(c, "danno", 7), { testo: "Da 11 a 4 PF", tono: "" });
+  assert.deepEqual(anteprimaCreatura(c, "danno", 30), { testo: "Da 11 a 0 PF: a terra", tono: "male" });
+  assert.deepEqual(anteprimaCreatura({ pf: 4, max: 11 }, "cura", 3), { testo: "Da 4 a 7 PF", tono: "" });
+  assert.deepEqual(anteprimaCreatura({ pf: 4, max: 11 }, "cura", 30), { testo: "Da 4 a 11 PF: il massimo", tono: "" });
+  assert.deepEqual(anteprimaCreatura(c, "cura", 3), { testo: "È già al massimo", tono: "" });
+  assert.deepEqual(anteprimaCreatura(c, "danno", 0), { testo: "", tono: "" });   // senza numero non si dice niente
+});
+
+test("dopo aver segnato i PF di una creatura l'avviso dice da quanto a quanto, o che è a terra", () => {
+  assert.equal(dettoCreatura({ nome: "Lupo 2", prima: 11, dopo: 4 }), "Lupo 2: da 11 a 4 PF");
+  assert.equal(dettoCreatura({ nome: "Lupo 2", prima: 4, dopo: 11 }), "Lupo 2: da 4 a 11 PF");
+  assert.equal(dettoCreatura({ nome: "Lupo 2", prima: 11, dopo: 0 }), "Lupo 2 è a terra: aveva 11 PF");
+  assert.equal(dettoCreatura({ nome: "Lupo 2", prima: 11, dopo: 11 }), "Lupo 2 è già al massimo");
+});
+
+/* ---------- l'elenco del Bestiario sul computer: un clic sulla testata di una colonna mette in ordine ---------- */
+test("il bestiario si ordina anche per CA e per PF, e al contrario; chi non ha il numero resta in fondo", async () => {
+  const { ordinaBestiario } = await import("../js/regole/nemici.js");
+  const l = [{ nome: "Zeta", gs: "3", ca: 12, pf: 40 }, { nome: "Beta", gs: "1/4", ca: 17, pf: 9 }, { nome: "Alfa", ca: 12, pf: 40 }];
+  const nomi = (come, alContrario) => ordinaBestiario(l, come, alContrario).map(c => c.nome);
+  assert.deepEqual(nomi("ca"), ["Alfa", "Zeta", "Beta"]);
+  assert.deepEqual(nomi("pf"), ["Beta", "Alfa", "Zeta"]);
+  assert.deepEqual(nomi("pf", true), ["Alfa", "Zeta", "Beta"], "al contrario, ma a parità sempre per nome");
+  assert.deepEqual(nomi("nome", true), ["Zeta", "Beta", "Alfa"]);
+  assert.deepEqual(nomi("gs", true), ["Zeta", "Beta", "Alfa"], "senza grado di sfida: in fondo anche al contrario");
+});
+
+/* ---------- modificare un mostro non deve perdere niente ---------- */
+import { azioneScritta, vociScritte } from "../js/regole/nemici.js";
+
+test("un'azione riscritta tiene la portata e quello che il modulo non mostra", () => {
+  const morso = { nome: "Morso", colpire: 4, portata: "mischia, portata 1,5 m", danni: "2d4+2 perforanti", medio: 7, nota: "cade prono", ricarica: "5-6" };
+  const campi = { nome: "Morso", colpire: "4", portata: "mischia, portata 1,5 m", danni: "2d4+2 perforanti", nota: "cade prono" };
+  assert.deepEqual(azioneScritta(morso, campi), morso);
+  assert.deepEqual(azioneScritta(morso, { ...campi, portata: "", nota: "" }), { nome: "Morso", colpire: 4, danni: "2d4+2 perforanti", medio: 7, ricarica: "5-6" }, "un campo svuotato si toglie");
+});
+
+test("il danno medio resta quello del manuale finché non si cambiano i dadi", () => {
+  const a = { nome: "Artigli", colpire: 6, danni: "2d6+4 taglienti", medio: 12 };
+  assert.equal(azioneScritta(a, { nome: "Artigli", colpire: "+6", danni: "2d6+4 taglienti" }).medio, 12);
+  assert.equal(azioneScritta(a, { nome: "Artigli", colpire: "+6", danni: "3d6+4 taglienti" }).medio, 14);
+  assert.equal("medio" in azioneScritta(a, { nome: "Artigli", colpire: "+6", danni: "" }), false);
+});
+
+test("un'azione senza tiro per colpire può avere comunque i danni", () => {
+  assert.deepEqual(azioneScritta(null, { nome: "Soffio", colpire: "", danni: "6d6 fuoco", nota: "TS Des CD 13" }), { nome: "Soffio", danni: "6d6 fuoco", medio: 21, nota: "TS Des CD 13" });
+  assert.deepEqual(azioneScritta(null, { nome: " Multiattacco ", nota: "due morsi" }), { nome: "Multiattacco", nota: "due morsi" });
+});
+
+test("reazioni e azioni leggendarie: una per riga, il testo torna dov'era e il resto si tiene", () => {
+  const leggendarie = [{ nome: "Balzo", nota: "si muove senza attacchi di opportunità", costo: 2 }, { nome: "Urlo", nota: "tutti a terra" }];
+  assert.equal(scriviTratti(leggendarie), "Balzo: si muove senza attacchi di opportunità\nUrlo: tutti a terra");
+  assert.deepEqual(vociScritte(scriviTratti(leggendarie), leggendarie, "nota"), leggendarie);
+  assert.deepEqual(vociScritte("Balzo: solo di metà", leggendarie, "nota"), [{ nome: "Balzo", nota: "solo di metà", costo: 2 }]);
+  assert.deepEqual(vociScritte("Parata: +2 alla CA\nSchivata", []), [{ nome: "Parata", testo: "+2 alla CA" }, { nome: "Schivata", testo: "" }]);
+  assert.deepEqual(vociScritte("", leggendarie), []);
+});
+
+test("un testo su più righe si scrive su una sola, così rileggendolo resta una voce", () => {
+  const t = [{ nome: "Difese", testo: "resiste al fuoco\ne al gelo" }];
+  assert.equal(scriviTratti(t), "Difese: resiste al fuoco e al gelo");
+});

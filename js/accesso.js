@@ -8,15 +8,19 @@ import { campagnaRicordata, carte, suCarte } from "./campagne.js";
 import { chiGioca, daScegliere, dataEstesa, ordina, tessere } from "./regole/campagne.js";
 import { stemma, stemmaDi } from "./stemmi.js";
 import { pulisciAccesso } from "./regole/gruppo.js";
+import { colori, pezzo } from "./pc/disegno.js";
 
 const $ = id => document.getElementById(id);
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
+function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 const LUNGHEZZA = 6;
 let arch = null, scelto = null, cifre = "", dopoEntrata = () => {}, persone = [];
 let campagna = "", scegliendo = false;   // la campagna mostrata; si sta guardando l'elenco delle campagne
 let smetti = null, daRidisegnare = false;
 
-/* ---------- le tessere ---------- */
+/* ---------- le tessere ----------
+   Sul computer sono stendardi appesi (css/pc.css, «l'ingresso»): i colori vengono dallo stemma, --l è la parola più lunga del nome */
+const lunga = t => Math.max(...String(t).split(/\s+/).map(p => p.length));
+function griglia(campagne, html, chiave) { const g = $("pGriglia"); g.classList.toggle("pcampagne", campagne); g.style.setProperty("--n", persone.length || 1); pezzo(g, html, chiave); }
 function disegna() {
   const aperte = ordina(carte(), { chiuse: false }), lista = aperte.length ? aperte : ordina(carte());
   if (lista.length > 1 && (scegliendo || daScegliere(carte(), campagna))) return disegnaCampagne(lista);
@@ -25,19 +29,17 @@ function disegna() {
   $("pTitolo").textContent = c.nome;
   $("pSotto").textContent = c.inizio ? `iniziata il ${dataEstesa(c.inizio)}` : ""; $("pSotto").hidden = !c.inizio;
   $("pDomanda").textContent = "Chi sei?";
-  $("pGriglia").className = "pgriglia";
-  $("pGriglia").innerHTML = persone.map((t, i) =>
-    `<button class="pcard" data-carta="${i}" type="button">${stemma(t.stemma, { piena: true })}<b>${esc(t.titolo)}</b><small>${esc(t.sotto)}</small></button>`).join("");
+  griglia(false, () => persone.map((t, i) =>
+    `<button class="pcard${t.master ? " luna" : ""}" data-carta="${i}" type="button" style="--i:${i};--l:${lunga(t.titolo)};${colori(t.stemma)}">${stemma(t.stemma, { piena: true })}<b>${esc(t.titolo)}</b><small>${esc(t.sotto)}</small></button>`).join(""), JSON.stringify(persone));
   $("pCampagne").hidden = lista.length < 2; $("pAltro").hidden = false;
 }
 function disegnaCampagne(lista) {
   $("pTitolo").textContent = "Il tavolo"; $("pSotto").hidden = true; $("pDomanda").textContent = "A quale campagna giochi?";
-  $("pGriglia").className = "pgriglia pcampagne";
-  $("pGriglia").innerHTML = lista.map(c => {
+  griglia(true, lista.map(c => {
     const g = chiGioca(c);
     return `<button class="ccard" data-campagna="${esc(c.id)}" type="button"><b>${esc(c.nome)}</b>${c.inizio ? `<small>iniziata il ${dataEstesa(c.inizio)}</small>` : ""}
       ${g.master ? `<span><i>Master</i>${esc(g.master)}</span>` : ""}${g.giocatori ? `<span><i>Giocano</i>${esc(g.giocatori)}</span>` : ""}</button>`;
-  }).join("");
+  }).join(""));
   $("pCampagne").hidden = $("pAltro").hidden = true;
 }
 
@@ -45,6 +47,7 @@ export function mostraProfili(archivio, onEntra) {
   arch = archivio; dopoEntrata = onEntra; campagna = campagnaRicordata(); scegliendo = false;
   document.title = "Il tavolo";
   disegna();
+  const g = $("pGriglia"); g.classList.add("cala"); setTimeout(() => g.classList.remove("cala"), 1500);      /* gli stendardi scendono una volta sola, all'arrivo */
   $("pModo").textContent = archivio.modalita === "locale" ? "Modalità di prova: i dati restano solo su questo dispositivo." : "";
   $("vistaProfili").hidden = false;
   /* le carte aggiornate; con il PIN o il nome aperti si aspetta che si chiudano, così le tessere non cambiano sotto le dita */
@@ -78,14 +81,20 @@ $("nomeForm").addEventListener("submit", e => {
 });
 
 /* ---------- PIN ---------- */
+let daDove = null;
 function apriPin(t) {
-  scelto = t; cifre = "";
+  scelto = t; cifre = ""; daDove = document.activeElement;
   $("pinNome").textContent = t.titolo;
   $("pinStemma").innerHTML = stemma(t.stemma, { piena: true });
   messaggio("Scrivi il PIN a sei cifre");
   disegnaPallini(); $("pinVeil").hidden = false;
+  $("pinVeil").firstElementChild.focus({ preventScroll: true });      /* se il fuoco restasse sulla tessera, Invio la riaprirebbe da capo */
 }
-function chiudiPin() { $("pinVeil").hidden = true; cifre = ""; $("pinPad").removeAttribute("aria-busy"); aggiornaTessere(); }
+function chiudiPin() {
+  const aperto = !$("pinVeil").hidden;
+  $("pinVeil").hidden = true; cifre = ""; $("pinPad").removeAttribute("aria-busy"); aggiornaTessere();
+  if (aperto && daDove && daDove.isConnected) daDove.focus({ preventScroll: true }); daDove = null;
+}
 function disegnaPallini() { [...$("pinDots").children].forEach((d, i) => d.classList.toggle("on", i < cifre.length)); }
 function messaggio(t, errore) { $("pinMsg").textContent = t; $("pinMsg").classList.toggle("err", !!errore); }
 

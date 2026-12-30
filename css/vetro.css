@@ -219,7 +219,7 @@ body.con-pf .nav-tit{opacity:0!important}
 #vistaScheda[data-pagina="magia"] .pagina[data-pagina="magia"],
 #vistaScheda[data-pagina="abilita"] .pagina[data-pagina="abilita"],
 #vistaScheda[data-pagina="zaino"] .pagina[data-pagina="zaino"]{display:block}
-#vistaScheda.in-scontro .pagine,#vistaScheda.in-altro .pagine,#vistaScheda.in-tavolo .pagine,#vistaScheda.in-bestiario .pagine{display:none}
+#vistaScheda.in-scontro .pagine,#vistaScheda.in-altro .pagine,#vistaScheda.in-tavolo .pagine,#vistaScheda.in-bestiario .pagine,#vistaScheda.in-oggetti .pagine{display:none}
 #vistaScheda .vista-scontro,#vistaScheda .vista-altro,#vistaScheda .vista-tavolo,#vistaScheda .vista-bestiario{padding-top:calc(64px + env(safe-area-inset-top,0px));max-width:640px;margin-left:auto;margin-right:auto}
 
 /* master che guarda una scheda dal Tavolo: si capisce subito */
@@ -489,7 +489,7 @@ body.master .salita-fascia{color:#12142e;background:linear-gradient(180deg,rgba(
 .ed-att{gap:6px;padding:10px 12px}
 @media (min-width:520px){
   .ed-att{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr);gap:8px 10px;align-items:end}
-  .ed-att > .campo-m:nth-of-type(2),.ed-att > .btn.link{grid-column:1/-1}
+  .ed-att > .campo-m:not(:first-child),.ed-att > .btn.link{grid-column:1/-1}
 }
 @media (min-width:900px){
   .passi[data-chiave="editor"] .passi-scheda{max-width:900px}
@@ -772,6 +772,10 @@ body.in-scheda::before{display:none}
 .ed-car .sei{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .ed-car .sei input{text-align:center;font-family:var(--f-num);padding-left:2px;padding-right:2px}
 .ed-car .sei .lbl{text-align:center}
+.ed-altro > .ap-corpo{display:flex;flex-direction:column;gap:14px}
+.ed-slot .nove{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px;margin-top:6px}
+.ed-slot .nove .lbl{text-align:center}
+.ed-slot .nove input{padding-left:2px;padding-right:2px;text-align:center;font-family:var(--f-num)}
 @media (min-width:900px){.passo .modulo > .ed-car{grid-column:1/-1}}
 
 /* la barra in basso è fissa: le voci non compaiono e non spariscono più, quelle che non servono sono spente */

@@ -29,10 +29,11 @@ const STEMMI = {
 };
 
 /* ---------- stemmi dei personaggi nati nell'app ----------
-   Si scrivono "L-viola-scudo": un'iniziale, un colore e una forma. I colori sono smalti araldici smorzati, come quelli di sempre. */
+   Si scrivono "L-viola-scudo": un'iniziale, un colore e una forma. I colori sono smalti araldici smorzati, come quelli di sempre: chiaro, scuro,
+   piatto e, se il piatto è troppo chiaro per scriverci sopra, quello dello stendardo. */
 const COLORI = {
   cremisi: ["#c22d43", "#5c0f1c", "#8e1a2c"], verde: ["#3f7a4d", "#173521", "#24502f"], blu: ["#3d5f9e", "#152645", "#22396a"],
-  viola: ["#77529f", "#2a1a44", "#49306b"], ocra: ["#ad7f2e", "#4b3411", "#73541d"], petrolio: ["#2f7d7c", "#103433", "#1d5352"],
+  viola: ["#77529f", "#2a1a44", "#49306b"], ocra: ["#ad7f2e", "#4b3411", "#73541d", "#664a19"], petrolio: ["#2f7d7c", "#103433", "#1d5352"],
   ruggine: ["#b2552f", "#481c0c", "#75341b"], grigio: ["#69707d", "#22262d", "#3c434e"],
 };
 export const COLORI_STEMMA = Object.keys(COLORI), FORME_STEMMA = ["scudo", "rombo"];
@@ -44,11 +45,18 @@ export function stemmaDi(nome, colore, forma) {
 function nuovo(tipo) {
   const m = /^([\p{L}\p{N}?])-([a-z]+)-(scudo|rombo)$/u.exec(tipo || "");
   if (!m || !COLORI[m[2]]) return null;
-  const [chiaro, scuro, piatto] = COLORI[m[2]], rombo = m[3] === "rombo";
-  return { forma: rombo ? ROMBO : SCUDO, interna: rombo ? ROMBO_INT : SCUDO_INT, fondo: [chiaro, scuro], piatto,
+  const [chiaro, scuro, piatto, campo] = COLORI[m[2]], rombo = m[3] === "rombo";
+  return { forma: rombo ? ROMBO : SCUDO, interna: rombo ? ROMBO_INT : SCUDO_INT, fondo: [chiaro, scuro], piatto, campo,
     emblema: lettera(m[1].toUpperCase(), rombo ? 42 : 44, rombo ? 73 : 70), centro: rombo ? [50, 58, 1.45] : [50, 55, 1.45] };
 }
 const voce = tipo => STEMMI[tipo] || nuovo(tipo) || STEMMI.dm;
+/** I colori dello stendardo in cima alla scheda del computer: { chiaro, campo, scuro }. Sono quelli dello stemma; il master, che ha lo
+    stemma quasi nero, prende la luce della luna. */
+const LUNA = { chiaro: "#5a66a6", campo: "#2b3260", scuro: "#161a34" };
+export function smalti(tipo) {
+  const s = voce(tipo); if (s === STEMMI.dm) return { ...LUNA };
+  return { chiaro: s.fondo[0], campo: s.campo || s.piatto, scuro: s.fondo[1] };
+}
 
 let uid = 0;
 export function stemma(tipo, { piena = false, classe = "" } = {}) {

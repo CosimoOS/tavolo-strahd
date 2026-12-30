@@ -4,7 +4,7 @@
    ctx: la scheda aperta { C: le regole del personaggio, S: il suo stato, X: i suoi numeri, salva(statoNuovo, motivo),
         conAnnulla(statoNuovo, testo, motivo): scrive e lascia «Annulla» per qualche secondo } */
 import { finestra, vibra } from "./passi.js";
-import { invito } from "./schermo.js";
+import { invito, tieniPosto } from "./schermo.js";
 import { icona } from "./icone.js";
 import { asiHtml, asiScritto, asiTocco } from "./aumento.js";
 import { calcola } from "./regole/base.js";
@@ -72,7 +72,7 @@ function perAsi(ctx, r = null, solo = "") {
   return { S, X, magia: ctx.C.magiaDa(ctx.S.level), armature: ctx.C.armature || [], tasha: ctx.C.opzioni().tasha, aMano: !r || !!r.mano, solo };
 }
 /* ridisegnando dopo un tocco l'elenco non si muove sotto il dito */
-function fermo(disegna) { const corpo = document.querySelector("#passi .passi-corpo"), y = corpo.scrollTop; disegna(); corpo.scrollTop = y; }
+function fermo(disegna) { const corpo = document.querySelector("#passi .passi-corpo"), y = corpo.scrollTop; tieniPosto(corpo, disegna); corpo.scrollTop = y; }
 
 /** La finestra di una scelta: si cambia, o si toglie. avanti: finita questa, passa alla prossima ancora da fare. */
 export function apriScelta(ctx, chiave, { avanti = false } = {}) {

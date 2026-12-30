@@ -16,13 +16,14 @@
        togli?: { nome, dopo(): scheda, detto, tono? }   di suo è rosso
        si?: «Salva», «Aggiungi»
      }
+     subito: true                           ci si arriva da un «Modifica»: si parte dal modulo, e «Indietro» torna da dove si veniva
      indietro(): …                          da dove si è arrivati (il menu «Aggiungi», un'altra pagina)
      finito(v): …                           salvato, si torna lì invece di chiudere (l'elenco degli incantesimi)
      chiuso(): …                            la pagina è stata chiusa
    }) → p: { disegna(), modulo(), chiudi(), fatto(N, detto) }
 
    ctx: la scheda aperta. salva(N) scrive; conAnnulla(N, testo) scrive e lascia «Annulla» per qualche secondo. */
-import { finestra } from "../passi.js";
+import { finestra, finestraAperta } from "../passi.js";
 import { moduloAggiorna, moduloHtml, moduloScritto, moduloTocco } from "../modulo.js";
 import { confronta, inBreve } from "../regole/confronta.js";
 import { aiPunti } from "../regole/testo.js";
@@ -44,8 +45,9 @@ export function cheCambia(ctx, N) {
 
 let adesso = null;   // la pagina aperta
 /** La scheda è cambiata sotto la pagina aperta (un altro telefono, il master, «Annulla»): la si ridisegna, se non è un modulo che si sta
-    compilando. Se quello che mostrava non c'è più, si chiude. */
+    compilando. Se quello che mostrava non c'è più, si chiude. Le altre finestre che sanno aggiornarsi (js/passi.js) lo fanno da sole. */
 export function rinfresca() {
+  const f = finestraAperta(); if (f && f.rinfresca) return f.rinfresca();
   if (!adesso || !adesso.aperta() || adesso.scrive()) return;
   try { adesso.disegna(); } catch (_) { adesso.chiudi(); }
 }
@@ -63,7 +65,7 @@ export function apriPagina(ctx, c) {
   }
   function disegna(nuovo = false) {
     if (!d.aperta && !nuovo) return;
-    const html = S0.v ? disegnaModulo() : `${c.vedi(p)}${fondo()}`, opz = { indietro: (!!S0.v && !!c.vedi) || !!c.indietro };
+    const html = S0.v ? disegnaModulo() : `${c.vedi(p)}${fondo()}`, opz = { indietro: (!!S0.v && !!c.vedi && !c.subito) || !!c.indietro };
     if (nuovo) d.mostra(html, opz); else fermo(html, opz);
   }
   const fondo = () => { const v = (c.comandi ? c.comandi(p) : []).filter(Boolean); return v.length ? `<div class="fondo">${v.map(comando).join("")}</div>` : ""; };
@@ -94,7 +96,7 @@ export function apriPagina(ctx, c) {
   const d = finestra({
     chiave: "cosa", titolo: ctx.C.name, onChiudi: () => c.chiuso && c.chiuso(),
     modificata: () => !!S0.v && JSON.stringify(S0.v) !== S0.prima,
-    onIndietro: () => { if (S0.v && c.vedi) { S0.v = null; disegna(true); } else if (c.indietro) c.indietro(); },
+    onIndietro: () => { if (S0.v && c.vedi && !c.subito) { S0.v = null; disegna(true); } else if (c.indietro) c.indietro(); },
     onInput: e => {
       if (S0.v) { const id = moduloScritto(m.campi, S0.v, e.target); if (id) cambiato(id); } else if (c.scritto) c.scritto(e.target, p);
     },
@@ -115,6 +117,6 @@ export function apriPagina(ctx, c) {
     },
   });
   adesso = { disegna: () => disegna(), chiudi: p.chiudi, aperta: () => d.aperta, scrive: () => !!S0.v };
-  if (c.vedi) disegna(true); else p.modulo();
+  if (c.vedi && !c.subito) disegna(true); else p.modulo();
   return p;
 }

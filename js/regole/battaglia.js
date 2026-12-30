@@ -25,8 +25,8 @@ export function testoColpito({ da, n, restano, massimo, nome, fallimenti = 0, to
     : "Sei a terra: 0 PF";
   return {
     numero: `−${n}`,
-    frase: nome ? `${da} ha colpito ${nome}` : `${da} ti ha colpito`,
-    sotto: restano > 0 ? `Ti restano ${restano} PF su ${massimo}` : aTerra,
+    frase: da ? (nome ? `${da} ha colpito ${nome}` : `${da} ti ha colpito`) : `${nome ? `${nome} ha` : "Hai"} perso ${n === 1 ? "un punto ferita" : `${n} punti ferita`}`,
+    sotto: (da ? "" : "Li ha segnati il master. ") + (restano > 0 ? `Ti restano ${restano} PF su ${massimo}` : aTerra),
   };
 }
 

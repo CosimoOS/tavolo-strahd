@@ -1,43 +1,37 @@
-/* La versione per computer: ciò che il foglio di stile (css/computer.css) da solo non può fare.
-   - l'ordine dei blocchi nella pagina «Azioni»: con il mouse gli attacchi vengono prima delle risorse;
-   - i tasti rapidi: quali sono lo dice js/regole/tastiera.js, qui si ascolta la tastiera e si preme il comando giusto;
-   - in fondo alla barra di sinistra la ricerca (js/ricerca.js) e l'elenco dei tasti. */
-import { alCambioSchermo, suComputer } from "./schermo.js";
+/* La versione per computer, la parte che ascolta: i tasti rapidi (quali sono lo dice js/regole/tastiera.js, qui si preme il comando giusto),
+   l'elenco che li spiega e i pulsanti «Cerca» e «Tasti» della barra in alto. Che cosa si vede sta in js/pc/, l'aspetto in css/pc.css. */
+import { suComputer } from "./schermo.js";
 import { elencoTasti, tasto } from "./regole/tastiera.js";
 import { apriRicerca } from "./ricerca.js";
 import { finestra } from "./passi.js";
 import { chiSeiAperto } from "./chiSei.js";
-import { icona } from "./icone.js";
+import { armaPf } from "./pc/scheda.js";
+import { armaPannello, campoPannello } from "./pc/gruppo.js";
+import { armaCreatura, campoCreatura } from "./nemici.js";
+import { MAC } from "./pc/barra.js";
 
 const $ = id => document.getElementById(id);
 const siVede = el => !!el && !el.disabled && el.getClientRects().length > 0;
 const premi = el => { if (siVede(el)) el.click(); };
+const ha = classe => document.body.classList.contains(classe);
 
-/* sul telefono «Scheda» mostra prima ciò che cambia durante la partita; sul computer i vitali sono già accanto,
-   e la pagina «Azioni» comincia da ciò che si usa di più */
-const ORDINE = { telefono: ["testa", "effetti", "risorse", "attacchi", "riposi"], computer: ["testa", "attacchi", "risorse", "effetti", "riposi"] };
-function ordinaBlocchi() {
-  const casa = $("pzAzioni"); if (!casa) return;
-  /* si spostano gli elementi veri, non solo la loro posizione: con il tasto Tab si va nell'ordine che si vede */
-  ORDINE[suComputer() ? "computer" : "telefono"].forEach(k => { const b = casa.querySelector(`:scope > [data-blocco="${k}"]`); if (b) casa.appendChild(b); });
-}
-
-/* ---------- i tasti ---------- */
-const MAC = /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
-const voci = () => [...document.querySelectorAll("#barra .tab")].filter(b => !b.hidden);
-const nomeVoce = b => ([...b.querySelectorAll(".tab-nm > span")].find(siVede) || b.querySelector(".tab-nm") || b).textContent.trim();
+/* i numeri: per chi gioca le parti della scheda, per il master le sue sezioni (anche mentre guarda la scheda di qualcuno) */
+const voci = () => [...document.querySelectorAll(ha("master") ? "#pcbVoci [data-sez]" : "#pcTab [data-sez], #pcTab [data-stato]")].filter(siVede);
 const scrive = el => !!el && (el.isContentEditable || el.matches("textarea, select, input:not([type=checkbox], [type=radio], [type=file], [type=button])"));
-const passiAperti = () => document.body.classList.contains("passi-aperta");
-const cePopup = () => passiAperti() || chiSeiAperto() || !!document.querySelector("dialog[open]") || [...document.querySelectorAll(".veil")].some(v => !v.hidden);
-const dove = () => ({ scrive: scrive(document.activeElement), finestra: cePopup(), sezioni: voci().length, scheda: siVede($("bDmg")),
-  turni: siVede(document.querySelector("#vistaScontro .sc-comandi [data-az=indietro]")) || siVede(document.querySelector("#vistaScontro .sc-comandi [data-az=fine]")), annullabile: siVede($("undoHp")) });
+const cePopup = () => ha("passi-aperta") || chiSeiAperto() || !!document.querySelector("dialog[open]") || [...document.querySelectorAll(".veil")].some(v => !v.hidden);
+const turni = az => document.querySelector(`#vistaScontro .sc-comandi ${az}`);
+const dove = () => ({ scrive: scrive(document.activeElement), finestra: cePopup(), pannello: ha("pannello-aperto"), sezioni: voci().length, scheda: siVede($("pcPfN")) || !!campoPannello() || !!campoCreatura(),
+  turni: siVede(turni("[data-az=indietro]")) || siVede(turni("[data-az=fine]")), annullabile: siVede($("undoHp")) });
+/* D, C e T: i punti ferita della scheda aperta o, per il master, del personaggio o della creatura che ha davanti nel Tavolo e nello scontro */
+const arma = modo => siVede($("pcPfN")) ? armaPf(modo) : campoPannello() ? armaPannello(modo) : armaCreatura(modo);
 const FAI = {
   sezione: ({ n }) => voci()[n - 1].click(),
-  danno: () => premi($("bDmg")), cura: () => premi($("bHeal")), temp: () => premi($("bTemp")), annulla: () => premi($("undoHp")),
-  avanti: () => premi(document.querySelector("#vistaScontro .sc-comandi .btn.up")), indietro: () => premi(document.querySelector("#vistaScontro .sc-comandi [data-az=indietro]")),
+  danno: () => arma("danno"), cura: () => arma("cura"), temp: () => arma("temp"), annulla: () => premi($("undoHp")),
+  avanti: () => premi(turni(".btn.up")), indietro: () => premi(turni("[data-az=indietro]")),
   cerca: apriRicerca, aiuto: apriTasti,
-  /* le finestre a passi non rispondono da sole a Esc: è come premere la loro × (che, se c'è qualcosa da salvare, chiede). Le altre ci pensano da sé */
-  chiudi: () => { if (passiAperti()) premi(document.querySelector("#passi .passi-x")); },
+  /* le finestre a passi e la pagina di fianco non rispondono da sole a Esc: è come premere la loro × (che, se c'è qualcosa da salvare, chiede;
+     un secondo Esc vuol dire «continua a modificare»). Le altre finestre ci pensano da sé */
+  chiudi: () => { if (ha("passi-aperta") || ha("pannello-aperto")) premi(document.querySelector("#passi .passi-chiedi:not([hidden]) [data-passi-resta]") || document.querySelector("#passi .passi-x")); },
 };
 document.addEventListener("keydown", e => {
   if (!suComputer() || e.defaultPrevented || e.isComposing || $("vistaScheda").hidden) return;
@@ -45,21 +39,22 @@ document.addEventListener("keydown", e => {
   if (c.fa !== "chiudi") e.preventDefault();
   FAI[c.fa](c);
 });
+/* con una finestra davanti Tab gira lì dentro: nella pagina sotto non si vedrebbe dove si è. «Annulla» di un avviso resta raggiungibile */
+const davanti = () => chiSeiAperto() ? $("contoFoglio") : ha("passi-aperta") ? $("passi") : [...document.querySelectorAll(".veil")].filter(v => !v.hidden).pop();
+document.addEventListener("keydown", e => {
+  if (e.key !== "Tab" || !suComputer() || e.defaultPrevented || document.querySelector("dialog[open]")) return;
+  const f = davanti(), a = document.activeElement; if (!f) return;
+  const l = [...f.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex]"), $("undoHp")].filter(x => siVede(x) && x.tabIndex >= 0);
+  const primo = l[0], ultimo = l[l.length - 1], fuori = !f.contains(a) && !l.includes(a);
+  if (!l.length) e.preventDefault();
+  else if (fuori || a === (e.shiftKey ? primo : ultimo)) { e.preventDefault(); (e.shiftKey ? ultimo : primo).focus(); }
+});
 function apriTasti() {
   const f = finestra({ chiave: "tasti", titolo: "Tasti rapidi" });
-  const gruppi = elencoTasti({ sezioni: voci().map(nomeVoce), master: document.body.classList.contains("master"), mac: MAC });
+  const gruppi = elencoTasti({ sezioni: voci().map(b => b.textContent.trim()), master: ha("master"), mac: MAC });
   f.mostra(`<div class="tasti-gruppi">${gruppi.map(g => `<section><h3>${g.titolo}</h3><dl>${g.voci.map(v => `<div><dt>${v.testo}</dt><dd>${v.tasti.map(t => `<kbd>${t}</kbd>`).join("")}</dd></div>`).join("")}</dl></section>`).join("")}</div>`);
   document.querySelector("#passi .passi-x").focus();
 }
-
-/* fermandosi con il mouse su un comando si legge il suo tasto */
-function suggerisci() {
-  for (const [id, t] of [["bDmg", "D"], ["bHeal", "C"], ["bTemp", "T"]]) suComputer() ? $(id).title = `Tasto ${t}` : $(id).removeAttribute("title");
-}
-
 export function avviaComputer() {
-  ordinaBlocchi(); alCambioSchermo(ordinaBlocchi); suggerisci(); alCambioSchermo(suggerisci);
-  $("railFondo").innerHTML = `<button type="button" data-cerca title="${MAC ? "⌘" : "Ctrl+"}K">${icona("cerca")}<span>Cerca</span></button>
-    <button type="button" data-tasti title="?">${icona("tastiera")}<span>Tasti</span></button>`;
-  $("railFondo").addEventListener("click", e => { if (e.target.closest("[data-cerca]")) apriRicerca(); else if (e.target.closest("[data-tasti]")) apriTasti(); });
+  $("pcBarra").addEventListener("click", e => { if (e.target.closest("[data-cerca]")) apriRicerca(); else if (e.target.closest("[data-tasti]")) apriTasti(); });
 }

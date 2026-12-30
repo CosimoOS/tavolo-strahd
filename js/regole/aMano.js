@@ -100,10 +100,13 @@ export function conCorrezione(r, corr) {
   const c = corr && corr[r.k]; if (!c) return r;
   return c.via ? null : { ...r, ...c, cambiata: true };
 }
+const CODA_RIPOSO = /\s*·\s*(?:riposo (breve|lungo)|una volta al giorno)[^·]*$/i;
+/** Il testo senza «· riposo lungo» in fondo: serve dove il riposo ha già il suo posto (le tabelle del computer). */
+export const senzaRiposo = testo => String(testo || "").trim().replace(CODA_RIPOSO, "");
 /** La riga sotto il nome: che cosa fa e quando torna. I testi delle classi finiscono già con il riposo: se è stato cambiato a mano si
     legge quello nuovo. I dadi vita no: ne torna la metà, lo dice la loro pagina. */
 export function sottoRisorsa(r) {
-  const t = String(r.testo || "").trim(), coda = /\s*·\s*(?:riposo (breve|lungo)|una volta al giorno)[^·]*$/i.exec(t);
+  const t = String(r.testo || "").trim(), coda = CODA_RIPOSO.exec(t);
   if (r.k === "dv" || (coda && (coda[1] || "lungo").toLowerCase() === r.riposo)) return t;
   return [coda ? t.slice(0, coda.index) : t, r.riposo && `riposo ${r.riposo}`].filter(Boolean).join(" · ");
 }

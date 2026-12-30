@@ -14,6 +14,16 @@ export function ferite(pf, max) {
 export const danno = (pf, n) => Math.max(0, pf - Math.max(0, n));
 export const cura = (pf, max, n) => Math.min(max, pf + Math.max(0, n));
 
+/** Nel campo dei PF di una creatura, prima di premere: che cosa succederà. Le stesse parole dei personaggi (anteprimaPf in js/regole/morte.js). */
+export function anteprimaCreatura({ pf, max }, modo, n) {
+  if (!n) return { testo: "", tono: "" };
+  if (modo === "cura") { const x = cura(pf, max, n); return { testo: pf >= max ? "È già al massimo" : `Da ${pf} a ${x} PF${x === max ? ": il massimo" : ""}`, tono: "" }; }
+  const x = danno(pf, n); return { testo: `Da ${pf} a ${x} PF${x ? "" : ": a terra"}`, tono: x ? "" : "male" };
+}
+
+/** Dopo averli segnati: che cosa è cambiato, per l'avviso con «Annulla». */
+export const dettoCreatura = ({ nome, prima, dopo }) => dopo === prima ? `${nome} è già al massimo` : dopo ? `${nome}: da ${prima} a ${dopo} PF` : `${nome} è a terra: aveva ${prima} PF`;
+
 /** Nomi numerati: "Lupo 1", "Lupo 2"… Se ci sono già dei lupi nello scontro si continua da lì.
     Con uno solo resta "Lupo" (a meno che ce ne siano già altri). */
 export function nomiNumerati(base, quanti, esistenti = []) {
@@ -103,7 +113,20 @@ export function leggiTratti(testo) {
     return i > 0 ? { nome: r.slice(0, i).trim(), testo: r.slice(i + 1).trim() } : { nome: r, testo: "" };
   });
 }
-export const scriviTratti = tratti => (tratti || []).map(t => t.testo ? `${t.nome}: ${t.testo}` : t.nome).join("\n");
+/* chi tiene la spiegazione in «nota» (azioni leggendarie) si scrive allo stesso modo; un testo su più righe diventa una riga sola */
+export const scriviTratti = tratti => (tratti || []).map(t => { const x = String(t.testo || t.nota || "").replace(/\s*\n\s*/g, " "); return x ? `${t.nome}: ${x}` : t.nome; }).join("\n");
+/** Le stesse voci rilette dopo una modifica: il testo torna nel campo dov'era, e di una voce che c'era già si tiene anche il resto. */
+export const vociScritte = (testo, prima = [], campo = "testo") => leggiTratti(testo).map(v => {
+  const { testo: _t, nota: _n, ...resto } = (prima || []).find(p => p.nome === v.nome) || {};
+  return { ...resto, nome: v.nome, [campo]: v.testo };
+});
+/** Un'azione com'è scritta nel modulo di un mostro. Quello che il modulo non mostra resta, e il danno medio del manuale vale finché non cambiano i dadi. */
+export function azioneScritta(prima, { nome = "", colpire = "", danni = "", portata = "", nota = "" }) {
+  const { nome: _x, colpire: _c, danni: eranoDanni, medio: eraMedio, portata: _p, nota: _n, ...resto } = prima || {}, n = parseInt(colpire, 10);
+  const medio = danni && danni === eranoDanni && eraMedio != null ? eraMedio : media(danni);
+  return { ...resto, nome: nome.trim(), ...(Number.isInteger(n) ? { colpire: n } : {}), ...(danni ? { danni } : {}), ...(medio != null ? { medio } : {}),
+    ...(portata ? { portata } : {}), ...(nota ? { nota } : {}) };
+}
 
 /* ---------- testi più chiari per la scheda del master ---------- */
 const CAR = { For: "Forza", Des: "Destrezza", Cos: "Costituzione", Int: "Intelligenza", Sag: "Saggezza", Car: "Carisma" };
@@ -236,10 +259,16 @@ export function valoreGs(gs) {
   const n = f ? +f[1] / +f[2] : parseFloat(t.replace(",", "."));
   return Number.isFinite(n) ? n : Infinity;
 }
-/** Il bestiario in ordine: "gs" dal più debole al più forte (a parità per nome), altrimenti per nome. */
-export function ordinaBestiario(lista, come) {
-  const perNome = (a, b) => a.nome.localeCompare(b.nome, "it");
-  return [...lista].sort(come === "gs" ? (a, b) => valoreGs(a.gs) - valoreGs(b.gs) || perNome(a, b) : perNome);
+/** Il bestiario in ordine: "gs" dal più debole al più forte, "ca" e "pf" dal più basso (a parità per nome), altrimenti per nome.
+    alContrario: dal più alto. Chi non ha quel numero resta in fondo comunque. */
+export function ordinaBestiario(lista, come, alContrario = false) {
+  const perNome = (a, b) => a.nome.localeCompare(b.nome, "it"), verso = alContrario ? -1 : 1;
+  const numero = { gs: c => valoreGs(c.gs), ca: c => c.ca ?? Infinity, pf: c => c.pf ?? Infinity }[come];
+  if (!numero) return [...lista].sort((a, b) => verso * perNome(a, b));
+  return [...lista].sort((a, b) => {
+    const x = numero(a), y = numero(b); if (x === y) return perNome(a, b);
+    return x === Infinity ? 1 : y === Infinity ? -1 : verso * (x - y);
+  });
 }
 
 /** Quanti nemici sono caduti, per il riepilogo di fine scontro: quelli scesi in campo meno quelli ancora in piedi

@@ -2,12 +2,13 @@
    Chi ascolta la tastiera e preme davvero i comandi è js/computer.js.
    «Fine turno» di un giocatore non ha un tasto apposta: chi lo preme per sbaglio non può tornare indietro (il master sì, con P). */
 
-/** e: l'evento della tastiera. dove: { scrive: si sta scrivendo in un campo, finestra: c'è una finestra aperta, sezioni: quante voci ha la barra,
+/** e: l'evento della tastiera. dove: { scrive: si sta scrivendo in un campo, finestra: c'è una finestra aperta, pannello: la pagina di una cosa è
+    aperta di fianco alla scheda (non copre niente: gli altri tasti valgono come prima), sezioni: quante voci ha la barra,
     scheda: i PF di un personaggio sono davanti, turni: il master ha davanti i turni, annullabile: c'è «Annulla» accanto all'ultimo movimento di PF }.
     Restituisce { fa, … } oppure null, e allora il tasto è del browser. */
 export function tasto(e, dove) {
   if (e.repeat) return null;   // tenerlo premuto non deve far passare tre turni
-  if (e.key === "Escape") return dove.finestra ? { fa: "chiudi" } : null;
+  if (e.key === "Escape") return dove.finestra || dove.pannello ? { fa: "chiudi" } : null;
   if (dove.finestra || e.altKey) return null;
   const k = e.key.toLowerCase();
   if (e.metaKey || e.ctrlKey) {
@@ -30,15 +31,16 @@ export function cifra(valore, nuova, facce) {
   return nuova >= 1 ? nuova : valore;
 }
 
-/** L'elenco da leggere («Tastiera», in fondo alla barra): gruppi di voci { tasti, testo }. sezioni: i nomi nella barra, nell'ordine. */
+/** L'elenco da leggere («Tasti rapidi», dalla barra in alto): gruppi di voci { tasti, testo }. sezioni: i nomi delle voci, nell'ordine. */
 export function elencoTasti({ sezioni, master, mac }) {
   const cmd = mac ? "⌘" : "Ctrl", voce = (testo, ...tasti) => ({ testo, tasti });
-  const pf = [voce("Danno", "D"), voce("Cura", "C"), voce("Punti ferita temporanei", "T"), voce("Annulla l'ultimo movimento", cmd, "Z")];
+  const pf = [voce("Danno", "D"), voce("Cura", "C"), voce("Punti ferita temporanei", "T"), voce("Segna il numero scritto", "Invio"), voce("Annulla l'ultimo movimento", cmd, "Z")];
+  const righe = [voce("Da una riga all'altra", "↑", "↓"), voce("Apri la riga", "Invio"), voce("Chiudi la pagina aperta", "Esc")];
   return [
     { titolo: "Sezioni", voci: sezioni.map((n, i) => voce(n, String(i + 1))) },
-    ...(master ? [{ titolo: "Nello scontro", voci: [voce("Turno successivo", "N"), voce("Turno precedente", "P"),
-      voce("Danno alla creatura aperta", "Invio"), voce("Cura alla creatura aperta", "Maiusc", "Invio")] }] : []),
-    { titolo: master ? "Quando guardi una scheda" : "Punti ferita", voci: pf },
-    { titolo: "Dappertutto", voci: [voce("Cerca", cmd, "K"), voce("Chiudi la finestra aperta", "Esc"), voce("Questo elenco", "?"), ...(master ? [voce("Sfoglia il Bestiario", "↑", "↓")] : [])] },
+    ...(master ? [{ titolo: "Nello scontro", voci: [voce("Turno successivo", "N"), voce("Turno precedente", "P")] }] : []),
+    { titolo: master ? "Punti ferita di chi hai aperto davanti" : "Punti ferita", voci: pf },
+    { titolo: master ? "Negli elenchi e nelle schede" : "Nella scheda", voci: righe },
+    { titolo: "Dappertutto", voci: [voce("Cerca", cmd, "K"), voce("Questo elenco", "?")] },
   ];
 }

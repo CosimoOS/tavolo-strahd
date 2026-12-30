@@ -1,10 +1,12 @@
 /* La finestra per scegliere trucchetti e incantesimi: dall'elenco della propria classe, da quello di tutte le altre,
    o scritti a mano (js/cose/incantesimo.js). Il numero previsto dalla classe avvisa ma non blocca, e si può cambiare.
    Ogni tocco si salva subito sulla scheda. I conti stanno in regole/magieScelte.js.
+   Sul computer (css/pc.css) a sinistra restano i conti e quelli scelti, a destra scorre l'elenco: di ognuno si legge già che cosa fa,
+   e si clicca la riga per metterlo o toglierlo.
 
    ctx: la scheda aperta { C: le regole del personaggio, S: il suo stato, X: i suoi numeri, salva(statoNuovo) } */
 import { finestra } from "./passi.js";
-import { invito } from "./schermo.js";
+import { invito, suComputer } from "./schermo.js";
 import { icona } from "./icone.js";
 import { conto, metti, togli, cercaIncantesimi, riportaIncantesimo, togliMio } from "./regole/magieScelte.js";
 import { conLimite } from "./regole/aMano.js";
@@ -22,7 +24,7 @@ const NOME = { trucchetti: "Trucchetti", preparati: "Preparati", conosciuti: "Co
 export function apriIncantesimi(ctx, classe, parte, prima = null) {
   /* cosa si sta guardando: la classe, trucchetti o incantesimi, il suo elenco o tutti, cosa si cerca, le righe aperte, fin dove si è scorso */
   const z = prima || { classe, parte: parte || "", da: "suo", cerca: "", aperti: new Set(), y: 0 };
-  const corpo = () => document.querySelector("#passi .passi-corpo"), torna = () => apriIncantesimi(ctx, z.classe, z.parte, z);
+  const corpo = () => document.querySelector(suComputer() ? "#passi .mag-lista" : "#passi .passi-corpo"), torna = () => apriIncantesimi(ctx, z.classe, z.parte, z);
   const magie = () => ctx.C.magie(ctx.S.level, ctx.X, ctx.S);
   const m = () => { const tutte = magie(); return tutte.find(x => x.id === z.classe) || tutte[0]; };
   const pezzo = mm => z.parte === "trucchetti" && mm.trucchetti ? mm.trucchetti : mm;
@@ -47,13 +49,13 @@ export function apriIncantesimi(ctx, classe, parte, prima = null) {
   }
   const scelti = mm => { const p = pezzo(mm);
     return p.scelti.length ? p.scelti.map(i => `<button type="button" class="mag-scelto" data-mag-n="${esc(i.n)}" aria-pressed="true" aria-label="Togli ${esc(i.n)}">${esc(i.n)}${icona("chiudi")}</button>`).join("")
-      : `<span class="mag-vuoto">Ancora nessuno: ${invito("tocca")} ${icona("piu")} accanto a quelli che vuoi.</span>`; };
+      : `<span class="mag-vuoto">${suComputer() ? "Ancora nessuno: clicca nell'elenco quelli che vuoi." : `Ancora nessuno: ${invito("tocca")} ${icona("piu")} accanto a quelli che vuoi.`}</span>`; };
   /* di chi è un incantesimo che non sta nell'elenco della propria classe */
   const diChi = i => i.mio ? "scritto da te" : (i.classi || []).map(k => (CLASSI[k] || {}).nome || k).join(", ");
   function riga(i, suo, sceltiQui, conLivello) {
-    const on = sceltiQui.has(i.n), aperta = z.aperti.has(i.n);
-    return `<div class="mag-riga${aperta ? " aperta" : ""}"><button type="button" class="mag-apri" data-mag-apri="${esc(i.n)}" aria-expanded="${aperta}"><b>${esc(i.n)}</b>
-        <small>${esc(aiPunti([conLivello ? livelloDi(i) : "", etichettaIncantesimo(i), suo.has(i.n) ? "" : diChi(i)].filter(Boolean).join(" · ")))}</small></button>
+    const on = sceltiQui.has(i.n), pc = suComputer(), aperta = pc || z.aperti.has(i.n);
+    return `<div class="mag-riga${aperta ? " aperta" : ""}">${pc ? `<span class="mag-apri">` : `<button type="button" class="mag-apri" data-mag-apri="${esc(i.n)}" aria-expanded="${aperta}">`}<b>${esc(i.n)}</b>
+        <small>${esc(aiPunti([conLivello ? livelloDi(i) : "", etichettaIncantesimo(i), suo.has(i.n) ? "" : diChi(i)].filter(Boolean).join(" · ")))}</small>${pc ? "</span>" : "</button>"}
       <button type="button" class="mag-tasto" data-mag-n="${esc(i.n)}" aria-pressed="${on}" aria-label="${on ? "Togli" : "Aggiungi"} ${esc(i.n)}">${icona("piu", "si-piu")}${icona("fatto", "si-fatto")}</button>
       <div class="mag-testo"${aperta ? "" : " hidden"}><p>${esc(i.t || "Nessuna descrizione.")}</p>${i.mio ? `<button type="button" class="btn link" data-mag-modifica="${esc(i.n)}">Modifica</button><button type="button" class="btn link" data-mag-cancella="${esc(i.n)}">${ELENCO.some(e => e.n === i.n) ? "Riporta com'era" : "Cancella"}</button>` : ""}</div></div>`;
   }
@@ -62,7 +64,7 @@ export function apriIncantesimi(ctx, classe, parte, prima = null) {
     const suoi = p.lista.filter(i => giusto(i) && (tr || i.liv <= mm.max)), suo = new Set(suoi.map(i => i.n)), fissi = new Set(mm.fissi.map(i => i.n));
     const miei = (ctx.S.incantesimiMiei || []).filter(i => !i.extra && giusto(i)).map(i => ({ ...i, mio: true })), qui = new Set(p.scelti.map(i => i.n));
     const base = [...miei, ...(z.da === "tutti" ? ELENCO.filter(i => giusto(i) && !fissi.has(i.n)) : suoi)].filter((i, n, a) => a.findIndex(x => x.n === i.n) === n);
-    const trovati = cercaIncantesimi(base, z.cerca), scrivi = `<button type="button" class="bv mag-scrivi" data-mag-scrivi>${icona("piu")}Scrivi${tr ? " un trucchetto tuo" : " un incantesimo tuo"}</button>`;
+    const trovati = cercaIncantesimi(base, z.cerca), scrivi = suComputer() ? "" : `<button type="button" class="bv mag-scrivi" data-mag-scrivi>${icona("piu")}Scrivi${tr ? " un trucchetto tuo" : " un incantesimo tuo"}</button>`;
     if (!trovati.length) {
       /* si cerca un trucchetto tra gli incantesimi (o il contrario): lo si dice e ci si va con un tocco */
       const altrove = mm.trucchetti && cercaIncantesimi(ELENCO.filter(i => !giusto(i)), z.cerca)[0], altra = tr ? "incantesimi" : "trucchetti";
@@ -86,7 +88,8 @@ export function apriIncantesimi(ctx, classe, parte, prima = null) {
       <p class="mag-nota" aria-live="polite">${nota(mm)}</p>
       <div class="mag-scelti">${scelti(mm)}</div>
       <div class="mag-da" role="group" aria-label="Da quale elenco">${[["suo", `Elenco: ${mm.nome}`], ["tutti", "Tutte le classi"]].map(([k, n]) => `<button type="button" data-mag-da="${k}" aria-pressed="${z.da === k}">${esc(n)}</button>`).join("")}</div>
-      <div class="mag-lista">${lista(mm)}</div></div>`, { nuovoPasso: nuovo });
+      ${suComputer() ? `<button type="button" class="btn mag-tuo" data-mag-scrivi>${icona("piu")}Scrivine uno tuo</button>` : ""}
+      <div class="mag-lista" data-scorre="incantesimi">${lista(mm)}</div></div>`, { nuovoPasso: nuovo });
   }
   /* dopo un tocco si aggiornano solo i conti e i segni: l'elenco non si muove sotto il dito */
   function aggiorna() {
@@ -106,10 +109,10 @@ export function apriIncantesimi(ctx, classe, parte, prima = null) {
   }
 
   const d = finestra({
-    chiave: "incantesimi", titolo: ctx.C.name,
+    chiave: "incantesimi", titolo: suComputer() ? `Incantesimi di ${ctx.C.name}` : ctx.C.name, rinfresca: () => aggiorna(),
     onInput: e => { if (e.target.matches("[data-mag-cerca]")) { z.cerca = e.target.value; d.pezzo(".mag-lista", lista(m())); } },
     onClick: e => {
-      const b = e.target.closest("button"); if (!b) return;
+      const r = e.target.closest(".mag-riga"), b = e.target.closest("button") || (r && suComputer() && !String(getSelection()) ? r.querySelector(".mag-tasto") : null); if (!b) return;
       const t = b.dataset;
       if (t.magN) { const p = pezzo(m()); ctx.salva(p.scelti.some(i => i.n === t.magN) ? togli(ctx.S, p.chiave, t.magN) : metti(ctx.S, p.chiave, t.magN)); return aggiorna(); }
       if (t.magApri) {
@@ -121,7 +124,7 @@ export function apriIncantesimi(ctx, classe, parte, prima = null) {
       if (t.magDa) { z.da = t.magDa; return disegna(false); }
       z.y = corpo().scrollTop;
       if ("magScrivi" in t) return apriIncantesimo(ctx, null, { classe: z.classe, parte: { n: z.cerca.trim(), liv: z.parte === "trucchetti" ? 0 : 1 }, indietro: torna, finito: v => { Object.assign(z, { cerca: "", y: 0, parte: !v.liv && m().trucchetti ? "trucchetti" : "incantesimi" }); torna(); } });
-      if (t.magModifica) return apriIncantesimo(ctx, t.magModifica, { classe: z.classe, indietro: torna, finito: torna });
+      if (t.magModifica) return apriIncantesimo(ctx, t.magModifica, { classe: z.classe, indietro: torna, finito: torna, subito: true });
       if ("magQuanti" in t) return quanti();
       if (t.magCancella) {
         const dellApp = ELENCO.some(i => i.n === t.magCancella);          // la tua versione di uno dell'elenco: si torna a quella, senza perderlo

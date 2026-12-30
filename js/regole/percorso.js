@@ -9,6 +9,7 @@ import { calcola, clone, SK } from "./base.js";
 import { opzioniDi, daSalvare, siChiede, aElenco } from "./scelte.js";
 import { STILI, stiliPer } from "./stili.js";
 import { cambiaAsi, etichettaAsi } from "./aumenti.js";
+import { elencoNomi } from "./gruppo.js";
 
 const STILE = { id: "stile", tipo: "stile", titolo: "Stile di combattimento" };
 /* come si chiama UNA di queste cose, per chi ne aggiunge una a mano (la domanda della classe ne chiede tre, o due) */
@@ -147,7 +148,7 @@ export function togliRiga(C, S, r) {
 /* tutti gli stili che ancora non si hanno, prima quelli delle proprie classi; degli altri si dice di chi sono. L'app avverte, non vieta */
 function stiliTutti(C, S, tranne = null) {
   const gia = (S.styles || []).filter((_, i) => i !== tranne), mie = C.partiDi(S).map(p => p.id), tasha = C.opzioni().tasha;
-  const nota = s => [!s.classi.some(c => mie.includes(c)) && `Nel manuale è ${s.classi.map(c => `del ${c}`).join(" e ")}`, s.fonte === "Tasha" && !tasha && "È tra le opzioni di Tasha"].filter(Boolean).join(". ");
+  const nota = s => [!s.classi.some(c => mie.includes(c)) && `Nel manuale è ${elencoNomi(s.classi.map(c => `del ${c}`))}`, s.fonte === "Tasha" && !tasha && "È tra le opzioni di Tasha"].filter(Boolean).join(". ");
   return STILI.filter(s => !gia.includes(s.nome)).map(s => ({ id: s.nome, nome: s.nome, testo: s.testo, ...(nota(s) ? { nota: nota(s) } : {}) }))
     .sort((a, b) => (/^Nel/.test(a.nota || "") ? 1 : 0) - (/^Nel/.test(b.nota || "") ? 1 : 0));
 }

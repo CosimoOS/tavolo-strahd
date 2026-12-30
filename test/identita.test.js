@@ -2,7 +2,7 @@
    della scheda, modificabili; quello scritto nel codice resta solo il punto di partenza. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { identita, pulisciIdentita, pulisciNumeri } from "../js/regole/identita.js";
+import { identita, paroleChi, pulisciIdentita, pulisciNumeri } from "../js/regole/identita.js";
 import { componi } from "../js/classi/componi.js";
 import { CLASSI } from "../js/classi/index.js";
 import rombo from "../js/personaggi/rombosogliola.js";
@@ -130,4 +130,15 @@ test("una riga di «Competenze» si aggiunge, si corregge e si toglie da sola", 
   assert.deepEqual(cambiaKv(S, kv, 1, null).chi.kv, [["Lingue", "Comune"]]);
   assert.equal(cambiaKv(S, kv, null, ["", "senza titolo"]), null); assert.equal(cambiaKv(S, kv, 0, ["Lingue", " "]), null);
   assert.deepEqual(cambiaKv({ chi: { name: "Ada" } }, kv, 1, null).chi.name, "Ada", "il resto di chi è resta");
+});
+
+test("sotto il nome: prima le sottoclassi, poi razza e background, senza ripetere quello che la classe dice già", () => {
+  assert.deepEqual(paroleChi({ classe: "Ranger 5 · Druido 2", sub: "Cacciatore · Circolo della Terra", tags: ["Elfo dei boschi", "Cacciatore"] }), ["Cacciatore · Circolo della Terra", "Elfo dei boschi"]);
+  assert.deepEqual(paroleChi({ classe: "Paladino", sub: "Giuramento di Vendetta", tags: ["Umano", "Vendetta"] }), ["Giuramento di Vendetta", "Umano"]);
+  assert.deepEqual(paroleChi({ classe: "Guerriero", sub: "Campione", tags: ["Umano", "Nobile"] }), ["Campione", "Umano", "Nobile"]);
+});
+test("sotto il nome: una parola che sta solo dentro un'altra parola non conta come ripetuta, e il vuoto non lascia segni", () => {
+  assert.deepEqual(paroleChi({ classe: "Mago", sub: "", tags: ["Umana", "Maga errante", " "] }), ["Umana", "Maga errante"]);
+  assert.deepEqual(paroleChi({ classe: "Ladro", sub: "Mistificatore arcano", tags: ["Arcan"] }), ["Mistificatore arcano", "Arcan"]);
+  assert.deepEqual(paroleChi({ classe: "Barbaro" }), []);
 });

@@ -4,6 +4,7 @@
    e da lì in poi vale ciò che è salvato. I numeri veri (caratteristiche, PF massimi, CA, velocità) stanno già
    nella scheda: qui c'è solo il controllo di ciò che si scrive. */
 import { SK } from "./base.js";
+import { semplice } from "./cerca.js";
 
 const VOCI = ["name", "tags", "kv", "skills"];
 /** L'identità che vale adesso: ciò che è salvato in S.chi, e per il resto quello di partenza. */
@@ -24,6 +25,13 @@ export function pulisciIdentita(v, { date = [], prima = [] } = {}) {
   /* maestria messa a mano (la competenza vale doppio): solo abilità vere, e solo dove la competenza c'è, da qualunque parte venga */
   if (v.maestrie != null) { const note = SK.map(s => s[0]); out.maestrie = [...new Set(v.maestrie)].filter(n => note.includes(n) && (!out.skills || out.skills.includes(n) || date.includes(n))); }
   return out;
+}
+
+/** Le parole sotto il nome, sul computer: le sottoclassi, poi i tratti (razza, background). I tratti che la riga della classe dice già
+    («Vendetta» accanto a «Giuramento di Vendetta») non si ripetono. */
+export function paroleChi({ classe = "", sub = "", tags = [] }) {
+  const dette = ` ${semplice(`${classe} ${sub}`)} `, nuove = tags.filter(t => semplice(t) && !dette.includes(` ${semplice(t)} `));
+  return [...(sub ? [sub] : []), ...nuove];
 }
 
 const riga = (t, max) => String(t || "").replace(/\s+/g, " ").trim().slice(0, max);

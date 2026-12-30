@@ -38,6 +38,17 @@ export function colpo(S, n, { critico = false } = {}) {
   return { cambia: { ...dopo, deathS: s >= 3 ? 0 : s, deathF: nf }, fallimenti: presi, morto: nf >= 3 };
 }
 
+/** Prima del tiro: che cosa può uscire dal d20 e che cosa succede, contando quelli già segnati. [{ dado, testo }] dal migliore al peggiore. */
+export function esitiMorte(S) {
+  const s = S.deathS || 0, f = S.deathF || 0, quale = ["Un", "Il secondo", "Il terzo"], muore = "il personaggio muore";
+  return [
+    { dado: "20", testo: "Ti rialzi con 1 PF, e il turno è tuo." },
+    { dado: "10–19", testo: `${quale[s]} successo: ${s === 2 ? "" : "al terzo "}sei stabile.` },
+    { dado: "2–9", testo: `${quale[f]} fallimento: ${f === 2 ? "" : "al terzo "}${muore}.` },
+    { dado: "1", testo: `Due fallimenti in un colpo${f ? `: ${muore}` : ""}.` },
+  ];
+}
+
 /** Si può tirare contro la morte in questo turno? Solo a terra (non stabile, non morto) e una volta per turno. */
 export const puoTirareMorte = (S, chiave) => statoMorte(S) === "a-terra" && S.morteTurno !== chiave;
 
@@ -63,29 +74,31 @@ export function notaDanno({ n, aTerra = false, fallimenti = 0, totFallimenti = 0
 
 /** Il tastierino dei PF, prima di confermare: { testo, tono } con che cosa succede scrivendo n ("Da 52 a 45 PF", "a terra"…).
     modo: "danno", "cura", "temp" (i temporanei non si sommano: i nuovi prendono il posto dei vecchi) o "massimo" (il massimo ridotto).
-    tono "male" quando il colpo ti manda a terra o ti costa un fallimento; testo vuoto quando non c'è niente da dire. */
-export function anteprimaPf(S, modo, n) {
+    tono "male" quando il colpo ti manda a terra o ti costa un fallimento; testo vuoto quando non c'è niente da dire.
+    altrui: li segna il master sulla scheda di un altro, e il testo parla di lui. */
+export function anteprimaPf(S, modo, n, { altrui = false } = {}) {
+  const sei = altrui ? "È" : "Sei", hai = altrui ? "ha" : "hai";
   const dice = (testo = "", tono = "") => ({ testo, tono });
   const temp = S.temp || 0;
   if (modo === "danno") {
     if (!n) return dice();
     const r = colpo(S, n), dopo = r.cambia;
     if (S.hp === 0) {
-      if (r.morto) return dice("Sei a terra: danni mortali", "male");
-      if (r.fallimenti) return dice(`Sei a terra: ${r.fallimenti > 1 ? "due fallimenti" : "un fallimento"} contro la morte`, "male");
+      if (r.morto) return dice(`${sei} a terra: danni mortali`, "male");
+      if (r.fallimenti) return dice(`${sei} a terra: ${r.fallimenti > 1 ? "due fallimenti" : "un fallimento"} contro la morte`, "male");
       return dice(`Li assorbono i PF temporanei: ne restano ${dopo.temp}`);
     }
     if (dopo.hp === S.hp) return dice(`Li assorbono i PF temporanei: ne restano ${dopo.temp}`);
     if (dopo.hp === 0) return dice(`Da ${S.hp} a 0 PF: ${r.morto ? "danni mortali" : "a terra"}`, "male");
-    return dice(`Da ${S.hp} a ${dopo.hp} PF${temp ? `, tolti i ${temp} temporanei` : ""}`);
+    return dice(`Da ${S.hp} a ${dopo.hp} PF${temp ? `, ${temp === 1 ? "tolto 1 temporaneo" : `tolti i ${temp} temporanei`}` : ""}`);
   }
   if (modo === "cura") {
     if (!n) return dice();
     const max = massimo(S), dopo = cura(S, n).hp;
-    if (S.hp >= max) return dice("Sei già al massimo");
-    return dice(`Da ${S.hp} a ${dopo} PF${S.hp === 0 ? ": ti rialzi" : dopo === max ? ": il massimo" : ""}`);
+    if (S.hp >= max) return dice(`${sei} già al massimo`);
+    return dice(`Da ${S.hp} a ${dopo} PF${S.hp === 0 ? `: ${altrui ? "si rialza" : "ti rialzi"}` : dopo === max ? ": il massimo" : ""}`);
   }
-  if (modo === "temp") return dice(!temp || n === temp ? "" : n ? `Prendono il posto dei ${temp} che hai` : `Toglie i ${temp} che hai`);
+  if (modo === "temp") return dice(!temp || n === temp ? "" : n ? (temp === 1 ? `Al posto di quello che ${hai}` : `Prendono il posto dei ${temp} che ${hai}`) : `Toglie ${temp === 1 ? "quello" : `i ${temp}`} che ${hai}`);
   if (modo === "massimo") {
     const r = riduci(S, n), nuovo = massimoPieno(S) - r.riduzione;
     if (!r.riduzione) return dice(S.riduzione ? `Il massimo torna a ${nuovo} PF` : "");

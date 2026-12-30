@@ -16,8 +16,6 @@
 .schierati li{display:flex;align-items:center;gap:8px;min-height:48px;border-top:1px solid var(--line)}
 .schierati .nome{flex:1;font-size:17px;font-weight:500}
 
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline dotted var(--muted);text-underline-offset:4px}
-
 /* scheda rapida di chi è di turno */
 .modello{display:flex;flex-direction:column;gap:14px}
 .modello .cifre{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));border:1px solid var(--line);border-radius:10px;padding:8px 0;text-align:center}
@@ -28,6 +26,7 @@
 .modello .tattica p{margin:0;line-height:1.5}
 .sez-m{margin:6px 0 -4px;font-family:var(--f-display);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);
   display:flex;align-items:center;gap:10px}
+.sez-m small{font:inherit}
 .sez-m::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-deep),transparent)}
 
 /* un'azione: nome e portata, poi i tre numeri in caselle, poi la nota */
@@ -43,6 +42,7 @@
 .az .num b.oro{color:var(--gold)}
 .az .num.danni{grid-column:1/-1}
 .az .num.danni b{font-size:16px;line-height:1.35}
+.az .num.danni i{font-style:normal}
 .az .nota{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
 
 /* incantesimi: una riga per livello, con le losanghe degli slot (piena = usato) */

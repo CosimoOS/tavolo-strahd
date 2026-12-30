@@ -7,7 +7,7 @@
    campagna/oggetti → { elenco }  solo quello che il gruppo conosce: lo leggono tutti (js/campagna.js) */
 import { impostaOggetti } from "./campagna.js";
 import { icona } from "./icone.js";
-import { finestra } from "./passi.js";
+import { chiudiPannello, finestra } from "./passi.js";
 import { conMouse } from "./schermo.js";
 import { apriOggettoNuovo, cheDa, moduloOggetto, tornano } from "./cose/oggetto.js";
 import { apriPagina, esc, parte, rinfresca, testa, testo } from "./cose/pagina.js";
@@ -15,7 +15,7 @@ import { apriOggetti } from "./sceltaOggetti.js";
 import { differenze, rimetti } from "./regole/annulla.js";
 import { chiave } from "./regole/armature.js";
 import { clone } from "./regole/base.js";
-import { conAltroNome, conNoto, daDescrivere, daScheda, daiA, importaOggetti, perIlGruppo, righeCatalogo, schedaFinta, segreto, senzaVoce } from "./regole/catalogo.js";
+import { conAltroNome, conNomiDiPrima, conNoto, daDescrivere, daScheda, daiA, importaOggetti, perIlGruppo, righeCatalogo, schedaFinta, segreto, senzaVoce } from "./regole/catalogo.js";
 import { elencoNomi } from "./regole/gruppo.js";
 import { cercaOggetti, sottoOggetto } from "./regole/oggetti.js";
 import { scriviOggetto, valoriOggetto } from "./regole/oggettoMio.js";
@@ -31,7 +31,8 @@ export const suCatalogo = f => { ascoltatori.add(f); return () => ascoltatori.de
 function arrivato(elenco) { E = elenco; S = schedaFinta(E); ascoltatori.forEach(f => f()); if (aperto) aperto(); rinfresca(); }
 /** Quando entra un master. D: { archivio, avvisa(testo, ms), conAnnulla(testo, fai), personaggi(): [{ k, nome, S }], modifica(k, fn) } */
 export function avviaCatalogo(d) {
-  fermaCatalogo(); D = d;
+  /* uno zaino cambiato da qui non torna da solo: chi elenca chi ha che cosa (la tabella, il Tavolo) va avvisato */
+  fermaCatalogo(); D = { ...d, modifica(k, fn) { d.modifica(k, fn); document.dispatchEvent(new Event("schede:cambiate")); } };
   smetti = d.archivio.ascolta(TUTTI, x => arrivato((x || {}).elenco || {}), null, { anchePropri: true });
 }
 export function fermaCatalogo() { if (smetti) smetti(); smetti = null; D = null; E = null; S = schedaFinta({}); }
@@ -46,9 +47,10 @@ async function scrivi(N) {
 function cambia(N, detto) { const era = E; scrivi(N); D.conAnnulla(detto, () => scrivi(era)); }
 
 /* la scheda finta: le pagine degli oggetti la leggono e la salvano come quella di un personaggio */
+const salvata = N => conNomiDiPrima(E, daScheda({ ...S, ...N }), D.personaggi());
 const ctx = {
   catalogo: true, C: { name: "Oggetti della campagna" }, X: null, get S() { return S; },
-  salva(N) { scrivi(daScheda({ ...S, ...N })); }, conAnnulla(N, detto) { cambia(daScheda({ ...S, ...N }), detto); },
+  salva(N) { scrivi(salvata(N)); }, conAnnulla(N, detto) { cambia(salvata(N), detto); },
   ricorda() {}, daParte() {}, avvisa: (t, ms) => D.avvisa(t, ms),
 };
 const chiCe = v => v.length ? `${v.length > 1 ? "ce l'hanno" : "ce l'ha"} ${elencoNomi(v)}` : "";
@@ -60,6 +62,15 @@ export const contaCatalogo = () => E && { tutti: Object.keys(E).length, noti: Ob
 export const segretoDi = t => E ? segreto(E, t) : null;
 /** Da adesso il gruppo sa che cos'è. */
 export const svela = k => cambia(conNoto(E, k, true), `Adesso il gruppo sa che cos'è: ${E[k].n}`);
+
+/* ---------- per la pagina del computer (js/pc/oggetti.js): l'elenco sta lì, e le pagine si aprono di fianco, senza un «indietro» ---------- */
+/** Le righe da mostrare e le cose che qualcuno ha e nessuno ha descritto; null finché il catalogo non è arrivato. */
+export const elencoCatalogo = parola => E && { righe: righeCatalogo(E, D.personaggi(), parola), mancano: cercaOggetti(parola, daDescrivere(E, D.personaggi())) };
+/** Quale oggetto è aperto lo decide la pagina, ma cambia anche da qui: un nome corretto, un oggetto appena scritto. */
+let aperta = () => {};
+export const suAperta = f => { aperta = f; };
+/** Il modulo per descrivere una cosa che qualcuno ha già nello zaino. */
+export const descrivi = nome => apriOggettoNuovo(ctx, { nome, finito: v => { apriVoce(chiave(v.nome), { indietro: null }); aperta(chiave(v.nome)); } });
 
 /* ---------- l'elenco ---------- */
 export function apriCatalogo({ prima = null } = {}) {
@@ -92,8 +103,8 @@ export function apriCatalogo({ prima = null } = {}) {
 }
 
 /* da dove si parte per un oggetto nuovo */
-function apriAggiungi({ indietro, nome }) {
-  const qui = () => apriAggiungi({ indietro, nome }), finito = v => apriVoce(chiave(v.nome), { indietro });
+export function apriAggiungi({ indietro = null, nome = "" } = {}) {
+  const qui = () => apriAggiungi({ indietro, nome }), finito = v => { apriVoce(chiave(v.nome), { indietro }); aperta(chiave(v.nome)); };
   const riga = (dati, titolo, sotto) => `<button type="button" class="riga riga-scelta" ${dati}><span class="riga-t"><b>${titolo}</b><small>${sotto}</small></span>${FRECCIA}</button>`;
   apriPagina(ctx, {
     indietro,
@@ -107,7 +118,7 @@ function apriAggiungi({ indietro, nome }) {
       else return false;
       return true;
     },
-    cambio(el) { if (el.type === "file" && el.files[0]) importa(el.files[0], indietro); },
+    cambio(el) { if (el.type === "file" && el.files[0]) importa(el.files[0], indietro || chiudiPannello); },
   });
 }
 async function importa(file, dopo) {
@@ -118,11 +129,11 @@ async function importa(file, dopo) {
 
 /* ---------- un oggetto ---------- */
 export function apriVoce(k, { indietro = apriCatalogo } = {}) {
-  const d = () => E[k], posto = () => S.inv.findIndex(t => chiave(t) === k), qui = () => apriVoce(k, { indietro }), da = cheDa(ctx, posto, qui), m = moduloOggetto(ctx, k);
+  const via = indietro || chiudiPannello, d = () => E[k], posto = () => S.inv.findIndex(t => chiave(t) === k), qui = () => apriVoce(k, { indietro }), da = cheDa(ctx, posto, qui), m = moduloOggetto(ctx, k);
   const chi = () => righeCatalogo(E, D.personaggi()).find(r => r.k === k).chi;
-  if (!d()) return indietro();
+  if (!d()) return via();
   return apriPagina(ctx, {
-    indietro, finito: v => v ? apriVoce(chiave(v.nome), { indietro }) : indietro(),
+    indietro, finito: v => { if (!v) return via(); apriVoce(chiave(v.nome), { indietro }); aperta(chiave(v.nome)); },
     vedi() {
       const o = d(); if (!o) return `${testa("Non c'è più")}<p class="cosa-nota">Questo oggetto non è più nel catalogo.</p>`;
       const v = chi(), usi = o.usi && o.usi.max;
@@ -142,7 +153,7 @@ export function apriVoce(k, { indietro = apriCatalogo } = {}) {
       return true;
     },
     comandi: () => !d() ? [] : [
-      { id: "togli", nome: "Elimina", tono: "rosso", fai: () => { cambia(senzaVoce(E, k), `Tolto dal catalogo: ${d().n}`); indietro(); } },
+      { id: "togli", nome: "Elimina", tono: "rosso", fai: () => { cambia(senzaVoce(E, k), `Tolto dal catalogo: ${d().n}`); via(); } },
       { id: "modifica", nome: "Modifica", tono: d().noto ? "up" : "" },
       !d().noto && { id: "svela", nome: "Fallo conoscere al gruppo", tono: "up", fai: () => svela(k) },
     ],

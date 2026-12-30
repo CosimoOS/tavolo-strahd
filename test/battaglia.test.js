@@ -62,6 +62,12 @@ test("colpito e a zero: la finestra dice che sei a terra", () => {
   assert.equal(testoColpito({ da: "Lupo 1", n: 40, restano: 0, massimo: 52 }).sotto, "Sei a terra: 0 PF");
 });
 
+test("colpito: i PF segnati dal master dal suo Tavolo non hanno un colpevole, e si dice chi li ha tolti", () => {
+  assert.deepEqual(testoColpito({ da: "", n: 7, restano: 45, massimo: 52 }), { numero: "−7", frase: "Hai perso 7 punti ferita", sotto: "Li ha segnati il master. Ti restano 45 PF su 52" });
+  assert.equal(testoColpito({ da: "", n: 1, restano: 45, massimo: 52, nome: "Ireena" }).frase, "Ireena ha perso un punto ferita");
+  assert.equal(testoColpito({ da: "", n: 60, restano: 0, massimo: 52 }).sotto, "Li ha segnati il master. Sei a terra: 0 PF");
+});
+
 test("scontro leggero: lo decide il master nelle regole del tavolo; se non dice niente lo scontro è completo", async () => {
   const { scontroLeggero } = await import("../js/regole/battaglia.js");
   assert.equal(scontroLeggero({}), false);

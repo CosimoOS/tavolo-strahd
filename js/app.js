@@ -10,11 +10,11 @@ import { apriChiSei, avviaChiSei, chiSeiAperto, chiudiChiSei } from "./chiSei.js
 import { avviaGruppo, motivoCongedo, PERCORSO_GRUPPO, richiamaPg } from "./gruppo.js";
 import { apriPg } from "./gruppoMaster.js";
 import { apriCreazione } from "./creazioneGuidata.js";
-import { apriScheda, chiudiScheda, passaA, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast, toastConAnnulla } from "./scheda.js";
+import { apriScheda, chiudiScheda, passaA, passaDaSolo, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast, toastConAnnulla } from "./scheda.js";
 import { avviaTavolo, mostraTavolo } from "./tavolo.js";
 import { avviaCopie, registraAccesso } from "./copie.js";
 import { avviaAltro, mostraAltro } from "./altro.js";
-import { avviaScontro, fermaScontro, mostraVista, statoScontroBreve, mostraBestiario } from "./scontro.js";
+import { avviaScontro, fermaScontro, mostraVista, scontroPerMe, statoScontroBreve, mostraBestiario } from "./scontro.js";
 import { PERSONAGGI, profilo, impostaGruppo, gruppoAttuale, scegliCampagna } from "./personaggi/index.js";
 import { CAMPAGNA_BASE, ordina } from "./regole/campagne.js";
 import { eMaster, perArchivio } from "./regole/gruppo.js";
@@ -22,11 +22,13 @@ import { stemma, stemmaDi } from "./stemmi.js";
 import { impostaOggetti, impostaOpzioni, opzioni } from "./campagna.js";
 import { avviaCatalogo, fermaCatalogo } from "./oggettiCampagna.js";
 import { avviaSchermo, avviaTocchi, tieniSveglio } from "./schermo.js";
+import { occupata } from "./passi.js";
 import { avviaComputer } from "./computer.js";
+import { mostraOggetti } from "./pc/oggetti.js";
 import { impostaRicerca } from "./ricerca.js";
 
 const $ = id => document.getElementById(id);
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
+function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 /* iPhone: la pagina alta quanto lo schermo vero, prima di tutto il resto (altrimenti la barra in basso resta sollevata) */
 avviaSchermo();
 avviaTocchi(t => toast(t));
@@ -79,7 +81,7 @@ function gruppoCambiato() {
   if (firmaDi(profilo(attivo.id)) !== firma) rientra(); else tieniCarta();
 }
 /* una finestra aperta (un tiro, il passaggio di livello, una modifica): si aspetta che la chiuda */
-const occupato = () => document.body.classList.contains("passi-aperta") || [...document.querySelectorAll(".veil")].some(v => !v.hidden) || chiSeiAperto();
+const occupato = () => occupata() || [...document.querySelectorAll(".veil")].some(v => !v.hidden) || chiSeiAperto();
 /** Le schede di chi è entrato sono cambiate: si chiude e si riapre tutto da soli, restando dove si era. */
 async function rientra() {
   if (rientrando || !attivo) return;
@@ -169,13 +171,14 @@ function apri(id, dove = {}) {
   if (dove.scheda && p.personaggi.includes(dove.scheda)) { try { history.replaceState(null, "", "#" + dove.scheda); } catch (_) {} }
   if (p.master) avviaCatalogo({ archivio: A, avvisa: toast, conAnnulla: toastConAnnulla, modifica: modificaScheda, personaggi: () => p.personaggi.filter(k => PERSONAGGI[k] && statoScheda(k)).map(k => ({ k, nome: PERSONAGGI[k].name, S: statoScheda(k) })) });
   avviaAltro({ archivio: A, profilo: p, avvisa: toast, nuovoPersonaggio });
-  avviaTavolo({ riepilogo: riepilogoPg, schede: () => p.personaggi, apriScheda: apriSchedaMaster, apriPg, nuovoPersonaggio, vai: vaiSezione, scontro: statoScontroBreve, tornaIndietro: k => { const l = tornaIndietroPg(k); if (l != null) toast(`Tornato al livello ${l}`); },
+  avviaTavolo({ riepilogo: riepilogoPg, schede: () => p.personaggi, apriScheda: apriSchedaMaster, apriPg, nuovoPersonaggio, vai: vaiSezione, scontro: statoScontroBreve,
+    stato: statoScheda, colpisci: colpisciPg, cura: curaPg, modifica: modificaScheda, avvisa: toast, conAnnulla: toastConAnnulla, tornaIndietro: k => { const l = tornaIndietroPg(k); if (l != null) toast(`Tornato al livello ${l}`); },
     salvaSalite: (salite, detto) => A.scrivi("campagna/impostazioni", { ...opzioni(), salite }).then(() => toast(detto || "Fatto: i giocatori vedono il passaggio di livello")).catch(() => toast("Non salvato: controlla la connessione", 4000)) });
   apriScheda({ archivio: A, personaggi: p.personaggi, master: p.master, profilo: p, sezione: dove.sezione === "scontro" ? null : dove.sezione,
-    scontro: { apri: () => mostraVista(true), chiudi: () => mostraVista(false), aperto: () => !!statoScontroBreve() }, altro: { apri: mostraAltro },
-    tavolo: { apri: mostraTavolo }, bestiario: { apri: mostraBestiario } });
+    scontro: { apri: () => mostraVista(true), chiudi: () => mostraVista(false), adesso: scontroPerMe }, altro: { apri: mostraAltro },
+    tavolo: { apri: mostraTavolo }, bestiario: { apri: mostraBestiario }, oggetti: { apri: mostraOggetti } });
   avviaScontro({ archivio: A, profilo: p, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg,
-    passa: passaA, aperta: schedaAttuale, alTavolo: () => vaiSezione("tavolo"), copia: () => salvaVersioni("fine scontro"), avvisa: toast });
+    passa: passaDaSolo, aperta: schedaAttuale, alTavolo: () => vaiSezione("tavolo"), copia: () => salvaVersioni("fine scontro"), avvisa: toast, conAnnulla: toastConAnnulla });
   aperta = true;
   if (dove.sezione === "scontro") vaiSezione("scontro");
   if (dove.scorri) requestAnimationFrame(() => scrollTo(0, dove.scorri));

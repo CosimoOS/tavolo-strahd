@@ -17,8 +17,9 @@ const dellElenco = nome => { const n = String(nome || "").trim().toLowerCase(); 
 const valori = i => ({ n: i.n, liv: i.liv || 0, t: i.t || "", tempo: comeSiLancia(i), conc: !!i.conc, rituale: !!i.rituale });
 
 /** nome: quale; null per uno nuovo. classe: di quale classe («paladino»), vuota per quelli che non vengono da una classe.
-    dono: uno nuovo che viene da un oggetto o da un dono. parte: { n, liv } già scritti; finito: dove tornare dopo aver salvato. */
-export function apriIncantesimo(ctx, nome = null, { classe = "", dono = false, parte = {}, indietro = null, finito = null } = {}) {
+    dono: uno nuovo che viene da un oggetto o da un dono. parte: { n, liv } già scritti; finito: dove tornare dopo aver salvato.
+    subito: si apre già sul modulo per correggerlo. */
+export function apriIncantesimo(ctx, nome = null, { classe = "", dono = false, parte = {}, indietro = null, finito = null, subito = false } = {}) {
   const trova = () => {
     if (!classe) { const i = altriIncantesimi(ctx.S).find(x => x.n === nome); return i && { i, m: null }; }
     const m = magie(ctx).find(x => x.id === classe); if (!m) return null;
@@ -61,7 +62,7 @@ export function apriIncantesimo(ctx, nome = null, { classe = "", dono = false, p
   };
   if (nuovo) return apriPagina(ctx, { indietro, finito, modulo });
   return apriPagina(ctx, {
-    indietro, finito, modulo,
+    indietro, finito, modulo, subito,
     vedi() {
       const { i, m } = trova(), prima = classi[0], serve = chiedeTiro(i), cd = i.cd ?? (m || prima || {}).cd, col = i.colpire ?? (m || prima || {}).colpire;
       const usi = i.k ? [["Usi", `${Math.max(0, i.max - (ctx.S[i.k] || 0))} di ${i.max}`], ["Tornano", TORNA[i.riposo ?? "lungo"]]] : [];

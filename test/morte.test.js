@@ -2,7 +2,7 @@
    morte sul colpo, stabilizzazione. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { statoMorte, tiroMorte, colpo, puoTirareMorte, avvisoMorte, notaDanno, anteprimaPf } from "../js/regole/morte.js";
+import { statoMorte, tiroMorte, colpo, puoTirareMorte, avvisoMorte, esitiMorte, notaDanno, anteprimaPf } from "../js/regole/morte.js";
 import { testoColpito } from "../js/regole/battaglia.js";
 
 const aTerra = (altro = {}) => ({ hp: 0, maxhp: 40, temp: 0, deathS: 0, deathF: 0, ...altro });
@@ -195,4 +195,40 @@ test("anteprima del massimo ridotto: il nuovo massimo, e i PF se scendono con lu
   assert.deepEqual(anteprimaPf(inPiedi(), "massimo", 5), { testo: "Massimo e PF scendono a 47", tono: "" });
   assert.deepEqual(anteprimaPf(inPiedi({ hp: 40, riduzione: 5 }), "massimo", 0), { testo: "Il massimo torna a 52 PF", tono: "" });
   assert.deepEqual(anteprimaPf(inPiedi(), "massimo", 0), { testo: "", tono: "" });
+});
+
+test("l'anteprima per chi segna i PF di un altro (il master): parla di lui, non a lui", () => {
+  const di = (S, modo, n) => anteprimaPf(S, modo, n, { altrui: true }).testo;
+  assert.equal(di(inPiedi(), "danno", 7), "Da 52 a 45 PF");
+  assert.equal(di(aTerra(), "danno", 5), "È a terra: un fallimento contro la morte");
+  assert.equal(di(inPiedi(), "cura", 5), "È già al massimo");
+  assert.equal(di(aTerra(), "cura", 8), "Da 0 a 8 PF: si rialza");
+  assert.equal(di(inPiedi({ temp: 3 }), "temp", 5), "Prendono il posto dei 3 che ha");
+});
+
+test("l'anteprima con un solo PF temporaneo parla al singolare", () => {
+  assert.equal(anteprimaPf(inPiedi({ temp: 1 }), "danno", 8).testo, "Da 52 a 45 PF, tolto 1 temporaneo");
+  assert.equal(anteprimaPf(inPiedi({ temp: 1 }), "temp", 5).testo, "Al posto di quello che hai");
+  assert.equal(anteprimaPf(inPiedi({ temp: 1 }), "temp", 0).testo, "Toglie quello che hai");
+  assert.equal(anteprimaPf(inPiedi({ temp: 1 }), "danno", 1).testo, "Li assorbono i PF temporanei: ne restano 0");
+});
+
+test("a terra: che cosa può uscire dal d20, contando i successi e i fallimenti che ci sono già", () => {
+  const di = altro => esitiMorte(aTerra(altro)).map(e => [e.dado, e.testo]);
+  assert.deepEqual(di(), [["20", "Ti rialzi con 1 PF, e il turno è tuo."], ["10–19", "Un successo: al terzo sei stabile."],
+    ["2–9", "Un fallimento: al terzo il personaggio muore."], ["1", "Due fallimenti in un colpo."]]);
+  assert.deepEqual(di({ deathS: 1, deathF: 1 }).slice(1), [["10–19", "Il secondo successo: al terzo sei stabile."],
+    ["2–9", "Il secondo fallimento: al terzo il personaggio muore."], ["1", "Due fallimenti in un colpo: il personaggio muore."]]);
+  assert.deepEqual(di({ deathS: 2, deathF: 2 }).slice(1), [["10–19", "Il terzo successo: sei stabile."],
+    ["2–9", "Il terzo fallimento: il personaggio muore."], ["1", "Due fallimenti in un colpo: il personaggio muore."]]);
+});
+
+test("quello che si promette prima del tiro è quello che succede dopo, con ogni numero del d20", () => {
+  const dentro = (dado, n) => { const [a, b = a] = dado.split("–").map(Number); return n >= a && n <= b; };
+  for (const deathS of [0, 1, 2]) for (const deathF of [0, 1, 2]) for (let n = 1; n <= 20; n++) {
+    const S = aTerra({ deathS, deathF }), righe = esitiMorte(S).filter(e => dentro(e.dado, n)), { esito } = tiroMorte(S, n);
+    assert.equal(righe.length, 1, `un d20 da ${n} sta in una riga sola`);
+    const attesa = esito === "in-piedi" ? /Ti rialzi/ : esito === "stabile" ? /successo: sei stabile/ : esito === "morto" ? /: il personaggio muore/ : esito === "successo" ? /successo: al terzo/ : esito === "due-fallimenti" ? /^Due fallimenti in un colpo\.$/ : /fallimento: al terzo/;
+    assert.match(righe[0].testo, attesa, `${n} con ${deathS} successi e ${deathF} fallimenti: ${esito}`);
+  }
 });

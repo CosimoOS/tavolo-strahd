@@ -4,29 +4,32 @@
 
      dm/bestiario → { creature:[...], gruppi:[...] }   i modelli, importati dal file privato o scritti a mano
      dm/campo     → { scontro, creature:[...], gruppi:[...] }   chi è in campo adesso, con i PF veri          */
-import { passoBranco, prossimoGruppo, cercaCreature, soloItaliano, sezioneBestiario, caratteristiche, ordinaBestiario, ferite, danno, cura, schiera, togliDaOrdine, inserisciInOrdine, inserisciDopo, trasforma, leggiTratti, scriviTratti, chiaro, fonteChiara, incantesimi, media } from "./regole/nemici.js";
+import { anteprimaCreatura, azioneScritta, dettoCreatura, vociScritte, passoBranco, prossimoGruppo, cercaCreature, soloItaliano, sezioneBestiario, caratteristiche, ordinaBestiario, ferite, danno, cura, schiera, togliDaOrdine, inserisciInOrdine, inserisciDopo, trasforma, scriviTratti, chiaro, fonteChiara, incantesimi } from "./regole/nemici.js";
 import { finestra } from "./passi.js";
 import { reazioneLibera } from "./regole/turno.js";
 import { versione } from "./copie.js";
 import { icona } from "./icone.js";
 import { sg } from "./regole/base.js";
 import { conMouse, invito, suComputer } from "./schermo.js";
+import { testaMaster, piu, titolo } from "./pc/disegno.js";
 
 const BEST = "dm/bestiario", CAMPO = "dm/campo", PNG = "dm/png";
 /* dm/png → { <modello>: { pf, slotUsati } }: i compagni del master (alleati come Ezmerelda) e chi lancia incantesimi
    si portano dietro ferite e slot da uno scontro all'altro, finché il master non segna un riposo lungo. */
 const $ = id => document.getElementById(id);
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
+function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 
-let arch = null, ridisegna = () => {}, toast = () => {}, ascolti = [];
+let arch = null, ridisegna = () => {}, toast = () => {}, annullabile = null, ascolti = [];
 let B = { creature: [], gruppi: [] }, C = { scontro: null, creature: [], gruppi: [] }, R = {};
 let scelte = [], pannello = null, cerca = "", aperte = new Set(), daEliminare = null;
 let qta = {}, schedeAperte = new Set();   // il numero scritto per ogni creatura (tastierino o campo); le schede aperte nel pannello
 let scriviIn = null;   // la creatura il cui campo dei PF prende il cursore dopo il prossimo disegno (solo col mouse)
+let modoPf = "danno";  // che cosa fa Invio in quel campo
+let guardata = null;   // { id, turno }: sul computer, la creatura di cui il master ha chiesto la scheda; sta al centro finché dura quel turno
 const perId = () => Object.fromEntries(B.creature.map(c => [c.id, c]));
 
-export function avviaNemici({ archivio, aggiorna, avvisa }) {
-  arch = archivio; ridisegna = aggiorna; toast = avvisa; scelte = []; pannello = null; aperte = new Set();
+export function avviaNemici({ archivio, aggiorna, avvisa, conAnnulla }) {
+  arch = archivio; ridisegna = aggiorna; toast = avvisa; annullabile = conAnnulla; scelte = []; pannello = null; aperte = new Set();
   ascolti = [
     arch.ascolta(BEST, d => {
       B = { creature: [], gruppi: [], ...(d || {}) };
@@ -56,14 +59,15 @@ let cercaPrep = "", appena = { id: null, t: 0 };   // appena: l'ultima creatura 
 export const statoPreparazione = () => ({ scelte, modelli: perId() });
 /* Secondo passo della preparazione: chi combatte. Si cerca per nome (niente lista da scorrere), oppure un gruppo pronto;
    sotto, chi è in campo, con quanti sono e da che parte stanno.
-   largo: sul computer c'è posto anche per l'elenco intero, sotto la ricerca; Invio aggiunge il primo trovato. */
+   largo: sul computer c'è posto anche per l'elenco intero, sotto la ricerca; Invio aggiunge il primo trovato. Le due parti stanno in due
+   colonne, ognuna per conto suo: torna { cerca, campo }. */
 export function htmlPreparazione({ largo = false } = {}) {
   if (pannello === "bestiario") return htmlBestiario();
   const P = perId(), pers = catPrep === "persone", q = cercaPrep.trim();
   const gruppi = B.gruppi.filter(g => g.membri.every(m => persona(P[m.id]) === pers));
   const trovate = q ? cercaCreature(B.creature, q).slice(0, largo ? 40 : 8) : [];
-  const elenco = lista => `<ul class="trovate">${lista.map(c => `<li><button data-nz="aggiungi-c" data-id="${esc(c.id)}" type="button">
-        <i class="lato-${sezioneBestiario(c)}" aria-hidden="true"></i><span class="riga-t"><b>${esc(c.nome)}</b><small>${{ mostri: "Mostro", persone: "Persona", alleati: "Alleato del gruppo" }[sezioneBestiario(c)]}${c.gs != null && c.gs !== "" ? ` · GS ${esc(String(c.gs))}` : ""} · CA ${c.ca} · PF ${c.pf}</small></span><span class="piu">Aggiungi</span></button></li>`).join("")}</ul>`;
+  const elenco = lista => largo ? elencoPc(lista, { nz: "aggiungi-c", dopo: "Aggiungi", parte: !!q, ordina: !q }) : `<ul class="trovate">${lista.map(c => `<li><button data-nz="aggiungi-c" data-id="${esc(c.id)}" type="button">
+        <i class="lato-${sezioneBestiario(c)}" aria-hidden="true"></i><span class="riga-t"><b>${esc(c.nome)}</b><small>${cheE(c)}${c.gs != null && c.gs !== "" ? ` · GS ${esc(String(c.gs))}` : ""} · CA ${c.ca} · PF ${c.pf}</small></span><span class="piu">Aggiungi</span></button></li>`).join("")}</ul>`;
   const pronti = lista => `<div class="gruppi">${lista.map(g => `<button class="btn" data-nz="gruppo" data-id="${esc(g.id)}">${esc(g.nome)}<small>${g.membri.map(m => `${m.quanti} ${esc(P[m.id]?.nome || m.id)}`).join(", ")}</small></button>`).join("")}</div>`;
   const lato = s => s.lato || (P[s.creatura] || {}).tipo || "nemico";
   /* una scelta tra due, con il suo titolo: si capisce cosa cambia e qual è quella accesa */
@@ -81,17 +85,14 @@ export function htmlPreparazione({ largo = false } = {}) {
   const quanti = scelte.reduce((n, s) => n + s.quanti, 0), nessuna = `<p class="vuoto">Nessuna creatura con questo nome. <button class="btn link" data-nz="nuovo">Creala adesso</button></p>`;
   if (largo) {
     const parte = c => sezioneBestiario(c || {}), diParte = B.gruppi.filter(g => parte(P[(g.membri[0] || {}).id]) === catPrep);
-    return `<section class="prep-cerca"><h2>Aggiungi chi combatte <span class="h2-azioni"><button class="btn link" data-nz="nuovo">Crea un mostro</button></span></h2>
+    return { cerca: `${titolo("Chi combatte", "", piu(`data-nz="nuovo"`, "Crea un mostro nuovo", "Nuovo mostro"))}
       ${!B.creature.length ? `<p class="vuoto">Il bestiario è vuoto: importa il file dalla pagina Bestiario, oppure crea un mostro.</p>` : `
       <label class="campo-cerca">${icona("cerca")}<input id="nzCercaPrep" type="search" value="${esc(cercaPrep)}" placeholder="Cerca per nome" aria-label="Cerca una creatura nel bestiario" autocomplete="off">${trovate.length ? "<kbd>Invio</kbd>" : ""}</label>
       <div class="prep-scorri" data-scorre="prep-${q ? "trovate" : catPrep}">${q ? (trovate.length ? elenco(trovate) : nessuna) : `
         <div class="seg schede-prep">${PARTI.map(([k, n]) => `<button data-nz="cat" data-cat="${k}" aria-pressed="${catPrep === k}">${n}</button>`).join("")}</div>
         ${diParte.length ? `<p class="lbl-sez">Gruppi pronti</p>${pronti(diParte)}<p class="lbl-sez">Uno per uno</p>` : ""}
-        ${B.creature.some(c => parte(c) === catPrep) ? elenco(ordinaBestiario(B.creature.filter(c => parte(c) === catPrep), "nome")) : `<p class="vuoto">Ancora nessuno in questa parte del bestiario.</p>`}`}</div>`}
-    </section>
-    <section class="prep-campo"><h2>In campo <span>${quanti} ${quanti === 1 ? "creatura" : "creature"}</span></h2>
-      <div class="prep-scorri" data-scorre="prep-campo">${scelte.length ? `<ul class="schierati">${righe}</ul>` : `<p class="vuoto">Ancora nessuno. Scegli una creatura o un gruppo pronto dall'elenco qui accanto.</p>`}</div>
-    </section>`;
+        ${B.creature.some(c => parte(c) === catPrep) ? elenco(ordinaBestiario(B.creature.filter(c => parte(c) === catPrep), ordineBest, contrario)) : `<p class="vuoto">Ancora nessuno in questa parte del bestiario.</p>`}`}</div>`}`,
+      campo: `${titolo("In campo", quanti ? `${quanti} ${quanti === 1 ? "creatura" : "creature"}` : "")}${scelte.length ? `<ul class="schierati">${righe}</ul>` : `<p class="vuoto">Ancora nessuno. Scegli una creatura o un gruppo pronto dall'elenco qui accanto.</p>`}` };
   }
   return `<section class="prep-cerca"><h2>Aggiungi chi combatte <span class="h2-azioni"><button class="btn link" data-nz="nuovo">Crea un mostro</button><button class="btn link" data-nz="bestiario">Apri il bestiario</button></span></h2>
     ${!B.creature.length ? `<p class="vuoto">Il bestiario è vuoto: aprilo e importa il file, oppure crea un mostro.</p>` : `
@@ -147,7 +148,7 @@ export function statoNemici(idScontro) {
 export function contaGruppo(id) {
   const g = C.gruppi.find(x => x.id === id); if (!g) return null;
   const m = C.creature.filter(c => g.membri.includes(c.id)), vivi = m.filter(c => c.pf > 0);
-  return { tot: m.length, vivi: vivi.length, nomeVivo: vivi.length === 1 ? vivi[0].nome : null };
+  return { tot: m.length, vivi: vivi.length, nomeVivo: vivi.length === 1 ? vivi[0].nome : null, membri: g.membri };
 }
 /** Il nome vero di un gruppo del master (per le sue viste, anche quando è nascosto ai giocatori). */
 export const nomeGruppo = id => { const g = C.gruppi.find(x => x.id === id); return g ? g.nome : null; };
@@ -172,8 +173,8 @@ const reazioneUsata = (c, SC) => !reazioneLibera(c.reazione, SC, (C.gruppi.find(
 /** In cima, quando tocca a una creatura del master: la sua scheda con gli attacchi (pulsante Attacca). */
 let passo = { chiave: "", i: 0 };
 export function htmlTurniMaster(SC) {
-  let branco = null;
-  if (!C.creature.length || C.scontro !== SC.id) return { rapida: "", rinforzi: "", sconfitti: "" };
+  let branco = null, fila = "", nome = "";
+  if (!C.creature.length || C.scontro !== SC.id) return { rapida: "", fila, rinforzi: "", sconfitti: "" };
   const P = perId(), voce = SC.ordine && SC.ordine[SC.turno];
   const g = voce && C.gruppi.find(x => x.id === voce.id);
   let rapida = "";
@@ -183,17 +184,23 @@ export function htmlTurniMaster(SC) {
     /* un branco gioca un membro alla volta: "Lupo 1 → Lupo 2 → …"; il passo si ricorda finché dura il suo turno */
     const chiave = `${SC.id}:${SC.round}:${SC.turno}`; if (passo.chiave !== chiave) passo = { chiave, i: 0 };
     branco = passoBranco(membri, passo.i);
-    const fila = branco ? `<ol class="branco-fila" aria-label="Il branco, uno alla volta">${membri.map((c, i) =>
+    fila = branco ? `<ol class="branco-fila" aria-label="Il branco, uno alla volta">${membri.map((c, i) =>
       `<li class="${i + 1 < branco.n ? "fatto" : i + 1 === branco.n ? "ora" : ""}"${i + 1 === branco.n ? ' aria-current="step"' : ""}>${esc(c.nome)}</li>`).join("")}</ol>` : "";
-    if (modello) rapida = `${fila}<div class="rapida">${schedaModello(modello, membri.length === 1 ? membri[0] : null, g.id)}</div>`;
+    if (modello) { nome = modello.nome; rapida = `<div class="rapida">${schedaModello(modello, membri.length === 1 ? membri[0] : null, g.id)}</div>`; }
   }
-  return { rapida, branco, rinforzi: htmlRinforzi(SC), sconfitti: htmlSconfitti() };
+  return { rapida, nome, fila, branco, rinforzi: htmlRinforzi(SC), sconfitti: htmlSconfitti() };
+}
+const turnoDi = SC => `${SC.id}:${SC.round}:${SC.turno}`;
+/** Sul computer: la scheda della creatura che il master ha chiesto di vedere («Vedi la scheda»); al turno dopo torna quella di chi gioca. */
+export function schedaGuardata(SC) {
+  const c = guardata && guardata.turno === turnoDi(SC) && C.creature.find(x => x.id === guardata.id), m = c && perId()[c.creatura];
+  return m ? { id: c.id, nome: c.nome, html: schedaModello(m, c) } : null;
 }
 /** Sul computer, mentre gioca un personaggio: la scheda della prossima creatura del master, per prepararsi. */
 export function schedaProssima(SC) {
   const p = C.scontro === SC.id ? prossimoGruppo(SC, C.gruppi, C.creature) : null; if (!p) return null;
   const g = C.gruppi.find(x => x.id === p.id), vivi = C.creature.filter(c => g.membri.includes(c.id) && c.pf > 0), m = perId()[vivi[0].creatura];
-  return m ? { ...p, html: schedaModello(m, vivi.length === 1 ? vivi[0] : null) } : null;
+  return m ? { ...p, nome: m.nome, html: schedaModello(m, vivi.length === 1 ? vivi[0] : null) } : null;
 }
 /** Le creature di un gruppo, una riga ciascuna, per l'ordine dei turni del master.
     testa: per una creatura da sola nel suo gruppo, il posto del nome (losanga e nome del gruppo) · uscenti: appena sconfitte, ancora visibili mentre escono.
@@ -202,13 +209,16 @@ export function righeCreature(gruppoId, SC, { testa = "", uscenti = new Map(), r
   const g = C.gruppi.find(x => x.id === gruppoId); if (!g || C.scontro !== SC.id) return "";
   const lista = C.creature.filter(c => g.membri.includes(c.id) && (c.pf > 0 || uscenti.has(c.id)));
   if (!lista.length) return "";
+  const adesso = ((SC.ordine || [])[SC.turno] || {}).id === gruppoId ? passoBranco(lista.filter(c => c.pf > 0), passo.i) : null;   // in un branco, a chi tocca
+  /* sul computer queste parole stanno sotto il nome, così il nome si legge per intero; che un branco è nascosto lo dice già la sua riga */
+  const largo = suComputer(), nota = c => [c.nascosto && testa && "nascosto ai giocatori", reazioneUsata(c, SC) && "reazione usata"].filter(Boolean).join(" · ");
   return `<ul class="q-membri m">${lista.map(c => {
     const aperta = aperte.has(c.id) && c.pf > 0, giu = c.pf <= 0;
-    return `<li class="m-crea${aperta ? " aperta" : ""}${c.nascosto ? " nascosto" : ""}${giu ? " esce-presto" : ""}"${giu ? ` style="--d:${ritardo(c.id)}ms"` : ""} data-crea="${c.id}">
+    return `<li class="m-crea${aperta ? " aperta" : ""}${adesso && adesso.membro.id === c.id ? " tocca" : ""}${c.nascosto ? " nascosto" : ""}${giu ? " esce-presto" : ""}"${giu ? ` style="--d:${ritardo(c.id)}ms"` : ""} data-crea="${c.id}">
       <button class="m-testa" data-nz="apri" data-id="${c.id}" aria-expanded="${aperta}"${giu ? " disabled" : ""}>
-        ${testa || `<span class="nome">${esc(c.nome)}${c.nascosto ? ` <small>nascosto</small>` : ""}</span>`}
-        ${reazioneUsata(c, SC) ? `<span class="m-tag">reazione usata</span>` : ""}
-        <span class="ca">CA ${c.ca}</span><span class="pf"><b>${c.pf}</b>/${c.max}</span>${FRECCIA}</button>
+        ${testa || `<span class="nome">${esc(c.nome)}${c.nascosto && !largo ? ` <small>nascosto</small>` : ""}</span>`}
+        ${reazioneUsata(c, SC) && !largo ? `<span class="m-tag">reazione usata</span>` : ""}
+        <span class="ca">CA ${c.ca}</span><span class="pf"><b>${c.pf}</b>/${c.max}</span>${FRECCIA}${largo && nota(c) ? `<small class="m-nota">${nota(c)}</small>` : ""}</button>
       <div class="m-barra" data-s="${sbarra(c)}"><i style="width:${Math.round(100 * Math.max(0, c.pf) / c.max)}%"></i></div>
       ${aperta ? pannelloCreatura(c, g, SC, attacchi) : ""}</li>`;
   }).join("")}</ul>`;
@@ -221,17 +231,16 @@ function pannelloCreatura(c, g, SC, conAttacchi) {
   const usata = reazioneUsata(c, SC);
   const ordinate = B.creature.slice().sort((a, b) => a.nome.localeCompare(b.nome, "it"));
   return `<div class="m-pannello">
-    ${c.nascosto ? `<div class="nascosto-riga"><span>Nascosto ai giocatori</span><button class="btn gold" data-nz="rivela" data-id="${c.id}">Rivela</button></div>` : ""}
-    ${colCampo() ? `<div class="m-campo"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="PF" value="${q}" data-qpf="${c.id}" data-foco="qpf-${c.id}" aria-label="Quanti PF: Invio per il danno, Maiusc e Invio per la cura">${comando("danno", "dmg", "Danno")}${comando("cura", "heal", "Cura")}</div>
-    <p class="m-tasti" aria-hidden="true"><span><kbd>Invio</kbd> danno</span><span><kbd>Maiusc</kbd> <kbd>Invio</kbd> cura</span><span><kbd>Esc</kbd> chiudi</span></p>`
-    : `<div class="m-qta"><span>Quanti PF</span><output aria-live="polite">${q || "0"}</output></div>
+    ${c.nascosto && !suComputer() ? `<div class="nascosto-riga"><span>Nascosto ai giocatori</span><button class="btn gold" data-nz="rivela" data-id="${c.id}">Rivela</button></div>` : ""}
+    ${colCampo() ? campoPf(c, q) : `<div class="m-qta"><span>Quanti PF</span><output aria-live="polite">${q || "0"}</output></div>
     <div class="tast5">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button data-nz="cifra" data-id="${c.id}" data-v="${n}">${n}</button>`).join("")}<button class="canc" data-nz="canc" data-id="${c.id}">Cancella</button></div>
     <div class="m-bott">${comando("danno", "dmg", "Danno")}${comando("cura", "heal", "Cura")}</div>`}
     ${attacchi.length || (m && m.reazioni && m.reazioni.length) ? `<p class="lbl-sez">Reazione${usata ? " · già usata in questo round" : ""}</p>
       <div class="m-reaz">${attacchi.map(([a, i]) => `<button class="btn" data-at="m-nuovo" data-g="${g.id}" data-i="${i}" data-r="${c.id}">${esc(a.nome)}<small>attacco di opportunità</small></button>`).join("")}
       ${(m.reazioni || []).map((r, i) => `<button class="btn" data-nz="reaz-usa" data-id="${c.id}" data-k="${i}">${esc(r.nome)}<small>${esc(chiaro(r.testo || "").slice(0, 70))}${(r.testo || "").length > 70 ? "…" : ""}</small></button>`).join("")}</div>` : ""}
     <div class="m-altro">
-      ${m ? `<button class="btn link" data-nz="scheda-c" data-id="${c.id}">${schedeAperte.has(c.id) ? "Nascondi la scheda" : `Scheda: ${esc(m.nome)}`}</button>` : ""}
+      ${c.nascosto && suComputer() ? `<button class="btn link" data-nz="rivela" data-id="${c.id}">Rivela ai giocatori</button>` : ""}
+      ${m ? `<button class="btn link" data-nz="scheda-c" data-id="${c.id}">${suComputer() ? (guardata && guardata.id === c.id && guardata.turno === turnoDi(SC) ? "Chiudi la scheda" : "Vedi la scheda") : schedeAperte.has(c.id) ? "Nascondi la scheda" : `Scheda: ${esc(m.nome)}`}</button>` : ""}
       <button class="btn link" data-nz="lato" data-id="${c.id}">${c.tipo === "alleato" ? "Passa ai nemici" : "Passa agli alleati"}</button>
       ${persiste(c, C.creature) ? `<button class="btn link" data-nz="riposo" data-id="${c.id}">Riposo lungo</button>` : ""}
     </div>
@@ -240,6 +249,26 @@ function pannelloCreatura(c, g, SC, conAttacchi) {
     ${m && schedeAperte.has(c.id) ? schedaModello(m, c) : ""}
   </div>`;
 }
+/* col mouse: lo stesso campo dei personaggi (js/pc/gruppo.js). Si scrive il numero e si legge che cosa succederà; Invio fa quello pieno, D e C lo cambiano */
+const COME_PF = "Scrivi quanti e premi Invio. Con C diventa una cura.";
+function campoPf(c, q) {
+  const a = anteprimaCreatura(c, modoPf, +q || 0), b = (az, nome, t) => `<button type="button" class="${modoPf === az ? "pronto" : ""}" data-nz="${az}" data-pf-modo="${az}" data-id="${c.id}" title="Tasto ${t}">${nome}</button>`;
+  return `<div class="pf-campo due"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="0" value="${q}" data-qpf="${c.id}" data-foco="qpf-${c.id}" aria-label="Quanti punti ferita">${b("danno", "Danno", "D")}${b("cura", "Cura", "C")}</div>
+    <p class="m-dice${a.tono ? " " + a.tono : ""}" aria-live="polite">${a.testo || COME_PF}</p>`;
+}
+/* mentre si scrive si aggiorna solo quello che cambia: ridisegnare tutto a ogni cifra sposterebbe il cursore */
+function segnaCampo(n) {
+  const c = C.creature.find(x => x.id === n.dataset.qpf), p = n.closest(".m-pannello"); if (!c || !p) return;
+  const a = anteprimaCreatura(c, modoPf, +n.value || 0), d = p.querySelector(".m-dice");
+  p.querySelectorAll("[data-pf-modo]").forEach(b => b.classList.toggle("pronto", b.dataset.pfModo === modoPf));
+  d.textContent = a.testo || COME_PF; d.className = `m-dice${a.tono ? " " + a.tono : ""}`;
+}
+/** Il campo dei PF della creatura aperta, se si vede (per i tasti D e C). */
+export const campoCreatura = () => [...$("vistaScontro").querySelectorAll("[data-qpf]")].find(x => x.getClientRects().length) || null;
+export function armaCreatura(modo) { const n = campoCreatura(); if (!n || modo === "temp") return; modoPf = modo; segnaCampo(n); n.focus({ preventScroll: true }); n.select(); }
+/** Sul computer si ha davanti una cosa alla volta: aprendo un personaggio la creatura aperta si chiude. */
+export function chiudiCreature() { const c = aperte.size > 0; aperte = new Set(); return c; }
+export const creaturaAperta = () => aperte.size > 0;
 /* chi è a terra: resta qui sotto, per rimediare a un errore */
 function htmlSconfitti() {
   const giu = C.creature.filter(c => c.pf <= 0);
@@ -274,6 +303,7 @@ export async function segnaReazioneCreatura(id, SC) {
    cifre principali → "cosa fa" → azioni (ognuna con per colpire, danni e media ben separati) → incantesimi con gli slot
    → reazioni, leggendarie, tana → tratti. Le abbreviazioni dei manuali sono sciolte.
    c è la creatura in campo (se è una sola): serve per segnare gli slot usati. */
+const dadi = t => String(t).split(/(\d+(?:d\d+)?(?:\s*[+−-]\s*\d+)?)/).map((x, i) => i % 2 ? esc(x) : x.trim() ? `<i>${esc(x)}</i>` : x).join("");   // «2d8+4» resta un numero, «perforanti» è una parola
 function schedaModello(m, c, gruppo) {
   const T = x => esc(chiaro(x));
   const azione = (a, i, lista) => `<li class="az">
@@ -282,7 +312,7 @@ function schedaModello(m, c, gruppo) {
       ${a.colpire != null || a.danni ? `<div class="az-numeri">
         ${a.colpire != null ? `<span class="num"><small>Per colpire</small><b class="oro">${sg(a.colpire)}</b></span>` : ""}
         ${a.medio != null ? `<span class="num"><small>Danno medio</small><b>${a.medio}</b></span>` : ""}
-        ${a.danni ? `<span class="num danni"><small>Danni</small><b>${esc(a.danni)}</b></span>` : ""}</div>` : ""}
+        ${a.danni ? `<span class="num danni"><small>Danni</small><b>${dadi(a.danni)}</b></span>` : ""}</div>` : ""}
       ${a.nota ? `<p class="nota">${T(a.nota)}</p>` : ""}</li>`;
   const blocco = (titolo, voci) => voci && voci.length ? `<h3 class="sez-m">${titolo}</h3><ul class="azioni-m">${voci.map((a, i) => azione(a, i, voci)).join("")}</ul>` : "";
   const testi = (titolo, voci) => voci && voci.length ? `<h3 class="sez-m">${titolo}</h3><ul class="tratti">${voci.map(t =>
@@ -304,19 +334,18 @@ function schedaModello(m, c, gruppo) {
   const altri = (m.tratti || []).filter(t => t !== trInc);
   const car = caratteristiche(m);
   const cifra = (v, l, cls = "") => v != null && v !== "" ? `<div class="stat${cls}"><b>${esc(String(v))}</b><span>${l}</span></div>` : "";
-  return `<div class="modello">
-    <div class="cifre">${cifra(m.ca, "CA", " ca")}${cifra(m.pf, "PF")}${cifra(sg(m.ini ?? 0), "Iniziativa")}${cifra(m.gs, "Sfida")}</div>
+  const numeri = `<div class="cifre">${cifra(m.ca, "CA", " ca")}${cifra(m.pf, "PF")}${cifra(sg(m.ini ?? 0), "Iniziativa")}${cifra(m.gs, "Sfida")}</div>
     ${m.vel || m.dadiPf ? `<p class="dati">${m.vel ? `Velocità ${esc(m.vel)}` : ""}${m.vel && m.dadiPf ? " · " : ""}${m.dadiPf ? `Dadi vita ${esc(m.dadiPf)}` : ""}</p>` : ""}
     ${car ? `<div class="car6" aria-label="Punteggi di caratteristica">${car.map(x => `<div><span>${x.sigla}</span><b>${x.valore}</b><i>${x.mod}</i></div>`).join("")}</div>` : ""}
-    ${m.ts || m.abilita ? `<dl class="ts-ab">${m.ts ? `<div><dt>Tiri salvezza</dt><dd>${esc(m.ts)}</dd></div>` : ""}${m.abilita ? `<div><dt>Abilità</dt><dd>${esc(m.abilita)}</dd></div>` : ""}</dl>` : ""}
-    ${m.tattica ? `<div class="tattica"><b>Cosa fa</b><p>${T(m.tattica)}</p></div>` : ""}
-    ${blocco("Azioni", m.azioni)}${blocco("Azioni bonus", m.azioniBonus)}
-    ${inc}
-    ${testi("Reazioni", m.reazioni)}
-    ${m.leggendarie ? testi(`Azioni leggendarie · ${m.leggendarie.quante} per round, alla fine del turno di un altro`, m.leggendarie.azioni) : ""}
+    ${m.ts || m.abilita ? `<dl class="ts-ab">${m.ts ? `<div><dt>Tiri salvezza</dt><dd>${esc(m.ts)}</dd></div>` : ""}${m.abilita ? `<div><dt>Abilità</dt><dd>${esc(m.abilita)}</dd></div>` : ""}</dl>` : ""}`;
+  const tattica = m.tattica ? `<div class="tattica"><b>Cosa fa</b><p>${T(m.tattica)}</p></div>` : "", azioni = blocco("Azioni", m.azioni) + blocco("Azioni bonus", m.azioniBonus) + inc;
+  const resto = `${testi("Reazioni", m.reazioni)}
+    ${m.leggendarie ? testi(`Azioni leggendarie <small>${m.leggendarie.quante} per round, alla fine del turno di un altro</small>`, m.leggendarie.azioni) : ""}
     ${m.tana ? `<h3 class="sez-m">Azioni di tana</h3><p class="testo">${T(m.tana)}</p>` : ""}
-    ${altri.length ? `<details class="apribile tratti-tutti" data-apri="tratti-${esc(m.id || m.nome)}${c ? "-" + c.id : ""}"><summary>${rigaApribile("Tratti e capacità", "difese, sensi e capacità speciali", altri.length)}</summary><div class="ap-corpo">${testi("", altri).replace('<h3 class="sez-m"></h3>', "")}</div></details>` : ""}
-    ${m.fonte ? `<p class="fonte">Dal manuale: ${esc(fonteChiara(m.fonte))}</p>` : ""}</div>`;
+    ${altri.length && suComputer() ? testi("Tratti e capacità", altri) : altri.length ? `<details class="apribile tratti-tutti" data-apri="tratti-${esc(m.id || m.nome)}${c ? "-" + c.id : ""}"><summary>${rigaApribile("Tratti e capacità", "difese, sensi e capacità speciali", altri.length)}</summary><div class="ap-corpo">${testi("", altri).replace('<h3 class="sez-m"></h3>', "")}</div></details>` : ""}
+    ${m.fonte ? `<p class="fonte">Dal manuale: ${esc(fonteChiara(m.fonte))}</p>` : ""}`;
+  /* sul computer, dove c'è posto, quello che si sceglie sta a sinistra e quello che si legge a destra (css/pc-tavolo.css, .modello.due) */
+  return suComputer() ? `<div class="modello due"><div class="mo-a">${numeri}${azioni}</div><div class="mo-b">${tattica}${resto}</div></div>` : `<div class="modello">${numeri}${tattica}${azioni}${resto}</div>`;
 }
 
 /** Danno o cura a una creatura in campo. Aggiorna i PF veri (dm/campo) e la parola per i giocatori (scontro).
@@ -388,26 +417,34 @@ export const ferisci = (id, n, SC) => colpisci(id, n, false, SC);
    Mostri (partono contro il gruppo) · Persone (la parte si sceglie in campo) · Alleati (combattono con il gruppo). */
 const PARTI = [["mostri", "Mostri", "Partono contro il gruppo."], ["persone", "Persone", "Abitanti e PNG: quando entrano in campo scegli se stanno con voi o contro."],
   ["alleati", "Alleati", "Combattono con il gruppo e ricordano ferite e slot tra uno scontro e l'altro."]];
-let parteBest = "mostri", ordineBest = "nome", visto = null;   // visto: la creatura aperta accanto all'elenco, sul computer
-const listaBest = q => ordinaBestiario(q ? cercaCreature(B.creature, q) : B.creature.filter(c => sezioneBestiario(c) === parteBest), ordineBest);
+let parteBest = "mostri", ordineBest = "nome", contrario = false, visto = null;   // contrario: dal più alto (computer); visto: la creatura aperta accanto all'elenco, sul computer
+const listaBest = q => ordinaBestiario(q ? cercaCreature(B.creature, q) : B.creature.filter(c => sezioneBestiario(c) === parteBest), ordineBest, contrario && suComputer());
+const cheE = c => ({ mostri: "Mostro", persone: "Persona", alleati: "Alleato del gruppo" })[sezioneBestiario(c)];
 const contaBest = k => B.creature.filter(c => sezioneBestiario(c) === k).length;
 const nomeParte = k => PARTI.find(p => p[0] === k)[1];
 const gsBest = c => c.gs != null && c.gs !== "" ? `<span class="gs" title="Grado di sfida"><small>GS</small>${esc(String(c.gs))}</span>` : "";
+/* Sul computer gli elenchi di creature sono tabelle: il nome, poi grado di sfida, CA e PF in colonna. Un clic su una testata mette in ordine,
+   un altro clic al contrario. nz: che cosa fa la riga; dopo: la parola in fondo, se la riga fa qualcosa; scelta: quella che si sta guardando. */
+const COLONNE = [["nome", "Nome"], ["gs", "Sfida"], ["ca", "CA"], ["pf", "PF"]];
+const elencoPc = (lista, { nz, dopo = "", scelta = null, parte = false, ordina = true }) => `<div class="ec${dopo ? " con-dopo" : ""}"><div class="ec-testa"${ordina ? ` role="group" aria-label="Metti in ordine"` : ` aria-hidden="true"`}>${COLONNE.map(([k, n]) => ordina
+    ? `<button type="button" data-nz="ordine" data-o="${k}" aria-pressed="${ordineBest === k}"${ordineBest === k && contrario ? ' class="alto"' : ""}>${n}${FRECCIA}</button>` : `<span>${n}</span>`).join("")}</div>
+  <ul class="ec-righe">${lista.map(c => `<li><button type="button" data-nz="${nz}" data-id="${esc(c.id)}"${c === scelta ? ' aria-current="true"' : ""}><i class="lato-${sezioneBestiario(c)}" aria-hidden="true"></i>
+    <span class="ec-nome">${esc(c.nome)}${parte ? `<small>${cheE(c)}</small>` : ""}</span><span class="ec-n"><span class="sr">sfida </span>${esc(String(c.gs ?? "") || "–")}</span><span class="ec-n"><span class="sr">CA </span>${c.ca}</span><span class="ec-n"><span class="sr">PF </span>${c.pf}</span>${dopo ? `<span class="piu">${dopo}</span>` : ""}</button></li>`).join("")}</ul></div>`;
 /** Sul computer: l'elenco a sinistra e, accanto, la scheda della creatura scelta. Così si sfoglia senza aprire e chiudere finestre.
     inGioco: c'è uno scontro in corso (allora le creature si aggiungono da «Arrivano rinforzi», non da qui). */
 export function htmlBestiarioPc({ inGioco = false } = {}) {
-  const q = cerca.trim(), lista = listaBest(q), c = lista.find(x => x.id === visto) || lista[0], quanti = scelte.reduce((n, s) => n + s.quanti, 0);
-  const file = `<label class="btn">Importa dal file<input data-nz-file type="file" accept=".json,application/json" hidden></label>`;
-  return `<div class="best-pc"><header class="sc-testa"><h1>Bestiario</h1><div class="sc-comandi">${quanti && !inGioco ? `<button class="btn" data-az="prepara">Prepara lo scontro <b class="num">${quanti}</b></button>` : ""}${file}<button class="btn up" data-nz="nuovo">Nuovo mostro</button></div></header>
-    ${!B.creature.length ? `<section class="best-vuoto"><p><b>Il bestiario è vuoto.</b> Importa il file dei mostri, oppure creane uno: da lì in poi lo ritrovi in ogni scontro.</p></section>` : `<div class="best-due"><div class="best-elenco">
-        <label class="campo-cerca">${icona("cerca")}<input id="nzCerca" type="search" placeholder="Cerca in tutto il bestiario" value="${esc(cerca)}" aria-label="Cerca nel bestiario" autocomplete="off"></label>
-        ${q ? "" : `<div class="seg best-parti">${PARTI.map(([k, n]) => `<button data-nz="parte" data-parte="${k}" aria-pressed="${parteBest === k}">${n} <small>${contaBest(k)}</small></button>`).join("")}</div>`}
-        <div class="best-riga"><p class="hint">${q ? (lista.length === 1 ? "1 trovato" : `${lista.length} trovati`) : PARTI.find(p => p[0] === parteBest)[2]}</p>
-          <button class="best-ordina" data-nz="ordine" data-o="${ordineBest === "nome" ? "gs" : "nome"}" type="button" title="Cambia l'ordine">${icona("ordine")}<span>${ordineBest === "nome" ? "Per nome" : "Per grado di sfida"}</span></button></div>
-        ${lista.length ? `<ul class="bestiario" data-scorre="best-${q ? "trovati" : parteBest}">${lista.map(x => `<li><button data-nz="vedi" data-id="${esc(x.id)}"${x === c ? ' aria-current="true"' : ""}><span class="nome"><i class="lato-${sezioneBestiario(x)}" aria-hidden="true"></i>${esc(x.nome)}${gsBest(x)}</span>
-          <small>${q ? nomeParte(sezioneBestiario(x)) + " · " : ""}CA ${x.ca} · PF ${x.pf}</small></button></li>`).join("")}</ul>` : `<p class="vuoto">${q ? "Nessuno con questo nome." : "Ancora nessuno in questa parte."}</p>`}</div>
-      ${c ? `<article class="best-scheda" data-scorre="best-scheda-${esc(c.id)}" aria-label="${esc(c.nome)}"><header class="best-testa"><div><h2>${esc(c.nome)}</h2><p>${{ mostri: "Mostro", persone: "Persona", alleati: "Alleato del gruppo" }[sezioneBestiario(c)]}${c.giocatori && c.giocatori !== c.nome ? ` · i giocatori leggono «${esc(c.giocatori)}»` : ""}</p></div>
-        <div class="best-comandi">${inGioco ? "" : `<button class="btn gold" data-nz="aggiungi-c" data-id="${esc(c.id)}">Aggiungi al prossimo scontro</button>`}<button class="btn" data-nz="modifica" data-id="${esc(c.id)}">Modifica</button></div></header>${schedaModello(c)}</article>` : ""}</div>`}</div>`;
+  const q = cerca.trim(), lista = listaBest(q), c = lista.find(x => x.id === visto) || lista[0], quanti = inGioco ? 0 : scelte.reduce((n, s) => n + s.quanti, 0);
+  const uno = { mostri: "mostro", persone: "persona", alleati: "alleato" }, conta = PARTI.map(([k, n]) => [contaBest(k), n.toLowerCase(), uno[k]]).filter(([x]) => x).map(([x, tanti, solo]) => `${x} ${x === 1 ? solo : tanti}`).join(", ");
+  const testa = testaMaster({ titolo: "Bestiario", sotto: conta || "Ancora vuoto",
+    comandi: `<label class="btn">Importa da un file<input data-nz-file type="file" accept=".json,application/json" hidden></label><button class="btn${quanti ? "" : " up"}" data-nz="nuovo">Nuovo mostro</button>${quanti ? `<button class="btn up" data-az="prepara">Prepara lo scontro <b class="num">${quanti}</b></button>` : ""}` });
+  if (!B.creature.length) return `<div class="pag">${testa}<div class="pag-centro"><div class="pag-vuota"><h2>Qui staranno i mostri e le persone della campagna</h2>
+    <p>Importa il file del bestiario, oppure scrivi il primo mostro con «Nuovo mostro». Da lì in poi lo ritrovi in ogni scontro, con i suoi attacchi.</p></div></div></div>`;
+  return `<div class="pag">${testa}<div class="best-due"><div class="best-lista">
+      <label class="campo-cerca">${icona("cerca")}<input id="nzCerca" type="search" placeholder="Cerca in tutto il bestiario" value="${esc(cerca).replace(/"/g, "&quot;")}" aria-label="Cerca nel bestiario" autocomplete="off"></label>
+      ${q ? `<p class="best-quanti">${lista.length === 1 ? "1 trovato" : `${lista.length} trovati`}</p>` : `<div class="seg best-parti">${PARTI.map(([k, n, spiega]) => `<button data-nz="parte" data-parte="${k}" aria-pressed="${parteBest === k}" title="${esc(spiega)}">${n}</button>`).join("")}</div>`}
+      <div class="best-scorri" data-scorre="best-${q ? "trovati" : parteBest}">${lista.length ? elencoPc(lista, { nz: "vedi", scelta: c, parte: !!q }) : `<p class="vuoto">${q ? "Nessuno con questo nome." : "Ancora nessuno in questa parte."}</p>`}</div></div>
+    ${c ? `<article class="pag-centro best-scheda" data-scorre="best-scheda-${esc(c.id)}" aria-label="${esc(c.nome)}"><header class="best-testa"><div><h2>${esc(c.nome)}</h2><p>${cheE(c)}${c.giocatori && c.giocatori !== c.nome ? ` · i giocatori leggono «${esc(c.giocatori)}»` : ""}</p></div>
+        <div class="best-comandi">${inGioco ? "" : `<button class="btn" data-nz="aggiungi-c" data-id="${esc(c.id)}">Aggiungi al prossimo scontro</button>`}<button class="btn" data-nz="modifica" data-id="${esc(c.id)}">Modifica</button></div></header>${schedaModello(c)}</article>` : ""}</div></div>`;
 }
 /** Con le frecce si passa alla creatura prima o dopo nell'elenco del Bestiario. Restituisce il suo id. */
 export function sfogliaBestiario(verso) {
@@ -463,12 +500,21 @@ function apriEditor(id, perScontro = false) {
 }
 function disegnaEditor(nuovo = true) {
   const c = ED.bozza, num = 'type="text" inputmode="numeric" pattern="-?[0-9]*" autocomplete="off"';
-  const campo = (k, lbl, v, extra = "", ph = "") => `<label class="campo-m"><span class="lbl">${lbl}</span><input data-ed="${k}" value="${esc(v ?? "")}" ${extra} placeholder="${esc(ph)}"></label>`;
+  const campo = (k, lbl, v, extra = "", ph = "") => `<label class="campo-m"><span class="lbl">${lbl}</span><input data-ed="${k}" value="${esc(v ?? "").replace(/"/g, "&quot;")}" ${extra} placeholder="${esc(ph)}"></label>`;
+  const righe = (k, lbl, v, ph, quante = 3) => `<label class="campo-m"><span class="lbl">${lbl}</span><textarea data-ed="${k}" rows="${quante}" placeholder="${esc(ph)}">${esc(v || "")}</textarea></label>`;
+  const azioni = (voci, k, togli) => (voci || []).map((a, i) => `<div class="ed-att">
+        ${campo(`${k}${i}-nome`, "Nome", a.nome, "", "es. Morso")}
+        <div class="due">${campo(`${k}${i}-colpire`, "Per colpire", a.colpire ?? "", num, "+4")}${campo(`${k}${i}-danni`, "Danni", a.danni || "", "", "2d4+2 perforanti")}</div>
+        ${campo(`${k}${i}-portata`, "Portata o gittata", a.portata || "", "", "es. mischia, portata 1,5 m")}
+        ${righe(`${k}${i}-nota`, "Che cosa succede", a.nota, "es. il bersaglio cade prono", 2)}
+        <button class="btn link" data-ed-togli="${k}${i}">${togli}</button></div>`).join("");
+  const altro = [c.azioniBonus, c.reazioni, (c.leggendarie || {}).azioni].reduce((n, l) => n + (l || []).length, 0) + (c.tana ? 1 : 0) + (c.slot && Object.keys(c.slot).length ? 1 : 0);
   ED.f.mostra(`<div class="modulo">
       ${ED.id ? "" : `<p class="hint ed-nota">Si salva nel Bestiario: lo ritrovi in ogni scontro${ED.perScontro ? ", ed entra subito in questo" : ""}.</p>`}
       ${campo("nome", "Nome (lo vedi solo tu)", c.nome, "", "es. Capo dei lupi")}
       ${campo("giocatori", "Nome per i giocatori", c.giocatori, "", "es. Lupo enorme")}
       <div class="tre quattro">${campo("ca", "CA", c.ca, num)}${campo("pf", "PF", c.pf, num)}${campo("ini", "Iniziativa", c.ini ?? 0, num)}${campo("vel", "Velocità", c.vel, "", "9 m")}</div>
+      ${campo("dadiPf", "Dadi vita", c.dadiPf || "", "", "es. 2d8+2")}
       <div class="ed-car"><span class="lbl">Punteggi di caratteristica</span><div class="sei">${["for", "des", "cos", "int", "sag", "car"].map(k => campo(`car-${k}`, k.toUpperCase(), (c.car || {})[k] ?? "", num, "10")).join("")}</div></div>
       ${campo("gs", "Grado di sfida", c.gs ?? "", "", "es. 1/4")}
       ${campo("ts", "Tiri salvezza", c.ts || "", "", "es. Des +4, Sag +2")}
@@ -476,15 +522,21 @@ function disegnaEditor(nuovo = true) {
       <div class="campo-m"><span class="lbl">Che cos'è</span><div class="seg"><button data-ed-cat="mostro" aria-pressed="${!persona(c)}">Mostro</button><button data-ed-cat="persona" aria-pressed="${persona(c)}">Persona</button></div></div>
       <div class="campo-m"><span class="lbl">Da che parte sta di solito</span><div class="seg"><button data-ed-tipo="nemico" aria-pressed="${c.tipo !== "alleato"}">Contro il gruppo</button><button data-ed-tipo="alleato" aria-pressed="${c.tipo === "alleato"}">Con il gruppo</button></div></div>
       ${c.tipo === "alleato" ? `<label class="spunta"><input type="checkbox" data-ed="pfVisibili"${c.pfVisibili ? " checked" : ""}> I giocatori vedono i suoi PF veri</label>` : ""}
-      <p class="lbl-sez">Attacchi</p>
-      <div class="ed-attacchi">${(c.azioni || []).map((a, i) => `<div class="ed-att">
-        ${campo(`a${i}-nome`, "Nome", a.nome, "", "es. Morso")}
-        <div class="due">${campo(`a${i}-colpire`, "Per colpire", a.colpire ?? "", num, "+4")}${campo(`a${i}-danni`, "Danni", a.danni || "", "", "2d4+2 perforanti")}</div>
-        ${campo(`a${i}-nota`, "Nota (facoltativa)", a.nota || "", "", "es. il bersaglio cade prono")}
-        <button class="btn link" data-ed-togli="${i}">Togli questo attacco</button></div>`).join("")}</div>
-      <button class="btn" data-ed-aggiungi>+ Aggiungi un attacco</button>
+      <p class="lbl-sez">Attacchi e azioni</p>
+      <div class="ed-attacchi">${azioni(c.azioni, "a", "Togli questa azione")}</div>
+      <button class="btn" data-ed-aggiungi="azioni">+ Aggiungi un attacco o un'azione</button>
       <label class="campo-m"><span class="lbl">Cosa fa in combattimento</span><textarea data-ed="tattica" rows="3" placeholder="es. Attacca chi è isolato, fugge se perde metà dei PF">${esc(c.tattica || "")}</textarea></label>
-      <label class="campo-m"><span class="lbl">Tratti e difese (uno per riga, "Nome: testo")</span><textarea data-ed="tratti" rows="3" placeholder="Difese: resiste al fuoco">${esc(scriviTratti(c.tratti))}</textarea></label>
+      ${righe("tratti", `Tratti e difese (uno per riga, "Nome: testo")`, scriviTratti(c.tratti), "Difese: resiste al fuoco")}
+      <details class="apribile ed-altro" data-apri="ed-altro"${ED.altro ? " open" : ""}><summary>${rigaApribile("Azioni bonus, reazioni, leggendarie", "e slot degli incantesimi e azioni di tana, per chi li ha", altro || null)}</summary><div class="ap-corpo">
+        <p class="lbl-sez">Azioni bonus</p>
+        <div class="ed-attacchi">${azioni(c.azioniBonus, "b", "Togli questa azione bonus")}</div>
+        <button class="btn" data-ed-aggiungi="azioniBonus">+ Aggiungi un'azione bonus</button>
+        ${righe("reazioni", `Reazioni (una per riga, "Nome: testo")`, scriviTratti(c.reazioni), "Parata: +2 alla CA contro un attacco")}
+        ${righe("leggendarie", `Azioni leggendarie (una per riga, "Nome: testo")`, scriviTratti((c.leggendarie || {}).azioni), "Balzo: si muove di metà velocità")}
+        ${campo("leggQuante", "Quante azioni leggendarie per round", (c.leggendarie || {}).quante ?? "", num, "3")}
+        ${righe("tana", "Azioni di tana", c.tana, "es. Al 20 dell'iniziativa la nebbia si alza", 2)}
+        <div class="ed-slot"><span class="lbl">Slot degli incantesimi, per livello</span><div class="nove">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(l => campo(`slot-${l}`, `${l}°`, (c.slot || {})[l] || "", num, "–")).join("")}</div></div>
+      </div></details>
     </div>
     <div class="fondo">
       ${ED.id ? `<button class="btn${ED.elimina ? " rosso" : ""}" data-ed-elimina>${ED.elimina ? invito("Tocca di nuovo per eliminare") : "Elimina"}</button><button class="btn" data-ed-duplica>Duplica</button>` : ""}
@@ -496,25 +548,28 @@ function leggiEditor() {
   const n = (k, d) => { const x = parseInt(v(k), 10); return Number.isInteger(x) ? x : d; }, c = ED.bozza;
   c.nome = v("nome"); c.giocatori = v("giocatori"); c.ca = n("ca", 10); c.pf = Math.max(1, n("pf", 1)); c.ini = n("ini", 0); c.vel = v("vel");
   if (v("pfVisibili") !== undefined) c.pfVisibili = v("pfVisibili");
-  c.tattica = v("tattica"); c.tratti = leggiTratti(v("tratti"));
+  c.tattica = v("tattica"); c.tratti = vociScritte(v("tratti"), c.tratti);
+  /* quello che non tutti hanno: se resta vuoto, non si scrive */
+  const metti = (k, x) => { if (x && (Array.isArray(x) ? x.length : typeof x !== "object" || Object.keys(x).length)) c[k] = x; else delete c[k]; };
+  metti("dadiPf", v("dadiPf")); metti("tana", v("tana")); metti("reazioni", vociScritte(v("reazioni"), c.reazioni));
+  const legg = vociScritte(v("leggendarie"), (c.leggendarie || {}).azioni, "nota");
+  metti("leggendarie", legg.length ? { ...c.leggendarie, quante: n("leggQuante", 3), azioni: legg } : null);
+  metti("slot", Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map(l => [l, n(`slot-${l}`, 0)]).filter(([, q]) => q > 0)));
+  ED.altro = !!(radice.querySelector(".ed-altro") || {}).open;
   /* grado di sfida, caratteristiche, tiri salvezza e abilità: facoltativi; i punteggi si tengono solo se ci sono tutti e sei */
   for (const k of ["gs", "ts", "abilita"]) { if (v(k)) c[k] = v(k); else delete c[k]; }
   const sei = Object.fromEntries(["for", "des", "cos", "int", "sag", "car"].map(k => [k, parseInt(v(`car-${k}`), 10)]));
   if (Object.values(sei).every(x => Number.isInteger(x) && x >= 1 && x <= 30)) c.car = sei; else delete c.car;
-  c.azioni = (c.azioni || []).map((a, i) => {
-    const colpire = parseInt(v(`a${i}-colpire`), 10), danni = v(`a${i}-danni`) || "";
-    const x = { nome: v(`a${i}-nome`) || "", ...(Number.isInteger(colpire) ? { colpire, danni } : {}), ...(v(`a${i}-nota`) ? { nota: v(`a${i}-nota`) } : {}) };
-    const m = media(danni); if (Number.isInteger(colpire) && m != null) x.medio = m;
-    return x;
-  });
+  const lette = (voci, k) => (voci || []).map((a, i) => azioneScritta(a, { nome: v(`${k}${i}-nome`), colpire: v(`${k}${i}-colpire`), danni: v(`${k}${i}-danni`), portata: v(`${k}${i}-portata`), nota: v(`${k}${i}-nota`) }));
+  c.azioni = lette(c.azioni, "a"); metti("azioniBonus", lette(c.azioniBonus, "b"));
 }
 async function clicEditor(e) {
   const b = e.target.closest("button"); if (!b || !ED) return;
   if (!b.hasAttribute("data-ed-elimina")) ED.elimina = false;
   if (b.dataset.edTipo) { leggiEditor(); ED.bozza.tipo = b.dataset.edTipo; return disegnaEditor(false); }
   if (b.dataset.edCat) { leggiEditor(); if (b.dataset.edCat === "persona") ED.bozza.categoria = "persona"; else delete ED.bozza.categoria; return disegnaEditor(false); }
-  if (b.hasAttribute("data-ed-aggiungi")) { leggiEditor(); ED.bozza.azioni = [...(ED.bozza.azioni || []), { nome: "", colpire: 3, danni: "" }]; return disegnaEditor(false); }
-  if (b.dataset.edTogli != null) { leggiEditor(); ED.bozza.azioni = ED.bozza.azioni.filter((_, i) => i !== +b.dataset.edTogli); return disegnaEditor(false); }
+  if (b.dataset.edAggiungi) { leggiEditor(); const k = b.dataset.edAggiungi; ED.bozza[k] = [...(ED.bozza[k] || []), { nome: "" }]; return disegnaEditor(false); }
+  if (b.dataset.edTogli) { leggiEditor(); const k = b.dataset.edTogli[0] === "b" ? "azioniBonus" : "azioni", via = +b.dataset.edTogli.slice(1); ED.bozza[k] = (ED.bozza[k] || []).filter((_, i) => i !== via); return disegnaEditor(false); }
   if (b.hasAttribute("data-ed-elimina")) {
     if (!ED.elimina) { ED.elimina = true; return disegnaEditor(false); }
     await salvaBestiario(B.creature.filter(x => x.id !== ED.id), B.gruppi.filter(g => !g.membri.some(m => m.id === ED.id)));
@@ -528,7 +583,7 @@ async function clicEditor(e) {
   if (b.hasAttribute("data-ed-salva")) {
     leggiEditor(); const c = ED.bozza;
     if (!c.nome) { toast("Serve almeno il nome"); return; }
-    c.azioni = c.azioni.filter(a => a.nome);
+    c.azioni = c.azioni.filter(a => a.nome); if (c.azioniBonus) { c.azioniBonus = c.azioniBonus.filter(a => a.nome); if (!c.azioniBonus.length) delete c.azioniBonus; }
     if (!c.giocatori) c.giocatori = c.nome;
     if (!ED.id) { let id = slug(c.nome), k = 2; while (B.creature.some(x => x.id === id)) id = `${slug(c.nome)}-${k++}`; c.id = id; }
     await salvaBestiario(ED.id ? B.creature.map(x => x.id === c.id ? c : x) : [...B.creature, c]);
@@ -553,6 +608,18 @@ async function importa(file) {
   await salvaBestiario([...nuove.values()], [...gruppi.values()]);
   const n = dati.creature.length, g = (dati.gruppi || []).length;
   toast(`${n === 1 ? "Importato un modello" : `Importati ${n} modelli`}${g ? ` e ${g === 1 ? "un gruppo" : `${g} gruppi`}` : ""}`, 5000);
+}
+
+/* rimette a una creatura i PF che aveva (un errore, «Annulla»); se il suo gruppo era uscito dall'ordine dei turni, rientra al suo posto */
+async function riporta(id, pf, SC, scrivi) {
+  const creature = C.creature.map(c => c.id !== id ? c : { ...c, pf });
+  await arch.aggiorna(CAMPO, { creature }); await ricorda(creature, id);
+  const g = C.gruppi.find(x => x.membri.includes(id)), campi = { campo: pubblico(creature, C.gruppi) };
+  if (g && SC.stato === "in corso" && !(SC.ordine || []).some(v => v.id === g.id)) {
+    const voce = { id: g.id, nome: g.nascosto ? "???" : g.nome, tot: g.tot ?? 0, des: g.des ?? null, ...(g.nascosto ? { nascosto: true } : {}) };
+    Object.assign(campi, inserisciInOrdine({ ordine: SC.ordine || [], turno: SC.turno || 0 }, voce));
+  }
+  await scrivi(campi);
 }
 
 /* ---------- pulsanti ---------- */
@@ -590,7 +657,7 @@ export async function clic(b, SC, scrivi) {
     case "lato-scelta": { const s = scelte[+b.dataset.i], ora = s.lato || (perId()[s.creatura] || {}).tipo || "nemico"; s.lato = ora === "alleato" ? "nemico" : "alleato"; break; }
     case "rivela": {
       /* il gruppo intero si fa vedere: nome vero nell'ordine dei turni e stato visibile ai giocatori */
-      const g = C.gruppi.find(x => x.membri.includes(b.dataset.id)); if (!g) break;
+      const g = C.gruppi.find(x => b.dataset.gruppo ? x.id === b.dataset.gruppo : x.membri.includes(b.dataset.id)); if (!g) break;
       const creature = C.creature.map(c => g.membri.includes(c.id) ? { ...c, nascosto: false } : c);
       const gruppi = C.gruppi.map(x => x.id === g.id ? { ...x, nascosto: false } : x);
       await arch.aggiorna(CAMPO, { creature, gruppi });
@@ -602,7 +669,7 @@ export async function clic(b, SC, scrivi) {
     case "bestiario": pannello = "bestiario"; window.scrollTo({ top: 0 }); break;
     case "chiudi": pannello = null; break;
     case "parte": parteBest = b.dataset.parte; break;
-    case "ordine": ordineBest = b.dataset.o; break;
+    case "ordine": contrario = suComputer() && ordineBest === b.dataset.o && !contrario; ordineBest = b.dataset.o; break;
     case "branco-avanti": passo.i++; window.scrollTo({ top: 0 }); break;
     case "branco-indietro": passo.i = Math.max(0, passo.i - 1); break;
     /* creato mentre si prepara uno scontro: oltre a finire nel bestiario entra subito tra chi combatte */
@@ -673,10 +740,10 @@ export async function clic(b, SC, scrivi) {
       toast(`In campo: ${nuovi.creature.length > 1 ? nuovi.creature.length + " " : ""}${nuovi.creature[0].nome.replace(/ \d+$/, "")} · iniziativa: d20 ${d20}`, 5000);
       break;
     }
-    case "apri": { const id = b.dataset.id; aperte = aperte.has(id) ? new Set() : new Set([id]); if (aperte.has(id)) scriviIn = id; break; }
+    case "apri": { const id = b.dataset.id; aperte = aperte.has(id) ? new Set() : new Set([id]); modoPf = "danno"; if (aperte.has(id)) scriviIn = id; break; }
     case "cifra": { const id = b.dataset.id, ora = qta[id] || ""; qta[id] = (ora === "0" ? "" : ora).slice(0, 2) + b.dataset.v; if (qta[id] === "0") qta[id] = ""; break; }
     case "canc": qta[b.dataset.id] = ""; break;
-    case "scheda-c": { const id = b.dataset.id; schedeAperte.has(id) ? schedeAperte.delete(id) : schedeAperte.add(id); break; }
+    case "scheda-c": { const id = b.dataset.id; if (suComputer()) { guardata = guardata && guardata.id === id && guardata.turno === turnoDi(SC) ? null : { id, turno: turnoDi(SC) }; break; } schedeAperte.has(id) ? schedeAperte.delete(id) : schedeAperte.add(id); break; }
     case "reaz-usa": {
       const c = C.creature.find(x => x.id === b.dataset.id), m = c && perId()[c.creatura], r = m && (m.reazioni || [])[+b.dataset.k];
       await segnaReazioneCreatura(b.dataset.id, SC);
@@ -685,26 +752,23 @@ export async function clic(b, SC, scrivi) {
     }
     case "danno": case "cura": {
       const id = b.dataset.id, n = Math.max(0, parseInt(qta[id], 10) || 0);
-      if (!n) { toast("Scegli quanti PF"); return true; }
-      qta[id] = ""; scriviIn = id;
+      if (!n) { if (!colCampo()) { toast("Scegli quanti PF"); return true; } modoPf = az; scriviIn = id; break; }
+      qta[id] = ""; modoPf = "danno"; scriviIn = id;
+      const { nome, pf: prima, max } = C.creature.find(x => x.id === id), dopo = az === "cura" ? cura(prima, max, n) : danno(prima, n);
       const campi = await colpisci(id, n, az === "cura", SC);
       if (az === "danno" && campi.campo.find(x => x.id === id)?.ferite === "sconfitto") aperte.delete(id);
       await scrivi(campi);
+      /* sul computer, come per i personaggi: per qualche secondo si può tornare indietro */
+      if (suComputer() && annullabile) { const detto = dettoCreatura({ nome, prima, dopo }); if (dopo === prima) toast(detto); 
+        else annullabile(detto, async adesso => { if (adesso.id !== SC.id || adesso.stato !== "in corso") return toast("Lo scontro è già finito"); await riporta(id, prima, adesso, scrivi); ridisegna(); }); }
       break;
     }
     case "rimetti": {
       /* torna in piedi con 1 PF; se il suo gruppo era uscito dall'ordine, rientra al suo posto */
       const id = b.dataset.id;
-      const creature = C.creature.map(c => c.id !== id ? c : { ...c, pf: Math.max(1, c.pf) });
-      await arch.aggiorna(CAMPO, { creature });
-      const g = C.gruppi.find(x => x.membri.includes(id)), campi = { campo: pubblico(creature, C.gruppi) };
-      if (g && SC.stato === "in corso" && !(SC.ordine || []).some(v => v.id === g.id)) {
-        const voce = { id: g.id, nome: g.nascosto ? "???" : g.nome, tot: g.tot ?? 0, des: g.des ?? null, ...(g.nascosto ? { nascosto: true } : {}) };
-        Object.assign(campi, inserisciInOrdine({ ordine: SC.ordine || [], turno: SC.turno || 0 }, voce));
-      }
-      await scrivi(campi);
+      await riporta(id, 1, SC, scrivi);
       aperte = new Set([id]);
-      toast(`${creature.find(c => c.id === id).nome}: di nuovo in campo con 1 PF`);
+      toast(`${C.creature.find(c => c.id === id).nome}: di nuovo in campo con 1 PF`);
       break;
     }
     default: return false;
@@ -715,11 +779,13 @@ export async function clic(b, SC, scrivi) {
   if (campo) campo.focus({ preventScroll: true });
   return true;
 }
-/** Nel campo dei PF di una creatura: Invio toglie, Maiusc+Invio cura, Esc richiude la creatura. */
+/** Nel campo dei PF di una creatura: D e C scelgono tra danno e cura, Invio lo segna, Esc richiude la creatura. */
 export function tastoPf(e) {
   const id = e.target.dataset && e.target.dataset.qpf; if (!id || e.isComposing) return false;
   const riga = e.target.closest("[data-crea]"), premi = az => { const b = riga.querySelector(`[data-nz="${az}"]`); if (b && !b.disabled) b.click(); };
-  if (e.key === "Enter") { e.preventDefault(); premi(e.shiftKey ? "cura" : "danno"); return true; }
+  if (e.key === "Enter") { e.preventDefault(); premi(e.shiftKey ? "cura" : modoPf); return true; }
+  const modo = !e.metaKey && !e.ctrlKey && !e.altKey && { d: "danno", c: "cura" }[e.key.toLowerCase()];
+  if (modo) { e.preventDefault(); modoPf = modo; segnaCampo(e.target); return true; }
   if (e.key === "Escape") { e.preventDefault(); qta[id] = ""; premi("apri"); $("vistaScontro").querySelector(`[data-crea="${id}"] .m-testa`)?.focus({ preventScroll: true }); return true; }
   return false;
 }
@@ -727,11 +793,9 @@ export function tastoPf(e) {
 export function input(e) {
   if (e.target.dataset && e.target.dataset.qpf) {
     if (e.type === "change") return true;   // con Invio il browser lo manda dopo aver già applicato il danno: rimetterebbe il numero vecchio
-    /* si aggiornano solo i due pulsanti: ridisegnare tutto a ogni cifra sposterebbe il cursore */
     const id = e.target.dataset.qpf, q = e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 3); qta[id] = q;
     if (e.target.value !== q) e.target.value = q;
-    for (const [az, nome] of [["danno", "Danno"], ["cura", "Cura"]]) { const b = e.target.parentElement.querySelector(`[data-nz="${az}"]`); b.disabled = !q; b.textContent = q ? `${nome} ${q}` : nome; }
-    return true;
+    segnaCampo(e.target); return true;
   }
   if (e.target.id === "nzCercaPrep") {
     cercaPrep = e.target.value; const pos = e.target.selectionStart; ridisegna();

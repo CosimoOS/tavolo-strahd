@@ -3,27 +3,27 @@
    Persona e personaggio sono due cose diverse: di qua «Ugo», di là «Rex». I conti stanno in js/regole/gruppo.js,
    il salvataggio e la finestra del congedo in js/gruppo.js; qui ci sono le righe e le finestre del master. */
 import { gruppoAttuale, nomeDi, suGruppo, PERSONAGGI } from "./personaggi/index.js";
-import { conNome, conInizio, conChiusa, conGiocatore, senzaGiocatore, assegna, senzaPersonaggio, elencoNomi, persona, pulisciAccesso, schedeDi } from "./regole/gruppo.js";
+import { conNome, conInizio, conChiusa, conGiocatore, senzaGiocatore, assegna, senzaPersonaggio, elencoNomi, persona, persone, pulisciAccesso, schedeDi } from "./regole/gruppo.js";
 import { dataEstesa } from "./regole/campagne.js";
 import { apriCongedo, apriPersona, lo, motivoCongedo, oa, richiamaPg, salvaGruppo } from "./gruppo.js";
 import { finestra } from "./passi.js";
-import { invito } from "./schermo.js";
+import { invito, suComputer } from "./schermo.js";
 import { avatar } from "./stemmi.js";
 import { icona } from "./icone.js";
 
 const $ = id => document.getElementById(id);
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
+function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 const FRECCIA = icona("destra", "freccia");
 
-let D = { archivio: null, avvisa: () => {}, apriScheda: () => {}, nuovoPersonaggio: () => {}, riepilogo: () => null, dominio: "example.com", pinProva: "" };
+let D = { archivio: null, avvisa: () => {}, apriScheda: () => {}, nuovoPersonaggio: () => {}, riepilogo: () => null, accessi: () => [], dominio: "example.com", pinProva: "" };
 let W = null;   // la finestra aperta: { tipo, k, f, … }
 export function avviaGruppoMaster(d) { D = { ...D, ...d }; }
 
 const nomePg = k => PERSONAGGI[k] ? PERSONAGGI[k].name : k;
+const classePg = k => { const r = D.riepilogo(k), C = PERSONAGGI[k]; return r ? (/\d/.test(r.classe) ? r.classe : `${r.classe} ${r.livello}`) : C ? C.classe : ""; };
 function sottoPg(g, k) {
-  const r = D.riepilogo(k), C = PERSONAGGI[k], di = g.personaggi[k].di;
-  const classe = r ? (/\d/.test(r.classe) ? r.classe : `${r.classe} ${r.livello}`) : C ? C.classe : "";
-  return [classe, di ? (persona(g, di) ? `giocat${oa(k)} da ${persona(g, di)}` : `di «${di}»`) : "senza giocatore"].filter(Boolean).join(" · ");
+  const di = g.personaggi[k].di;
+  return [classePg(k), di ? (persona(g, di) ? `giocat${oa(k)} da ${persona(g, di)}` : `di «${di}»`) : "senza giocatore"].filter(Boolean).join(" · ");
 }
 const locale = () => D.archivio && D.archivio.modalita === "locale";
 const notaAccesso = id => locale() ? `In prova chi aggiungi qui entra con il PIN ${D.pinProva}.`
@@ -49,6 +49,13 @@ export function htmlGruppo() {
     <div class="al-azioni"><button class="btn" data-gr="nuovo-giocatore" type="button">Aggiungi un giocatore</button></div>
     <p class="hint">All'ingresso ognuno tocca il suo nome e scrive il suo PIN. ${esc(notaAccesso(""))}</p>
   </section>`;
+}
+/** Le stesse cose per le tabelle del computer (js/pc/campagna.js). registro: gli ultimi accessi, null finché non arrivano. */
+export function datiGruppo(registro) {
+  const g = gruppoAttuale(), ids = Object.keys(g.personaggi).filter(k => PERSONAGGI[k]);
+  const pg = k => { const di = g.personaggi[k].di; return { k, nome: nomePg(k), stemma: PERSONAGGI[k].stemma, classe: classePg(k), motivo: motivoCongedo(k), giocatore: di ? persona(g, di) || `«${di}»` : "" }; };
+  return { g, inGioco: ids.filter(k => !g.personaggi[k].congedo).map(pg), via: ids.filter(k => g.personaggi[k].congedo).map(pg),
+    persone: persone(g, k => PERSONAGGI[k] ? PERSONAGGI[k].name : "", registro), nota: notaAccesso("") };
 }
 /** Un tocco nella sezione Gruppo; vero se era per lei. */
 export function clicGruppo(e) {
@@ -99,7 +106,7 @@ function disegnaPg(nuovoPasso = true) {
     ? `${testa}<p class="hint">Congedat${oa(k)}: ${esc(motivoCongedo(k))}. Non compare sul Tavolo, tra le schede di chi ${lo(k)} gioca e nell'iniziativa. La sua scheda resta salvata com'era.</p>
       <div class="fondo colonna"><button class="btn up" type="button" data-gr-richiama>Richiama in gioco</button>${elimina}</div>`
     : `${testa}<p class="lbl-sez">Chi ${lo(k)} gioca</p>
-      <div class="seg">${[["", "Nessuno"], ...g.giocatori.map(x => [x.id, persona(g, x.id) || x.id])].map(([id, n]) => `<button type="button" data-gr-di="${esc(id)}" aria-pressed="${W.di === id}">${esc(n)}</button>`).join("")}</div>
+      <div class="seg">${[["", "Nessuno"], ...g.giocatori.map(x => [x.id, nomeDi(x.id)])].map(([id, n]) => `<button type="button" data-gr-di="${esc(id)}" aria-pressed="${W.di === id}">${esc(n)}</button>`).join("")}</div>
       <p class="hint">Chi ${lo(k)} gioca vede e cambia la sua scheda. Con «Nessuno» ${lo(k)} apri solo tu, dal Tavolo.</p>
       <div class="fondo colonna"><button class="btn up" type="button" data-gr-apri>Apri la scheda</button>
         <button class="btn link" type="button" data-gr-congeda>Congeda</button>${elimina}</div>`, { nuovoPasso });
@@ -126,11 +133,14 @@ function disegnaGiocatore(nome, accesso, nuovoPasso = true) {
     ${k ? `<p class="aiuto">Entra come «${esc(k)}». ${suoi.length ? `Gioca ${esc(elencoNomi(suoi))}.` : "Non ha personaggi in gioco."}</p>`
       : `<label class="campo-m"><span class="lbl">Nome d'accesso</span><input id="grAccesso" type="text" maxlength="24" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(accesso)}"></label>
         <p class="hint">Serve all'app per riconoscere la persona: lettere minuscole, numeri e trattini. Dopo non si cambia.</p>`}
+    ${k && suComputer() ? htmlEntrate(D.accessi(k)) : ""}
     <p class="hint" id="grNota">${esc(notaAccesso(k || accesso))}</p>
     <p class="gr-msg" id="grMsg" role="alert"></p>
     <div class="fondo colonna"><button class="btn up" type="button" data-gr-ok>${k ? "Salva" : "Aggiungi al gruppo"}</button>
       ${k ? `<button class="btn link rosso" type="button" data-gr-togli>${W.armato ? invito("Tocca di nuovo per confermare") : "Togli dal gruppo"}</button>` : ""}</div>`, { nuovoPasso });
 }
+/* sul computer la tabella dei giocatori mostra solo l'ultimo accesso: gli altri stanno qui (sul telefono sono in fondo alla pagina) */
+const htmlEntrate = v => v.length ? `<p class="lbl-sez">Ultimi accessi</p><ul class="cp-entrate">${v.map(x => `<li><b>${esc(new Date(x.t).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</b>${esc(x.da)}</li>`).join("")}</ul>` : "";
 /* giocatore nuovo: il nome d'accesso si propone da solo dal nome, finché non lo si scrive a mano */
 document.addEventListener("input", e => {
   if (!W || W.tipo !== "giocatore" || W.k) return;

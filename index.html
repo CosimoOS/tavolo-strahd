@@ -30,7 +30,8 @@
 <link rel="stylesheet" href="css/cosa.css">
 <link rel="stylesheet" href="css/oggetti.css">
 <link rel="stylesheet" href="css/turno.css">
-<link rel="stylesheet" href="css/computer.css">
+<link rel="stylesheet" href="css/pc.css">
+<link rel="stylesheet" href="css/pc-tavolo.css">
 </head>
 <body>
 
@@ -64,8 +65,6 @@
 </nav>
 <div class="bordo-basso" aria-hidden="true"></div>
 <nav class="tabbar" id="barra" aria-label="Sezioni"></nav>
-<!-- sul computer la barra sta a sinistra con i nomi scritti; in fondo la ricerca e le scorciatoie (js/computer.js) -->
-<div class="rail-fondo solo-grande" id="railFondo"></div>
 
 <div class="wrap pagine">
   <!-- il master che apre una scheda dal Tavolo: si vede subito che è la sua vista -->
@@ -73,7 +72,7 @@
   <nav class="segmenti vetro" id="segScheda" hidden aria-label="Pagine della scheda"></nav>
 
   <!-- 1 · SCHEDA: quello che serve al tavolo.
-       Sul telefono è una pagina sola; sul computer (css/computer.css) i vitali restano sempre in vista e le azioni sono la pagina -->
+       Queste pagine sono quelle del telefono: sul computer la scheda ha un'altra impaginazione, disegnata da js/pc/scheda.js -->
   <div class="pagina" data-pagina="scheda">
    <div class="pz pz-vitali">
     <header class="eroe">
@@ -126,19 +125,18 @@
     </section>
    </div>
 
-   <div class="pz pz-azioni" id="pzAzioni">
-    <header class="testa-pagina solo-grande" data-blocco="testa"><h1>Azioni</h1></header>
-    <div data-blocco="effetti">
+   <div class="pz pz-azioni">
+    <div>
     <div class="sez-riga"><h2 class="sez">Effetti in corso <span id="effTxt"></span></h2><button class="piu-sez" type="button" data-apri="agg:eff" aria-label="Aggiungi un effetto">Aggiungi</button></div>
     <section id="effSec"><div id="effLista"></div></section>
     </div>
 
-    <div data-blocco="risorse">
+    <div>
     <div class="sez-riga"><h2 class="sez">Risorse <span>vuote = disponibili</span></h2><button class="piu-sez" type="button" data-apri="agg:ris" aria-label="Aggiungi una risorsa">Aggiungi</button></div>
     <section class="lista" id="risorse"></section>
     </div>
 
-    <div data-blocco="attacchi">
+    <div>
     <div class="sez-riga"><h2 class="sez">Attacchi <span id="atkTxt"></span></h2><button class="piu-sez" type="button" data-apri="agg:atk" aria-label="Aggiungi un attacco">Aggiungi</button></div>
     <section class="lista attacchi">
       <div id="atkBody"></div>
@@ -146,7 +144,7 @@
       <div id="munRow"></div>
     </section>
     </div>
-    <div class="riposi" data-blocco="riposi"><button class="bv" id="shortRest" type="button">Riposo breve</button><button class="bv" id="longRest" type="button">Riposo lungo</button></div>
+    <div class="riposi"><button class="bv" id="shortRest" type="button">Riposo breve</button><button class="bv" id="longRest" type="button">Riposo lungo</button></div>
    </div>
   </div>
 
@@ -157,16 +155,15 @@
     <section id="spellSec" class="nudo" hidden><div id="spellList"></div></section>
   </div>
 
-  <!-- 3 · ABILITÀ: sul computer largo i numeri hanno una colonna loro, sempre in vista, e la pagina è «Privilegi» -->
+  <!-- 3 · ABILITÀ: le caratteristiche, le abilità, poi le scelte, i privilegi e le competenze -->
   <div class="pagina" data-pagina="abilita">
    <div class="pz pz-numeri">
-    <header class="testa-pagina"><h1>Abilità</h1><p><button class="in-riga" type="button" data-apri="num:comp">Bonus di competenza <b id="bcV">+3</b></button><span class="non-largo"> · <button class="in-riga" type="button" data-apri="num:pp" id="ppV">Percezione passiva 10</button></span></p></header>
+    <header class="testa-pagina"><h1>Abilità</h1><p><button class="in-riga" type="button" data-apri="num:comp">Bonus di competenza <b id="bcV">+3</b></button> · <button class="in-riga" type="button" data-apri="num:pp" id="ppV">Percezione passiva 10</button></p></header>
     <section><div class="abil" id="abil"></div></section>
     <h2 class="sez">Abilità <span><i class="losanga piena" aria-hidden="true"></i>con competenza</span></h2>
     <section class="lista"><div class="skills" id="skills"></div></section>
    </div>
    <div class="pz pz-tratti">
-    <header class="testa-pagina solo-largo"><h1>Privilegi</h1></header>
     <div id="scelteSec">
       <div class="sez-riga"><h2 class="sez">Le tue scelte <span id="scelteTxt"></span></h2><button class="piu-sez" type="button" data-apri="agg:scelte" aria-label="Aggiungi una scelta: uno stile, un talento, una manovra">Aggiungi</button></div>
       <section class="lista"><div id="scelteLista"></div></section>
@@ -193,10 +190,11 @@
   </div>
 </div>
 
-<!-- le altre sezioni: scontro, Tavolo e Bestiario del master, Profilo/Campagna -->
+<!-- le altre sezioni: scontro; del master il Tavolo, il Bestiario e, sul computer, gli Oggetti; Profilo o Campagna -->
 <main id="vistaScontro" class="wrap vista-scontro" hidden aria-live="polite"></main>
 <main id="vistaTavolo" class="wrap vista-tavolo" hidden></main>
 <main id="vistaBestiario" class="wrap vista-bestiario" hidden></main>
+<main id="vistaOggetti" class="wrap vista-oggetti" hidden></main>
 <main id="vistaAltro" class="wrap vista-altro" hidden></main>
 
 <div class="toast vetro" id="float" hidden aria-live="polite"><span id="floatTxt"></span><button class="btn link" id="undoHp" type="button" hidden>Annulla</button></div>
@@ -230,7 +228,7 @@
 </div>
 
 <div class="veil" id="pinVeil" hidden>
-  <div class="sheet pinsheet" role="dialog" aria-modal="true" aria-labelledby="pinNome">
+  <div class="sheet pinsheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pinNome">
     <div class="pinhead"><div class="pcrest small" id="pinStemma"></div><h3 id="pinNome">Master</h3></div>
     <div class="pindots" id="pinDots" aria-live="polite"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <p class="pinmsg" id="pinMsg">Scrivi il PIN a sei cifre</p>
@@ -244,18 +242,8 @@
   </div>
 </div>
 
-<div class="veil" id="iniVeil" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="iniTit">
-    <h3 id="iniTit">Tirate l'iniziativa</h3>
-    <p class="intro">Tira il d20 al tavolo e scrivi il numero uscito: il modificatore lo aggiunge l'app.</p>
-    <div id="iniCampi"></div>
-    <p class="pinmsg err" id="iniMsg" aria-live="polite"></p>
-    <div class="foot"><button class="btn" id="iniDopo">Più tardi</button><button class="btn up" id="iniOk">Conferma</button></div>
-  </div>
-</div>
-
 <div class="veil" id="concVeil" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="concTit">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="concTit" tabindex="-1">
     <h3 id="concTit">Concentrazione</h3>
     <p class="intro" id="concTxt"></p>
     <div class="conc-cd"><span>Tiro salvezza su Costituzione</span><b id="concCd">CD 10</b><small id="concTs"></small></div>
@@ -266,7 +254,7 @@
 <script type="module" src="js/app.js"></script>
 <!-- il master ha concesso un livello: una finestra grande, non un pulsantino -->
 <div class="veil" id="salitaVeil" hidden>
-  <div class="sheet salita" role="dialog" aria-modal="true" aria-labelledby="salitaTit">
+  <div class="sheet salita" role="dialog" aria-modal="true" aria-labelledby="salitaTit" tabindex="-1">
     <p class="salita-sopra">Il master ti ha concesso un livello</p>
     <h3 id="salitaTit">Sali di livello</h3>
     <p class="intro">Scegli con calma cosa cambia: punteggi o talento, classe, stile. Puoi anche farlo più tardi dalla scheda.</p>

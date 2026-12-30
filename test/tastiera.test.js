@@ -95,3 +95,35 @@ test("il master ha anche i tasti dello scontro; senza Mac al posto di ⌘ c'è C
   assert.ok(tutte.some(v => v.tasti.join(" ") === "Ctrl K"));
   assert.ok(!tutte.some(v => v.tasti.includes("⌘")));
 });
+
+test("l'elenco spiega come si segnano i punti ferita e come si gira per la scheda senza il mouse", () => {
+  const e = elencoTasti({ sezioni: ["Azioni"], master: false, mac: true }), di = t => e.flatMap(g => g.voci).find(v => v.testo === t);
+  assert.deepEqual(di("Segna il numero scritto").tasti, ["Invio"]);
+  assert.deepEqual(di("Da una riga all'altra").tasti, ["↑", "↓"]);
+  assert.deepEqual(di("Apri la riga").tasti, ["Invio"]);
+  assert.deepEqual(di("Chiudi la pagina aperta").tasti, ["Esc"]);
+});
+test("il master segna danni e cure con gli stessi tasti su un personaggio e su una creatura", () => {
+  const tutte = elencoTasti({ sezioni: ["Tavolo"], master: true, mac: true }).flatMap(g => g.voci), di = t => tutte.filter(v => v.testo === t).map(v => v.tasti);
+  assert.deepEqual(di("Danno"), [["D"]]);
+  assert.deepEqual(di("Cura"), [["C"]]);
+  assert.deepEqual(di("Segna il numero scritto"), [["Invio"]]);
+  assert.ok(!tutte.some(v => v.tasti.includes("Maiusc")));
+});
+test("nell'elenco nessun gruppo ripete la stessa voce due volte", () => {
+  for (const master of [true, false]) for (const g of elencoTasti({ sezioni: ["Azioni", "Zaino"], master, mac: true })) assert.equal(new Set(g.voci.map(v => v.testo)).size, g.voci.length, g.titolo);
+});
+
+/* ---------- la pagina di una cosa, aperta accanto alla scheda: non copre niente, quindi la tastiera continua a valere ---------- */
+test("con una pagina aperta di fianco i tasti valgono come prima, e Esc la chiude", () => {
+  const p = { ...scheda, pannello: true };
+  assert.deepEqual(tasto(premi("Escape"), p), { fa: "chiudi" });
+  assert.deepEqual(tasto(premi("d"), p), { fa: "danno" });
+  assert.deepEqual(tasto(premi("2"), p), { fa: "sezione", n: 2 });
+  assert.deepEqual(tasto(premi("k", { metaKey: true }), p), { fa: "cerca" });
+});
+test("se nella pagina di fianco si sta scrivendo, le lettere restano lettere e Esc la chiude lo stesso", () => {
+  const p = { ...scheda, pannello: true, scrive: true };
+  assert.equal(tasto(premi("d"), p), null);
+  assert.deepEqual(tasto(premi("Escape"), p), { fa: "chiudi" });
+});

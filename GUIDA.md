@@ -10,15 +10,15 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
 - L'app è online all'indirizzo **https://cosimoos.github.io/tavolo-strahd/**.
 - **Sul telefono (consigliato):** aprila con Safari (iPhone) o Chrome (Android), poi
   *Condividi → Aggiungi alla schermata Home*. Si apre come un'app vera, a schermo intero.
-- **Sul computer:** lo stesso indirizzo, in qualsiasi browser. Se la finestra è larga l'app diventa un'altra cosa,
-  con le colonne e la tastiera: vedi il capitolo 8.
+- **Sul computer:** lo stesso indirizzo, in qualsiasi browser. Se la finestra è larga l'app diventa un'altra,
+  con pagine fatte per lo schermo grande e la tastiera: vedi il capitolo 8.
 - **Se cambia qualcosa nella barra in alto dell'iPhone** (per esempio dopo un aggiornamento che
   lo richiede): togli l'icona dalla schermata Home e aggiungila di nuovo.
 
 ## 2. Entrare e uscire
 
 - All'ingresso c'è una **tessera per ogni persona** (chi gioca, non i personaggi): sopra il tuo nome, sotto i personaggi che
-  giochi. Toccala e scrivi il **PIN a 6 cifre**. Il PIN è tuo, uno solo anche se giochi più personaggi.
+  giochi. Toccala e scrivi il **PIN a 6 cifre** (sul computer, con la tastiera). Il PIN è tuo, uno solo anche se giochi più personaggi.
 - Se le **campagne** sono più di una, prima l'app chiede *A quale campagna giochi?* e mostra per ognuna quando è iniziata,
   chi è il master e chi gioca. Il telefono si ricorda la tua: la volta dopo si parte da *Chi sei?*
 - Se la tua tessera non c'è ancora, aspetta un momento: appena il master ti aggiunge al gruppo **compare da sola**,
@@ -101,7 +101,8 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
   (razza, background…), **classi e livelli**, caratteristiche, PF massimi, velocità, CA, quanti oggetti in sintonia, quante ispirazioni.
   Tutto il resto si corregge toccandolo dov'è. Ognuno cambia liberamente la sua scheda; il master può cambiarle tutte.
   Se tocchi la **×** dopo aver cambiato qualcosa, l'app chiede prima: *Continua a modificare* oppure *Esci senza salvare*.
-- **Abilità e tiri salvezza:** toccane uno e scegli *Niente*, *Metà*, *Competenza* o *Doppia* (la maestria). Quelle che arrivano dalla
+- **Abilità e tiri salvezza:** toccane uno: la pagina dice **a che cosa serve**, da dove viene il numero, e con *Modifica* scegli
+  *Niente*, *Metà*, *Competenza* o *Doppia* (la maestria). Quelle che arrivano dalla
   classe si possono cambiare lo stesso, e *Riporta com'era* le rimette a posto.
 - **Effetti in corso** (*+ Aggiungi*): per tutto ciò che **va e viene**, cioè un incantesimo, una pozione, un
   malus. Scegli cosa cambia (CA, velocità, una caratteristica, una resistenza), di quanto, e quanto dura:
@@ -144,7 +145,8 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
     e gli incantesimi della sottoclasse che si possono scambiare.
 - **Incantesimi** (pagina a parte): divisi per livello, con gli **slot accanto al titolo di ogni livello**.
   *Lancia* spende lo slot libero più basso di quel livello (o superiore) e, se serve, segna la concentrazione;
-  *Concentrati* per i trucchetti. Se prendi danni mentre ti concentri, l'app ti ricorda il tiro.
+  *Concentrati* per i trucchetti, *Termina* quando smetti. Se hai sbagliato, *Annulla* nell'avviso rimette slot e concentrazione.
+  Se prendi danni mentre ti concentri, l'app ti ricorda il tiro.
   - **Scegliere trucchetti e incantesimi:** in cima alla pagina c'è una riga per ogni classe che ne lancia, con quanti ne hai
     (*Trucchetti 2 di 2 · Preparati 0 di 3*). Toccala: *Trucchetti* e *Preparati* (o *Conosciuti*) sono due linguette, e il **+**
     accanto a un nome lo aggiunge. Si cerca per nome o per effetto. *Tutte le classi* mostra anche quelli fuori dal tuo elenco
@@ -187,7 +189,8 @@ Una **persona** siede al tavolo; un **personaggio** è la sua scheda. Una person
 smettere di giocare per un po' senza che la persona sparisca.
 
 ### Per tutti (dall'avatar in alto a destra)
-- **Nuovo personaggio:** lo crea anche chi gioca, non solo il master. È una creazione guidata, un passo per schermata.
+- **Nuovo personaggio:** lo crea anche chi gioca, non solo il master. È una creazione guidata, un passo per schermata
+  (sul computer i passi restano elencati a sinistra, e cliccandone uno già fatto ci torni).
   1. *Chi è*: nome, stemma, e se nei messaggi l'app ne parla al maschile o al femminile.
   2. *Razza*: le nove delle regole libere (per il dragonide anche il drago da cui discende), oppure *Un'altra* scritta a mano.
   3. *Classe*: una delle dodici.
@@ -213,8 +216,8 @@ smettere di giocare per un po' senza che la persona sparisca.
 - **Giocatori:** *Aggiungi un giocatore* e scrivi come si chiama. L'app gli dà un **nome d'accesso** (per esempio «luca»,
   si legge sotto il suo nome: *entra come «luca»*). Perché possa entrare, chi gestisce l'app deve creare anche il suo
   accesso in Firebase (capitolo 11). Togliere un giocatore non cancella i suoi personaggi: restano senza giocatore.
-- **Oggetti della campagna** (*Campagna → Oggetti della campagna*): le cose che appartengono alla vostra storia (una spada con un nome, una reliquia) le scrivi qui, e
-  **decidi tu quando il gruppo le conosce**.
+- **Oggetti della campagna** (*Campagna → Oggetti della campagna*; sul computer è la sezione *Oggetti*): le cose che appartengono alla
+  vostra storia (una spada con un nome, una reliquia) le scrivi qui, e **decidi tu quando il gruppo le conosce**.
   - In cima, in *Da descrivere*, trovi quello che qualcuno ha nello zaino e di cui nessuno sa ancora niente.
   - *Aggiungi un oggetto*: da zero, partendo da uno dell'app (tiene i suoi numeri, cambi il nome e la storia) o da un file.
   - *Dallo a un personaggio*: scegli chi, e **con che nome lo legge** (*un amuleto di platino*). Finché non lo sveli vede solo quello.
@@ -251,12 +254,14 @@ scheda; l'app tiene l'iniziativa, l'ordine dei turni e i PF dei nemici, e **a ch
   Il pannello **Sconfitti** in fondo serve a rimediare a un errore: *Rimetti in campo* (torna con 1 PF).
 - **Arrivano rinforzi:** creature nuove a scontro iniziato; **l'iniziativa la tira l'app**. Se sono **evocate**
   giocano subito dopo chi le ha evocate.
+- **Chi è a terra:** sul Tavolo leggi quanti tiri contro la morte ha già segnato (*a terra: 1 successo, 2 fallimenti*).
 - **Turno precedente** se qualcuno ha toccato *Fine turno* per sbaglio.
 - **La fine:** quando tutti i nemici sono a terra parte un conto alla rovescia: *Chiudi ora* oppure **Non è finito**
   (se stanno arrivando rinforzi). *Chiudi lo scontro* lo chiude a mano, con due tocchi perché si chiude per tutti.
 
 ### Chi gioca: l'iniziativa
 - Tocca il numero uscito sul d20: l'app aggiunge il modificatore. *Usa l'ispirazione* fa tirare due dadi e ne spende una.
+- Se giochi due personaggi le finestre sono due, una dopo l'altra: in testa c'è scritto **per chi** stai tirando.
 
 ### Chi gioca: «Tocca a te»
 Quando è il tuo turno si apre da sola (sugli Android il telefono vibra) la pagina con **tutto quello che puoi fare, nell'ordine in cui si fa**:
@@ -353,33 +358,66 @@ fine sono come nel capitolo 6; cambia questo.
 
 ## 8. Sul computer
 
-Quando la finestra è larga almeno come un portatile, l'app si dispone per il mouse e la tastiera. Il telefono non cambia.
+Con la finestra larga almeno 1000 pixel (qualsiasi portatile) l'app diventa **un'altra app**: ha pagine sue, fatte per lo schermo
+grande, il mouse e la tastiera. I dati sono gli stessi e si aggiornano da soli: puoi avere la scheda sul computer e il telefono in mano.
+Il telefono non cambia.
 
-- **Le sezioni** stanno in una barra a sinistra, con il loro nome. In fondo alla barra ci sono *Cerca* e *Tasti*.
-- **Chi gioca:** PF, CA, condizioni e ispirazione restano sempre in vista a sinistra; nelle finestre più larghe anche
-  caratteristiche e abilità hanno la loro colonna. A destra la pagina: *Azioni* comincia dagli attacchi.
-- **Nello scontro, chi gioca** ha tutto insieme: la pagina *Tocca a te* al centro e l'ordine dei turni a destra. Quando non tocca
-  a te, reazioni e prossimo turno sono già aperti nella pagina: niente finestra.
-- **Il master** ha una sola voce, *Tavolo*. Prima dello scontro: i personaggi in fila, *I numeri del gruppo* (CA, velocità, prove
-  passive e tiri salvezza di tutti, con il migliore in evidenza) e i livelli. Durante lo scontro: l'ordine dei turni con le
-  creature e i loro PF, la scheda di chi sta giocando (o della prossima creatura, così la prepari) e il gruppo accanto.
-  - **Danni ai nemici:** clicca la creatura, scrivi il numero e premi **Invio**. Con **Maiusc + Invio** è una cura.
-  - **Preparare:** è una pagina sola. Scrivi il nome, *Invio* la mette in campo; di nuovo *Invio* ne aggiunge un'altra uguale.
-  - **Bestiario:** elenco a sinistra e scheda a destra; le frecce su e giù lo sfogliano.
-- **Cercare** (**⌘K**, Ctrl+K, oppure **/**): due lettere e trovi abilità, attacchi, incantesimi, oggetti, condizioni,
-  personaggi e, per il master, le creature. Il numero si legge già nell'elenco (*Furtività +7*).
+**In alto**, da sinistra: la campagna; le sezioni (per il master) o i tuoi personaggi (per chi gioca); *Cerca*; una losanga che dice se è
+tutto salvato; i *Tasti rapidi*; il tuo nome, che apre *Chi sei*. Mentre il master guarda una scheda, lì in alto trova anche gli stemmi
+degli altri personaggi, per passare dall'uno all'altro con un clic.
+
+### Chi gioca
+- **Lo stendardo**, con i colori del personaggio: nome, classe, caratteristiche con i tiri salvezza, CA, iniziativa, velocità,
+  ispirazione. Accanto i **punti ferita**: scrivi il numero e scegli *Danno*, *Cura* o *Temporanei*. Mentre scrivi leggi che cosa succederà.
+- **Sotto, tre colonne:** a sinistra le abilità; al centro una linguetta per volta (*Azioni · Incantesimi · Zaino · Privilegi*), con i
+  riposi accanto; a destra condizioni, concentrazione, effetti in corso, indebolimento, resistenze e note di sessione.
+  Se la finestra è stretta, la colonna di destra diventa una linguetta in più, *Stato*.
+- **Clicca qualsiasi cosa** e la sua pagina si apre **di fianco**, senza coprire la scheda: si legge, si modifica e si toglie come sul
+  telefono (capitolo 4), e intanto vedi cambiare i numeri.
+- **Durante uno scontro** a sinistra c'è l'ordine dei turni (le abilità sono nella linguetta accanto) e al centro *Tocca a te*, con
+  tutto quello che puoi fare; quando non tocca a te, le reazioni e il tuo prossimo turno. Finché si combatte i riposi spariscono.
+- **A 0 PF** la pagina diventa quella del tiro contro la morte, e dice che cosa succede con ogni numero che può uscire.
+
+### Il master
+- **Tavolo:** il gruppo in una tabella sola: PF, CA, iniziativa, velocità, prove passive e tiri salvezza, con il numero migliore in evidenza.
+  - **Un clic** su un personaggio apre a destra il suo pannello: danni e cure, condizioni, ispirazione, indebolimento e, se è a
+    terra, i tiri contro la morte. **Due clic** aprono la scheda.
+  - **Un colpo che prende tutti** (una palla di fuoco): scrivi il danno, *Invio*, freccia **↓** e sei sul prossimo.
+  - Sotto ci sono i congedati e i livelli da dare.
+- **Scontro, prima:** una pagina sola. A sinistra chi c'è, al centro la ricerca (scrivi il nome, *Invio* lo mette in campo, ancora
+  *Invio* ne aggiunge un altro uguale), a destra chi è in campo.
+- **Scontro, durante:** a sinistra l'ordine dei turni, con i PF di tutti; al centro la scheda della creatura che sta giocando (o della
+  prossima, così la prepari); a destra il gruppo, con condizioni e tiri salvezza di ognuno a un clic.
+  - **PF di una creatura:** cliccala nell'ordine dei turni, scrivi il numero, *Invio*. Con *Maiusc + Invio* è una cura. *Annulla* rimette com'era, anche se era
+    caduto l'ultimo nemico.
+  - Le creature nascoste hanno *Rivela* in cima alla loro scheda.
+- **Bestiario:** una tabella che si ordina cliccando i titoli delle colonne, con la scheda della creatura accanto; le frecce la sfogliano.
+  *Modifica* cambia tutto: i numeri, i tratti, gli attacchi con la portata e i danni.
+- **Oggetti** (sul telefono sta dentro *Campagna*): in cima, in *Da descrivere*, le cose che qualcuno ha nello zaino e di cui non si sa niente; sotto,
+  tutti gli oggetti con chi ce l'ha e se il gruppo li conosce.
+- **Campagna:** una pagina sola con i personaggi, i giocatori e il loro ultimo accesso, le regole del tavolo e le copie di sicurezza.
+
+### Le finestre
+Creare un personaggio, salire di livello, scegliere incantesimi, oggetti o talenti: a sinistra i passi o l'elenco, a destra **che cosa fa**
+quello che stai guardando. Si sceglie leggendo, senza aprire e chiudere. Se tocca a un altro mentre hai una finestra aperta, l'app aspetta
+che tu la chiuda prima di cambiare pagina.
+
+### Cercare e i tasti
+- **Cerca** (**⌘K**, Ctrl+K, oppure **/**): due lettere e trovi abilità, attacchi, incantesimi, oggetti, privilegi, note, condizioni e
+  personaggi; il master anche le creature e gli oggetti della campagna. Il numero si legge già nell'elenco (*Furtività +7*). Appena si
+  apre, prima di scrivere, elenca quello che puoi fare da lì.
+- **I dadi si scrivono:** nella finestra dell'iniziativa e nel tiro contro la morte basta il numero, poi *Invio*. Così anche il PIN.
 - **I tasti** (l'elenco completo si apre con **?**):
 
 | Tasto | Che cosa fa |
 |---|---|
-| **1 2 3 4** | le sezioni, nell'ordine della barra |
-| **D** · **C** · **T** | danno, cura, PF temporanei (con una scheda davanti) |
+| **1 2 3 4 5** | le sezioni, nell'ordine in cui sono scritte |
+| **D** · **C** · **T** | danno, cura, PF temporanei di chi hai davanti: poi il numero e *Invio* |
 | **⌘Z** / Ctrl+Z | annulla l'ultimo movimento di PF |
+| **↑** · **↓** | da una riga all'altra di un elenco; **Invio** la apre |
 | **N** · **P** | master, nello scontro: turno successivo e turno precedente |
 | **⌘K** / Ctrl+K · **/** | cerca |
-| **Esc** | chiude la finestra aperta |
-
-- **Il d20 dell'iniziativa** si può scrivere con la tastiera: il numero, poi *Invio*. Così anche il PIN.
+| **Esc** | chiude la finestra, o la pagina aperta di fianco |
 
 ## 9. Copie di sicurezza
 
@@ -421,13 +459,15 @@ Quando la finestra è larga almeno come un portatile, l'app si dispone per il mo
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 42 non c'è niente da preparare**: si apre l'app e basta (se vedi ancora quella vecchia, chiudila e riaprila).
+  Il master, quando vuole, carica gli oggetti della campagna (qui sotto) e decide quali far conoscere.
 - **Con la versione 41 entra prima il master**, una volta sola: il suo telefono prepara il gruppo (persone, personaggi, chi gioca
   chi). Fino a quel momento chi gioca usa la sua scheda come sempre, ma se prova a creare o congedare un personaggio legge
   *Prima deve entrare il master*. Poi ognuno scrive il suo nome (avatar → *Scrivi il tuo nome*) e il master il giorno d'inizio della campagna.
 - Il master **reimporta il bestiario** quando ci sono mostri o PNG nuovi: *Bestiario* (barra in basso) → *Importa dal file*
   (`privato/bestiario.json`, che resta solo sul computer).
-- **Gli oggetti della campagna** si leggono da un file allo stesso modo: *Campagna → Oggetti della campagna → Aggiungi un oggetto →
-  Leggili da un file* (`privato/oggetti.json`, solo sul computer). Arrivano tutti nascosti: il master fa conoscere quelli che vuole.
+- **Gli oggetti della campagna** si leggono da un file allo stesso modo: *Oggetti → Aggiungi un oggetto → Leggili da un file* sul
+  computer, *Campagna → Oggetti della campagna → Aggiungi un oggetto → Leggili da un file* sul telefono (`privato/oggetti.json`). Arrivano tutti nascosti: il master fa conoscere quelli che vuole.
 - Se l'aggiornamento cambia le **regole di sicurezza** (`firestore.rules`), vanno pubblicate nella console di Firebase:
   *Firestore Database → Regole*, si incolla il contenuto del file e *Pubblica*.
 - **Un giocatore nuovo** (aggiunto dal master in *Campagna → Gruppo*) ha bisogno del suo accesso. Lo crea chi gestisce

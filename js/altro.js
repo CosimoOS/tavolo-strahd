@@ -5,15 +5,17 @@ import { PERSONAGGI, nomeDi, profilo as profiloDi, suGruppo } from "./personaggi
 import { opzioni, suOpzioni } from "./campagna.js";
 import { versioni, rimetti, scaricaCopia, leggiCopia, ripristinaCopia, elencoAccessi } from "./copie.js";
 import { ricaricaScheda, riepilogoPg, apriSchedaMaster } from "./scheda.js";
-import { avviaGruppoMaster, htmlGruppo, clicGruppo } from "./gruppoMaster.js";
+import { avviaGruppoMaster, datiGruppo, htmlGruppo, clicGruppo } from "./gruppoMaster.js";
+import { htmlCampagna } from "./pc/campagna.js";
 import { apriCatalogo, contaCatalogo, suCatalogo } from "./oggettiCampagna.js";
 import { icona } from "./icone.js";
 import { CONFIG } from "./config.js";
 import { alCambioSchermo, invito, suComputer, tieniPosto } from "./schermo.js";
 import { STORICO_GRUPPO } from "./regole/gruppo.js";
+import { dettoCatalogo } from "./regole/catalogo.js";
 
 const $ = id => document.getElementById(id);
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
+function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 const quando = t => new Date(t).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const MOTIVI = { uso: "durante il gioco" };
 
@@ -23,7 +25,8 @@ let scheda = null, lista = null, conferma = null, copia = null, accessi = null, 
 export function avviaAltro({ archivio, profilo, avvisa, nuovoPersonaggio }) {
   arch = archivio; P = profilo; dm = !!profilo.master; toast = avvisa;
   scheda = null; lista = null; conferma = null; copia = null; accessi = null;
-  avviaGruppoMaster({ archivio, avvisa, riepilogo: riepilogoPg, apriScheda: apriSchedaMaster, dominio: CONFIG.dominioEmail, pinProva: CONFIG.pinProva, nuovoPersonaggio });
+  avviaGruppoMaster({ archivio, avvisa, riepilogo: riepilogoPg, apriScheda: apriSchedaMaster, dominio: CONFIG.dominioEmail, pinProva: CONFIG.pinProva, nuovoPersonaggio,
+    accessi: id => ((accessi || []).find(a => a.id === id) || {}).lista || [] });
 }
 /* le regole del tavolo o il gruppo cambiano (anche dal telefono di un altro): la pagina si ridisegna */
 const seAperta = () => { if (P && !$("vistaAltro").hidden) disegna(); };
@@ -38,7 +41,7 @@ export function mostraAltro() {
 
 function disegna() {
   const el = $("vistaAltro"); if (!el || !P) return;
-  tieniPosto(el, () => { el.innerHTML = dm ? htmlMaster() : htmlGiocatore(); });
+  tieniPosto(el, () => { el.innerHTML = !dm ? htmlGiocatore() : suComputer() ? htmlCampagna(perComputer()) : htmlMaster(); });
 }
 function htmlGiocatore() {
   const p = profiloDi(P.id) || P;
@@ -48,30 +51,31 @@ function htmlGiocatore() {
         Le copie non si possono cancellare, nemmeno con il tuo PIN. Se qualcosa va storto, il master rimette una versione precedente.</p></section>`;
 }
 
-/* sul telefono una sezione sotto l'altra; sul computer due colonne: a sinistra le persone, a destra le regole e le copie */
-function htmlMaster() {
-  const testa = `<header class="testa-pagina"><h1>Campagna</h1><p>Il gruppo, gli oggetti, le regole del tavolo, le copie di sicurezza</p></header>`;
-  return suComputer() ? `${testa}<div class="al-due"><div>${htmlGruppo()}${htmlAccessi()}</div><div>${htmlOggetti()}${htmlRegole()}${htmlCopie()}</div></div>`
-    : `${testa}${htmlGruppo()}${htmlOggetti()}${htmlCopie()}${htmlRegole()}${htmlAccessi()}`;
-}
+/* sul telefono una sezione sotto l'altra; sul computer la pagina è un'altra (js/pc/campagna.js), con gli stessi comandi */
+const htmlMaster = () => `<header class="testa-pagina"><h1>Campagna</h1><p>Il gruppo, gli oggetti, le regole del tavolo, le copie di sicurezza</p></header>
+  ${htmlGruppo()}${htmlOggetti()}${htmlCopie()}${htmlRegole()}${htmlAccessi()}`;
+const perComputer = () => ({ gruppo: datiGruppo(accessi), regole: REGOLE.map(([k, nome, spiega]) => ({ k, nome, spiega, si: !!opzioni()[k] })),
+  copie: { voci: vociCopie(), scheda, lista, conferma, daFile: copia, occupato, nomeDi } });
+/* di che cosa si tengono le versioni: ogni scheda, il bestiario e il gruppo */
+const vociCopie = () => [...Object.keys(PERSONAGGI).map(k => [k, PERSONAGGI[k].name]), ["dm-bestiario", "Bestiario"], [STORICO_GRUPPO, "Gruppo"]];
 function htmlOggetti() {
-  const n = contaCatalogo(), quanti = !n ? "Carico…" : !n.tutti ? "Ancora vuoto" : `${n.tutti === 1 ? "Un oggetto" : `${n.tutti} oggetti`} · ${!n.noti ? "il gruppo non ne conosce" : n.noti === n.tutti ? "il gruppo li conosce tutti" : `il gruppo ne conosce ${n.noti}`}`;
+  const n = contaCatalogo(), quanti = n ? dettoCatalogo({ ...n, mancano: 0 }) : "Carico…";
   return `<section class="al-sez gr"><h2>Oggetti della campagna</h2>
       <p>Le cose della vostra storia, con quello che fanno. Il gruppo le legge solo quando decidi tu; dargliele da qui le mette nello zaino.</p>
       <div class="gr-righe"><button class="riga" data-al="oggetti" type="button"><span class="riga-t"><b>Apri il catalogo</b><small>${quanti}</small></span>${icona("destra", "freccia")}</button></div>
       ${n && n.mancano ? `<p class="hint">${n.mancano === 1 ? "Una cosa nello zaino di qualcuno non ha ancora una descrizione" : `${n.mancano} cose negli zaini non hanno ancora una descrizione`}.</p>` : ""}</section>`;
 }
 function htmlCopie() {
-  const voci = [...Object.keys(PERSONAGGI).map(k => [k, PERSONAGGI[k].name]), ["dm-bestiario", "Bestiario"], [STORICO_GRUPPO, "Gruppo"]];
+  const voci = vociCopie();
   return `<section class="al-sez"><h2>Copie di sicurezza</h2>
       <p>Ogni scheda si copia da sola: ogni mezz'ora mentre si gioca, prima di salire di livello e a fine scontro. Nessuno può cancellare le copie, nemmeno con il PIN giusto.</p>
       <div class="al-azioni">
         <button class="btn up" data-al="scarica"${occupato ? " disabled" : ""}>Scarica una copia su file</button>
         <label class="btn">Ripristina da un file<input type="file" accept=".json,application/json" data-al-file hidden></label>
       </div>
-      <p class="hint">Il file tienilo sul computer o su iCloud: contiene schede, bestiario e regole del tavolo. Fallo ogni tanto, per esempio a fine sessione.</p>
+      <p class="hint">Il file tienilo sul computer o su iCloud: contiene schede, bestiario, oggetti e regole del tavolo. Fallo ogni tanto, per esempio a fine sessione.</p>
       ${copia ? `<div class="al-conferma" role="alert"><p><b>Ripristinare la copia del ${esc(quando(copia.creata))}?</b><br>
-        Rimette ${copia.percorsi.length} documenti (schede, bestiario, regole). Lo scontro in corso non cambia. Prima di sovrascrivere, ogni scheda di adesso finisce nello storico.</p>
+        Rimette ${copia.percorsi.length} documenti (schede, bestiario, oggetti, regole). Lo scontro in corso non cambia. Prima di sovrascrivere, ogni scheda di adesso finisce nello storico.</p>
         <div class="al-azioni"><button class="btn" data-al="annulla-copia">Annulla</button><button class="btn up" data-al="ripristina"${occupato ? " disabled" : ""}>Ripristina</button></div></div>` : ""}
       <p class="lbl-sez">Versioni salvate</p>
       <div class="al-chips">${voci.map(([k, n]) => `<button class="chip${scheda === k ? " on" : ""}" data-al="scheda" data-k="${k}" aria-pressed="${scheda === k}">${esc(n)}</button>`).join("")}</div>
@@ -82,20 +86,18 @@ function htmlCopie() {
             <button class="btn${conferma === i ? " rosso" : ""}" data-al="rimetti" data-i="${i}"${occupato ? " disabled" : ""}>${conferma === i ? invito("Tocca di nuovo per rimetterla") : "Rimetti"}</button></li>`).join("")}</ul>`}
     </section>`;
 }
-function htmlRegole() {
-  return `<section class="al-sez"><h2>Regole del tavolo</h2>
-      <label class="spunta"><input type="checkbox" data-al-reg="salitaLibera"${opzioni().salitaLibera ? " checked" : ""}> I giocatori salgono di livello da soli</label>
-      <p class="hint">Spenta (la regola del vostro tavolo): il livello lo concedi tu dal Tavolo, e sui loro telefoni si apre il passaggio di livello. Accesa: il pulsante "Sali di livello" è sempre sulle loro schede.</p>
-      <label class="spunta"><input type="checkbox" data-al-reg="tasha"${opzioni().tasha ? " checked" : ""}> Privilegi opzionali e talenti del Calderone di Tasha</label>
-      <p class="hint">Valgono per tutti: nel passaggio di livello compaiono anche le opzioni di Tasha.</p>
-      <label class="spunta"><input type="checkbox" data-al-reg="scontroLeggero"${opzioni().scontroLeggero ? " checked" : ""}> Scontro leggero: i dadi si tirano al tavolo</label>
-      <p class="hint">Accesa: l'app tiene l'iniziativa, dice a chi tocca e gli mostra tutto quello che può fare; ognuno segna i propri punti ferita sulla scheda e tu tieni quelli dei nemici. Spenta: scontro completo, con attacchi, danni e tiri contro la morte fatti dall'app.</p>
-      <label class="spunta"><input type="checkbox" data-al-reg="pozioniBonus"${opzioni().pozioniBonus ? " checked" : ""}> Bere una pozione da soli costa l'azione bonus</label>
-      <p class="hint">Regola della casa molto usata. Spenta: bere una pozione costa un'azione, come nel Manuale del giocatore. Darla a un compagno costa sempre un'azione.</p>
-      <label class="spunta"><input type="checkbox" data-al-reg="munizioniInfinite"${opzioni().munizioniInfinite ? " checked" : ""}> Munizioni comuni infinite</label>
-      <p class="hint">La regola del vostro tavolo: frecce e quadrelli normali non si contano, si contano solo le munizioni speciali (d'argento, magiche…), ognuna con il suo nome. Spenta: si conta ogni munizione, come nel Manuale del giocatore.</p>
+/* le regole del tavolo: [la voce in campagna/impostazioni, come si chiama, che cosa cambia] */
+const REGOLE = [
+  ["salitaLibera", "I giocatori salgono di livello da soli", `Spenta (la regola del vostro tavolo): il livello lo concedi tu dal Tavolo, e a loro si apre il passaggio di livello. Accesa: il pulsante «Sali di livello» è sempre sulle loro schede.`],
+  ["tasha", "Privilegi opzionali e talenti del Calderone di Tasha", "Valgono per tutti: nel passaggio di livello compaiono anche le opzioni di Tasha."],
+  ["scontroLeggero", "Scontro leggero: i dadi si tirano al tavolo", "Accesa: l'app tiene l'iniziativa, dice a chi tocca e gli mostra tutto quello che può fare; ognuno segna i propri punti ferita sulla scheda e tu tieni quelli dei nemici. Spenta: scontro completo, con attacchi, danni e tiri contro la morte fatti dall'app."],
+  ["pozioniBonus", "Bere una pozione da soli costa l'azione bonus", "Regola della casa molto usata. Spenta: bere una pozione costa un'azione, come nel Manuale del giocatore. Darla a un compagno costa sempre un'azione."],
+  ["munizioniInfinite", "Munizioni comuni infinite", "La regola del vostro tavolo: frecce e quadrelli normali non si contano, si contano solo le munizioni speciali (d'argento, magiche…), ognuna con il suo nome. Spenta: si conta ogni munizione, come nel Manuale del giocatore."],
+];
+const htmlRegole = () => `<section class="al-sez"><h2>Regole del tavolo</h2>
+      ${REGOLE.map(([k, nome, spiega]) => `<label class="spunta"><input type="checkbox" data-al-reg="${k}"${opzioni()[k] ? " checked" : ""}> ${nome}</label>
+      <p class="hint">${spiega}</p>`).join("")}
     </section>`;
-}
 function htmlAccessi() {
   return `<section class="al-sez"><h2>Ultimi accessi</h2>
       ${!accessi ? `<p class="hint">Carico…</p>` : `<ul class="al-accessi">${accessi.map(a => `<li><b>${esc(a.nome)}</b>${a.lista.length
@@ -106,12 +108,17 @@ function htmlAccessi() {
 }
 
 /* ---------- tocchi ---------- */
+async function apriVersioni(k) {
+  scheda = k || null; lista = null; conferma = null; disegna();
+  if (!scheda) return;
+  const v = await versioni(k); if (scheda === k) { lista = v; disegna(); }
+}
 document.addEventListener("click", async e => {
   if (dm && clicGruppo(e)) return;
   const b = e.target.closest("#vistaAltro [data-al]"); if (!b || b.disabled) return;
   const az = b.dataset.al; if (az === "oggetti") return apriCatalogo();
   try {
-    if (az === "scheda") { scheda = b.dataset.k; lista = null; conferma = null; disegna(); lista = await versioni(scheda); return disegna(); }
+    if (az === "scheda") return await apriVersioni(b.dataset.k);
     if (az === "rimetti") {
       const i = +b.dataset.i;
       if (!lista || !lista[i]) return;
@@ -151,6 +158,8 @@ document.addEventListener("change", async e => {
     try { copia = await leggiCopia(f.files[0]); } catch (err) { toast(err.message, 5000); }
     f.value = ""; return disegna();
   }
+  const di = e.target.closest("#vistaAltro [data-al-scheda]");
+  if (di) return apriVersioni(di.value).catch(() => { toast("Le versioni non arrivano: controlla la connessione", 4000); });
   const r = e.target.closest("#vistaAltro [data-al-reg]");
   if (r) {
     try { await arch.scrivi("campagna/impostazioni", { ...opzioni(), [r.dataset.alReg]: r.checked }); toast("Regola del tavolo salvata"); }

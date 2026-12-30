@@ -1,7 +1,7 @@
 /* Gli oggetti della campagna: li descrive il master, e il gruppo li conosce solo quando lui lo decide. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { perIlGruppo, righeCatalogo, conNoto, senzaVoce, importaOggetti, schedaFinta, daScheda, segreto, daiA, daDescrivere, appenaNoti, conAltroNome } from "../js/regole/catalogo.js";
+import { perIlGruppo, righeCatalogo, conNoto, senzaVoce, importaOggetti, schedaFinta, daScheda, segreto, daiA, daDescrivere, appenaNoti, conAltroNome, conNomiDiPrima, dettoCatalogo } from "../js/regole/catalogo.js";
 import { conosci, definizione } from "../js/regole/oggetti.js";
 import { conPezzo, scriviOggetto, nuovoOggetto, valoriOggetto } from "../js/regole/oggettoMio.js";
 
@@ -34,6 +34,16 @@ test("le righe: in ordine di nome, che cos'è, chi ce l'ha (anche con un altro n
   assert.deepEqual(righeCatalogo(E, schede, "giada").map(x => x.n), ["Statuetta di giada"]);
   assert.deepEqual(righeCatalogo(E, schede, "idolo").map(x => x.n), ["Statuetta di giada"], "si cerca anche tra gli altri nomi");
   assert.deepEqual(righeCatalogo(E, [], "zzz"), []); assert.deepEqual(righeCatalogo(null, []), []);
+});
+
+test("quanti sono e quanti ne conosce il gruppo, in una riga", () => {
+  assert.equal(dettoCatalogo({ tutti: 0, noti: 0, mancano: 0 }), "Ancora vuoto");
+  assert.equal(dettoCatalogo({ tutti: 1, noti: 0, mancano: 0 }), "Un oggetto · il gruppo non lo conosce");
+  assert.equal(dettoCatalogo({ tutti: 1, noti: 1, mancano: 0 }), "Un oggetto · il gruppo lo conosce");
+  assert.equal(dettoCatalogo({ tutti: 12, noti: 0, mancano: 0 }), "12 oggetti · il gruppo non ne conosce nessuno");
+  assert.equal(dettoCatalogo({ tutti: 12, noti: 12, mancano: 0 }), "12 oggetti · il gruppo li conosce tutti");
+  assert.equal(dettoCatalogo({ tutti: 12, noti: 5, mancano: 3 }), "12 oggetti · il gruppo ne conosce 5 · 3 da descrivere");
+  assert.equal(dettoCatalogo({ tutti: 0, noti: 0, mancano: 1 }), "Ancora vuoto · 1 da descrivere", "le cose senza descrizione si dicono anche se il catalogo è vuoto");
 });
 
 test("togliere una voce", () => {
@@ -70,6 +80,18 @@ test("cambiando nome a una voce, la vecchia sparisce e gli appunti restano", () 
   const S = schedaFinta(E), N = daScheda(scriviOggetto(S, 1, { ...valoriOggetto(S, 1), nome: "Statuetta sorridente" }));
   assert.deepEqual(Object.keys(N).sort(), ["lama di cenere", "statuetta sorridente"]);
   assert.equal(N["statuetta sorridente"].n, "Statuetta sorridente"); assert.equal(N["statuetta sorridente"].nota, "La cerca la strega");
+});
+
+test("cambiando nome a un oggetto che qualcuno ha già, il nome di prima resta tra i suoi altri nomi: chi ce l'ha non lo perde", () => {
+  const nuovoNome = (elenco, i, nome) => { const S = schedaFinta(elenco); return daScheda(scriviOggetto(S, i, { ...valoriOggetto(S, i), nome })); };
+  const schede = [{ nome: "Ada", S: scheda(["Statuetta di giada"]) }, { nome: "Bruno", S: scheda(["Idolo verde"]) }], dopo = nuovoNome(E, 1, "Statuetta sorridente");
+  const N = conNomiDiPrima(E, dopo, schede), v = N["statuetta sorridente"];
+  assert.deepEqual(v.di, ["idolo verde", "statuina", "Statuetta di giada"]);
+  assert.deepEqual(righeCatalogo(N, schede).find(r => r.k === "statuetta sorridente").chi, ["Ada", "Bruno"]); assert.deepEqual(daDescrivere(N, schede), []);
+  assert.equal(conNomiDiPrima(E, dopo, [{ nome: "Bruno", S: scheda(["Idolo verde"]) }]), dopo, "nessuno lo chiama più così");
+  /* il gruppo lo conosce già: lo ricorda con quel nome anche se non sta in nessuno zaino */
+  const L = conNomiDiPrima(E, nuovoNome(E, 0, "Lama del rogo"), []); assert.deepEqual(L["lama del rogo"].di, ["Lama di cenere"]);
+  assert.equal(conNomiDiPrima(E, E, schede), E); const senza = senzaVoce(E, "statuetta di giada"); assert.equal(conNomiDiPrima(E, senza, schede), senza, "tolto, non rinominato");
 });
 
 test("un oggetto nuovo entra nascosto", () => {
@@ -111,6 +133,9 @@ test("quando il master fa conoscere un oggetto, si sa quale è quello nuovo", ()
   const prima = perIlGruppo(E), dopo = perIlGruppo(conNoto(E, "statuetta di giada", true));
   assert.deepEqual(appenaNoti(prima, dopo), ["Statuetta di giada"]); assert.deepEqual(appenaNoti(dopo, prima), []); assert.deepEqual(appenaNoti(dopo, dopo), []);
   assert.deepEqual(appenaNoti(null, dopo), [], "aprendo l'app non c'è niente di nuovo da dire");
+  /* ha solo cambiato nome: lo conosceva già */
+  const { "lama di cenere": l, ...resto } = dopo, rinominata = { ...resto, "lama del rogo": { ...l, n: "Lama del rogo", di: ["Lama di cenere"] } };
+  assert.deepEqual(appenaNoti(dopo, rinominata), []);
 });
 
 test("consegnato con un altro nome, il catalogo se lo segna: così svelandolo più avanti lo si riconosce", () => {

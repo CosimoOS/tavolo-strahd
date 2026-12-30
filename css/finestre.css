@@ -83,8 +83,8 @@
 .tav-dietro .chip{min-height:40px;color:var(--gold);border-color:var(--gold-deep)}
 
 /* ---------- una campagna nuova: chi gioca; il livello da cui parte un personaggio nuovo ---------- */
-.nc-chi{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
-.nc-chi button{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(255,240,220,.04);color:var(--muted);font:inherit;font-weight:700;text-align:left}
+.nc-chi{display:flex;flex-wrap:wrap;gap:8px}
+.nc-chi button{display:flex;align-items:center;gap:10px;max-width:100%;min-height:52px;padding:6px 18px 6px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(255,240,220,.04);color:var(--muted);font:inherit;font-weight:700;text-align:left}
 .nc-chi button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nc-chi button[aria-pressed="true"]{color:var(--ink);border-color:var(--gold);background:var(--gold-soft)}
 .nc-chi svg.av{width:36px;height:36px;flex:none}
@@ -174,7 +174,7 @@ body.master .riga-scelta .cosa.ora{color:#12142e;background:linear-gradient(180d
 .mag-modulo input:not([type="checkbox"]),.mag-modulo select,.mag-modulo textarea{width:100%;min-height:48px;padding:10px 14px;font-size:16px}
 .mag-due{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .mag-modulo .spunta{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600}
-.mag-modulo .spunta input{flex:none;width:22px;height:22px;margin:0}
+.mag-modulo .spunta input{flex:none;width:22px;height:22px;min-height:0;margin:0}
 
 /* ---------- la finestra di una scelta ---------- */
 .passo > .choice{margin:0}

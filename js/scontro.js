@@ -9,9 +9,9 @@
    Ogni scontro ha un id nuovo: i tiri rimasti da uno scontro vecchio non contano più. */
 import { PERSONAGGI, PROFILI } from "./personaggi/index.js";
 import { CONFIG } from "./config.js";
-import { stemma } from "./stemmi.js";
+import { stemma, stemmaDi } from "./stemmi.js";
 import { finestra, finestraAperta, tastierino, caselleDadi, vibra } from "./passi.js";
-import { avviaNemici, fermaNemici, htmlPreparazione, statoPreparazione, htmlBestiarioSezione, htmlBestiarioPc, sfogliaBestiario, pannelloAperto, schieraScelte, infoGruppo, htmlTurniMaster, schedaProssima, righeCreature, contaGruppo, nomeGruppo, statoNemici, clic as clicNemici, input as inputNemici, tastoPf } from "./nemici.js";
+import { avviaNemici, fermaNemici, htmlPreparazione, statoPreparazione, htmlBestiarioSezione, htmlBestiarioPc, sfogliaBestiario, pannelloAperto, schieraScelte, infoGruppo, htmlTurniMaster, schedaGuardata, schedaProssima, righeCreature, chiudiCreature, creaturaAperta, contaGruppo, nomeGruppo, statoNemici, clic as clicNemici, input as inputNemici, tastoPf } from "./nemici.js";
 import { avviaAttacchi, fermaAttacchi, aggiornaScontro, htmlGiocatore, htmlMaster, danniPerGiocatore, apriReazione, clic as clicAttacco, input as inputAttacco } from "./attacco.js";
 import { avviaPossibilita, htmlPossibilita, htmlAttesa, apriPossibilita, notaPossibilita, aggiornaPossibilita, clicPossibilita } from "./possibilita.js";
 import { sistemaEvocati, puoIniziare, tuttiHannoTirato, nemiciCaduti } from "./regole/nemici.js";
@@ -20,12 +20,15 @@ import { sg } from "./regole/base.js";
 import { schermoBattaglia, tornaAlloScontro, scontroLeggero, partiScontro, firmaPf, delGruppo } from "./regole/battaglia.js";
 import { opzioni, suOpzioni } from "./campagna.js";
 import { cifra } from "./regole/tastiera.js";
+import { dopoDi, puntoTurno } from "./regole/tavolo.js";
 import { alCambioSchermo, conMouse, invito, suComputer, tieniPosto } from "./schermo.js";
+import { CAMPI, pezzo, segnoCreatura, testaMaster, titolo, vuoto } from "./pc/disegno.js";
+import { chiudiAccanto, disegnaColonna } from "./pc/gruppo.js";
 import { totaleIniziativa, ordina, pariConPrecedente, avanza, indietro } from "./regole/combattimento.js";
 
 const DOC = "scontro/attuale", TIRI = "scontro/attuale/tiri";
 const $ = id => document.getElementById(id);
-function esc(t) { const e = document.createElement("span"); e.textContent = t; return e.innerHTML; }
+function esc(t) { const e = document.createElement("span"); e.textContent = t; return e.innerHTML.replace(/"/g, "&quot;"); }
 
 let arch = null, dm = false, miei = [], info = () => null, toast = () => {};
 let ascolti = [], SC = null, TIRATI = {}, vista = false, rimandato = null, ultimoAvviso = "", inVolo = false;
@@ -40,10 +43,11 @@ document.addEventListener("scheda:aggiornata", () => {
   if (!dm && vista && suComputer()) disegna();   // i vitali sono lì accanto: una condizione o un danno segnati lì cambiano ciò che si può fare qui
 });
 /* la scheda di un personaggio cambia (un danno segnato a mano, una cura, i PF temporanei): il tabellone del master la segue subito.
-   Prima i PF del gruppo restavano fermi fino al cambio di turno. Si ridisegna solo se cambiano i numeri che il tabellone mostra. */
+   L'ordine dei turni si ridisegna solo se cambiano i numeri che mostra; la colonna del gruppo, sul computer, sempre: ci sono anche le condizioni. */
 let pfVisti = "";
 document.addEventListener("schede:cambiate", () => {
   if (!dm || !SC || SC.stato !== "in corso") return;
+  gruppoAccanto();
   const f = firmaPf(SC.partecipanti, pfDi); if (f === pfVisti) return;
   pfVisti = f; disegna();
 });
@@ -51,7 +55,7 @@ let chiSono = "", inviando = false, prec = null, congedo = null, visti = new Set
 const secondi = ms => (ms / 1000).toFixed(1).replace(".", ",") + " s";
 
 /* ---------- avvio e arresto (li chiama app.js) ---------- */
-export function avviaScontro({ archivio, profilo, datiIniziativa, datiAttacco, spendiSlot, inizioTurno: iniziaTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi: pf, modificaScheda, statoScheda, usaMunizionePg, passa, aperta, alTavolo: tornaAlTavolo, copia, avvisa }) {
+export function avviaScontro({ archivio, profilo, datiIniziativa, datiAttacco, spendiSlot, inizioTurno: iniziaTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi: pf, modificaScheda, statoScheda, usaMunizionePg, passa, aperta, alTavolo: tornaAlTavolo, copia, avvisa, conAnnulla }) {
   pfDi = pf || (() => null); copiaFine = copia || (() => {}); modScheda = modificaScheda || (() => {});
   inizioTurno = iniziaTurno || (() => []); passaScheda = passa || (() => {}); schedaAperta = aperta || (() => null); alTavolo = tornaAlTavolo || (() => {});
   arch = archivio; dm = !!profilo.master; miei = dm ? [] : profilo.personaggi.slice();
@@ -66,10 +70,10 @@ export function avviaScontro({ archivio, profilo, datiIniziativa, datiAttacco, s
       aggiorna();
     }),
   ];
-  if (dm) avviaNemici({ archivio, aggiorna: () => { disegna(true); if (!$("vistaBestiario").hidden) mostraBestiario(); }, avvisa });
+  if (dm) avviaNemici({ archivio, aggiorna: () => { disegna(true); if (!$("vistaBestiario").hidden) mostraBestiario(); }, avvisa, conAnnulla: (detto, fai) => conAnnulla(detto, () => fai(SC)) });
   avviaAttacchi({ archivio, master: dm, avvisa, aggiorna: () => disegna(true), datiAttacco, spendiSlot, bersaglio: bersaglioPg, colpisci: colpisciPg,
     scrivi: campi => arch.aggiorna(DOC, { ...campi, ...timbro() }), usa: usaRisorsa, consuma: consumaOggetto, cura: curaPg, modificaScheda, usaMunizione: usaMunizionePg });
-  avviaPossibilita({ datiAttacco, statoScheda, modificaScheda, usaMunizione: usaMunizionePg, curaPg, consumaOggetto, avvisa, aggiorna: () => disegna(true), passaScheda });
+  avviaPossibilita({ datiAttacco, statoScheda, modificaScheda, usaMunizione: usaMunizionePg, curaPg, consumaOggetto, avvisa, aggiorna: () => disegna(true) });
 }
 export function fermaScontro() {
   ascolti.forEach(stop => stop()); ascolti = [];
@@ -84,11 +88,10 @@ export function mostraVista(si) {
   vista = !!si;
   if (!vista) { clearTimeout(congedo); congedo = null; }
   else {   // da Tavolo, Bestiario o Campagna si passa allo scontro
-    $("vistaScheda").classList.remove("in-altro", "in-tavolo", "in-bestiario");
-    $("vistaAltro").hidden = $("vistaTavolo").hidden = $("vistaBestiario").hidden = true;
+    $("vistaScheda").classList.remove("in-altro", "in-tavolo", "in-bestiario", "in-oggetti");
+    $("vistaAltro").hidden = $("vistaTavolo").hidden = $("vistaBestiario").hidden = $("vistaOggetti").hidden = true;
   }
   $("vistaScheda").classList.toggle("in-scontro", vista);
-  if (!vista && $("vistaScheda").classList.contains("con-gruppo")) { $("vistaScheda").classList.remove("con-gruppo"); $("vistaTavolo").hidden = true; }
   /* al master, nello scontro, la barra con PF/Danno/Cura di una scheda non serve: la nasconde (resta per gli avvisi) */
   document.body.classList.toggle("master-scontro", dm && vista);
   if (SC) modoScontro();
@@ -103,6 +106,11 @@ export function statoScontroBreve() {
   if (!SC || SC.stato === "chiuso" || !SC.stato) return null;
   const a = attivo();
   return { stato: SC.stato, round: SC.round, chi: a ? (dm ? nomeConConta(a, true) : esc(a.nome)) : "" };
+}
+/** Per la versione per computer: c'è uno scontro per chi è entrato? Tocca a lui, o deve ancora tirare l'iniziativa? round: solo quando si gioca a turni. */
+export function scontroPerMe() {
+  if (!SC || !SC.stato || SC.stato === "chiuso" || !(dm || (SC.partecipanti || []).some(p => mio(p.id)))) return null;
+  const a = attivo(); return { tocca: !!(a && mio(a.id)), tira: daTirare().length > 0, round: SC.stato === "in corso" ? SC.round : 0 };
 }
 /* ---------- il Bestiario del master, come sezione a sé (barra in basso) ---------- */
 export function mostraBestiario() {
@@ -180,7 +188,7 @@ function aggiorna() {
       if (primo && !vista) mostraVista(true);
       if (mio(a.id) && !vista) mostraVista(true);   // al tuo turno l'app torna da sola allo scontro
       if (mio(a.id)) {
-        passaScheda(a.id);   // chi ha due personaggi: i PF in alto e «Scheda» sono di quello che gioca adesso
+        passaScheda(a.id, () => (attivo() || {}).id === a.id);   // chi ha due personaggi: i PF in alto e «Scheda» sono di quello che gioca adesso
         /* sul telefono di chi gioca: le condizioni con durata scendono di un round */
         const finite = inizioTurno(a.id, chiave);
         /* con la pagina «Tocca a te» (scontro leggero) lo dice già il titolo: si parte dall'alto, e l'avviso resta per le condizioni finite */
@@ -206,14 +214,13 @@ function modoScontro() {
     banda.addEventListener("click", e => { const b = e.target.closest("[data-banda]"); if (b) { mostraVista(b.dataset.banda === "scontro"); window.scrollTo({ top: 0 }); } });
     document.body.appendChild(banda);
   }
-  /* sul computer la banda non serve: il round sta sopra l'ordine dei turni, e allo scontro si torna dalla barra a sinistra */
+  /* sul computer la banda non serve: il round si legge nella pagina, e allo scontro si torna dalla barra in alto */
   const pc = suComputer();
   banda.hidden = !attivoOra || pc; document.body.classList.toggle("con-banda", attivoOra && !pc);
   /* giocatori col telefono: dentro lo scontro la barra delle sezioni sparisce e resta un solo pulsante per sbirciare la scheda */
   const schermo = schermoBattaglia({ master: dm, inScontro: attivoOra, vista, computer: pc });
   document.body.classList.toggle("senza-barra", !schermo.barra);
   const voce = document.querySelector("#barra [data-scontro]"); if (voce) mostraPulsante(voce, schermo.voceScontro);
-  puntini(attivoOra && pc); affianca(attivoOra && pc);
   let sbircia = $("sbirciaScheda");
   if (!sbircia) {
     sbircia = document.createElement("button");
@@ -239,18 +246,6 @@ function modoScontro() {
   }
 }
 
-/* computer: il puntino rosso sulla voce che porta allo scontro, quando lo scontro va avanti e si sta guardando altro.
-   Ai giocatori solo se tocca a loro; al master sempre, perché è lui che passa i turni */
-function puntini(acceso) {
-  const a = attivo(), voce = document.querySelector(`#barra [data-sez="${dm ? "tavolo" : "scontro"}"]`);
-  if (voce) voce.classList.toggle("avviso", acceso && !vista && (dm || daTirare().length > 0 || !!(a && mio(a.id))));
-}
-/* computer, master: accanto allo scontro c'è il gruppo. È la pagina Tavolo (js/tavolo.js), stretta in una colonna */
-function affianca(si) {
-  if (!dm || !vista) return;
-  $("vistaScheda").classList.toggle("con-gruppo", si);
-  $("vistaTavolo").hidden = !si;   // la ridisegna js/tavolo.js: ascolta "scontro:cambiato" e "vista:cambiata"
-}
 function mostraPulsante(b, si) {
   /* giocatori: senza scontro la voce "Scontro" non c'è proprio (il master ce l'ha sempre, sul telefono) */
   const era = b.hidden;
@@ -269,21 +264,24 @@ function salutaFine() {
 /* ---------- fine dello scontro ----------
    Quando cade l'ultimo nemico (nascosti compresi) il telefono del master propone di chiudere: dopo qualche secondo
    lo scontro si chiude da solo, a meno che il master tocchi "Non è finito". A tutti compare il pannello di fine. */
-let vittoriaRifiutata = "", vittoriaTimer = null;
+let vittoriaRifiutata = "", vittoriaTimer = null, vittoria = null;
+const fermaVittoria = () => { clearInterval(vittoriaTimer); vittoriaTimer = null; if (vittoria.aperta) vittoria.chiudi(true); };
 function controllaVittoria() {
-  if (!dm || !SC || SC.stato !== "in corso") return;
-  const st = statoNemici(SC.id), chiave = `${SC.id}:${st.totali}`;
-  if (!st.totali || st.inPiedi > 0 || vittoriaRifiutata === chiave || vittoriaTimer) return;
+  const st = dm && SC && SC.stato === "in corso" ? statoNemici(SC.id) : null;
+  /* il conto è già partito: se intanto qualcuno torna in piedi (un «Annulla», i rinforzi) o lo scontro finisce altrove, si ferma */
+  if (vittoriaTimer) { if (!st || st.inPiedi > 0) fermaVittoria(); return; }
+  if (!st || !st.totali || st.inPiedi > 0) return;
+  const chiave = `${SC.id}:${st.totali}`; if (vittoriaRifiutata === chiave) return;
   const fa = finestraAperta(); if (fa && fa.chiave === "conferma") return;   // prima la conferma dei danni in corso
   let resta = 8;
-  const f = finestra({ chiave: "vittoria", titolo: "Fine dello scontro", onChiudi: () => { clearInterval(vittoriaTimer); vittoriaTimer = null; },
+  const f = vittoria = finestra({ chiave: "vittoria", titolo: "Fine dello scontro", onChiudi: () => { clearInterval(vittoriaTimer); vittoriaTimer = null; },
     onClick: async e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.hasAttribute("data-non-finito")) { vittoriaRifiutata = chiave; f.chiudi(); toast("Lo scontro continua"); }
       if (b.hasAttribute("data-chiudi-ora")) { f.chiudi(); await chiudiScontro(true); }
     } });
   f.mostra(`<p class="domanda">Tutti i nemici sono a terra</p>
-    <p class="aiuto">Lo scontro si chiude da solo tra <b class="conto">${resta}</b> secondi. Se stanno per arrivare rinforzi, ${invito("tocca")} "Non è finito".</p>
+    <p class="aiuto">Lo scontro si chiude da solo tra <b class="conto">${resta}</b> secondi. Se stanno per arrivare rinforzi, ${invito("tocca")} «Non è finito».</p>
     <div class="fondo colonna"><button class="btn up grande" data-chiudi-ora>Chiudi ora</button><button class="btn" data-non-finito>Non è finito</button></div>`, { tono: "rosso" });
   vittoriaTimer = setInterval(async () => {
     resta--; f.pezzo(".conto", String(resta));
@@ -306,7 +304,7 @@ function mostraFine(f) {
   const fin = finestra({ chiave: "fine", titolo: f.vittoria ? "Vittoria" : "Fine dello scontro", onChiudi: () => {
       if (!SC || SC.stato !== "chiuso") return;
       if (!dm) mostraVista(false);
-      else if (suComputer()) alTavolo();   // col telefono il master resta nella sua pagina Scontro (mai su una scheda); sul computer lo scontro è dentro il Tavolo, e lì torna
+      else if (suComputer()) alTavolo();   // col telefono il master resta nella sua pagina Scontro (mai su una scheda); sul computer torna al Tavolo, dove si vede com'è uscito il gruppo
     },
     onClick: e => { if (e.target.closest("[data-fine-ok]")) fin.chiudi(); } });
   vibra(f.vittoria ? [80, 60, 80, 60, 160] : 60);
@@ -316,7 +314,7 @@ function mostraFine(f) {
       <span>${f.round} ${f.round === 1 ? "round" : "round"}${f.sconfitti ? ` · ${f.sconfitti} ${f.sconfitti === 1 ? "nemico sconfitto" : "nemici sconfitti"}` : ""}</span>
     </div>
     ${danni.length ? `<p class="lbl-sez">Danni inflitti</p><ul class="v-danni">${danni.map(([n, d], i) => `<li style="--i:${i}"><span>${esc(n)}</span><b>${d}</b></li>`).join("")}</ul>` : ""}</div>
-    <div class="fondo"><button class="btn up" data-fine-ok>${dm ? (suComputer() ? "Torna al tavolo" : "Chiudi") : "Torna alla scheda"}</button></div>`);
+    <div class="fondo"><button class="btn up" data-fine-ok data-invio>${dm ? (suComputer() ? "Torna al tavolo" : "Chiudi") : "Torna alla scheda"}</button></div>`);
 }
 
 /* i miei personaggi in gara che non hanno ancora tirato (per il master: nessuno, tira dalla sua vista) */
@@ -405,7 +403,8 @@ const SPADE_INC = icona("scontro");
 function apriTiro(soloPer = null) {
   const lista = soloPer ? [soloPer] : daTirare(); if (!lista.length) return;
   if (TI && TI.f.aperta && !soloPer) { TI.lista = lista; return disegnaTiro(false); }
-  TI = { lista, dadi: [], master: !!soloPer, annuncio: !soloPer, conNome: !!soloPer || lista.length > 1 };   // ai giocatori prima l'annuncio da solo, poi il tiro
+  /* ai giocatori prima l'annuncio da solo, poi il tiro. Il nome si dice quando non è scontato: tira il master, sono in più d'uno, o la scheda aperta è di un altro */
+  TI = { lista, dadi: [], master: !!soloPer, annuncio: !soloPer, conNome: !!soloPer || lista.length > 1 || lista[0].id !== schedaAperta() };
   TI.f = finestra({ chiave: "iniziativa", titolo: soloPer ? "Iniziativa" : "Scontro!", onClick: clicTiro, onChiudi: () => { if (!TI || !TI.master) rimandato = SC && SC.id; TI = null; aggiorna(); } });
   disegnaTiro();
 }
@@ -420,7 +419,6 @@ function disegnaTiro(nuovo = true) {
   const p = TI.lista[0]; if (!p) { TI.f.chiudi(true); TI = null; return; }
   const manuale = p.tipo === "manuale", d = manuale ? null : infoDi(p), n = manuale ? 1 : (d && (d.vantaggio || TI.insp) ? 2 : 1), r = tiroDiTI(p);
   const dopo = TI.lista[1];
-  /* ai giocatori si dice cosa sta succedendo, non solo "tira il d20" */
   /* ai giocatori si dice cosa sta succedendo: l'annuncio da solo, al centro, per un paio di secondi (o finché non lo tocchi);
      poi la schermata del tiro, con tutto lo spazio per sé */
   const el = document.getElementById("passi");
@@ -453,7 +451,7 @@ document.addEventListener("keydown", e => {
   const i = TI.scrivo ?? (vuoto >= 0 ? vuoto : n - 1);
   if (/^[0-9]$/.test(e.key)) { TI.dadi[i] = cifra(TI.scrivo === i ? TI.dadi[i] : null, +e.key, facce) || ""; TI.scrivo = i; }
   else if (e.key === "Backspace") { TI.dadi[i] = Math.floor((TI.dadi[i] || 0) / 10) || ""; TI.scrivo = i; }
-  else if (e.key === "Enter") { TI.scrivo = null; if (vuoto < 0) document.querySelector("#passi [data-ini-ok]")?.click(); return; }
+  else if (e.key === "Enter") { e.preventDefault(); TI.scrivo = null; if (vuoto < 0) document.querySelector("#passi [data-ini-ok]")?.click(); return; }
   else return;
   e.preventDefault(); disegnaTiro(false);
 });
@@ -479,11 +477,22 @@ async function clicTiro(e) {
 function disegna(forza) {
   partenzaAutomatica();
   if (dm) setTimeout(controllaVittoria, 0);   // anche dopo una conferma dei danni: forse era l'ultimo nemico
+  turniAccanto();
   if (!vista || !SC || congedo) return;   // durante "Scontro concluso" il riquadro resta fermo
   const el = $("vistaScontro");
   /* mentre il master scrive un modello del bestiario, gli aggiornamenti dall'archivio non devono cancellarlo */
   if (!forza && el.querySelector(".modulo")) return;
   tieniPosto(el, () => riempi(el));
+}
+/* computer, chi gioca: l'ordine dei turni sta nella colonna di sinistra, qualunque parte della scheda si stia guardando (il posto e le
+   linguette sono di js/pc/scheda.js). Si riscrive solo se è cambiato, così chi esce dalla coda finisce la sua animazione */
+let accanto = "";
+function turniAccanto() {
+  const el = $("pcTurni"); if (!el || dm) return;
+  const si = suComputer() && SC && SC.stato === "in corso" && (SC.partecipanti || []).some(p => mio(p.id));
+  conteOra = new Map(); const h = si ? `<ol class="coda">${coda()}</ol>${legenda()}` : ""; conteViste = conteOra;
+  if (h === accanto && el.childNodes.length) return;
+  accanto = h; const y = el.scrollTop; el.innerHTML = h; el.scrollTop = y;
 }
 function riempi(el) {
   /* ridisegnare non deve cancellare quello che il master sta scrivendo o le spunte già tolte */
@@ -493,35 +502,54 @@ function riempi(el) {
   const campiLiberi = [...el.querySelectorAll("[data-qta], [data-trasf], #nzCreatura, #nzQuanti, #nzModo, #nzRCreatura, #nzRQuanti, #nzRModo, #nzRD20, #nzREvoca")]
     .map(i => [i.dataset.qta ? `[data-qta="${i.dataset.qta}"]` : i.dataset.trasf ? `[data-trasf="${i.dataset.trasf}"]` : "#" + i.id, i.value]);
   const aperti = [...el.querySelectorAll("details[data-apri][open]")].map(d => d.dataset.apri);   // i pannelli aperti restano aperti
-  if (SC.stato === "chiuso") el.innerHTML = dm ? vistaPreparazione() : `<header class="testa-pagina"><h1>Scontro</h1><p>Nessuno scontro in corso.</p></header>`;
-  else if (SC.stato === "tiri") el.innerHTML = vistaTiri();
-  else el.innerHTML = vistaTurni();
+  if (dm && suComputer()) paginaPc(el);
+  else { delete el.dataset.pagina; paginaIntera(el); }
   aperti.forEach(k => { const d = [...el.querySelectorAll("details[data-apri]")].find(x => x.dataset.apri === k); if (d) d.open = true; });
   campiLiberi.forEach(([sel, v]) => { const x = el.querySelector(sel); if (x) x.value = v; });
   scritti.forEach(([id, i, v]) => { const x = el.querySelector(`[data-tiro="${id}"][data-i="${i}"]`); if (x) x.value = v; });
   tolti.forEach(id => { const x = el.querySelector(`[data-part="${id}"]`); if (x) x.checked = false; });
   (SC.partecipanti || []).forEach(p => el.querySelector(`[data-somma="${p.id}"]`) && mostraSomma(el, p));
   /* chi stava scrivendo in un campo continua a scriverci anche dopo il ridisegno */
-  if (foco) { const f = el.querySelector(`[data-foco="${foco}"]`); if (f) { f.focus({ preventScroll: true }); try { const n = f.value.length; f.setSelectionRange(n, n); } catch (_) {} } }
+  if (foco && !el.contains(document.activeElement)) { const f = el.querySelector(`[data-foco="${foco}"]`); if (f) { f.focus({ preventScroll: true }); try { const n = f.value.length; f.setSelectionRange(n, n); } catch (_) {} } }
 }
+function paginaIntera(el) {
+  if (SC.stato === "chiuso") el.innerHTML = dm ? vistaPreparazione() : `<header class="testa-pagina"><h1>Scontro</h1><p>Nessuno scontro in corso.</p></header>`;
+  else if (SC.stato === "tiri") el.innerHTML = vistaTiri();
+  else el.innerHTML = vistaTurni();
+}
+/* ---------- computer, il master: chi combatte, l'iniziativa, i turni ----------
+   Ogni pagina si scrive una volta sola, poi si aggiornano i pezzi che cambiano (js/pc/disegno.js): le colonne restano dov'erano scorse
+   e chi sta scrivendo un numero non perde il cursore. L'aspetto: css/pc-tavolo.css. */
+const GUSCI = {
+  prep: `<div class="sc-tre sc-prep"><div class="sc-col" id="scGente" data-scorre="prep-gruppo"></div><div class="sc-cerca" id="scCerca"></div><div class="sc-col" id="scCampo" data-scorre="prep-campo"></div></div>`,
+  tiri: `<div class="pag-centro" data-scorre="tiri"><div class="sc-tiri" id="scTiri"></div></div>`,
+  turni: `<div class="sc-tre"><div class="sc-col sc-ordine" id="scOrdine" data-scorre="ordine"></div><div class="sc-scheda" id="scScheda"></div><aside class="sc-col sc-gruppo" id="scGruppo" data-scorre="gruppo" aria-label="Il gruppo"></aside></div>`,
+};
+function paginaPc(el) {
+  const quale = SC.stato === "chiuso" ? "prep" : SC.stato === "tiri" ? "tiri" : "turni";
+  if (el.dataset.pagina !== quale) { el.dataset.pagina = quale; el.innerHTML = `<div class="pag pag-scontro"><div id="scTesta"></div>${GUSCI[quale]}</div>`; }
+  ({ prep: prepPc, tiri: tiriPc, turni: turniPc })[quale]();
+}
+const testata = t => pezzo("scTesta", () => testaMaster(t), JSON.stringify(t));
 
 /* Nuovo scontro in due passi, per non partire per sbaglio senza nemici: 1) chi del gruppo partecipa, 2) chi combatte.
    "Tirate l'iniziativa" si accende solo con almeno un nemico in campo. */
 let passoPrep = 1;
 const fuori = new Set();   // chi del gruppo NON partecipa (di solito nessuno)
 const nelGruppo = () => catalogo().filter(p => !fuori.has(p.id));
-const sceltaGruppo = tutti => `<ul class="scelta">${tutti.map(p => `<li><label><input type="checkbox" data-part="${p.id}"${fuori.has(p.id) ? "" : " checked"}>
+const sceltaGruppo = tutti => `<ul class="scelta">${tutti.map(p => `<li><label><input type="checkbox" data-part="${p.id}"${fuori.has(p.id) ? "" : " checked"}>${suComputer() ? segnoVoce(p) : ""}
       <span>${esc(p.nome)}</span>${p.tipo === "manuale" ? `<small>senza scheda: scrivi tu il totale</small>` : ""}</label></li>`).join("")}</ul>`;
+/* computer: tutto in una pagina. A sinistra il gruppo, al centro il bestiario, a destra chi è in campo; il via è in alto, dove poi ci saranno i comandi del turno */
+function prepPc() {
+  const tutti = catalogo(), dentro = nelGruppo(), st = statoPreparazione(), v = puoIniziare({ gruppo: dentro.length, scelte: st.scelte, modelli: st.modelli }), P = htmlPreparazione({ largo: true });
+  testata({ titolo: "Nuovo scontro", sotto: v.ok ? "Ai giocatori comparirà la richiesta dell'iniziativa" : v.perche,
+    comandi: `<button class="btn up" data-az="chiedi"${v.ok ? "" : ` disabled title="${esc(v.perche)}"`}>Tirate l'iniziativa</button>` });
+  pezzo("scGente", `${titolo("Il gruppo", `${dentro.length} su ${tutti.length}`)}${sceltaGruppo(tutti)}`);
+  pezzo("scCerca", P.cerca); pezzo("scCampo", P.campo);
+}
 function vistaPreparazione() {
   if (pannelloAperto()) return htmlPreparazione();
   const tutti = catalogo(), dentro = nelGruppo();
-  if (suComputer()) {
-    /* computer: tutto in una pagina. A sinistra il gruppo, al centro il bestiario, a destra chi è in campo; il via è in alto, dove poi ci saranno i comandi del turno */
-    const st = statoPreparazione(), v = puoIniziare({ gruppo: dentro.length, scelte: st.scelte, modelli: st.modelli });
-    return `<div class="prep-pc"><header class="sc-testa"><div><h1>Nuovo scontro</h1><p>${v.ok ? "Sui telefoni dei giocatori comparirà la richiesta dell'iniziativa." : v.perche}</p></div>
-        <div class="sc-comandi"><button class="btn up" data-az="chiedi"${v.ok ? "" : ` disabled data-perche="${esc(v.perche)}"`}>Tirate l'iniziativa</button></div></header>
-      <div class="prep-tre"><section class="prep-gruppo"><h2>Il gruppo <span>${dentro.length} su ${tutti.length}</span></h2>${sceltaGruppo(tutti)}</section>${htmlPreparazione({ largo: true })}</div></div>`;
-  }
   const passi = `<ol class="prep-passi" aria-label="Passi della preparazione"><li class="${passoPrep === 1 ? "ora" : "fatto"}"><button data-az="prep-1" type="button"><i>1</i>Il gruppo</button></li>
     <li class="${passoPrep === 2 ? "ora" : ""}"><button data-az="prep-2" type="button"${dentro.length ? "" : ` disabled data-perche="Scegli almeno un personaggio del gruppo"`}><i>2</i>Chi combatte</button></li></ol>`;
   if (passoPrep === 1) return `<header class="testa-pagina"><h1>Nuovo scontro</h1><p>Primo passo: chi del gruppo partecipa.</p></header>${passi}
@@ -545,7 +573,7 @@ function tiroAnimato(p, t) {
   const trascorso = Date.now() - visto.get(k), fresco = trascorso < 2000;
   return `<span class="tiro-auto${fresco ? " rotola" : ""}" style="--d:${-trascorso}ms">${D20_SVG}<span class="tot">${t.tot}</span><small>d20 ${t.usato}${t.dadi && t.dadi.length > 1 ? ` (${t.dadi.join(", ")})` : ""} ${sg(t.mod)}</small></span>`;
 }
-function vistaTiri() {
+function righeTiri() {
   const parts = (SC.partecipanti || []).filter(visibile), fatti = parts.filter(p => tiroDi(p.id)).length;
   const righe = parts.map(p => {
     const t = tiroDi(p.id);
@@ -556,14 +584,17 @@ function vistaTiri() {
     else if (mio(p.id) && !png(p)) destra = `<button class="btn gold" data-az="tira">Tira</button>`;
     else if (png(p)) destra = `<small>tira l'app…</small>`;
     else destra = `<small>in attesa</small>`;
-    return `<li class="${t ? "fatto" : ""}" data-p="${p.id}"><span class="nome">${esc(nomeVoce(p))}</span><span class="stato">${destra}</span></li>`;
+    return `<li class="${t ? "fatto" : ""}${dm && suComputer() ? ` lato-${lato(p.id)}` : ""}" data-p="${p.id}">${dm && suComputer() ? segnoVoce(p) : ""}<span class="nome">${esc(nomeVoce(p))}</span><span class="stato">${destra}</span></li>`;
   }).join("");
-  const mancano = parts.filter(p => !tiroDi(p.id)).map(p => p.nome);
-  if (dm && suComputer()) return `<div class="sc-tiri"><header class="sc-testa"><div><h1>Tirate l'iniziativa</h1>
-        <p>${mancano.length ? `${mancano.length === 1 ? "Manca" : "Mancano"} <b>${esc(mancano.join(", "))}</b>. Quando avranno tirato tutti, lo scontro parte da solo.` : "Hanno tirato tutti: lo scontro parte adesso."}</p></div>
-      <div class="sc-comandi">${tastoChiudi("Annulla lo scontro", "Annullare davvero?")}</div></header>
-    <section><h2>Hanno tirato <small>${fatti} su ${parts.length}</small></h2><ul class="tiri">${righe}</ul>
-      ${mancano.length ? `<p class="hint">Per chi non può farlo dal suo telefono, usa «Tira» accanto al nome.</p>` : ""}</section></div>`;
+  return { righe, fatti, parts, mancano: parts.filter(p => !tiroDi(p.id)).map(p => p.nome) };
+}
+function tiriPc() {
+  const { righe, fatti, parts, mancano } = righeTiri();
+  testata({ titolo: "Tirate l'iniziativa", sotto: mancano.length ? `${mancano.length === 1 ? "Manca" : "Mancano"} ${esc(mancano.join(", "))}` : "Hanno tirato tutti: lo scontro parte adesso", comandi: tastoChiudi("Annulla lo scontro", "Annullare davvero?") });
+  pezzo("scTiri", `${titolo("Hanno tirato", `${fatti} su ${parts.length}`)}<ul class="tiri">${righe}</ul>${mancano.length ? `<p class="pc-nota">Quando avranno tirato tutti, lo scontro parte da solo. Per chi non può farlo dal suo telefono, usa «Tira» accanto al nome.</p>` : ""}`);
+}
+function vistaTiri() {
+  const { righe, fatti, parts, mancano } = righeTiri();
   return `<section><h2>Tirate l'iniziativa <small>${fatti} su ${parts.length}</small></h2>
     <ul class="tiri">${righe}</ul>
     ${dm ? `<p class="hint">${mancano.length ? `${mancano.length === 1 ? "Manca" : "Mancano"} ${esc(mancano.join(", "))}. Quando avranno tirato tutti lo scontro parte da solo: per chi non può, ${invito("tocca")} Tira accanto al suo nome.` : "Hanno tirato tutti: lo scontro parte adesso."}</p>
@@ -587,6 +618,8 @@ function lato(id) {
   const tipi = new Set(m.filter(c => c.ferite !== "sconfitto").map(c => c.tipo === "alleato" ? "alleato" : "nemico"));
   return tipi.size === 1 ? [...tipi][0] : tipi.size ? "misto" : (m[0].tipo === "alleato" ? "alleato" : "nemico");
 }
+/* chi è, a colpo d'occhio: la losanga del suo colore e, sul computer, per i personaggi il loro stemma */
+const segnoVoce = v => suComputer() && !creature(v) ? `<i class="q-stemma" aria-hidden="true">${stemma((PERSONAGGI[v.id] || {}).stemma || stemmaDi(v.nome, "grigio", "scudo"))}</i>` : `<span class="segno" aria-hidden="true"></span>`;
 const creature = v => nemico((SC.partecipanti || []).find(p => p.id === v.id) || {}) || membri(v.id).length > 0;
 
 /* sconfitti appena caduti: restano visibili un attimo (con l'annuncio) e poi la riga si chiude */
@@ -652,10 +685,10 @@ function rigaVoce(v, i, fantasma = null) {
   const ms = !dm && crea ? membri(v.id).filter(c => c.ferite !== "sconfitto" || uscenti.has(c.id)) : [];
   const gruppo = !dm && ms.length > 1;
   const stato = !dm && crea && ms.length === 1 ? etichetta(ms[0]) : "";
-  /* master, creatura da sola nel suo gruppo: la riga stessa ha CA, PF e si apre col tocco */
-  const solo = dm && crea && (contaGruppo(v.id) || {}).tot === 1;
+  /* master, creatura da sola nel suo gruppo: la riga stessa ha CA, PF e si apre col tocco. Sul computer anche l'ultima rimasta di un branco, quando le altre sono uscite */
+  const n = dm && crea && contaGruppo(v.id), solo = n && (n.tot === 1 || (suComputer() && n.vivi === 1 && !n.membri.some(id => uscenti.has(id))));
   if (solo) {
-    const testa = `<span class="segno" aria-hidden="true"></span><span class="nome">${esc(nomeVoce(v))}</span>${v.nascosto ? `<span class="m-tag">nascosto</span>` : ""}`;
+    const testa = `<span class="segno" aria-hidden="true"></span><span class="nome">${nomeConConta(v, true)}</span>${v.nascosto && !suComputer() ? `<span class="m-tag">nascosto</span>` : ""}`;
     return `<li class="lato-${lt}${ora ? " ora" : ""}${v.nascosto ? " nascosto" : ""}${fantasma ? " esce-presto" : ""}"${fantasma ? ` style="--d:${ATTESA_USCITA - (Date.now() - fantasma.t)}ms"` : ""}${ora ? ' aria-current="step"' : ""}>
       <span class="q-ini">${v.tot}</span><div class="q-solo">${righeCreature(v.id, SC, { testa, uscenti, ritardo: ritardoUscita, attacchi: !scontroLeggero(opzioni()) })}</div></li>`;
   }
@@ -664,7 +697,7 @@ function rigaVoce(v, i, fantasma = null) {
   const pf = dm && !crea ? pfDi(v.id) : null;
   return `<li class="lato-${lt}${ora ? " ora" : ""}${mio(v.id) ? " mio" : ""}${v.nascosto ? " nascosto" : ""}${fantasma ? " esce-presto" : ""}"${fantasma ? ` style="--d:${ATTESA_USCITA - (Date.now() - fantasma.t)}ms"` : ""}${ora ? ' aria-current="step"' : ""}>
       <span class="q-ini">${v.tot}</span>
-      <div class="q-riga"><span class="segno" aria-hidden="true"></span><span class="q-nome">${nomeConConta(v)}</span>
+      <div class="q-riga">${segnoVoce(v)}${dm && !crea && PERSONAGGI[v.id] && suComputer() ? `<button type="button" class="q-nome" data-gc-apri="${esc(v.id)}" title="Segna danni, cure e condizioni">${nomeConConta(v)}</button>` : `<span class="q-nome">${nomeConConta(v)}</span>`}
         ${dm && v.nascosto ? `<span class="m-tag">nascosto</span>` : ""}${stato}
         ${pf ? `<span class="q-pf"><b>${pf.hp}</b>${pf.temp ? `<em class="pf-piu">+${pf.temp}</em>` : ""}/${pf.max}</span>` : ""}
         ${ora ? `<span class="q-adesso">adesso</span>` : mio(v.id) ? `<span class="q-tu">tu</span>` : ""}
@@ -699,26 +732,45 @@ function quandoTocca() {
   return out.map(x => `<b>${esc(x.nome)}</b> ${x.passi === 1 ? "è il prossimo" : `tra ${x.passi} turni`}`).join(" · ");
 }
 const SPADE_R = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-/* computer, il master: in cima di chi è il turno e i comandi; sotto, a sinistra l'ordine con le creature e i loro PF,
-   a destra la scheda della creatura che gioca (mentre gioca un personaggio, quella della prossima: ci si prepara) */
-function turniMasterPc(a, parti, M) {
-  const br = M.branco, spento = inVolo ? ` disabled data-perche="Un attimo: sto passando il turno"` : "", inCima = SC.round <= 1 && SC.turno === 0;
-  const poi = M.rapida ? null : schedaProssima(SC), voce = poi && (SC.ordine || []).find(v => v.id === poi.id);
-  const lista = coda(), N = conMouse() ? "<kbd>N</kbd>" : ""; conteViste = conteOra;   // il tasto si vede solo dove c'è una tastiera
-  return `<div class="sc-pagina sc-master">${parti.attacchiMaster ? htmlMaster() : ""}
-    <header class="sc-testa lato-${a ? lato(a.id) : "gruppo"}"><h1><span class="segno" aria-hidden="true"></span>Turno di ${br ? `${esc(br.membro.nome)} <span class="conta">${br.n} di ${br.tot}</span>` : a ? nomeConConta(a) : "…"}</h1>
-      <div class="sc-comandi"><button class="btn sc-prima" data-az="indietro" aria-label="Turno precedente" title="Turno precedente (tasto P)"${inCima ? ` disabled data-perche="È il primo turno: prima non c'è niente"` : ""}>${icona("sinistra")}</button>
-        ${br && !br.ultimo ? `<button class="btn" data-az="fine"${spento}>Fine turno del branco</button><button class="btn up" data-nz="branco-avanti">Avanti: ${esc(br.prossimo)}${N}</button>`
-          : `<button class="btn up" data-az="fine"${spento}>${br ? "Fine turno del branco" : `Fine turno${a ? ` di ${nomeConConta(a, true)}` : ""}`}${N}</button>`}</div></header>
-    <div class="sc-due"><div class="sc-ordine" data-scorre="ordine"><h2 class="coda-testa">Round ${SC.round}</h2><div class="coda-blocco"><ol class="coda">${lista}</ol>${legenda()}</div>
-        <div class="in-fondo">${M.sconfitti}${M.rinforzi}<div class="chiudi-m">${tastoChiudi("Chiudi lo scontro", "Chiudere davvero?")}</div></div></div>
-      <div class="sc-scheda" data-scorre="scheda-${a && M.rapida ? esc(a.id) : poi ? esc(poi.id) : ""}">${M.rapida || (poi ? `<h2 class="coda-testa">${nomeConConta(voce, true)} <span>${poi.passi === 1 ? "gioca subito dopo" : `gioca tra ${poi.passi} turni`}</span></h2><div class="rapida">${poi.html}</div>` : "")}</div></div></div>`;
+/* lo stendardo in testa prende i colori di chi sta giocando: il suo stemma, o una losanga per le creature del master */
+function stendardo(v) {
+  if (!v) return { segno: "dm" };
+  if (!creature(v)) return { segno: (PERSONAGGI[v.id] || {}).stemma || stemmaDi(v.nome, "grigio", "scudo"), filo: "oro" };
+  const alleato = lato(v.id) === "alleato"; return { segno: segnoCreatura, tinte: alleato ? CAMPI.alleato : CAMPI.nemico, filo: alleato ? "verde" : "ferro" };
+}
+/* computer, il master: in cima di chi è il turno e i comandi; sotto, a sinistra l'ordine con le creature e i loro PF, al centro la scheda della
+   creatura che gioca (mentre gioca un personaggio, quella della prossima: ci si prepara), a destra il gruppo */
+function turniPc() {
+  const a = attivo(), M = htmlTurniMaster(SC), br = M.branco, dopo = dopoDi(SC), inCima = SC.round <= 1 && SC.turno === 0;
+  const spento = inVolo ? " disabled" : "", N = conMouse() ? "<kbd>N</kbd>" : "";   // il tasto si vede solo dove c'è una tastiera
+  conteOra = new Map(); const lista = coda();
+  testata({ ...stendardo(a), titolo: `Turno di ${br ? esc(br.membro.nome) : a ? nomeConConta(a, true) : "…"}`,
+    sotto: puntoTurno({ round: SC.round, poi: dopo.voce ? nomeConConta(dopo.voce, true) : "", nuovo: dopo.nuovo, nascosto: !!(a && a.nascosto), branco: br && { ...br, prossimo: br.prossimo && esc(br.prossimo) } }),
+    comandi: `<button class="btn sc-prima" data-az="indietro" aria-label="Turno precedente" title="Turno precedente (tasto P)"${inCima ? " disabled" : ""}>${icona("sinistra")}</button>${a && a.nascosto ? `<button class="btn" data-nz="rivela" data-gruppo="${esc(a.id)}">Rivela</button>` : ""}
+      ${br && !br.ultimo ? `<button class="btn" data-az="fine"${spento}>Fine turno del branco</button><button class="btn up" data-nz="branco-avanti">Avanti: ${esc(br.prossimo)}${N}</button>`
+        : `<button class="btn up" data-az="fine"${spento}>${br ? "Fine turno del branco" : "Fine turno"}${N}</button>`}` });
+  pezzo("scOrdine", `${titolo("Ordine dei turni")}<ol class="coda">${lista}</ol>${legenda()}
+    <div class="sc-fondo">${M.sconfitti}${M.rinforzi}<div class="chiudi-m">${tastoChiudi("Chiudi lo scontro", "Chiudere davvero?")}</div></div>`);
+  conteViste = conteOra;
+  schedaAlCentro(a, M); gruppoAccanto();
+}
+function schedaAlCentro(a, M) {
+  const chiesta = schedaGuardata(SC), sua = M.rapida && { id: a.id, nome: M.nome, html: M.rapida }, prossima = chiesta || sua ? null : schedaProssima(SC), s = chiesta || sua || prossima;
+  const nota = chiesta ? "" : sua ? "sta giocando" : s && (s.passi === 1 ? "gioca subito dopo" : `gioca tra ${s.passi} turni`), el = $("scScheda"), di = s ? `scheda-${s.id}` : "";
+  const attacchi = partiScontro({ leggero: scontroLeggero(opzioni()) }).attacchiMaster ? htmlMaster() : "";
+  pezzo(el, `${attacchi}${s ? `${titolo(esc(s.nome), nota, chiesta ? `<button type="button" class="pc-piu" data-nz="scheda-c" data-id="${s.id}">Chiudi la scheda</button>` : "")}${s.html}`
+    : `${titolo("Le creature")}${vuoto("Quando gioca una creatura, qui ci sono i suoi attacchi e che cosa sa fare.")}`}`);
+  if (el.dataset.scorre !== di) { el.dataset.scorre = di; el.scrollTop = 0; }   // un'altra creatura: si legge dall'inizio
+}
+/* la colonna del gruppo, con i PF e le condizioni da segnare (js/pc/gruppo.js) */
+function gruppoAccanto() {
+  const el = $("scGruppo"); if (!el || !SC) return;
+  disegnaColonna(el, { chi: (SC.partecipanti || []).filter(p => PERSONAGGI[p.id]).map(p => p.id), tocca: (attivo() || {}).id });
 }
 function vistaTurni() {
   const a = attivo(), mioTurno = !!(a && mio(a.id)), parti = partiScontro({ leggero: scontroLeggero(opzioni()) }), pc = suComputer();
-  const M = dm ? htmlTurniMaster(SC) : { rapida: "", rinforzi: "", sconfitti: "" };
+  const M = dm ? htmlTurniMaster(SC) : { rapida: "", fila: "", rinforzi: "", sconfitti: "" };
   conteOra = new Map();
-  if (dm && pc) return turniMasterPc(a, parti, M);
   const latoA = a ? lato(a.id) : "gruppo";
   const nomeA = a ? (visibile(a) ? nomeConConta(a) : "del master") : "…";
   const miei = (SC.ordine || []).filter(v => mio(v.id));
@@ -730,7 +782,7 @@ function vistaTurni() {
   } else if (dm) {
     /* un branco gioca un membro alla volta: "Avanti: Lupo 2", e solo l'ultimo chiude il turno del branco */
     const br = M.branco;
-    testa = `<div class="ora-testa lato-${latoA}"><h2><span class="segno" aria-hidden="true"></span>Turno di ${br ? `${esc(br.membro.nome)} <span class="conta">${br.n} di ${br.tot}</span>` : nomeA}</h2>${M.rapida}
+    testa = `<div class="ora-testa lato-${latoA}"><h2><span class="segno" aria-hidden="true"></span>Turno di ${br ? `${esc(br.membro.nome)} <span class="conta">${br.n} di ${br.tot}</span>` : nomeA}</h2>${M.fila}${M.rapida}
       <div class="riga-az${br && !br.ultimo ? " branco-az" : ""}">${br && !br.ultimo
         ? `<button class="btn up" data-nz="branco-avanti">Avanti: ${esc(br.prossimo)}</button><button class="btn link" data-az="fine"${inVolo ? ` disabled data-perche="Un attimo: sto passando il turno"` : ""}>Fine turno del branco</button>`
         : `<button class="btn up" data-az="fine"${inVolo ? ` disabled data-perche="Un attimo: sto passando il turno"` : ""}>${br ? "Fine turno del branco" : `Fine turno${a ? ` di ${nomeConConta(a, true)}` : ""}`}</button>`}</div></div>`;
@@ -742,13 +794,14 @@ function vistaTurni() {
       ${quando ? `<p>${quando}</p>` : ""}
       ${miei.length && !accanto ? `<div class="riga-az"><button class="btn reazione-btn" data-az="${parti.reazione ? "reazione" : "possibilita"}"><span class="rz-testo">${parti.reazione ? `<b>Reazione</b><small>attacco di opportunità e altro</small>` : `<b>Che cosa puoi fare</b><small>${notaPossibilita(miei, SC)}</small>`}</span>${icona("giu", "rz-freccia")}</button></div>` : ""}</div>${accanto}`;
   }
-  /* telefono: quando tocca a me il mio riquadro sta in cima, e la coda parte da chi viene dopo.
-     computer: l'ordine dei turni ha la sua colonna, sempre intero, con il round in testa */
-  const lista = mioTurno && !pc ? coda(SC.turno, true) : coda();
+  /* computer: l'ordine dei turni ha la sua colonna, a sinistra (turniAccanto), e qui resta la pagina di chi gioca */
+  if (pc) return `<div class="sc-pagina">${testa}</div>`;
+  /* telefono: quando tocca a me il mio riquadro sta in cima, e la coda parte da chi viene dopo */
+  const lista = mioTurno ? coda(SC.turno, true) : coda();
   conteViste = conteOra;
   testa = `${dm && parti.attacchiMaster ? htmlMaster() : ""}${testa}`;
-  return `${pc ? `<div class="sc-pagina">${testa}</div>` : testa}
-    <div class="coda-blocco">${pc ? `<h2 class="coda-testa">Round ${SC.round}</h2>` : mioTurno ? `<h3>Dopo di te</h3>` : ""}<ol class="coda">${lista}</ol>${legenda()}</div>
+  return `${testa}
+    <div class="coda-blocco">${mioTurno ? `<h3>Dopo di te</h3>` : ""}<ol class="coda">${lista}</ol>${legenda()}</div>
     ${dm ? `<div class="in-fondo">${M.sconfitti}${M.rinforzi}
       <div class="chiudi-m">${tastoChiudi("Chiudi lo scontro", "Chiudere davvero?")}<button class="btn" data-az="indietro"${SC.round <= 1 && SC.turno === 0 ? ` disabled data-perche="È il primo turno: prima non c'è niente"` : ""}>Turno precedente</button></div></div>` : ""}`;
 }
@@ -787,11 +840,13 @@ $("vistaScontro").addEventListener("keydown", e => {
   if (!dm || tastoPf(e)) return;
   /* preparazione, sul computer: Invio nella ricerca mette in campo il primo trovato; premuto ancora, un altro uguale */
   if (e.key === "Enter" && e.target.id === "nzCercaPrep" && suComputer() && e.target.value.trim()) {
-    e.preventDefault(); $("vistaScontro").querySelector('.trovate [data-nz="aggiungi-c"]')?.click();
+    e.preventDefault(); $("vistaScontro").querySelector('.ec-righe [data-nz="aggiungi-c"]')?.click();
     setTimeout(() => $("nzCercaPrep")?.select(), 0);   // il nome resta selezionato: si scrive subito il prossimo
   }
 });
 $("vistaScontro").addEventListener("click", async e => {
+  /* computer, il master: si ha davanti una cosa alla volta, un personaggio (js/pc/gruppo.js, che ascolta lo stesso clic) o una creatura */
+  if (dm && e.target.closest("[data-gc-apri]")) { if (chiudiCreature()) disegna(); return; }
   const at = e.target.closest("[data-at]");
   if (at && !at.disabled) {
     try { await clicAttacco(at, attivo(), campi => arch.aggiorna(DOC, { ...campi, ...timbro() })); }
@@ -802,6 +857,7 @@ $("vistaScontro").addEventListener("click", async e => {
   if (n) {
     try { await clicNemici(n, SC, campi => arch.aggiorna(DOC, { ...campi, ...timbro() })); }
     catch (_) { toast("Non salvato: controlla la connessione", 4000); }
+    if (n.dataset.nz === "apri" && creaturaAperta()) chiudiAccanto();
     return;
   }
   const tt = e.target.closest("[data-tt]");

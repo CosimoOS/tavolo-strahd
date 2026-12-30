@@ -1,7 +1,7 @@
 /* Test del gruppo: le persone che giocano, i personaggi, di chi sono e chi adesso non gioca. Sono dati che si cambiano dall'app. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { normalizzaGruppo, eMaster, accessi, schedeDi, congedati, persona, conPersona, chiama, conGiocatore, senzaGiocatore, assegna, conPersonaggio,
+import { normalizzaGruppo, eMaster, accessi, schedeDi, congedati, persona, conPersona, chiama, persone, conGiocatore, senzaGiocatore, assegna, conPersonaggio,
   congeda, richiama, senzaPersonaggio, nuovoId, pulisciAccesso, conNome, conInizio, conChiusa, STORICO_GRUPPO, perArchivio, motivoCopia, differenza, puoCambiare } from "../js/regole/gruppo.js";
 import { CANCELLA, conCampi } from "../js/regole/campi.js";
 
@@ -70,6 +70,16 @@ test("come si chiama chi entra, quando il nome della persona non c'è ancora", (
 });
 
 /* ---- chi adesso non gioca: congedato, con la scheda al sicuro ---- */
+test("le persone della campagna in una tabella: il master per primo, che cosa gioca ognuno, quando è entrato", () => {
+  const g = congeda(conPersona(base(), "petrus", "Eva"), "ireena", { motivo: "rapita" });
+  const v = persone(g, nomePg, [{ id: "dm", lista: [] }, { id: "petrus", lista: [{ t: 20, da: "iPhone" }, { t: 10, da: "Mac" }] }]);
+  assert.deepEqual(v.map(x => x.id), ["dm", "rombosogliola", "petrus", "rex"]);
+  assert.deepEqual(v[0], { id: "dm", nome: "Master", scritto: false, master: true, gioca: [], entrate: [] });
+  assert.deepEqual(v[1], { id: "rombosogliola", nome: "Chi gioca Rombosogliola e Ireena", scritto: false, master: false, gioca: ["Rombosogliola"], entrate: [] }, "chi è congedato adesso non si gioca");
+  assert.deepEqual(v[2], { id: "petrus", nome: "Eva", scritto: true, master: false, gioca: ["Petrus"], entrate: [{ t: 20, da: "iPhone" }, { t: 10, da: "Mac" }] });
+  assert.equal(persone(g, nomePg)[2].entrate, null, "gli accessi non sono ancora arrivati");
+});
+
 test("congedare un personaggio: esce dal gioco con il suo motivo, e si richiama com'era", () => {
   const g = congeda(base(), "ireena", { motivo: " rapita ", dal: 1000 });
   assert.deepEqual(g.personaggi.ireena, { di: "rombosogliola", congedo: { motivo: "rapita", dal: 1000 } });

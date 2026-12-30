@@ -99,6 +99,13 @@ export function chiama(g, accesso, nomePg) {
   const pg = Object.keys(g.personaggi).filter(id => g.personaggi[id].di === accesso).map(nomePg).filter(Boolean);
   return pg.length ? `Chi gioca ${elencoNomi(pg)}` : accesso;
 }
+/** Tutti quelli della campagna, il master per primo: [{ id, nome, scritto: ha già detto come si chiama, master, gioca: [nomi], entrate: [{ t, da }] }].
+    registro: gli ultimi accessi [{ id, lista }]; finché non arrivano entrate è null. */
+export function persone(g, nomePg, registro = null) {
+  const lista = new Map((registro || []).map(a => [a.id, a.lista || []]));
+  return accessi(g).map(id => ({ id, nome: chiama(g, id, nomePg), scritto: !!persona(g, id), master: eMaster(g, id),
+    gioca: eMaster(g, id) ? [] : schedeDi(g, id).map(nomePg).filter(Boolean), entrate: registro && (lista.get(id) || []) }));
+}
 /** Scrive (o toglie) il nome di una persona del gruppo. */
 export function conPersona(g, accesso, nome) {
   const n = pulito(nome, 30);

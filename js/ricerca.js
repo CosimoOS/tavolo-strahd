@@ -1,38 +1,42 @@
 /* La ricerca della versione per computer: ⌘K (o Ctrl+K, o /) e due lettere.
    Chi gioca trova tutto quello che ha sulla scheda, con il numero già scritto nell'elenco («Furtività +7»): spesso non serve nemmeno aprire.
-   Il master trova i personaggi, le creature del bestiario e, se sta guardando una scheda, anche quello che c'è dentro.
+   Il master trova i personaggi, le creature del bestiario, gli oggetti della campagna e, se sta guardando una scheda, anche quello che c'è dentro.
    Per tutti ci sono le condizioni e gli incantesimi, con che cosa fanno: il testo si legge sotto la voce scelta.
-   Le voci si leggono dalla pagina nel momento in cui la ricerca si apre: niente elenchi da tenere aggiornati a mano.
-   Quali corrispondono, e in che ordine: js/regole/cerca.js. */
+   Che cosa c'è sulla scheda lo dice js/regole/tabelle.js, nel momento in cui la ricerca si apre: scegliendolo si apre la sua pagina.
+   Quali voci corrispondono, e in che ordine: js/regole/cerca.js. */
 import { cerca } from "./regole/cerca.js";
 import { COSA_FA } from "./regole/condizioni.js";
 import { etichettaIncantesimo } from "./regole/magia.js";
-import { ABL, ABN } from "./regole/base.js";
+import { vociScheda } from "./regole/tabelle.js";
+import { opzioni } from "./campagna.js";
 import { ELENCO } from "./classi/incantesimi.js";
 import { gruppoAttuale, PERSONAGGI } from "./personaggi/index.js";
-import { apriSchedaMaster, passaA, riepilogoPg, schedaAttuale, sezioneAttuale, vaiSezione } from "./scheda.js";
+import { apriDallaScheda, apriSchedaMaster, passaA, riepilogoPg, riposa, schedaAttuale, schedaDavanti, segnaCondizione, sezioneAttuale, vaiSezione } from "./scheda.js";
+import { apriStato, armaPf } from "./pc/scheda.js";
+import { apriOggetto, nuovoOggetto } from "./pc/oggetti.js";
+import { elencoCatalogo } from "./oggettiCampagna.js";
+import { aiPunti } from "./regole/testo.js";
 import { creatureBestiario, nuovoMostro, vediCreatura } from "./nemici.js";
 import { statoScontroBreve } from "./scontro.js";
 import { alCambioSchermo } from "./schermo.js";
 import { icona } from "./icone.js";
 
 const $ = id => document.getElementById(id);
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
+function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 const testo = el => el ? el.textContent.replace(/\s+/g, " ").trim() : "";
-const primo = el => el && el.firstChild ? testo(el.firstChild) : "";   // solo il nome, senza ciò che lo segue nello stesso elemento
-const tutti = sel => [...document.querySelectorAll(sel)];
-const ORDINE_AB = Object.keys(ABN), abDi = breve => ORDINE_AB.find(k => ABN[k].toLowerCase() === breve.toLowerCase());
+/* solo ciò che si vede: la ricerca non propone un comando che la pagina, in questo momento, non ha */
+const visibili = sel => [...document.querySelectorAll(sel)].filter(el => el.getClientRects().length);
 
 /* { profilo: () => chi è entrato (personaggi, master), nuovoPersonaggio, conto: () => apre «Chi sei» } */
 let D = { profilo: () => null, nuovoPersonaggio: () => {}, conto: () => {} };
 export function impostaRicerca(d) { D = { ...D, ...d }; }
 
 /* ---------- dove portano le voci ---------- */
-/** Porta a un pezzo della scheda e lo accende per un momento. Se si vede già (i vitali, le abilità in una finestra larga) non si cambia pagina.
-    trova: una funzione, perché tra l'apertura della ricerca e la scelta la scheda può essersi ridisegnata. */
+/** Porta a un pezzo della pagina e lo accende per un momento. Se si vede già non si cambia pagina.
+    trova: una funzione, perché tra l'apertura della ricerca e la scelta la pagina può essersi ridisegnata. */
 function mostra(sez, trova, { fuoco = false } = {}) {
   const siVede = () => { const el = trova(); return el && el.getClientRects().length ? el : null; };
-  if (!siVede()) vaiSezione(sez);
+  if (sez && !siVede()) vaiSezione(sez);
   requestAnimationFrame(() => {
     const el = siVede(); if (!el) return;
     el.scrollIntoView({ block: "center" });
@@ -41,45 +45,28 @@ function mostra(sez, trova, { fuoco = false } = {}) {
     if (fuoco) el.focus({ preventScroll: true });
   });
 }
-const ennesimo = (sel, i) => () => tutti(sel)[i];
 const PAGINE_SCHEDA = ["scheda", "magia", "abilita", "zaino"];
 
 /* ---------- le voci ---------- */
-function vociScheda() {
-  const v = [], di = (sel, sez, f) => tutti(sel).forEach((el, i) => { const x = f(el); if (x && x.nome) v.push({ fai: () => mostra(sez, ennesimo(sel, i)), ...x }); });
-  di("#abil .ab", "abilita", el => { const k = el.dataset.apri.split(":")[1]; return { nome: ABL[k], tipo: "Caratteristica", sotto: `punteggio ${testo(el.querySelector(".sc"))} · tiro salvezza ${testo(el.querySelector(".ts")).replace(/^TS /, "")}`, valore: testo(el.querySelector(".mod")), anche: ["tiro salvezza", ABN[k]] }; });
-  di("#skills .sk", "abilita", el => { const ab = testo(el.querySelector(".n small")); return { nome: primo(el.querySelector(".n")), tipo: "Abilità", sotto: ABL[abDi(ab)] || ab, valore: testo(el.querySelector(".num")), anche: [ABL[abDi(ab)] || ab] }; });
-  di("#atkBody .att-riga", "scheda", el => ({ nome: testo(el.querySelector(".riga-t b")).replace(/(\S)(\+\d)$/, "$1 $2"), tipo: "Attacco", sotto: testo(el.querySelector("small")), valore: [...el.querySelectorAll(".att-num span")].map(testo).join(" · ") }));
-  di("#risorse .res", "scheda", el => {
-    if (el.hidden) return null;
-    const p = [...el.querySelectorAll(".pip")], resto = el.querySelector(".di");
-    return { nome: primo(el.querySelector(".what b")), tipo: "Risorsa", sotto: testo(el.querySelector("small")), valore: p.length ? `${p.filter(x => !x.classList.contains("on")).length} di ${p.length}` : resto ? testo(resto).replace("/", " di ") : "" };
-  });
-  di("#spellList .inc-riga", "magia", el => ({ nome: testo(el.querySelector("b")), tipo: "I tuoi incantesimi", sotto: testo(el.querySelector("small")), testo: testo(el.querySelector(".inc-testo")) }));
-  di("#feats .feat", "abilita", el => ({ nome: testo(el.querySelector("b")), tipo: "Privilegio", testo: testo(el.querySelector("span")) }));
-  di("#kv .kv-riga", "abilita", el => { const t = testo(el.querySelector("span")); return { nome: testo(el.querySelector("small")), tipo: "Competenze", testo: t, anche: [t] }; });
-  di("#zaino .ogg-riga", "zaino", el => ({ nome: testo(el.querySelector("b")), tipo: "Zaino", sotto: testo(el.querySelector("small")), valore: testo(el.querySelector(".quanti")) }));
-  di("#daParte .dp-riga", "zaino", el => ({ nome: testo(el.querySelector("b")), tipo: "Messo da parte", sotto: testo(el.querySelector("small")) }));
-  di("#purse .coin", "zaino", el => { const c = el.querySelector("input"); return { nome: c.getAttribute("aria-label"), tipo: "Monete", valore: c.value || "0", anche: [testo(el.querySelector(".disc"))] }; });
-  const note = $("notes").value.trim();
-  if (note) v.push({ nome: "Note", tipo: "Appunti", testo: note.length > 220 ? note.slice(0, 220) + "…" : note, anche: [note], fai: () => mostra("zaino", () => $("notes"), { fuoco: true }) });
-  return v;
-}
+/* ciò che non ha una pagina sua (le monete, una cosa messa da parte, le note) porta nel punto dove sta */
+const VERSO = { zaino: () => mostra("zaino", () => $("pcMonete")), note: () => { apriStato(); mostra("", () => $("notes"), { fuoco: true }); } };
+const dallaScheda = ({ C, S, X }) => vociScheda(C, S, X, { munizioniInfinite: opzioni().munizioniInfinite }).map(v => ({ ...v, fai: v.apri ? () => apriDallaScheda(v.apri) : VERSO[v.sez] }));
 /* che cosa si può fare da qui: compaiono anche appena si apre, prima di scrivere */
 function comandi({ master, conScheda }) {
-  const v = tutti("#barra .tab").filter(b => !b.hidden).map((b, i) => ({ nome: [...b.querySelectorAll(".tab-nm > span")].filter(x => x.getClientRects().length).map(testo)[0] || testo(b.querySelector(".tab-nm")), tipo: "Vai a", tasto: String(i + 1), fai: () => b.click() }));
+  const v = visibili(master ? "#pcbVoci [data-sez]" : "#pcTab [data-sez], #pcTab [data-stato]").map((b, i) => ({ nome: testo(b), tipo: "Vai a", tasto: String(i + 1), fai: () => b.dataset.sez ? vaiSezione(b.dataset.sez) : apriStato() }));
   if (conScheda) v.push(
-    { nome: "Segna un danno", tipo: "Punti ferita", tasto: "D", anche: ["PF ferita colpo"], fai: () => $("bDmg").click() },
-    { nome: "Segna una cura", tipo: "Punti ferita", tasto: "C", anche: ["PF guarigione"], fai: () => $("bHeal").click() },
-    { nome: "Punti ferita temporanei", tipo: "Punti ferita", tasto: "T", anche: ["PF"], fai: () => $("bTemp").click() },
-    /* i riposi non si annullano: la ricerca porta al pulsante, a premerlo ci pensa chi gioca */
-    { nome: "Riposo breve", tipo: "Riposi", anche: ["dormire"], fai: () => mostra("scheda", () => $("shortRest"), { fuoco: true }) },
-    { nome: "Riposo lungo", tipo: "Riposi", anche: ["dormire notte"], fai: () => mostra("scheda", () => $("longRest"), { fuoco: true }) });
+    { nome: "Segna un danno", tipo: "Punti ferita", tasto: "D", anche: ["PF ferita colpo"], fai: () => armaPf("danno") },
+    { nome: "Segna una cura", tipo: "Punti ferita", tasto: "C", anche: ["PF guarigione"], fai: () => armaPf("cura") },
+    { nome: "Punti ferita temporanei", tipo: "Punti ferita", tasto: "T", anche: ["PF"], fai: () => armaPf("temp") });
+  if (conScheda && visibili('#pcTab [data-fa="breve"]').length) v.push(   // durante uno scontro non ci si riposa
+    { nome: "Riposo breve", tipo: "Riposi", anche: ["dormire"], fai: () => riposa("breve") },
+    { nome: "Riposo lungo", tipo: "Riposi", anche: ["dormire notte"], fai: () => riposa("lungo") });
   const inCorso = !!statoScontroBreve();
   if (master) v.push(
     { nome: inCorso ? "Torna allo scontro" : "Prepara uno scontro", tipo: "Tavolo", anche: ["combattimento", "iniziativa", "turni"], fai: () => vaiSezione("scontro") },
     ...(inCorso ? [] : [{ nome: "Fai salire di livello", tipo: "Tavolo", anche: ["livelli"], fai: () => mostra("tavolo", () => document.querySelector('#vistaTavolo:not([hidden]) [data-liv="apri"]'), { fuoco: true }) }]),
     { nome: "Nuovo mostro", tipo: "Bestiario", anche: ["crea creatura"], fai: () => { vaiSezione("bestiario"); nuovoMostro(); } },
+    { nome: "Nuovo oggetto", tipo: "Oggetti", anche: ["aggiungi crea oggetto della campagna"], fai: () => { vaiSezione("oggetti"); nuovoOggetto(); } },
     { nome: "Nuovo personaggio", tipo: "Gruppo", anche: ["crea"], fai: () => D.nuovoPersonaggio() });
   v.push({ nome: master ? "Cambia profilo o campagna" : "Cambia personaggio, profilo o campagna", tipo: "Chi sei", anche: ["esci", "PIN"], fai: () => D.conto() });
   return v;
@@ -92,20 +79,21 @@ function vociGruppo({ master }) {
   }).filter(Boolean);
 }
 const LIV = n => n ? `${n}° livello` : "trucchetto";
-function vociRegole(giaMie, conScheda) {
+/* con una scheda davanti una condizione, oltre a leggersi, si mette o si toglie */
+function vociRegole(giaMie, mia) {
   return [
-    ...Object.entries(COSA_FA).map(([nome, t], i) => ({ nome, tipo: "Condizione", testo: t,
-      ...(conScheda ? { fai: () => { const apri = document.querySelector("#conds [data-cond-apri]"); if (apri && apri.getAttribute("aria-expanded") !== "true") apri.click(); mostra("scheda", () => tutti("#conds [data-c]").find(b => b.dataset.c === nome), { fuoco: true }); } } : {}) })),
+    ...Object.entries(COSA_FA).map(([nome, t]) => ({ nome, tipo: "Condizione", testo: t, ...(mia ? { valore: mia.S.conds.includes(nome) ? "togli" : "segna", fai: () => segnaCondizione(nome) } : {}) })),
     ...ELENCO.filter(i => !giaMie.has(i.n)).map(i => ({ nome: i.n, tipo: "Incantesimo", sotto: [LIV(i.liv), etichettaIncantesimo(i)].join(" · "), testo: i.t })),
   ];
 }
 function raccogli() {
   const master = document.body.classList.contains("master"), sez = sezioneAttuale();
   const conScheda = !!schedaAttuale() && (!master || PAGINE_SCHEDA.includes(sez));   // il master ha una scheda davanti solo quando la sta guardando
-  const scheda = conScheda ? vociScheda() : [], fare = comandi({ master, conScheda });
+  const mia = conScheda ? schedaDavanti() : null, scheda = mia ? dallaScheda(mia) : [], fare = comandi({ master, conScheda });
   const mie = new Set(scheda.filter(x => x.tipo === "I tuoi incantesimi").map(x => x.nome));
   const bestie = master ? creatureBestiario().map(c => ({ nome: c.nome, tipo: c.parte, sotto: `CA ${c.ca} · PF ${c.pf}`, valore: c.gs ? `GS ${c.gs}` : "", fai: () => { vediCreatura(c.id); vaiSezione("bestiario"); } })) : [];
-  return { fare, tutte: [...vociGruppo({ master }), ...scheda, ...bestie, ...fare, ...vociRegole(mie, conScheda)], master, conScheda };
+  const cose = master ? ((elencoCatalogo("") || {}).righe || []).map(o => ({ nome: o.n, tipo: "Oggetto della campagna", sotto: aiPunti(o.sotto), valore: o.noto ? "" : "segreto", fai: () => { vaiSezione("oggetti"); apriOggetto(o.k); } })) : [];
+  return { fare, tutte: [...vociGruppo({ master }), ...scheda, ...cose, ...bestie, ...fare, ...vociRegole(mie, mia)], master, conScheda };
 }
 
 /* ---------- la finestra ---------- */
@@ -146,12 +134,12 @@ alCambioSchermo(() => { if (ricercaAperta()) $("ricerca").close(); });
 function elenca() {
   const q = $("ricTesto").value;
   R.lista = q.trim() ? cerca(R.tutte, q, 30) : R.fare;
-  $("ricLista").innerHTML = R.lista.length ? R.lista.map((v, i) => `<li role="option" id="ric-${i}" data-i="${i}" aria-selected="${i === R.i}"><span class="ric-t"><b>${esc(v.nome)}</b><small>${esc([v.tipo, v.sotto].filter(Boolean).join(" · "))}</small>${v.testo ? `<p>${esc(v.testo)}</p>` : ""}</span>${v.tasto ? `<kbd>${esc(v.tasto)}</kbd>` : v.valore ? `<span class="ric-v">${esc(v.valore)}</span>` : ""}</li>`).join("")
+  $("ricLista").innerHTML = R.lista.length ? R.lista.map((v, i) => `<li role="option" id="ric-${i}" data-i="${i}" aria-selected="${i === R.i}"><span class="ric-t"><b>${esc(v.nome)}</b><small>${esc([v.tipo, v.sotto].filter(Boolean).join(" · "))}</small>${v.testo ? `<p>${esc(v.testo)}</p>` : ""}</span>${v.tasto ? `<kbd>${esc(v.tasto)}</kbd>` : v.valore ? `<span class="ric-v${/\d/.test(v.valore) ? "" : " parola"}">${esc(v.valore)}</span>` : ""}</li>`).join("")
     : `<li class="ric-vuoto">Niente con questo nome. Prova con meno lettere${R.master ? "" : ", oppure con il nome di un'abilità, di un oggetto o di un incantesimo"}.</li>`;
   $("ricLista").scrollTop = 0; segna(false);
 }
 function segna(scorri) {
-  tutti("#ricLista [role=option]").forEach((li, i) => { li.setAttribute("aria-selected", i === R.i); if (i === R.i && scorri) li.scrollIntoView({ block: "nearest" }); });
+  document.querySelectorAll("#ricLista [role=option]").forEach((li, i) => { li.setAttribute("aria-selected", i === R.i); if (i === R.i && scorri) li.scrollIntoView({ block: "nearest" }); });
   const v = R.lista[R.i]; v ? $("ricTesto").setAttribute("aria-activedescendant", `ric-${R.i}`) : $("ricTesto").removeAttribute("aria-activedescendant");
   $("ricerca").querySelector(".ric-apri").hidden = !(v && v.fai);   // una regola si legge qui: non c'è niente da aprire
 }

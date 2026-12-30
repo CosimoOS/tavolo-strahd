@@ -20,12 +20,14 @@ import { finestra, finestraAperta, tastierino, caselleDadi, rivelazione, vibra }
 import { chiaveTurno, statoTurno, impetuosaPronta, dopoAttacco, dopoRaggio, dopoAzione, dopoBonus, conImpetuosa, giraAzione, giraBonus, reazioneLibera, puoIncantesimo } from "./regole/turno.js";
 import { extraAccesi, proponiMarchio, attiva, EFFETTI } from "./regole/effetti.js";
 import { opzioni } from "./campagna.js";
-import { tiroMorte } from "./regole/morte.js";
+import { tiroMorte, esitiMorte } from "./regole/morte.js";
+import { cifra } from "./regole/tastiera.js";
 import { icona } from "./icone.js";
+import { suComputer, conMouse } from "./schermo.js";
 
 const ATT = "scontro/attuale/attacchi";
 const CAR = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
+function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 const vuoto = v => v == null || v === "";
 /* sotto i dadi dei danni, finché ne manca qualcuno: quanti ne mancano */
 const dadiMancanti = parti => { const n = parti.reduce((t, p) => t + p.valori.filter(vuoto).length, 0); return n === 1 ? "Manca un dado" : n ? `Mancano ${n} dadi` : "Mancano dei dadi"; };
@@ -98,14 +100,39 @@ export function htmlGiocatore(pg) {
 const losanghe = (n, tipo) => `<span class="mt-pips ${tipo}" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`;
 const contiMorte = m => `<div class="mt-conti"><div aria-label="Successi: ${m.s} su 3"><span>Successi</span>${losanghe(m.s, "ok")}</div><div aria-label="Fallimenti: ${m.f} su 3"><span>Fallimenti</span>${losanghe(m.f, "ko")}</div></div>`;
 export function htmlATerra(pg, m) {
-  const tirato = m.turno === chiaveTurno(SC);
-  if (m.stato === "morto") return `<div class="mt"><p class="mt-stato">Tre fallimenti: ${esc(pg.nome)} è morto.</p>${contiMorte(m)}<p class="aiuto">Parla con il master. Passa il turno.</p></div>`;
+  const tirato = m.turno === chiaveTurno(SC), morto = `Tre fallimenti: ${esc(pg.nome)} è ${dati(pg.id).femminile ? "morta" : "morto"}.`;
+  if (suComputer()) return aTerraPc(m, tirato, morto);
+  if (m.stato === "morto") return `<div class="mt"><p class="mt-stato">${morto}</p>${contiMorte(m)}<p class="aiuto">Parla con il master. Passa il turno.</p></div>`;
   if (m.stato === "stabile") return `<div class="mt"><p class="mt-stato">Sei stabile, ma ancora a terra con 0 PF.</p>${contiMorte(m)}<p class="aiuto">Niente più tiri: ti rialzi quando qualcuno ti cura. Passa il turno.</p></div>`;
   return `<div class="mt"><p class="mt-stato">Sei a terra con 0 PF.</p>${contiMorte(m)}
     ${tirato ? `<p class="aiuto">Hai già tirato in questo turno: passa il turno.</p>`
       : `<button class="az-grande prima mt-tira" data-at="morte">${icona("clessidra", "az-icona")}<span><b>Tiro contro la morte</b><small>un d20 senza modificatori: 10 o più è un successo</small></span></button>`}</div>`;
 }
+/* Sul computer i conti stanno già nei PF, in alto a destra: qui c'è il tiro, e accanto che cosa può uscire */
+function aTerraPc(m, tirato, morto) {
+  const testo = (stato, aiuto) => `<div class="mt-pc"><p class="mt-stato">${stato}</p><p class="mt-aiuto">${aiuto}</p></div>`;
+  if (m.stato === "morto") return testo(morto, "Parla con il master, e passa il turno.");
+  if (m.stato === "stabile") return testo("Sei stabile, ma ancora a terra con 0 PF.", "Niente più tiri: ti rialzi quando qualcuno ti cura. Passa il turno.");
+  if (tirato) return testo("Sei a terra con 0 PF.", "Hai già tirato in questo turno: passa il turno.");
+  return `<div class="mt-pc"><p class="mt-stato">Sei a terra con 0 PF.</p>
+    <p class="mt-aiuto">In questo turno puoi fare solo il tiro contro la morte: un d20, senza modificatori.</p>
+    <button class="btn up" type="button" data-at="morte">Tiro contro la morte</button>
+    <section class="tt-sez"><h3 class="sez">Che cosa può uscire</h3><dl class="mt-esiti">${esitiMorte({ deathS: m.s, deathF: m.f }).map(x => `<div><dt>${x.dado}</dt><dd>${esc(x.testo)}</dd></div>`).join("")}</dl></section></div>`;
+}
 let TM = null;
+/* dal computer il numero si può scrivere: 1, 4, Invio (come l'iniziativa) */
+const scrivibile = () => suComputer() && conMouse();
+document.addEventListener("keydown", e => {
+  if (!TM || !TM.f || !TM.f.aperta || TM.esito || !scrivibile() || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.key === "Enter") {
+    if (document.activeElement && document.activeElement.closest("#passi button:not([data-tm])")) return;   // il pulsante col fuoco si preme da solo
+    e.preventDefault(); TM.scrivo = false; return document.querySelector("#passi [data-tm-ok]:not(:disabled)")?.click();
+  }
+  if (/^[0-9]$/.test(e.key)) { TM.d20 = cifra(TM.scrivo ? TM.d20 : null, +e.key, 20) || null; TM.scrivo = true; }
+  else if (e.key === "Backspace") { TM.d20 = Math.floor((TM.d20 || 0) / 10) || null; TM.scrivo = true; }
+  else return;
+  e.preventDefault(); disegnaTiroMorte(false);
+});
 function apriTiroMorte(pg) {
   TM = { pg, d20: null, esito: null };
   TM.f = finestra({ chiave: "morte", titolo: "Tiro contro la morte", onClick: clicTiroMorte, onChiudi: () => { TM = null; ridisegna(); } });
@@ -114,27 +141,27 @@ function apriTiroMorte(pg) {
 function disegnaTiroMorte(nuovo = true) {
   if (!TM) return;
   if (!TM.esito) {
-    return TM.f.mostra(`<p class="domanda">Tira il d20</p><p class="aiuto">Senza modificatori. 10 o più: un successo. 1: due fallimenti. 20: ti rialzi con 1 PF.</p>
+    return TM.f.mostra(`<p class="domanda">${scrivibile() ? "Tira il d20 e scrivi il numero uscito" : "Tira il d20"}</p><p class="aiuto">Senza modificatori. 10 o più: un successo. 1: due fallimenti. 20: ti rialzi con 1 PF.</p>
       ${tastierino(20, TM.d20, "data-tm")}
       <div class="fondo"><button class="btn up" data-tm-ok${TM.d20 ? "" : ` disabled data-perche="Scegli prima il numero uscito sul d20"`}>Vedi l'esito</button></div>`, { nuovoPasso: nuovo, tono: "rosso" });
   }
   const m = dati(TM.pg.id).morte, conto = `${m.s} ${m.s === 1 ? "successo" : "successi"} · ${m.f} ${m.f === 1 ? "fallimento" : "fallimenti"}`;
   const R = {
-    "in-piedi": ["critico", "20: ti rialzi!", "Torni in gioco con 1 PF. Il turno è tuo."],
-    stabile: ["colpito", "Stabile", "Tre successi: niente più tiri. Resti a terra finché qualcuno non ti cura."],
-    successo: ["colpito", "Successo", conto],
-    fallimento: ["mancato", "Fallimento", conto],
-    "due-fallimenti": ["mancato", "1: due fallimenti", conto],
-    morto: ["mancato", "Tre fallimenti", `${esc(TM.pg.nome)} è morto. Parla con il master.`],
+    "in-piedi": ["critico", "20: ti rialzi!", "Torni in gioco con 1 PF. Il turno è tuo.", "fatto"],
+    stabile: ["colpito", "Stabile", "Tre successi: niente più tiri. Resti a terra finché qualcuno non ti cura.", "fatto"],
+    successo: ["colpito", "Successo", conto, "fatto"],
+    fallimento: ["mancato", "Fallimento", conto, "danno"],
+    "due-fallimenti": ["mancato", "1: due fallimenti", conto, "danno"],
+    morto: ["mancato", "Tre fallimenti", `${esc(TM.pg.nome)} è ${dati(TM.pg.id).femminile ? "morta" : "morto"}. Parla con il master.`, "sconfitto"],
   }[TM.esito];
-  TM.f.mostra(rivelazione(R[0], R[1], `Hai tirato ${TM.d20} · ${R[2]}`) + (TM.esito === "in-piedi"
+  TM.f.mostra(rivelazione(R[0], R[1], `Hai tirato ${TM.d20} · ${R[2]}`, R[3]) + (TM.esito === "in-piedi"
     ? `<div class="fondo"><button class="btn up" data-tm-chiudi>Torna in gioco</button></div>`
     : `<div class="fondo"><button class="btn" data-tm-chiudi>Chiudi</button><button class="btn rosso" data-tm-fine>Fine turno</button></div>`), { tono: "rosso" });
 }
 function clicTiroMorte(e) {
   if (!TM) return;
   const b = e.target.closest("button"); if (!b || b.disabled) return;
-  if (b.dataset.tm) { TM.d20 = +b.dataset.tm; return disegnaTiroMorte(false); }
+  if (b.dataset.tm) { TM.d20 = +b.dataset.tm; TM.scrivo = false; return disegnaTiroMorte(false); }
   if (b.hasAttribute("data-tm-ok") && TM.d20) {
     const d = dati(TM.pg.id), ch = chiaveTurno(SC);
     const r = tiroMorte({ deathS: d.morte.s, deathF: d.morte.f }, TM.d20);

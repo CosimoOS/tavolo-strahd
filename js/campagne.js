@@ -10,7 +10,7 @@ import { finestra } from "./passi.js";
 import { avatar } from "./stemmi.js";
 
 const $ = id => document.getElementById(id);
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
+function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 const RICORDO = chiaveRicordo(CONFIG.modalita), SCELTA = RICORDO + "-scelta";
 const leggiTelefono = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
 const scriviTelefono = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };

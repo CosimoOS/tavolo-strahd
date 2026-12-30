@@ -5,8 +5,8 @@ import { toccato, avvisoSpento, perMouse } from "./regole/tocchi.js";
 
 const radice = document.documentElement;
 
-/* Da 1000 punti in su l'app ha un'impaginazione da computer (css/computer.css, js/computer.js): barra a sinistra,
-   vitali sempre in vista, tastiera. Sotto, è quella del telefono. */
+/* Da 1000 punti in su l'app ha un'impaginazione da computer (css/pc.css, js/pc/): stendardo in alto,
+   tre zone che scorrono ognuna per conto suo, tastiera. Sotto, è quella del telefono. */
 const grande = matchMedia("(min-width:1000px)");
 export const suComputer = () => grande.matches;
 /** Un mouse (o un trackpad) e quindi una tastiera vera. Un tablet in orizzontale è largo come un computer ma si tocca: lì i tastierini grandi restano. */
@@ -23,6 +23,12 @@ export const alCambioSchermo = f => grande.addEventListener("change", f);
     chi lo ascolta ridisegnerebbe a sua volta, nel mezzo del disegno. */
 const impronta = el => el.id ? `#${el.id}` : `${el.tagName} ${JSON.stringify({ ...el.dataset })}`;
 const ferma = e => e.stopImmediatePropagation();
+/** Chi ha il fuoco adesso: torna una funzione che glielo rende. Se nel frattempo la pagina è stata ridisegnata, va al comando uguale. */
+export function ricordaFuoco() {
+  const a = document.activeElement; if (!a || a === document.body) return () => {};
+  const segno = impronta(a), tag = a.tagName, siVede = x => x.isConnected && !x.disabled && x.getClientRects().length > 0;
+  return () => { const x = siVede(a) ? a : [...document.querySelectorAll(tag)].find(n => impronta(n) === segno && siVede(n)); if (x) x.focus({ preventScroll: true }); };
+}
 export function tieniPosto(radice, disegna, { fermaChange = true } = {}) {
   if (!fermaChange) return suComputer() ? tieniFuocoEColonne(radice, disegna) : disegna();   // dove un campo si salva proprio con quel «change»
   radice.addEventListener("change", ferma, true);

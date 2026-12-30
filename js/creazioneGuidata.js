@@ -1,12 +1,14 @@
 /* Creazione guidata di un personaggio: una domanda alla volta nella finestra a passi (js/passi.js).
    La apre il master dalla pagina Campagna (e sceglie chi lo gioca), o un giocatore dal pannello «Chi sei» (è suo).
    Chi è, razza, classe, caratteristiche, background, abilità, equipaggiamento, riepilogo (con il livello da cui parte). I conti e i controlli stanno in js/regole/creazione.js, provati dai test:
-   qui ci sono i passi, i tocchi e il salvataggio nel gruppo (campagna/gruppo). */
+   qui ci sono i passi, i tocchi e il salvataggio nel gruppo (campagna/gruppo).
+   Sul computer (css/pc.css) i passi stanno tutti a sinistra, ognuno con quello che si è già deciso, e ci si torna con un clic. */
 import { CLASSI } from "./classi/index.js";
 import { componi } from "./classi/componi.js";
 import { opzioni } from "./campagna.js";
 import { RAZZE, BACKGROUND, SERIE, PUNTI, razzaDi, backgroundDi, costoPunti, punteggiValidi, problemi, creaPersonaggio, conPunteggio, conMetodo } from "./regole/creazione.js";
 import { AB, ABN, ABL, SK, mod, sg, clone, calcola, normalizza } from "./regole/base.js";
+import { SERVE } from "./regole/abilita.js";
 import { ARMI, arma } from "./regole/armi.js";
 import { DOTAZIONI } from "./regole/equipaggiamento.js";
 import { nuovoId, conPersonaggio, persona } from "./regole/gruppo.js";
@@ -14,10 +16,10 @@ import { livelloGruppo } from "./regole/livelli.js";
 import { gruppoAttuale, nomeDi, PERSONAGGI } from "./personaggi/index.js";
 import { salvaGruppo } from "./gruppo.js";
 import { finestra } from "./passi.js";
-import { invito } from "./schermo.js";
+import { invito, suComputer } from "./schermo.js";
 import { stemma, avatar, stemmaDi, COLORI_STEMMA, FORME_STEMMA } from "./stemmi.js";
 
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
+function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 const $ = id => document.getElementById(id);
 const NOMI = SK.map(s => s[0]);
 const NUMERI = ["nessuna", "una", "due", "tre", "quattro", "cinque", "sei"];
@@ -25,6 +27,7 @@ const unici = v => [...new Set(v)];
 const elenco = v => v.length < 2 ? v.join("") : `${v.slice(0, -1).join(", ")} e ${v.at(-1)}`;
 const articolo = nome => `${/^(s[^aeiou]|z|gn|ps|x)/i.test(nome) ? "uno" : "un"} ${nome.toLowerCase()}`;
 const PASSI = ["chi", "razza", "classe", "punteggi", "background", "abilita", "equip", "riepilogo"];
+const TITOLI = { chi: "Nome e stemma", razza: "Razza", classe: "Classe", punteggi: "Caratteristiche", background: "Background", abilita: "Abilità", equip: "Equipaggiamento", riepilogo: "Riepilogo" };
 
 /* una riga per presentare ogni classe, e le due caratteristiche che le servono di più (i consigli delle regole libere) */
 const GUIDA = {
@@ -70,7 +73,7 @@ async function guardaGruppo(z) {
 /** Apre la creazione guidata. */
 export function apriCreazione(d) {
   D = { archivio: null, avvisa: () => {}, di: null, dopo: () => {}, ...d };
-  Z = { passo: 0, msg: "", salvo: false, nome: "", colore: coloreLibero(), forma: FORME_STEMMA[0], di: D.di || "", femminile: false,
+  Z = { passo: 0, fin: 0, msg: "", salvo: false, nome: "", colore: coloreLibero(), forma: FORME_STEMMA[0], di: D.di || "", femminile: false,
     livello: 1, gruppo: 0, livelloToccato: false,
     razza: "", variante: "", altra: { nome: "", bonus: {}, vel: "9" }, liberi: [], abilitaRazza: [],
     classe: "", metodo: "serie", punteggi: null, toccati: false,
@@ -137,9 +140,9 @@ function prepara(z) {
 }
 
 /* ---------- i passi ---------- */
-const fondo = (testo, attr = "data-cg-avanti") => `<div class="fondo colonna"><p class="gr-msg" id="cgMsg" role="alert">${esc(Z.msg)}</p><button class="btn up" type="button" ${attr}>${testo}</button></div>`;
+const fondo = (testo, attr = "data-cg-avanti") => `<div class="fondo colonna"><p class="gr-msg" id="cgMsg" role="alert">${esc(Z.msg)}</p>${suComputer() && Z.passo ? `<button class="btn" type="button" data-cg-indietro>Indietro</button>` : ""}<button class="btn up" type="button" ${attr}>${testo}</button></div>`;
 const carta = (attr, scelta, nome, testo, numero = "") => `<button class="carta" type="button" ${attr} aria-pressed="${scelta}"><span class="c-nome"><b>${esc(nome)}</b><small>${esc(testo)}</small></span>${numero ? `<span class="c-num">${esc(numero)}</span>` : ""}</button>`;
-const tasti = (voci, attr, scelte, spente = []) => voci.map(([id, n]) => `<button type="button" ${attr}="${esc(id)}" aria-pressed="${scelte.includes(id)}"${spente.includes(id) ? " disabled" : ""}>${esc(n)}</button>`).join("");
+const tasti = (voci, attr, scelte, spente = []) => voci.map(([id, n]) => `<button type="button" ${attr}="${esc(id)}" aria-pressed="${scelte.includes(id)}"${spente.includes(id) ? " disabled" : ""}${SERVE[id] ? ` title="${esc(SERVE[id])}"` : ""}>${esc(n)}</button>`).join("");
 const tutte = NOMI.map(n => [n, n]);
 
 const colori = z => COLORI_STEMMA.map(c => `<button type="button" data-cg-colore="${c}" aria-pressed="${z.colore === c}" aria-label="Colore ${c}">${stemma(stemmaDi(z.nome, c, z.forma))}</button>`).join("");
@@ -152,7 +155,7 @@ function passoChi(z) {
     <div class="cg-colori" id="cgColori">${colori(z)}</div>
     <div class="seg">${tasti(FORME_STEMMA.map(f => [f, f === "rombo" ? "Rombo" : "Scudo"]), "data-cg-forma", [z.forma])}</div>
     ${D.di ? "" : `<p class="lbl-sez">Chi ${z.femminile ? "la" : "lo"} gioca</p>
-    <div class="seg">${tasti([["", "Nessuno"], ...g.giocatori.map(x => [x.id, persona(g, x.id) || x.id])], "data-cg-di", [z.di])}</div>
+    <div class="seg">${tasti([["", "Nessuno"], ...g.giocatori.map(x => [x.id, nomeDi(x.id)])], "data-cg-di", [z.di])}</div>
     <p class="hint">Chi ${z.femminile ? "la" : "lo"} gioca se ${z.femminile ? "la" : "lo"} ritrova tra le sue schede. Si cambia quando vuoi dalla pagina Campagna.</p>`}
     <p class="lbl-sez">Nei messaggi dell'app</p>
     <div class="seg">${tasti([["0", "Lui"], ["1", "Lei"]], "data-cg-lei", [z.femminile ? "1" : "0"])}</div>
@@ -222,13 +225,18 @@ function passoBackground(z) {
     ${fondo("Avanti")}`;
 }
 
+/* sul computer c'è posto per dire a che cosa serve ogni abilità, e quanto ci sommerebbe al 1° livello */
+function carteAbilita(z, r, tra, spente) {
+  const bonus = n => { const k = SK.find(s => s[0] === n)[1], v = (z.punteggi || {})[k]; return Number.isInteger(v) ? sg(mod(v + bonusRazza(z, r, k)) + 2) : ""; };
+  return `<div class="carte">${tra.map(n => carta(`data-cg-ab="${esc(n)}"${spente.includes(n) ? " disabled" : ""}`, z.abilita.includes(n), n, SERVE[n], bonus(n))).join("")}</div>`;
+}
 function passoAbilita(z) {
   const cl = CLASSI[z.classe], r = razza(z), f = fisse(z), gia = unici([...f.background, ...f.razza]);
-  const { quante, tra } = cl.creazione.abilita;
+  const { quante, tra } = cl.creazione.abilita, spente = [...gia, ...z.abilitaRazza];
   const da = [f.background.length ? `${elenco(f.background)} dal background` : "", f.razza.length ? `${elenco(f.razza)} dalla razza` : ""].filter(Boolean);
   return `<p class="domanda">In cosa è competente?</p>
     <p class="aiuto">${articolo(cl.nome).replace(/^u/, "U")} ne sceglie ${NUMERI[quante]} tra queste: scelte ${z.abilita.length} su ${quante}.</p>
-    <div class="seg ms-abilita">${tasti(tra.map(n => [n, n]), "data-cg-ab", z.abilita, [...gia, ...z.abilitaRazza])}</div>
+    ${suComputer() ? carteAbilita(z, r, tra, spente) : `<div class="seg ms-abilita">${tasti(tra.map(n => [n, n]), "data-cg-ab", z.abilita, spente)}</div>`}
     ${da.length ? `<p class="hint">Ha già ${da.join(" e ")}.</p>` : ""}
     ${r.abilitaLibere ? `<p class="lbl-sez">${esc(r.nome)}: altre ${NUMERI[r.abilitaLibere]} a scelta (${z.abilitaRazza.length} su ${r.abilitaLibere})</p>
       <div class="seg ms-abilita">${tasti(tutte, "data-cg-abr", z.abilitaRazza, [...gia, ...z.abilita])}</div>` : ""}
@@ -264,7 +272,7 @@ function passoRiepilogo(z) {
   const s = scelte(z), guai = problemi(s, CLASSI);
   if (guai.length) return `<p class="domanda">Manca ancora qualcosa</p>
     <ul class="cg-problemi">${guai.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-    <p class="hint">Torna indietro con la freccia in alto e sistema questi punti.</p>`;
+    <p class="hint">${suComputer() ? "Torna al passo giusto dall'elenco a sinistra" : "Torna indietro con la freccia in alto"} e sistema questi punti.</p>`;
   const P = creaPersonaggio({ ...s, id: "anteprima" }, CLASSI), d = P.def, a = anteprima(P), g = gruppoAttuale();
   const chi = g.giocatori.some(x => x.id === z.di);
   const cella = (t, v, sotto = "") => `<span><small>${t}</small><b>${esc(v)}</b>${sotto ? `<i>${esc(sotto)}</i>` : ""}</span>`;
@@ -287,10 +295,31 @@ function selettore(el) {
   const a = [...el.attributes].find(x => x.name.startsWith("data-cg"));
   return a ? `${el.tagName.toLowerCase()}[${a.name}="${CSS.escape(a.value)}"]` : null;
 }
+/* a sinistra, sul computer: i passi, e sotto a quelli già fatti che cosa si è scelto */
+function deciso(z, passo) {
+  const p = z.punteggi, r = razza(z);
+  switch (passo) {
+    case "chi": return z.nome.trim();
+    case "razza": return z.razza ? r.nome || "Un'altra razza" : "";
+    case "classe": return (CLASSI[z.classe] || {}).nome || "";
+    case "punteggi": return p && AB.every(k => Number.isInteger(p[k])) ? AB.map(k => p[k] + bonusRazza(z, r, k)).join(" · ") : "";
+    case "background": return z.background ? (backgroundDi(scelte(z).background) || {}).nome || "Un altro background" : "";
+    case "abilita": return z.abilita.join(", ");
+    case "equip": return z.equip ? unici([...z.equip.armi, ...z.equip.oggetti]).join(", ") : "";
+    default: return "";
+  }
+}
+const indice = z => `<nav class="cg-passi" aria-label="I passi">${PASSI.map((p, i) => { const d = i <= z.fin ? deciso(z, p) : "";
+  return `<button type="button" data-cg-vai="${i}"${i === z.passo ? ` aria-current="step"` : ""}${i > z.fin ? " disabled" : ""}><b>${TITOLI[p]}</b>${d ? `<small>${esc(d)}</small>` : ""}</button>`; }).join("")}</nav>`;
 function disegna(nuovoPasso = false) {
   if (!Z) return;
   const su = document.activeElement, dove = !nuovoPasso && su && su.closest && su.closest("#passi .passi-corpo") ? selettore(su) : null;
-  Z.f.mostra(DISEGNI[PASSI[Z.passo]](Z), { passo: Z.passo + 1, di: PASSI.length, indietro: Z.passo > 0, nuovoPasso });
+  const dentro = DISEGNI[PASSI[Z.passo]](Z);
+  if (suComputer()) {
+    const era = document.querySelector("#passi .cg-pagina"), y = !nuovoPasso && era ? era.scrollTop : 0;
+    Z.f.mostra(`${indice(Z)}<div class="cg-pagina">${dentro}</div>`, { nuovoPasso });
+    document.querySelector("#passi .cg-pagina").scrollTop = y;      // a scorrere è la pagina di destra, che è appena stata riscritta
+  } else Z.f.mostra(dentro, { passo: Z.passo + 1, di: PASSI.length, indietro: Z.passo > 0, nuovoPasso });
   const x = dove && document.querySelector(`#passi .passi-corpo ${dove}`);
   if (x) x.focus({ preventScroll: true });
 }
@@ -304,7 +333,13 @@ function mostraDentro() {
 function avanti() {
   const t = manca(Z);
   if (t) { Z.msg = t; return disegna(); }
-  Z.passo++; Z.msg = ""; prepara(Z); disegna(true);
+  Z.passo++; Z.fin = Math.max(Z.fin, Z.passo); Z.msg = ""; prepara(Z); disegna(true);
+}
+/* a un passo già visto si va direttamente; andando avanti ci si ferma al primo a cui, dopo una modifica, manca qualcosa */
+function vai(i) {
+  let p = Z.passo, t = "";
+  if (i < p) p = i; else while (p < i && !(t = manca({ ...Z, passo: p }))) p++;
+  Z.passo = p; Z.msg = t; prepara(Z); disegna(true);
 }
 function indietro() { if (Z && Z.passo > 0 && !Z.salvo) { Z.passo--; Z.msg = ""; disegna(true); } }
 /* una scelta tra più voci: si accende e si spegne; oltre il numero concesso spiega come fare */
@@ -323,6 +358,8 @@ function clic(e) {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   const z = Z, d = b.dataset, ha = k => k in d;
   if (ha("cgAvanti")) return avanti();
+  if (ha("cgVai")) return vai(+d.cgVai);
+  if (ha("cgIndietro")) return indietro();
   if (ha("cgCrea")) return crea();
   z.msg = "";
   if (ha("cgColore")) z.colore = d.cgColore;

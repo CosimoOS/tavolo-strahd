@@ -24,7 +24,8 @@
 .ogg-tasti [aria-pressed="true"]{background:linear-gradient(180deg,rgba(226,189,112,.20),rgba(226,189,112,.07)),rgba(40,29,42,.45);box-shadow:inset 0 1px 0 rgba(255,240,200,.35),inset 0 0 0 1px rgba(226,189,112,.45),0 6px 16px rgba(0,0,0,.30)}
 .passo .ogg-bevi{width:100%;min-height:52px;font-size:17px}
 /* «+ Aggiungi» accanto al titolo di una parte */
-.cosa-parte h3 .piu-sez{height:auto;letter-spacing:0}
+.cosa-parte h3 .piu-sez{align-items:baseline;height:auto;letter-spacing:0}   /* la scritta sulla riga del titolo, non il segno «+» */
+.cosa-parte h3 .piu-sez svg{align-self:center}
 .ogg-quanti{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding-top:12px;border-top:1px solid var(--line);font-size:16px;font-weight:700}
 .ogg-passi{display:inline-flex;align-items:center;gap:6px}
 .ogg-passi .num{min-width:3ch;font-size:19px;font-weight:600;text-align:center}

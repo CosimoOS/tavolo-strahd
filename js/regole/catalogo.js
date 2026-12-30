@@ -40,12 +40,31 @@ export function daDescrivere(elenco, schede) {
   }));
   return [...viste.values()].sort((a, b) => a.n.localeCompare(b.n, "it"));
 }
-/** I nomi degli oggetti che il gruppo conosce adesso e prima no. prima null: si è appena aperta l'app, non è una novità. */
-export const appenaNoti = (prima, dopo) => prima ? voci(dopo).filter(([k]) => !prima[k]).map(([, d]) => d.n) : [];
+/** Quanti sono, quanti ne conosce il gruppo e quante cose restano da descrivere, in una riga. */
+export function dettoCatalogo({ tutti, noti, mancano = 0 }) {
+  const sa = tutti === 1 ? (noti ? "il gruppo lo conosce" : "il gruppo non lo conosce") : !noti ? "il gruppo non ne conosce nessuno" : noti === tutti ? "il gruppo li conosce tutti" : `il gruppo ne conosce ${noti}`;
+  return [tutti ? `${tutti === 1 ? "Un oggetto" : `${tutti} oggetti`} · ${sa}` : "Ancora vuoto", mancano && `${mancano} da descrivere`].filter(Boolean).join(" · ");
+}
+/** I nomi degli oggetti che il gruppo conosce adesso e prima no. prima null: si è appena aperta l'app, non è una novità; e non lo è
+    nemmeno un oggetto che ha solo cambiato nome. */
+export function appenaNoti(prima, dopo) {
+  if (!prima) return [];
+  const cera = cercatore(conChiave(prima));
+  return voci(dopo).filter(([, d]) => ![d.n, ...(d.di || [])].some(cera)).map(([, d]) => d.n);
+}
 /** Un altro nome con cui qualcuno chiama quell'oggetto («un amuleto di platino»): svelandolo più avanti lo si riconosce lo stesso. */
 export function conAltroNome(elenco, k, nome) {
   const d = elenco[k], r = radici(nome); if (!d || !r || [d.n, ...(d.di || [])].some(n => radici(n) === r)) return elenco;
   return { ...elenco, [k]: { ...d, di: [...(d.di || []), nome.replace(/\s+/g, " ").trim().slice(0, 80)] } };
+}
+
+/** Corretto il nome di una voce, quello di prima resta tra gli altri suoi nomi se qualcuno ce l'ha ancora scritto così nello zaino, o se il
+    gruppo la conosce già: se no chi la porta non saprebbe più che cos'è. prima, dopo: i due elenchi; se nessun nome è cambiato, dopo. */
+export function conNomiDiPrima(prima, dopo, schede) {
+  const via = Object.keys(prima || {}).filter(k => !dopo[k]), nuove = Object.keys(dopo).filter(k => !(prima || {})[k]);
+  if (via.length !== 1 || nuove.length !== 1) return dopo;
+  const era = prima[via[0]], qualE = cercatore(conChiave(prima)), negliZaini = schede.flatMap(({ S }) => testi(S)).filter(t => (qualE(t) || {}).k === via[0]);
+  return [...(era.noto ? [era.n] : []), ...negliZaini.map(nomeOggetto)].reduce((N, n) => conAltroNome(N, nuove[0], n), dopo);
 }
 
 /** Gli oggetti di un file: i nuovi entrano, quelli che ci sono già si aggiornano; ciò che il gruppo conosce resta conosciuto, e una nota

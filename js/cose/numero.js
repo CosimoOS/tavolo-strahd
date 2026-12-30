@@ -2,7 +2,7 @@
    Vale per tutti: punteggi, tiri salvezza, abilità, CA, iniziativa, velocità, PF massimi, attacchi, CD degli incantesimi…
    I conti stanno in regole/numeri.js; la competenza a mano in regole/aMano.js. */
 import { clone, sg } from "../regole/base.js";
-import { AB, ABL } from "../regole/abilita.js";
+import { AB, ABL, SERVE, SERVE_TS } from "../regole/abilita.js";
 import { conCompetenza, conMano, conTs, manoDi } from "../regole/aMano.js";
 import { caratteristicaDi, conNumero, numero, scriviMetri, senzaCorrezione } from "../regole/numeri.js";
 import { confronta, inBreve } from "../regole/confronta.js";
@@ -48,7 +48,7 @@ export function apriNumero(ctx, cosa, { classe, indietro = null, prima = clone(c
     chiuso() { const v = confronta(ctx.C, prima, ctx.S); ctx.C.vediStato(ctx.S); if (v.length) ctx.ricorda(inBreve(v), prima); },
     vedi() {
       const v = n(), X = ctx.X, eff = suoi(), piu = carta && cosa === "cos" ? Math.floor((ctx.S.scores.cos - 10) / 2) - cosPrima : 0;
-      const sotto = ts ? "" : ab ? `Abilità di ${caratteristicaDi(cosa)}` : carta ? `Modificatore ${sg(X.M[cosa])}` : CHE[cosa] || "";
+      const sotto = ts ? SERVE_TS[ts] : ab ? `${SERVE[ab]} Abilità di ${caratteristicaDi(cosa)}.` : carta ? `Modificatore ${sg(X.M[cosa])}` : CHE[cosa] || "";
       return `<div class="cosa-testa"><div><h2 class="domanda">${esc(v.nome)}</h2>${sotto ? `<p class="aiuto">${esc(sotto)}</p>` : ""}</div></div>
         <div class="cosa-num"><button type="button" class="btn step" data-n-d="-1" aria-label="Meno"${v.valore <= v.min ? " disabled" : ""}>−</button>
           <input type="text" inputmode="decimal" data-n-scritto value="${esc(v.testo)}" aria-label="${esc(v.nome)}" autocomplete="off">

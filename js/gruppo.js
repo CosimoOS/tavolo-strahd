@@ -9,7 +9,7 @@ import { finestra } from "./passi.js";
 import { avatar } from "./stemmi.js";
 
 const $ = id => document.getElementById(id);
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML; }
+function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 export const PERCORSO_GRUPPO = "campagna/gruppo";
 
 let D = { archivio: null, avvisa: () => {}, accesso: "" };
