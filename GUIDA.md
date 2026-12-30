@@ -497,6 +497,9 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 54**, sul telefono del master, toccare una creatura del bestiario la apre **da leggere**: attacchi, capacità, incantesimi. Da lì
+  *Aggiungi allo scontro* oppure *Modifica*. Prima quelle della campagna aprivano subito il modulo per modificarle.
+  Accanto ai livelli degli incantesimi si vedono le losanghe con il numero di slot.
 - **Con la versione 53** un giocatore può mandare al master un file di creature o di oggetti senza passarglielo a mano: avatar in alto a destra →
   *Manda un file al master* → *Scegli il file*. Chi manda legge solo **quante** cose ci sono, mai quali. Al master compare una finestra
   (*Aggiungi*, *Più tardi*, *Scarta*); quello che lascia per dopo sta in *Campagna → Dai giocatori*. Durante uno scontro la finestra aspetta.

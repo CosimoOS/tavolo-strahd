@@ -505,7 +505,7 @@ function htmlBestiario(sezione = false) {
 }
 
 const slug = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "modello";
-/* sul telefono una creatura del manuale si apre per leggerla; da lì si aggiunge allo scontro o se ne fa una propria versione */
+/* sul telefono una creatura si apre per leggerla, come sul computer; da lì si aggiunge allo scontro o si modifica (di una del manuale si fa la propria versione) */
 function leggiCreatura(c, inGioco) {
   const inScontro = !$("vistaScontro").hidden, f = finestra({ chiave: "creatura", titolo: c.nome, onClick: e => {
     const b = e.target.closest("button"); if (!b) return;
@@ -716,7 +716,7 @@ export async function clic(b, SC, scrivi) {
     /* creato mentre si prepara uno scontro: oltre a finire nel bestiario entra subito tra chi combatte */
     case "nuovo": apriEditor("", SC.stato === "chiuso" && pannello !== "bestiario" && !$("vistaScontro").hidden); return true;
     case "vedi": visto = b.dataset.id; break;
-    case "modifica": { const c = tutte().find(x => x.id === b.dataset.id); if (c && c.libera && !suComputer()) leggiCreatura(c, !!(SC && SC.stato && SC.stato !== "chiuso")); else apriEditor(b.dataset.id); return true; }
+    case "modifica": { const c = tutte().find(x => x.id === b.dataset.id); if (c && !suComputer()) leggiCreatura(c, !!(SC && SC.stato && SC.stato !== "chiuso")); else apriEditor(b.dataset.id); return true; }
     case "slot": {
       /* tocco su una losanga: piena = slot usato. Cambia solo quella (regole/losanghe.js) */
       const id = b.dataset.id, l = b.dataset.l, i = +b.dataset.i;

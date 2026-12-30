@@ -44,7 +44,7 @@
 .az .num.danni{grid-column:1/-1}
 .az .num.danni b{font-size:16px;line-height:1.35}
 .az .num.danni i{font-style:normal}
-.az .nota{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
+.az .nota{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.5;white-space:pre-line}
 
 /* incantesimi: una riga per livello, con le losanghe degli slot (piena = usato) */
 .inc{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
@@ -53,7 +53,7 @@
 .inc .liv{font-family:var(--f-display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
 .inc .pips{justify-content:flex-end;padding:4px 6px}
 .inc .elenco{grid-column:1/-1;font-size:15px;line-height:1.45}
-.inc span.pip{display:inline-block}
+.inc span.pip{display:grid}
 .modello .testo{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
 
 /* reazioni, leggendarie, tratti: nome sopra, spiegazione sotto */
