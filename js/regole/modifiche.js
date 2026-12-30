@@ -61,8 +61,15 @@ export function effettiSu(S, addosso = portati(S)) {
   };
   return { eff, segni, pezzi };
 }
+/* la difesa senza armatura: di classe e di razza, se sono due vale quella che dà di più */
+function migliore(tutte, scores) {
+  const m = k => Math.floor((scores[k] - 10) / 2), v = tutte.map(s => ({ nome: s.nome, base: s.base || 10, scudo: s.scudo !== false, des: s.des !== false, bonus: s.car ? m(s.car) : 0, di: NOMI_CAR[s.car] || "" }));
+  const vale = s => s.base + s.bonus + (s.des ? m("des") : 0);
+  return v.sort((a, b) => vale(b) - vale(a))[0] || null;
+}
 /** I numeri della scheda con gli effetti applicati. caClasse: il bonus alla CA che dà la classe.
-    senza: la difesa senza armatura della classe, se ce l'ha: { nome, car: caratteristica che si somma, base (10), scudo: false se con lo scudo si perde }.
+    senza: la difesa senza armatura della classe, se ce l'ha: { nome, car: caratteristica che si somma, base (10), scudo: false se con lo scudo si perde, des: false se la Destrezza non conta }; un elenco se
+    ne ha anche la razza.
     diClasse: le resistenze che dà la sottoclasse: si aggiungono da sole, senza scriverle sulla scheda.
     velInPiu: i metri che danno talenti e classi [[nome, metri]].
     segni: le cose che in questo momento sono diverse dal normale.
@@ -76,7 +83,7 @@ export function conModifiche(S, caClasse = 0, senza = null, diClasse = [], velIn
   const scores = Object.fromEntries(CAR.map(k => [k, applica(k, S.scores[k])]));
   const arm = Array.isArray(S.indossati)
     ? caCalcolata({ leggi: t => difesaDi(S, t), indossati: addosso.filter(k => S.indossati.includes(k)), des: Math.floor((scores.des - 10) / 2), stili: S.styles,
-      senza: senza && { nome: senza.nome, base: senza.base || 10, scudo: senza.scudo !== false, bonus: senza.car ? Math.floor((scores[senza.car] - 10) / 2) : 0, di: NOMI_CAR[senza.car] || "" } }) : null;
+      senza: migliore([].concat(senza || []), scores) }) : null;
   const ca = conto("ca", [...(arm ? arm.voci : [["Scritta sulla scheda", S.ca]]), ["Difesa migliorata", caClasse]]), metriVel = conto("vel", [["Velocità della scheda", metri(S.speed)], ...velInPiu]);
   const vel = `${num(Math.max(0, metriVel))} m`;
   if (metriVel < 0) da.vel.push(["Non scende sotto zero", -metriVel]);

@@ -14,10 +14,9 @@ import { aggiunte, conAggiunta, opzioniDiClasse } from "./percorso.js";
 
 const semplice = t => chiaveVoce(String(t || "").replace(/^[^:]+: /, "")).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’`]/g, "'");
 
-/* ciò che danno i background del Manuale del Giocatore: i nomi, per metterli al loro posto */
-const DEI_BACKGROUND = new Set([...BACKGROUND.flatMap(b => b.privilegi.map(p => p[0])), "Falsa identità", "Contatto criminale", "A richiesta popolare", "Ospitalità rustica",
-  "Membro della gilda", "Scoperta", "Posizione privilegiata", "Viandante", "Ricercatore", "Passaggio in nave", "Rango militare", "Segreti della città"].map(semplice));
-const DELLE_RAZZE = new Set(RAZZE.flatMap(r => r.privilegi.map(p => p[0])).concat("Scurovisione", "Trance", "Maschera della natura").map(semplice));
+/* ciò che danno i background: i nomi, per metterli al loro posto */
+const DEI_BACKGROUND = new Set([...BACKGROUND.flatMap(b => b.privilegi.map(p => p[0]))].map(semplice));
+const DELLE_RAZZE = new Set(RAZZE.flatMap(r => r.privilegi.map(p => p[0])).concat("Scurovisione").map(semplice));
 
 /** Un tratto del personaggio viene dalla razza o dal background? */
 export const razzaOBackground = nome => DEI_BACKGROUND.has(semplice(nome)) ? "background" : "razza";

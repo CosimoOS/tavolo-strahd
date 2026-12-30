@@ -54,6 +54,10 @@
 .cg-dentro{display:flex;flex-direction:column;gap:12px;padding:2px 4px 12px;scroll-margin:16px 0 120px}
 .cg-dentro .lbl-sez{margin:6px 0 -2px}
 .cg-dentro .hint{margin:0}
+/* le razze degli altri manuali: la riga si apre, e le carte sotto restano allineate alle altre (niente riquadri uno dentro l'altro) */
+.cg-altri{margin:10px 0;border:0;background:none}
+.cg-altri > summary,.cg-altri[open] > summary{border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.cg-altri > .ap-corpo{padding:10px 0 0}
 .cg-punteggi{display:flex;flex-direction:column}
 .cg-riga{display:grid;grid-template-columns:minmax(0,1fr) 124px 64px;align-items:center;gap:8px;min-height:62px;border-top:1px solid var(--line)}
 .cg-riga:first-child{border-top:0}

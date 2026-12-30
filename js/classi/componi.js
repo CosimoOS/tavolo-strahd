@@ -167,7 +167,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
        CA senza armatura (barbaro, monaco…), danni in più a un colpo (attacco furtivo…) */
     tsExtra: L => [...new Set(parti(St, L).flatMap(p => p.cl.tsExtra ? p.cl.tsExtra(p.lv) : []))],
     factotum: L => parti(St, L).some(p => p.cl.factotum && p.cl.factotum(p.lv)),
-    caSenza: L => prima1(p => { const v = p.sub.caSenzaArmatura || p.cl.caSenzaArmatura; return typeof v === "function" ? v(p.lv) : v; }, L),
+    caSenza: L => { const sua = prima1(p => { const v = p.sub.caSenzaArmatura || p.cl.caSenzaArmatura; return typeof v === "function" ? v(p.lv) : v; }, L); return P.caSenza ? [...(sua ? [sua] : []), P.caSenza] : sua; },
     /* arti marziali: il dado (e la caratteristica) del colpo senz'armi, per chi ce l'ha */
     senzArmi: L => prima1(p => p.cl.colpoSenzArmi && p.cl.colpoSenzArmi(p.lv), L),
     extraDanni: (L, X, S) => parti(S || St, L).flatMap(p => [p.cl, p.sub].flatMap(da => da.extraDanni ? da.extraDanni(p.lv, X, S || St, opz()) : [])),
@@ -195,7 +195,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
       /* le correzioni scritte a mano; gli slot di un livello che la classe non dà ci sono se qualcuno li ha scritti */
       const corr = (S.mano || {}).ris || {}, slotInPiu = Object.keys(corr).filter(k => /^slot[1-9]$/.test(k) && corr[k].max > 0 && !slot.some(x => x.k === k))
         .map(k => ({ k, nome: `Slot di ${k.slice(4)}° livello`, testo: "Incantesimi · riposo lungo", max: 0, riposo: "lungo" }));
-      return [...[...slot, ...slotInPiu].sort((a, b) => a.k < b.k ? -1 : 1), ...altre, ...(P.risorse || []).filter(r => (r.dal || 1) <= liv)].map(r => conCorrezione(r, corr)).filter(Boolean)
+      return [...[...slot, ...slotInPiu].sort((a, b) => a.k < b.k ? -1 : 1), ...altre, ...(P.risorse || []).filter(r => (r.dal || 1) <= liv).map(r => r.max === "competenza" ? { ...r, max: X && X.P || 2 + Math.floor((liv - 1) / 4) } : r)].map(r => conCorrezione(r, corr)).filter(Boolean)
         .concat((S.risorseMie || []).map(r => ({ ...r, testo: r.testo || "", mia: true })));
     },
     /* le riserve (punti ki, imposizione delle mani, dadi del balsamo…): una per ogni classe o sottoclasse che ne ha.

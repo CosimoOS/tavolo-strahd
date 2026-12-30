@@ -11,7 +11,11 @@ import { effettiSu } from "./modifiche.js";
 import { STILI } from "./stili.js";
 import { requisiti, talento } from "./talenti.js";
 
-const PHB = "Manuale del Giocatore", TASHA = "Calderone di Tasha", manuale = f => f === "Tasha" ? TASHA : f === "PHB" ? PHB : f || "";
+const PHB = "Manuale del Giocatore", TASHA = "Calderone di Tasha";
+/** Il nome per esteso di un manuale, dalla sua sigla nei dati. */
+export const MANUALI = { PHB, Tasha: TASHA, DMG: "Guida del Dungeon Master", Xanathar: "Guida Omnicomprensiva di Xanathar", Volo: "Guida di Volo ai Mostri", Ravenloft: "Guida di Van Richten a Ravenloft",
+  "Elemental Evil": "Elemental Evil Player's Companion", "Tortle Package": "The Tortle Package", "Curse of Strahd": "La Maledizione di Strahd" };
+const manuale = f => MANUALI[f] || f || "";
 const nudo = t => chiaveVoce(String(t || "").replace(/\s*\([^)]*\)/g, "").replace(/^[^:]+: /, "")).trim();
 const minuscolo = t => String(t || "").toLowerCase();
 /** «8° livello», con la sua preposizione: al 3°, all'8°, all'11°; dal 3°, dall'8°. */
@@ -19,27 +23,10 @@ const vocale = l => l === 8 || l === 11;
 const al = l => vocale(l) ? `all'${l}°` : `al ${l}°`, dal = l => vocale(l) ? `dall'${l}°` : `dal ${l}°`, Dal = l => vocale(l) ? `Dall'${l}°` : `Dal ${l}°`;
 const conArticolo = nome => `${/^(s[^aeiou]|z)/i.test(nome) ? "lo" : "il"} ${minuscolo(nome)}`;
 
-/* le razze e i background del Manuale del Giocatore che la creazione guidata non ha: qui bastano per riconoscerli e spiegarli */
-const ALTRE_RAZZE = [
-  { nome: "Elfo dei boschi", testo: "+2 Destrezza, +1 Saggezza. Veloce e silenzioso: tra foglie, pioggia o nebbia si nasconde anche quando gli altri non potrebbero.", vel: 10.5, kv: [["Lingue", "Comune ed Elfico"]] },
-  { nome: "Elfo oscuro", testo: "+2 Destrezza, +1 Carisma. Vede lontano nel buio e porta con sé un po' di magia, ma la luce del sole lo disturba.", vel: 9, kv: [["Lingue", "Comune ed Elfico"]] },
-  { nome: "Nano delle montagne", testo: "+2 Costituzione, +2 Forza. Robusto come tutti i nani, e a suo agio nelle armature leggere e medie.", vel: 7.5, kv: [["Lingue", "Comune e Nanico"]] },
-  { nome: "Halfling tozzo", testo: "+2 Destrezza, +1 Costituzione. Fortunato come tutti gli halfling, e duro da avvelenare.", vel: 7.5, kv: [["Lingue", "Comune e Halfling"]] },
-  { nome: "Gnomo delle foreste", testo: "+2 Intelligenza, +1 Destrezza. Piccole illusioni e due parole con gli animali più piccoli.", vel: 7.5, kv: [["Lingue", "Comune e Gnomesco"]] },
-];
-const ALTRI_BACKGROUND = [
-  ["Ciarlatano", "Una vita di inganni e identità false.", ["Inganno", "Rapidità di mano"], "trucchi per il camuffamento, arnesi da falsario", ""], ["Criminale", "Un passato fuori dalla legge, e qualcuno che ancora ne fa parte.", ["Furtività", "Inganno"], "un tipo di gioco, arnesi da scasso", ""],
-  ["Intrattenitore", "Palcoscenici, taverne e un pubblico da conquistare.", ["Acrobazia", "Intrattenere"], "trucchi per il camuffamento, uno strumento musicale", ""], ["Eroe popolare", "Gente semplice che un giorno ha difeso i suoi, e che i suoi non dimenticano.", ["Addestrare animali", "Sopravvivenza"], "arnesi da un tipo di artigiano, veicoli di terra", ""],
-  ["Artigiano di gilda", "Un mestiere, una bottega e una gilda alle spalle.", ["Intuizione", "Persuasione"], "arnesi da un tipo di artigiano", "una a scelta"], ["Eremita", "Anni lontano da tutti, e una scoperta fatta nel silenzio.", ["Medicina", "Religione"], "borsa da erborista", "una a scelta"],
-  ["Nobile", "Un titolo, una famiglia, e la strada aperta tra chi conta.", ["Storia", "Persuasione"], "un tipo di gioco", "una a scelta"], ["Forestiero", "Cresciuto lontano dalle città, tra terre che gli altri non sanno attraversare.", ["Atletica", "Sopravvivenza"], "uno strumento musicale", "una a scelta"],
-  ["Sapiente", "Anni passati sui libri: quello che non si sa, si sa dove cercarlo.", ["Arcano", "Storia"], "", "due a scelta"], ["Marinaio", "Il mare, una nave e un equipaggio.", ["Atletica", "Percezione"], "strumenti da navigatore, veicoli d'acqua", ""],
-  ["Soldato", "Un esercito, un grado, e chi ancora lo riconosce.", ["Atletica", "Intimidire"], "un tipo di gioco, veicoli di terra", ""], ["Monello", "Cresciuto per strada, dove si impara in fretta.", ["Furtività", "Rapidità di mano"], "trucchi per il camuffamento, arnesi da scasso", ""],
-].map(([nome, testo, abilita, strumenti, lingue]) => ({ nome, testo, abilita, kv: [["Strumenti", strumenti], ["Lingue", lingue]].filter(x => x[1]) }));
-
 /* un'etichetta della scheda, senza guardare a maschile e femminile: «Umana» è «Umano» */
 const neutro = t => minuscolo(t).trim().replace(/[ao]\b/g, "o");
 const daEtichette = (C, elenco) => { for (const t of C.tags || []) { const x = elenco.find(x => !x.altra && !x.altro && neutro(x.nome) === neutro(t)); if (x) return { ...x, nome: t }; } return null; };
-const razzaDi = C => daEtichette(C, [...RAZZE, ...ALTRE_RAZZE]), backgroundDi = C => daEtichette(C, [...BACKGROUND, ...ALTRI_BACKGROUND]);
+const razzaDi = C => daEtichette(C, RAZZE), backgroundDi = C => daEtichette(C, BACKGROUND);
 
 /* ---------- classi e archetipi ---------- */
 const chiaveSub = p => `${p.id}.${p.sottoclasse}`;
@@ -98,13 +85,13 @@ const senzaBackground = v => v.replace(" (background)", ""), righeKv = x => ((x 
 const metri = n => `${String(n).replace(".", ",")} m`;
 function diRazza(C) {
   const r = razzaDi(C);
-  return { id: "razza", nome: r ? r.nome : "Razza", che: r ? "Razza" : "", fonte: r ? PHB : "", testo: r ? r.testo : "Il popolo da cui viene il personaggio: dà un aumento ai punteggi, la velocità, le lingue e qualche tratto.",
+  return { id: "razza", nome: r ? r.nome : "Razza", che: r ? "Razza" : "", fonte: r ? manuale(r.fonte) || PHB : "", testo: r ? r.testo : "Il popolo da cui viene il personaggio: dà un aumento ai punteggi, la velocità, le lingue e qualche tratto.",
     note: [["Si sceglie", "creando il personaggio"], ...(r ? [["Velocità", metri(r.vel)], ...righeKv(r).filter(([k]) => k === "Lingue")] : [])], livelli: [], riga: null };
 }
 function diBackground(C) {
   const b = backgroundDi(C);
-  return { id: "background", nome: b ? b.nome : "Background", che: b ? "Background" : "", fonte: b ? PHB : "", testo: b ? b.testo : "Che cosa faceva il personaggio prima dell'avventura: dà due abilità, qualche lingua o strumento e un privilegio.",
-    note: [["Si sceglie", "creando il personaggio"], ...(b ? [["Abilità", elencoNomi(b.abilita)], ...righeKv(b)] : [])], livelli: [], riga: null };
+  return { id: "background", nome: b ? b.nome : "Background", che: b ? "Background" : "", fonte: b ? manuale(b.fonte) || PHB : "", testo: b ? b.testo : "Che cosa faceva il personaggio prima dell'avventura: dà due abilità, qualche lingua o strumento e un privilegio.",
+    note: [["Si sceglie", "creando il personaggio"], ...(b ? [...(b.abilita ? [["Abilità", elencoNomi(b.abilita)]] : [["Abilità", `due a scelta tra ${elencoNomi(b.abilitaTra)}`]]), ...righeKv(b)] : [])], livelli: [], riga: null };
 }
 function diStile(C, parti) {
   const chi = parti.flatMap(p => [[p.cl.nome, p.cl.stileAl], [p.sub.nome, p.sub.stileExtraAl]]).filter(x => x[1]);

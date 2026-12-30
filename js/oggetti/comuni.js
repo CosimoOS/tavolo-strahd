@@ -13,6 +13,15 @@ export const DOTAZIONE = [
   D("Lanterna a lente sporgente", "10 mo", "Con un'ampolla d'olio dura 6 ore e illumina un cono: luce intensa per 18 m, fioca per altri 18 m.", ["Lanterna a occhio di bue", "Bullseye lantern"]),
   D("Acciarino e pietra focaia", "5 ma", "Accende un fuoco: una torcia, o altro che prende subito, con un'azione; un fuoco da campo in un minuto.", ["Acciarino", "Esca e acciarino", "Tinderbox"]),
   D("Ampolla d'olio", "1 ma", "Alimenta una lampada o una lanterna per 6 ore. Con un'azione la lanci entro 6 m: chi è colpito, se entro un minuto subisce danni da fuoco, ne subisce 5 in più. Versata a terra copre un quadretto di 1,5 m e, accesa, brucia per 2 round: 5 danni da fuoco a chi ci entra o ci finisce il turno.", ["Olio", "Olio per lanterne", "Fiasca d'olio", "Oil"]),
+  /* ricordi e carte che si portano da prima dell'avventura (i background) */
+  D("Lettera della gilda", "", "La presentazione della tua gilda: apre le porte delle sue sedi."),
+  D("Attrezzi del raggiro", "", "Quello che serve al tuo imbroglio preferito: bottiglie di liquido colorato, dadi truccati, carte segnate o un anello con un sigillo falso."),
+  D("Appunti di studio", "", "I fogli dei tuoi studi o delle tue preghiere, scritti in solitudine."),
+  D("Trofeo di caccia", "", "Un pezzo di un animale che hai abbattuto."), D("Trofeo di un nemico", "", "Preso a un nemico caduto: un pugnale, una lama spezzata, un brandello di stendardo."),
+  D("Pegno di un ammiratore", "", "Una lettera d'amore, una ciocca di capelli o un gingillo."), D("Portafortuna", "", "Una zampa di coniglio, un sasso forato: qualcosa a cui tieni."),
+  D("Mappa della città natale", "", "Le strade in cui sei cresciuto."), D("Topolino", "", "Un topolino addomesticato."), D("Ricordo dei genitori", "", "Un piccolo oggetto che ti parla di loro."),
+  D("Pergamena genealogica", "", "L'albero della tua famiglia, con i suoi nomi e i suoi titoli."), D("Lettera di un collega", "", "Di un collega morto: contiene una domanda a cui non hai ancora saputo rispondere."),
+  D("Insegna del grado", "", "Dice che grado avevi nel tuo esercito."), D("Paletto di legno", "", "Appuntito. Contro certi non morti è meglio averne uno."), D("Ninnolo", "", "Un piccolo oggetto con qualcosa di strano, e una storia sua."),
   /* da lanciare o da spalmare */
   D("Acqua santa", "25 mo", "Con un'azione la spruzzi addosso a chi è entro 1,5 m o la lanci entro 6 m, come un'arma improvvisata: 2d6 danni radianti, solo a immondi e non morti.", ["Ampolla di acqua santa", "Fiala di acqua santa", "Boccetta di acqua santa", "Holy water"]),
   D("Acido", "25 mo", "Con un'azione lo versi addosso a chi è entro 1,5 m o lo lanci entro 6 m, come un'arma improvvisata: 2d6 danni da acido.", ["Fiala di acido", "Ampolla di acido", "Acid"]),

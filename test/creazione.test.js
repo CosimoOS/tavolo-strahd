@@ -1,9 +1,10 @@
 /* Test della creazione di un personaggio: razze e background delle regole libere, punteggi, e la scheda che ne nasce. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RAZZE, BACKGROUND, SERIE, PUNTI, costoPunti, punteggiValidi, razzaDi, backgroundDi, abilitaFisse, problemi, creaPersonaggio, serieIniziale, conPunteggio, conMetodo } from "../js/regole/creazione.js";
+import { RAZZE, BACKGROUND, SERIE, PUNTI, costoPunti, punteggiValidi, razzaDi, bonusRazza, backgroundDi, abilitaFisse, problemi, creaPersonaggio, serieIniziale, conPunteggio, conMetodo } from "../js/regole/creazione.js";
 import { CLASSI } from "../js/classi/index.js";
 import { componi } from "../js/classi/componi.js";
+import { BACKGROUND as DATI } from "../js/regole/background.js";
 import { calcola, normalizza, SK, AB } from "../js/regole/base.js";
 
 const ABILITA = SK.map(s => s[0]);
@@ -12,14 +13,18 @@ const BASE = { id: "lia", nome: "Lia", stemma: "L-viola-scudo", femminile: true,
   punteggi: { for: 15, des: 13, cos: 14, int: 8, sag: 12, car: 10 }, background: "accolito", abilita: ["Atletica", "Percezione"] };
 const crea = (extra = {}, classi = CLASSI) => creaPersonaggio({ ...BASE, ...extra }, classi);
 
-test("razze e background: nove razze delle regole libere più «un'altra», scritte come dati", () => {
-  assert.deepEqual(RAZZE.map(r => r.id), ["umano", "nano-colline", "elfo-alto", "halfling-piedelesto", "dragonide", "gnomo-rocce", "mezzelfo", "mezzorco", "tiefling", "altra"]);
+test("razze e background: tutte quelle del Manuale del Giocatore, poi quelle di altri manuali, in fondo «un'altra»", () => {
+  assert.deepEqual(RAZZE.filter(r => !r.fonte).map(r => r.id), ["umano", "umano-variante", "nano-colline", "nano-montagne", "elfo-alto", "elfo-boschi", "elfo-oscuro", "halfling-piedelesto", "halfling-tozzo", "dragonide",
+    "gnomo-rocce", "gnomo-foreste", "mezzelfo", "mezzorco", "tiefling", "altra"]);
+  assert.ok(RAZZE.filter(r => r.fonte).length >= 18); assert.equal(RAZZE.at(-1).id, "altra");
+  assert.equal(new Set(RAZZE.map(r => r.id)).size, RAZZE.length); assert.equal(new Set(RAZZE.map(r => r.nome)).size, RAZZE.length);
+  assert.equal(BACKGROUND, DATI); assert.equal(BACKGROUND.length, 15, "i tredici del manuale, il Tormentato e «un altro»");
   for (const r of RAZZE) {
     assert.ok(r.nome && typeof r.vel === "number", r.id);
     assert.ok(Object.keys(r.bonus).every(k => AB.includes(k)), r.id);
     assert.ok(coppie(r.kv) && coppie(r.privilegi), r.id);
     assert.ok((r.abilita || []).every(n => ABILITA.includes(n)), r.id);
-    if (r.id !== "altra") assert.ok(Object.values(r.bonus).reduce((a, b) => a + b, 0) + (r.liberi || 0) >= 3, `${r.id}: bonus ai punteggi`);
+    if (r.id !== "altra") assert.ok(Object.values(r.bonus).reduce((a, b) => a + b, 0) + (r.liberi || 0) + 2 * (r.liberiDue || 0) + (r.varianti && !Object.keys(r.bonus).length && !r.talento ? 3 : 0) >= (r.talento ? 2 : 3), `${r.id}: bonus ai punteggi`);
   }
   assert.deepEqual(razzaDi("nano-colline").bonus, { cos: 2, sag: 1 });
   assert.equal(razzaDi("nano-colline").vel, 7.5);
@@ -168,7 +173,7 @@ test("i tratti delle razze si chiamano come nelle regole libere, così si ritrov
 
 test("i tratti di razza e background danno del tu, come i privilegi di classe: vanno bene per qualsiasi personaggio", () => {
   const terza = /(?<![\p{L}])(?:lui|su[ao]|Conosce|aggiunge|Può|ritira|tiene|resta|tira|costruisce|dorme|lancia|scende|resiste)(?![\p{L}])|addormentarlo|gli valgono|lo mantengono/u;
-  const testi = [...RAZZE.flatMap(r => [...r.privilegi, ...(r.varianti || []).map(v => v.privilegio)]), ...BACKGROUND.flatMap(b => b.privilegi || [])];
+  const testi = [...RAZZE.flatMap(r => [...r.privilegi, ...(r.varianti || []).filter(v => v.privilegio).map(v => v.privilegio)]), ...BACKGROUND.flatMap(b => b.privilegi || [])];
   assert.ok(testi.length > 20);
   testi.forEach(([nome, testo]) => assert.doesNotMatch(testo, terza, `${nome}: ${testo}`));
   assert.match(BACKGROUND.find(b => b.id === "accolito").privilegi[0][1], /tua fede/);
@@ -197,4 +202,57 @@ test("livello di partenza: la scheda nasce al 1° e ricorda fin dove può salire
   assert.equal(componi(crea(), CLASSI).finoAl, 0);
   assert.equal(crea({ finoAl: 40 }).finoAl, 20, "mai oltre il 20");
   assert.equal("finoAl" in crea({ finoAl: 1 }), false);
+});
+
+/* ---------- le altre razze e gli altri background ---------- */
+const nasce = (extra, L = 1) => { const C = componi(crea(extra), CLASSI), S = normalizza(C.def, { level: L }); return { P: C.def, C, S, X: calcola(C, S) }; };
+
+test("umano variante: due +1, un'abilità e un talento, che conta già nei numeri", () => {
+  const s = { razza: "umano-variante", liberi: ["for", "cos"], abilitaRazza: ["Furtività"], talento: { feat: "robusto" } }, P = crea(s);
+  assert.deepEqual(P.def.scores, { for: 16, des: 13, cos: 15, int: 8, sag: 12, car: 10 });
+  assert.equal(P.def.asi.length, 1); assert.equal(P.def.asi[0].feat, "robusto"); assert.equal(P.def.maxhp, 10 + 2 + 2, "Robusto: 2 PF a livello"); assert.equal(P.def.hp, 14);
+  assert.ok(P.skills.includes("Furtività")); assert.deepEqual(problemi({ ...BASE, ...s }, CLASSI), []);
+  assert.ok(problemi({ ...BASE, ...s, talento: null }, CLASSI).some(t => /talento/i.test(t)));
+  assert.ok(problemi({ ...BASE, ...s, talento: { feat: "resiliente" } }, CLASSI).some(t => /talento/i.test(t)), "Resiliente chiede anche la caratteristica");
+  const Q = crea({ ...s, talento: { feat: "atleta", featAb: "des" }, equip: { armi: [], oggetti: [], indossa: [] } });
+  assert.equal(Q.def.scores.des, 14); assert.equal(Q.def.ca, 12, "la CA segue la Destrezza del talento");
+});
+test("stirpe personalizzata: +2 a una, un talento, e la vista al buio o un'abilità", () => {
+  const s = { razza: "stirpe", liberiDue: ["for"], talento: { feat: "allerta" } };
+  assert.ok(problemi({ ...BASE, ...s }, CLASSI).some(t => /altro ha/i.test(t)));
+  const buio = crea({ ...s, variante: "scuro" }); assert.equal(buio.def.scores.for, 17); assert.ok(buio.kv.some(([k, v]) => k === "Sensi" && /18 m/.test(v)));
+  assert.ok(problemi({ ...BASE, ...s, variante: "abilita" }, CLASSI).some(t => /abilit/i.test(t)));
+  assert.ok(crea({ ...s, variante: "abilita", abilitaRazza: ["Arcano"] }).skills.includes("Arcano"));
+  assert.ok(problemi({ ...BASE, ...s, variante: "scuro", liberiDue: [] }, CLASSI).some(t => /\+2/.test(t)));
+});
+test("i lignaggi di Ravenloft: +2 e +1, oppure +1 a tre; mai due volte alla stessa", () => {
+  assert.deepEqual(bonusRazza({ razza: "dhampir", variante: "due", liberiDue: ["des"], liberi: ["des", "car"] }), { for: 0, des: 2, cos: 0, int: 0, sag: 0, car: 1 });
+  assert.deepEqual(bonusRazza({ razza: "dhampir", variante: "tre", liberi: ["des", "car", "sag"] }), { for: 0, des: 1, cos: 0, int: 0, sag: 1, car: 1 });
+  const { X, C, S } = nasce({ razza: "dhampir", variante: "due", liberiDue: ["cos"], liberi: ["des"], abilitaRazza: ["Furtività", "Inganno"] }, 5);
+  const m = X.atk.find(a => a.n === "Morso vampirico"); assert.equal(m.hit, 3 + 3, "con la Costituzione");
+  assert.ok(!S.inv.includes("Morso vampirico"), "un morso non sta nello zaino");
+  assert.deepEqual(C.risorse(5, X, S).filter(r => r.k === "morso").map(r => r.max), [3], "quanto il bonus di competenza");
+});
+test("armatura naturale: vale senza armatura, lo scudo si somma, e con una classe che si difende da sola conta la migliore", () => {
+  const nudo = { equip: { armi: [], oggetti: ["Scudo"], indossa: [] } };
+  assert.equal(nasce({ razza: "tortle", ...nudo }).X.ca, 17); assert.equal(nasce({ razza: "lucertoloide", abilitaRazza: ["Natura", "Furtività"], ...nudo }).X.ca, 14);
+  assert.equal(nasce({ razza: "tortle", equip: { armi: [], oggetti: ["Scudo"], indossa: ["Scudo"] } }).X.ca, 19);
+  assert.equal(nasce({ razza: "tortle", classe: "barbaro", abilita: ["Atletica", "Percezione"], ...nudo }).X.ca, 17, "17 è più di 10 + 1 + 2");
+  assert.equal(crea({ razza: "tortle", ...nudo }).def.ca, 17);
+});
+test("il Tormentato sceglie due abilità tra quattro", () => {
+  const b = abilita => ({ ...BASE, background: { id: "tormentato", abilita } });
+  assert.deepEqual(problemi(b(["Arcano", "Religione"]), CLASSI), []); assert.ok(problemi(b(["Arcano", "Storia"]), CLASSI).some(t => /background/.test(t)));
+  assert.deepEqual(crea({ background: { id: "tormentato", abilita: ["Arcano", "Religione"] } }).tags, ["Nano delle colline", "Tormentato"]);
+});
+test("ogni razza e ogni background si possono creare: nasce una scheda che funziona a ogni livello", () => {
+  for (const r of RAZZE.filter(r => !r.altra)) for (const v of r.varianti || [{ id: "" }]) {
+    const R = razzaDi(r.id, v.id), liberi = AB.filter(k => !(k in R.bonus)), ab = (R.abilitaTra || ABILITA.filter(n => !["Atletica", "Percezione", "Storia", "Acrobazia", "Intuizione", "Religione", ...(R.abilita || [])].includes(n))).slice(0, R.abilitaLibere || 0);
+    const gia = [...(R.abilita || []), ...ab], due = CLASSI.guerriero.creazione.abilita.tra.filter(n => !gia.includes(n) && !["Intuizione"].includes(n)).slice(0, 2);
+    const s = { ...BASE, razza: r.id, variante: v.id, liberiDue: liberi.slice(0, R.liberiDue || 0), liberi: liberi.slice(R.liberiDue || 0).slice(0, R.liberi || 0), abilitaRazza: ab, abilita: due, ...(R.talento ? { talento: { feat: "allerta" } } : {}) };
+    assert.deepEqual(problemi(s, CLASSI), [], r.id);
+    const P = creaPersonaggio(s, CLASSI); assert.deepEqual(JSON.parse(JSON.stringify(P)), P, `${r.id}: solo dati`);
+    for (const L of [1, 3, 5, 20]) { const C = componi(P, CLASSI), S = normalizza(C.def, { level: L }), X = calcola(C, S); C.risorse(L, X, S).forEach(x => assert.ok(x.max > 0 && x.nome && x.testo, `${r.id} ${x.k}`)); assert.ok(C.feats(L, X, S).length); }
+  }
+  for (const b of BACKGROUND.filter(b => !b.altro)) assert.ok(b.privilegi.length === 1 && b.oggetti.length && b.testo, b.id);
 });

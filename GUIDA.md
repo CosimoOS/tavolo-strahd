@@ -215,10 +215,12 @@ smettere di giocare per un po' senza che la persona sparisca.
 - **Nuovo personaggio:** lo crea anche chi gioca, non solo il master. È una creazione guidata, un passo per schermata
   (sul computer i passi restano elencati a sinistra, e cliccandone uno già fatto ci torni).
   1. *Chi è*: nome, stemma, e se nei messaggi l'app ne parla al maschile o al femminile.
-  2. *Razza*: le nove delle regole libere (per il dragonide anche il drago da cui discende), oppure *Un'altra* scritta a mano.
+  2. *Razza*: tutte quelle del Manuale del Giocatore (con l'*Umano variante*, per il dragonide anche il drago da cui discende). Sotto *Da altri manuali*
+     ce ne sono altre diciannove: la stirpe personalizzata di Tasha, i lignaggi di Ravenloft, aasimar, tabaxi, genasi… Oppure *Un'altra* scritta a mano.
   3. *Classe*: una delle dodici.
   4. *Caratteristiche*: la serie fissa (15, 14, 13, 12, 10, 8), i 27 punti, oppure i numeri scritti a mano. I bonus della razza li aggiunge l'app.
-  5. *Background*: Accolito, oppure *Un altro* con il nome e due abilità a scelta.
+  5. *Background*: i tredici del Manuale del Giocatore, il *Tormentato* di Curse of Strahd, oppure *Un altro* con il nome e due abilità a scelta.
+     Se la razza dà un talento, dopo le abilità c'è un passo in più per sceglierlo.
   6. *Abilità*: quelle che la classe fa scegliere.
   7. *Equipaggiamento*: la dotazione di partenza della classe, da togliere o completare.
   8. *Riepilogo*: PF, CA, attacchi, e *Parte dal livello*, già sul livello del gruppo. *Crea il personaggio* lo mette in gioco.
@@ -320,7 +322,7 @@ da usare. Se il master concede un'eccezione, tocca il gettone usato e torna libe
   scontro, con attacchi, incantesimi, azioni leggendarie e difese. Si cercano per nome o si sfogliano per specie. Le vede solo il master.
 - Se la campagna ha già una creatura con lo stesso nome, vale quella della campagna. *Modifica* su una creatura del manuale ne crea la
   **vostra versione**; se poi la elimini, torna quella del manuale.
-- Diviso in tre parti: **Mostri** (partono contro il gruppo), **Persone** (abitanti e PNG: la parte si sceglie quando entrano
+- Diviso in quattro parti (la quarta è il **Manuale**, qui sopra): **Mostri** (partono contro il gruppo), **Persone** (abitanti e PNG: la parte si sceglie quando entrano
   in campo) e **Alleati** (combattono con il gruppo e ricordano ferite e slot). La losanga accanto al nome dice la parte:
   rossa contro, dorata persona, verde alleato. I nomi sono solo in italiano.
 - Ogni modello ha il suo **grado di sfida (GS)** accanto al nome; la lista si può mettere *in ordine di* Nome o Grado di sfida.

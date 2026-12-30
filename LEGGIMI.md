@@ -133,6 +133,7 @@ npm test
 | `js/personaggi/` | I quattro personaggi di partenza e il gruppo in uso (`index.js`: unisce quelli scritti nel codice a quelli nati nell'app) |
 | `js/regole/gruppo.js` | Il gruppo come dato: persone, personaggi, di chi sono, chi è congedato; `differenza` dice quali campi salvare |
 | `js/regole/campagne.js`, `campi.js` | Dove stanno i dati di una campagna e la carta dell'ingresso; cambiare solo alcuni campi di un documento |
+| `js/regole/razze.js`, `background.js` | Le razze e i background, scritti come dati |
 | `js/regole/creazione.js` | Razze, background e punteggi della creazione guidata; `creaPersonaggio` costruisce la scheda di partenza |
 | `js/regole/scelte.js`, `salita.js` | Le scelte di un livello (sottoclasse, maestrie, suppliche…) e che cosa mostra la finestra del passaggio di livello |
 | `js/regole/armi.js`, `equipaggiamento.js` | Le armi e le dotazioni di partenza delle classi |
