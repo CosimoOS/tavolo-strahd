@@ -43,6 +43,9 @@ export function caCalcolata({ indossati, des, stili, senza = null, leggi = ricon
   return { ca: voci.reduce((t, v) => t + v[1], 0), voci };
 }
 
+/** Il numero a cui si tornerebbe lasciando la CA scritta a mano: null se è già quello di ciò che si indossa, o se vale già quello. */
+export const caScritta = (voci, ca) => voci && voci.reduce((t, v) => t + v[1], 0) !== ca ? ca : null;
+
 /** Indossa o toglie un oggetto. Un'armatura prende il posto dell'altra, uno scudo dell'altro; il resto si somma. */
 export function indossa(indossati, oggetto, leggi = riconosci) {
   const k = chiave(oggetto), r = leggi(k);

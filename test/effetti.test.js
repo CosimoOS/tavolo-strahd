@@ -1,7 +1,7 @@
 /* Test degli effetti attivi in combattimento: Marchio del cacciatore sul bersaglio, Favore divino, Arma magica. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { effettoAttivo, extraAccesi, bonusColpire, proponiMarchio, attiva } from "../js/regole/effetti.js";
+import { effettoAttivo, extraAccesi, bonusColpire, nelloScontro, proponiMarchio, attiva } from "../js/regole/effetti.js";
 
 const marchio = { id: "marchio", bersaglio: "n3", nome: "Lupo 3" };
 
@@ -42,6 +42,17 @@ test("il bersaglio marchiato è caduto: spostare il Marchio costa solo l'azione 
   const p = { sa: true, effetto: marchio, bersaglio: "n1", bonusLibero: true, slotLiberi: 0, vivi: ["n1"] };
   assert.equal(proponiMarchio(p), "sposta");
   assert.equal(proponiMarchio({ ...p, vivi: ["n1", "n3"] }), null, "il marchiato è ancora in piedi: non si sposta");
+});
+
+test("il bersaglio di uno scontro finito non è quello che ha lo stesso posto nello scontro dopo", () => {
+  const e = attiva("Marchio del cacciatore", { bersaglio: "n2", nome: "Lupo 2", scontro: "s1" });
+  assert.deepEqual(e, { id: "marchio", bersaglio: "n2", nome: "Lupo 2", scontro: "s1" });
+  assert.equal(nelloScontro(e, "s1"), e, "nello stesso scontro non cambia niente");
+  const dopo = nelloScontro(e, "s2"); assert.equal(dopo.prima, true);
+  assert.deepEqual(extraAccesi(dopo, { bersaglio: "n2", arma: true }), [], "il nuovo Lupo 2 non è marchiato");
+  assert.equal(proponiMarchio({ sa: true, effetto: dopo, bersaglio: "n2", bonusLibero: true, slotLiberi: 0, vivi: ["n1", "n2"] }), "sposta");
+  assert.equal(nelloScontro(null, "s2"), null); assert.equal(nelloScontro(marchio, "s2"), marchio, "senza sapere di quale scontro è, resta com'è");
+  const arma = attiva("Arma magica", { arma: "w1", nome: "Spada lunga", scontro: "s1" }); assert.deepEqual(arma, { id: "arma-magica", arma: "w1", nome: "Spada lunga" }); assert.equal(nelloScontro(arma, "s2"), arma, "l'arma incantata è la stessa anche dopo");
 });
 
 test("lanciare un effetto: quale incantesimo, e il Marchio ricorda il bersaglio", () => {

@@ -189,6 +189,16 @@ body.master .riga-scelta .cosa.ora{color:#12142e;background:linear-gradient(180d
 .porta .poi{color:var(--muted);opacity:1}
 .porta .poi b{color:var(--muted)}
 .porta .poi b::after{content:":"}
+/* i talenti (js/aumento.js): si cercano, si leggono, se ne prende uno. Un gruppo rimasto senza righe sparisce con il suo titolo */
+.tal-cerca{display:flex;flex-direction:column;gap:10px;margin:14px 0 0}
+.tal-cerca input{background:rgba(0,0,0,.3)}
+.tal-gruppo{margin-top:20px}
+.choice > .seg + .mag-modulo{margin-top:18px}
+.choice > .tal-cerca:first-child,.choice > .tal-gruppo:first-child{margin-top:0}
+.tal-gruppo .porta{margin:0 0 6px}
+.tal-gruppo .opz-nota{color:var(--warn)}
+.tal-altro{margin:6px 0 0 -6px}
+.tal-gruppo:not(:has(.opz-riga:not([hidden]))),.choice:has(.opz-riga:not([hidden])) .tal-niente{display:none}
 
 /* ---------- la carta di fine livello ---------- */
 .livello-fatto{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 8px 4px;text-align:center}

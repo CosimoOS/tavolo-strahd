@@ -36,7 +36,7 @@ function opzioniDiClasse(parti, S, opz) {
 }
 
 /** Le righe, classe per classe e livello per livello.
-    parti: [{ id, cl, sub, lv, sottoclasse (chiave o nome), domanda (la scelta della sottoclasse) }] */
+    parti: [{ id, cl, sub, lv, sottoclasse (chiave o nome), domanda (la scelta della sottoclasse), inPiu (ciò che chiede una seconda classe) }] */
 export function righe(parti, S, opz = {}) {
   const scelte = S.scelte || [], usate = new Set(), stili = new Set(), out = [];
   /* la voce salvata per questa scelta: quella segnata per questo livello (`al`), se no la prima libera in ordine di livello */
@@ -63,7 +63,7 @@ export function righe(parti, S, opz = {}) {
     });
     /* le scelte della classe e della sottoclasse vedono solo quelle dei livelli prima, come quando si è saliti */
     const S0 = { ...S, scelte: scelte.filter((_, i) => usate.has(i)) }, qui = {};
-    [[p.cl, false], [p.sub, true]].forEach(([da, sotto]) => (da.scelte ? da.scelte(l, S0, opz) : []).forEach(def => {
+    [[{ scelte: () => (l === 1 && p.inPiu) || [] }, false], [p.cl, false], [p.sub, true]].forEach(([da, sotto]) => (da.scelte ? da.scelte(l, S0, opz) : []).forEach(def => {
       if (def.tipo === "cambio-stile" || !siChiede(def, qui)) return;
       const v = voce(p.id, l, def.id), val = v ? v.x.valore : def.predefinita;
       qui[def.id] = val;
@@ -86,6 +86,9 @@ export function righe(parti, S, opz = {}) {
   }
   return out;
 }
+
+/** Come si racconta una scelta appena fatta, nella carta di fine livello: di un'abilità il nome da solo non dice che cosa si è avuto. */
+export const comeNovita = r => { const [prima] = [["abilita", "Competenza in "], ["maestria", "Maestria in "]].filter(([t]) => t === r.def.tipo).map(x => x[1]); return prima ? prima + elencoNomi([].concat(r.valore)) : r.etichetta; };
 
 /** Le scelte ancora da fare. */
 export const mancanti = righe => righe.filter(r => r.valore == null || (Array.isArray(r.valore) && !r.valore.length));

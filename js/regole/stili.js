@@ -4,12 +4,12 @@
 import { arma } from "./armi.js";
 
 export const STILI = [
-  { nome: "Difesa", testo: "+1 alla CA quando indossa un'armatura.", classi: ["guerriero", "paladino", "ranger"], fonte: "PHB", conta: true },
+  { nome: "Difesa", testo: "+1 alla CA quando indossi un'armatura.", classi: ["guerriero", "paladino", "ranger"], fonte: "PHB", conta: true },
   { nome: "Tiro", testo: "+2 ai tiri per colpire con armi a distanza.", classi: ["guerriero", "ranger"], fonte: "PHB", conta: true },
   { nome: "Duellare", testo: "+2 ai danni con un'arma da mischia in una mano e nessun'altra arma.", classi: ["guerriero", "paladino", "ranger"], fonte: "PHB", conta: true },
   { nome: "Combattere con armi grandi", testo: "Ritira 1 e 2 sui dadi del danno con armi a due mani o versatili impugnate a due mani.", classi: ["guerriero", "paladino"], fonte: "PHB" },
   { nome: "Protezione", testo: "Con uno scudo, reazione per dare svantaggio a un attacco contro un alleato entro 1,5 m.", classi: ["guerriero", "paladino"], fonte: "PHB" },
-  { nome: "Combattere con due armi", testo: "Aggiunge il modificatore al danno del secondo attacco.", classi: ["guerriero", "ranger"], fonte: "PHB" },
+  { nome: "Combattere con due armi", testo: "Sommi il modificatore anche ai danni del secondo attacco, quello con l'azione bonus.", classi: ["guerriero", "ranger"], fonte: "PHB" },
   { nome: "Combattere alla cieca", testo: "Vista cieca entro 3 m: vedi ciò che è invisibile o nascosto nel buio, se non si nasconde da te.", classi: ["guerriero", "paladino", "ranger"], fonte: "Tasha" },
   { nome: "Intercettare", testo: "Reazione: riduci di 1d10 + bonus di competenza i danni a una creatura entro 1,5 m (serve scudo o arma).", classi: ["guerriero", "paladino"], fonte: "Tasha" },
   { nome: "Tecnica superiore", testo: "Una manovra del Maestro di battaglia e un dado di superiorità d6 per riposo.", classi: ["guerriero"], fonte: "Tasha" },

@@ -5,7 +5,7 @@ import { PERSONAGGI } from "../js/personaggi/index.js";
 import { CLASSI } from "../js/classi/index.js";
 import { componi } from "../js/classi/componi.js";
 import { attacchiOrdinati, calcola, clone, normalizza } from "../js/regole/base.js";
-import { conArma, danniScritti, togliArma, valoriArma } from "../js/regole/attacchi.js";
+import { ancheNelloZaino, conArma, danniDetti, danniScritti, segnoMagico, togliArma, valoriArma } from "../js/regole/attacchi.js";
 import { cambiaScorta, togliScorta } from "../js/regole/munizioni.js";
 import { conResistenze } from "../js/regole/attacco.js";
 import { conMano, nascosti } from "../js/regole/aMano.js";
@@ -91,4 +91,46 @@ test("un attacco si toglie; quello che dà la sottoclasse si nasconde e si può 
 test("una resistenza vale comunque sia scritto il danno: tagliente, taglienti, radioso, radianti", () => {
   assert.deepEqual(conResistenze({ taglienti: 9, necrotici: 7, radianti: 5, fuoco: 4 }, ["Tagliente", "Necrotico", "Radioso"]), { tot: 4 + 3 + 2 + 4, dimezzati: ["taglienti", "necrotici", "radianti"] });
   assert.deepEqual(conResistenze({ forza: 8, contundenti: 8 }, ["Forza", "Contundente"]).tot, 8);
+});
+
+test("il bonus magico si scrive accanto al nome solo se il nome non lo dice già", () => {
+  assert.equal(segnoMagico({ n: "Lama di cenere", magic: 2 }), 2);
+  assert.equal(segnoMagico({ n: "Pugnale +1", magic: 1 }), 0);
+  assert.equal(segnoMagico({ n: "Arco lungo · freccia +1", magic: 1 }), 0);
+  assert.equal(segnoMagico({ n: "Spada +10", magic: 1 }), 1);
+  assert.equal(segnoMagico({ n: "Spada corta" }), 0);
+});
+
+/* ---------- senza dadi, o con un danno che non si tira ---------- */
+const prova = (v, S = di()) => atk(conArma(S, { ...valoriArma("Spada lunga"), nome: "Prova", ab: "", ...v }), "Prova");
+
+test("un attacco che non tira dadi: il danno è un numero, e se non ne fa lo dice a parole", () => {
+  assert.equal(danniScritti(prova({ quanti: 0, ab: "for" })), "5", "senza il più: non si somma a niente");
+  assert.equal(danniScritti(prova({ quanti: 0 })), "nessuno");
+  assert.equal(danniScritti(prova({ quanti: 0, adjDmg: -2 })), "nessuno", "sotto zero non fa danni");
+  assert.equal(danniDetti(prova({ quanti: 0 })), "nessun danno", "senza il tipo, che non vuol dire niente");
+  assert.equal(danniDetti(prova({ quanti: 0, ab: "for" })), "5 taglienti");
+  assert.equal(danniDetti(prova({})), "1d8 taglienti");
+  const fuoco = { altroN: 2, altroF: 6, altroT: "Fuoco" };
+  assert.equal(danniDetti(prova({ quanti: 0, ...fuoco })), "2d6 fuoco"); assert.equal(danniScritti(prova({ quanti: 0, ...fuoco })), "2d6");
+  assert.equal(danniDetti(prova(fuoco)), "1d8 taglienti + 2d6 fuoco");
+  assert.match(prova({ quanti: 0 }).d, /^Nessun danno · /); assert.match(prova(fuoco).d, /^Taglienti · \+2d6 fuoco · /); assert.match(prova({ quanti: 0, ...fuoco }).d, /^\+2d6 fuoco · /);
+});
+
+test("colpo senz'armi e cerbottana: 1 danno fisso, si legge già sommato", () => {
+  const S = conArma(conArma(di(), valoriArma("Colpo senz'armi")), valoriArma("Cerbottana"));
+  assert.equal(danniScritti(atk(S, "Colpo senz'armi")), "6"); assert.equal(danniDetti(atk(S, "Colpo senz'armi")), "6 contundenti");
+  assert.equal(danniScritti(atk(S, "Cerbottana")), String(1 + calcola(rombosogliola, S).M.des));
+  const d = datiTurno(rombosogliola, S).attacchi.find(a => a.n === "Colpo senz'armi");
+  assert.deepEqual(d.parti, [{ n: 0, f: 1, mod: 6, t: "contundenti" }], "nello scontro non c'è un dado da tirare");
+  assert.deepEqual(datiTurno(rombosogliola, conArma(di(), { ...valoriArma("Spada lunga"), nome: "Prova", ab: "", quanti: 0 })).attacchi.find(a => a.n === "Prova").parti, [], "chi non fa danni non ha dadi");
+});
+
+test("un attacco nuovo va da solo nello zaino solo se è un oggetto vero, e non c'è già", () => {
+  const S = { inv: ["Spada corta", "Torce ×10"] };
+  assert.equal(ancheNelloZaino(S, "Spada lunga"), true);
+  assert.equal(ancheNelloZaino(S, " spada corta "), false, "c'è già");
+  assert.equal(ancheNelloZaino(S, "Colpo senz'armi"), false, "un pugno non sta in uno zaino");
+  assert.equal(ancheNelloZaino(S, "Morso"), false);
+  assert.equal(ancheNelloZaino(S, ""), false);
 });

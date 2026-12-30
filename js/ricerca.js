@@ -52,7 +52,7 @@ const PAGINE_SCHEDA = ["scheda", "magia", "abilita", "zaino"];
 const VERSO = { zaino: () => mostra("zaino", () => $("pcMonete")), note: () => { apriStato(); mostra("", () => $("notes"), { fuoco: true }); } };
 const dallaScheda = ({ C, S, X }) => vociScheda(C, S, X, { munizioniInfinite: opzioni().munizioniInfinite }).map(v => ({ ...v, fai: v.apri ? () => apriDallaScheda(v.apri) : VERSO[v.sez] }));
 /* che cosa si può fare da qui: compaiono anche appena si apre, prima di scrivere */
-function comandi({ master, conScheda }) {
+function comandi({ master, conScheda, sez }) {
   const v = visibili(master ? "#pcbVoci [data-sez]" : "#pcTab [data-sez], #pcTab [data-stato]").map((b, i) => ({ nome: testo(b), tipo: "Vai a", tasto: String(i + 1), fai: () => b.dataset.sez ? vaiSezione(b.dataset.sez) : apriStato() }));
   if (conScheda) v.push(
     { nome: "Segna un danno", tipo: "Punti ferita", tasto: "D", anche: ["PF ferita colpo"], fai: () => armaPf("danno") },
@@ -63,7 +63,7 @@ function comandi({ master, conScheda }) {
     { nome: "Riposo lungo", tipo: "Riposi", anche: ["dormire notte"], fai: () => riposa("lungo") });
   const inCorso = !!statoScontroBreve();
   if (master) v.push(
-    { nome: inCorso ? "Torna allo scontro" : "Prepara uno scontro", tipo: "Tavolo", anche: ["combattimento", "iniziativa", "turni"], fai: () => vaiSezione("scontro") },
+    ...(sez === "scontro" ? [] : [{ nome: inCorso ? "Torna allo scontro" : "Prepara uno scontro", tipo: "Tavolo", anche: ["combattimento", "iniziativa", "turni"], fai: () => vaiSezione("scontro") }]),
     ...(inCorso ? [] : [{ nome: "Fai salire di livello", tipo: "Tavolo", anche: ["livelli"], fai: () => mostra("tavolo", () => document.querySelector('#vistaTavolo:not([hidden]) [data-liv="apri"]'), { fuoco: true }) }]),
     { nome: "Nuovo mostro", tipo: "Bestiario", anche: ["crea creatura"], fai: () => { vaiSezione("bestiario"); nuovoMostro(); } },
     { nome: "Nuovo oggetto", tipo: "Oggetti", anche: ["aggiungi crea oggetto della campagna"], fai: () => { vaiSezione("oggetti"); nuovoOggetto(); } },
@@ -89,7 +89,7 @@ function vociRegole(giaMie, mia) {
 function raccogli() {
   const master = document.body.classList.contains("master"), sez = sezioneAttuale();
   const conScheda = !!schedaAttuale() && (!master || PAGINE_SCHEDA.includes(sez));   // il master ha una scheda davanti solo quando la sta guardando
-  const mia = conScheda ? schedaDavanti() : null, scheda = mia ? dallaScheda(mia) : [], fare = comandi({ master, conScheda });
+  const mia = conScheda ? schedaDavanti() : null, scheda = mia ? dallaScheda(mia) : [], fare = comandi({ master, conScheda, sez });
   const mie = new Set(scheda.filter(x => x.tipo === "I tuoi incantesimi").map(x => x.nome));
   const bestie = master ? creatureBestiario().map(c => ({ nome: c.nome, tipo: c.parte, sotto: `CA ${c.ca} · PF ${c.pf}`, valore: c.gs ? `GS ${c.gs}` : "", fai: () => { vediCreatura(c.id); vaiSezione("bestiario"); } })) : [];
   const cose = master ? ((elencoCatalogo("") || {}).righe || []).map(o => ({ nome: o.n, tipo: "Oggetto della campagna", sotto: aiPunti(o.sotto), valore: o.noto ? "" : "segreto", fai: () => { vaiSezione("oggetti"); apriOggetto(o.k); } })) : [];

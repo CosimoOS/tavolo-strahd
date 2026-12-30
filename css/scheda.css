@@ -261,10 +261,6 @@ textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:
 .spell .top .pip:disabled{opacity:.35}
 /* passaggio di livello: talenti e scelte */
 .sel-talento{width:100%;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;margin:4px 0 8px}
-.desc-talento{margin:0 0 10px;line-height:1.5}
-.desc-talento small{display:block;color:var(--muted);margin-top:4px}
-.due-sel{display:flex;gap:8px;flex-wrap:wrap}
-.due-sel select{flex:1 1 10em;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 8px;font:inherit}
 .choice .lbl small{color:var(--muted);text-transform:none;letter-spacing:0}
 /* scelte con una descrizione: righe da toccare dentro il riquadro della scelta (niente carte dentro carte);
    la losanga a sinistra dice quali sono prese, il nome diventa oro */
@@ -286,7 +282,7 @@ textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:
 .seg button:disabled{opacity:.4;cursor:not-allowed}
 
 /* durata delle condizioni e concentrazione */
-.chip small{opacity:.85;font-family:var(--f-num);margin-left:4px}
+.chip small{opacity:.85;font-variant-numeric:tabular-nums;margin-left:6px}
 .durata{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px 12px;border:1px solid var(--crimson);border-radius:10px;background:var(--crimson-soft)}
 .durata span{flex-basis:100%;font-weight:600}
 .durata .btn{min-height:44px}
@@ -294,6 +290,6 @@ textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:
 .conc-riga .hint{margin:0}
 .conc-on b{color:var(--gold)}
 .conc-btn{margin-left:auto;font-size:13px}
-.conc-cd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 14px;border:1px solid var(--gold-deep);border-radius:10px;background:var(--gold-soft);margin:6px 0 4px}
-.conc-cd b{font-family:var(--f-num);font-size:26px;color:var(--gold)}
+.conc-cd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:12px 14px;border:1px solid var(--gold-deep);border-radius:10px;background:var(--gold-soft);margin:14px 0 20px}
+.conc-cd b{font-family:var(--f-num);font-size:26px;color:var(--gold);word-spacing:-.3em}
 .conc-cd small{flex-basis:100%;color:var(--muted)}

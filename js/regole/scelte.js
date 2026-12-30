@@ -14,7 +14,8 @@
    `predefinita: valore` è ciò che vale se non si è mai scelto (le alternative facoltative di Tasha: "no");
    `dopo: true`: salendo non si chiede, si cambia quando si vuole da «Le tue scelte» (gli incantesimi dell'origine dello stregone).
 
-   Chi sceglie: { abilita: tutte le abilità, competenti: quelle in cui ha competenza, maestrie: quelle già raddoppiate } */
+   Chi sceglie: { abilita: tutte le abilità, competenti: quelle in cui ha competenza, maestrie: quelle già raddoppiate,
+                  appena: le abilità scelte in questo stesso passaggio (la maestria può andare anche a loro) } */
 
 const pulito = t => String(t || "").replace(/\s+/g, " ").trim();
 const voce = n => ({ id: n, nome: n });
@@ -34,9 +35,9 @@ export const attive = (scelte, valori = {}) => scelte.filter(c => siChiede(c, va
 export const aElenco = c => c.quante != null || c.tipo === "maestria" || c.tipo === "abilita";
 
 /** Le opzioni tra cui scegliere, per chi sta salendo. */
-export function opzioniDi(c, { abilita = [], competenti = [], maestrie = [] } = {}) {
+export function opzioniDi(c, { abilita = [], competenti = [], maestrie = [], appena = [] } = {}) {
   if (c.tipo === "maestria") {
-    const tra = (c.tra || competenti).filter(n => competenti.includes(n));
+    const note = [...new Set([...competenti, ...appena])], tra = (c.tra || note).filter(n => note.includes(n));
     return [...tra, ...(c.anche || [])].filter(n => !maestrie.includes(n)).map(voce);
   }
   if (c.tipo === "abilita" && c.comunque) return (c.tra || abilita).map(voce);
@@ -58,6 +59,14 @@ export function tocca(c, valore, id, opzioni) {
   if (v.includes(id)) return v.filter(x => x !== id);
   if (n === 1) return [id];
   return v.length >= n ? v : [...v, id];
+}
+
+/** Ciò che si è già scelto in questo passaggio, senza quello che non si può più scegliere: cambiata l'abilità nuova, la maestria messa
+    su quella di prima se ne va. */
+export function ripulisci(scelte, valori, chi) {
+  const out = { ...valori };
+  scelte.filter(c => c.tipo === "maestria" && Array.isArray(out[c.id])).forEach(c => { const o = opzioniDi(c, chi); out[c.id] = out[c.id].filter(x => o.some(y => y.id === x)); });
+  return out;
 }
 
 /** La scelta è fatta? `testo` è ciò che si è scritto a mano (tipo "testo", o la sottoclasse «altra»). */

@@ -23,14 +23,14 @@
    }) → p: { disegna(), modulo(), chiudi(), fatto(N, detto) }
 
    ctx: la scheda aperta. salva(N) scrive; conAnnulla(N, testo) scrive e lascia «Annulla» per qualche secondo. */
-import { finestra, finestraAperta } from "../passi.js";
+import { finestra, finestraAlLavoro, finestraAperta } from "../passi.js";
 import { moduloAggiorna, moduloHtml, moduloScritto, moduloTocco } from "../modulo.js";
 import { confronta, inBreve } from "../regole/confronta.js";
 import { aiPunti } from "../regole/testo.js";
 
 export function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
-/** Il titolo della pagina: il nome, sotto che genere di cosa è, a destra un numero se ce l'ha. */
-export const testa = (nome, sotto = "", valore = "") => `<div class="cosa-testa"><div><h2 class="domanda">${esc(nome)}</h2>${sotto ? `<p class="aiuto">${esc(aiPunti(sotto))}</p>` : ""}</div>${valore ? `<b class="cosa-valore num">${esc(valore)}</b>` : ""}</div>`;
+/** Il titolo della pagina: il nome, sotto che genere di cosa è, a destra un numero se ce l'ha (o una parola, «finite», che resta una parola). */
+export const testa = (nome, sotto = "", valore = "") => `<div class="cosa-testa"><div><h2 class="domanda">${esc(nome)}</h2>${sotto ? `<p class="aiuto">${esc(aiPunti(sotto))}</p>` : ""}</div>${valore ? `<b class="cosa-valore${/\d/.test(valore) ? " num" : ""}">${esc(valore)}</b>` : ""}</div>`;
 /** Un testo com'è scritto, con gli a capo. */
 export const testo = t => String(t || "").split(/\n+/).filter(x => x.trim()).map(x => `<p class="cosa-testo">${esc(aiPunti(x))}</p>`).join("");
 /** Una parte della pagina con il suo titoletto. */
@@ -44,9 +44,11 @@ export function cheCambia(ctx, N) {
 }
 
 let adesso = null;   // la pagina aperta
-/** La scheda è cambiata sotto la pagina aperta (un altro telefono, il master, «Annulla»): la si ridisegna, se non è un modulo che si sta
-    compilando. Se quello che mostrava non c'è più, si chiude. Le altre finestre che sanno aggiornarsi (js/passi.js) lo fanno da sole. */
+/** La scheda è cambiata sotto la pagina aperta (un altro telefono, il master, «Annulla», un tocco al centro mentre lei è di fianco): la si
+    ridisegna, se non è un modulo che si sta compilando e se non è stata lei a cambiarla (allora ci pensa da sé). Se quello che mostrava non
+    c'è più, si chiude. Le altre finestre che sanno aggiornarsi (js/passi.js) lo fanno da sole. */
 export function rinfresca() {
+  if (finestraAlLavoro()) return;
   const f = finestraAperta(); if (f && f.rinfresca) return f.rinfresca();
   if (!adesso || !adesso.aperta() || adesso.scrive()) return;
   try { adesso.disegna(); } catch (_) { adesso.chiudi(); }

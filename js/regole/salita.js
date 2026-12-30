@@ -4,7 +4,8 @@
    st     cosa porta il livello: C.passo(S, classe, sottoclasse scelta) → { id, pfMedia, pfExtra, … }
    fatto  ciò che si è scelto: { asi?, stile?, cambio?: { togli, metti }, voci?: [{ id, valore }], sottoclasse? }
             asi: { abil: ["for", "cos"], step: 1 }  oppure  { feat: "robusto", scelta?: "sag", abilita?: ["Atletica"] } */
-import { mod, clone } from "./base.js";
+import { AB, ABL } from "./abilita.js";
+import { mod, clone, sg } from "./base.js";
 import { mettiAsi, pfTalenti } from "./aumenti.js";
 export { pfTalenti };
 
@@ -18,6 +19,24 @@ function conScelte(N, st, fatto, livello) {
   if (fatto.cambio && fatto.cambio.togli && fatto.cambio.metti) N.styles = N.styles.map(x => x === fatto.cambio.togli ? fatto.cambio.metti : x);
   N.scelte = [...(N.scelte || []), ...(fatto.voci || []).map(v => ({ livello, classe: st.id, id: v.id, valore: v.valore }))];
   if (fatto.sottoclasse) N.sottoclassi = { ...(N.sottoclassi || {}), [st.id]: fatto.sottoclasse };
+}
+
+/** I numeri da dire quando il livello è fatto: [[nome, "prima → dopo"]], solo quelli cambiati, anche in peggio (chi lascia lo stile
+    Difesa perde un punto di CA). a e b: { maxhp, ca, P, perAzione, ini, vel: "9 m", scores, slot: [{ liv, max }] }, prima e dopo. */
+export function numeriCambiati(a, b) {
+  const v = [], metti = (nome, x, y) => { if (x !== y) v.push([nome, `${x} → ${y}`]); };
+  metti("Punti ferita massimi", a.maxhp, b.maxhp); metti("Classe Armatura", a.ca, b.ca); metti("Bonus di competenza", sg(a.P), sg(b.P)); metti("Attacchi per azione", a.perAzione, b.perAzione);
+  AB.forEach(k => metti(ABL[k], a.scores[k], b.scores[k]));
+  metti("Iniziativa", sg(a.ini), sg(b.ini)); metti("Velocità", a.vel, b.vel);
+  b.slot.forEach(x => metti(`Slot di ${x.liv}° livello`, (a.slot.find(y => y.liv === x.liv) || { max: 0 }).max, x.max));
+  return v;
+}
+/** Ciò che è arrivato con il livello, per nome: i privilegi, i talenti, ciò che si è scelto. Una domanda («Circolo druidico»,
+    «Versatilità marziale») non si nomina: c'è già la sua risposta. */
+export function cheArriva(st, { talenti = [], scelte = [], cambio = {} } = {}) {
+  const domande = new Set((st.scelte || []).filter(c => c.tipo === "sottoclasse").map(c => c.titolo)); if (scelte.some(t => /^Maestria in /.test(t))) domande.add("Maestria");
+  const privilegi = st.novita.map(n => n[0]).filter(n => !/^(Aumento dei punteggi|Versatilità marziale)/.test(n) && !domande.has(n));
+  return [...new Set([...privilegi, ...talenti, ...scelte, ...(cambio.togli && cambio.metti ? [`${cambio.metti} al posto di ${cambio.togli}`] : [])])];
 }
 
 /** La scheda dopo il passaggio di livello. livelli: i livelli per classe dopo la salita (C.livelliDopo), null per chi ha

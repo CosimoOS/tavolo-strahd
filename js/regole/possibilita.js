@@ -22,7 +22,7 @@
 import { comeSiLancia } from "./magia.js";
 import { statoTurno, contoTurno, impetuosaPronta, dopoAttacco, dopoAzione, dopoBonus, puoIncantesimo } from "./turno.js";
 import { EFFETTI, attiva } from "./effetti.js";
-import { quantita } from "./base.js";
+import { dado, quantita } from "./base.js";
 
 /* ---------- in che momento serve una cosa ---------- */
 /** Il nome senza «Talento: », «Stile di combattimento: », «Supplica: »… e senza gli usi tra parentesi in fondo. */
@@ -118,10 +118,10 @@ export function attacchiDelTurno(az, chiave, perAzione = 1) {
 
 /* ---------- le voci ---------- */
 const chiaveDi = n => n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const segno = n => n ? `${n > 0 ? "+" : "−"}${Math.abs(n)}` : "";
 /** I dadi scritti: «2d8+1d6», «1d8+5». */
-export const dadi = parti => parti.map(p => `${p.n}d${p.f}${segno(p.mod)}`).join("+");
-const tipi = parti => [...new Set(parti.map(p => p.t).filter(Boolean))].join(" e ");
+export const dadi = parti => parti.map(dado).join("+");
+/** Di che tipo sono: «taglienti», «taglienti e fuoco». */
+export const tipi = parti => [...new Set(parti.map(p => p.t).filter(Boolean))].join(" e ");
 
 /* cosa aggiunge ai colpi con un'arma la concentrazione in corso */
 const SUI_COLPI = { "Marchio del cacciatore": "+1d6", "Sortilegio": "+1d6", "Favore divino": "+1d4", "Sudario spirituale": "+1d8", "Manto del crociato": "+1d4", "Arma elementale": "+1d4" };
@@ -167,7 +167,7 @@ function risorsaDi(nome, testo, risorse) {
 export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBonus = false } = {}) {
   const st = statoTurno(d.az, chiave, d.perAzione), fatte = st.fatte || [];
   const fermo = FERMO.find(c => d.conds.includes(c)) || null, genere = c => c.toLowerCase().replace(/o$/, d.femminile ? "a" : "o");
-  const caduto = !!(d.effetto && d.effetto.bersaglio && vivi && !vivi.includes(d.effetto.bersaglio));
+  const caduto = !!(d.effetto && (d.effetto.prima || (d.effetto.bersaglio && vivi && !vivi.includes(d.effetto.bersaglio))));   // prima: era in uno scontro finito (nelloScontro)
 
   /* perché una voce adesso non si può usare; vuoto se si può */
   const perche = v => {
@@ -212,7 +212,7 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
   });
   /* il marchiato è caduto: il Marchio si sposta con la sola azione bonus */
   if (caduto) S.prima.push(chiudi({ id: `sposta-${chiaveDi(d.conc)}`, nome: d.conc, tipo: "incantesimo", costo: "bonus", vuole: "bersaglio", sposta: true, liv: 0,
-    testo: `${d.effetto.nome || "Il bersaglio"} è a terra: spostalo su un'altra creatura, senza spendere slot.` }));
+    testo: `${d.effetto.nome || "Il bersaglio"} ${d.effetto.prima ? "era nello scontro di prima" : "è a terra"}: spostalo su un'altra creatura, senza spendere slot.` }));
 
   /* 2. gli incantesimi di un oggetto magico e l'acqua santa */
   d.opzioni.filter(o => o.daOggetto || o.consuma).forEach(o => S.incantesimi.push(chiudi({ id: `oggetto-${chiaveDi(o.n)}`, nome: o.n, testo: "", nota: o.nota || "", tipo: "oggetto", costo: "azione",
@@ -268,7 +268,7 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
 
   /* le armi, con ciò che la concentrazione aggiunge a ogni colpo */
   const arma = d.effetto && d.effetto.arma, sui = !caduto && SUI_COLPI[d.conc];
-  const armi = d.attacchi.map(a => ({ id: `arma-${a.wid}`, wid: a.wid, nome: a.n, colpire: a.hit, danni: dadi(a.parti), tipoDanni: a.t, nota: a.nota, distanza: a.distanza, munizione: a.munizione,
+  const armi = d.attacchi.map(a => ({ id: `arma-${a.wid}`, wid: a.wid, nome: a.n, colpire: a.hit, danni: dadi(a.parti), tipoDanni: a.parti.length ? tipi(a.parti) : "nessun danno", nota: a.nota, distanza: a.distanza, munizione: a.munizione,
     piu: sui ? `${sui} ${d.conc}` : arma && arma === a.wid ? "Arma magica: già nei numeri" : "" }));
   const manovre = [chiudi({ id: "afferrare", nome: "Afferrare o spingere", tipo: "comune", costo: "attacco",
     testo: "Al posto di un attacco: la tua Atletica contro l'Atletica o l'Acrobazia del bersaglio. Se vinci lo afferri (velocità 0), oppure lo butti a terra o lo spingi di 1,5 m." })];
@@ -307,7 +307,7 @@ export function spendeAnche(uso) {
 
 /* ---------- usare una voce ---------- */
 /** Che cosa cambia sulla scheda S usando la voce v: solo i campi da scrivere. liv: lo slot scelto; dove: il bersaglio o l'arma
-    ({ bersaglio, nome } | { arma, nome }); quanto: i punti spesi da una riserva; ora: { scontro, round, turno }, per la reazione. */
+    ({ bersaglio, nome } | { arma, nome }); quanto: i punti spesi da una riserva; ora: il segno della reazione (segnoReazione). */
 export function usa(S, v, { chiave, liv = 0, dove = {}, quanto = 1, ora = null } = {}) {
   const c = {};
   if (v.slot && liv) c[`slot${liv}`] = (S[`slot${liv}`] || 0) + 1;

@@ -6,11 +6,12 @@
      dm/campo     → { scontro, creature:[...], gruppi:[...] }   chi è in campo adesso, con i PF veri          */
 import { anteprimaCreatura, azioneScritta, dettoCreatura, vociScritte, passoBranco, prossimoGruppo, cercaCreature, soloItaliano, sezioneBestiario, caratteristiche, ordinaBestiario, ferite, danno, cura, schiera, togliDaOrdine, inserisciInOrdine, inserisciDopo, trasforma, scriviTratti, chiaro, fonteChiara, incantesimi } from "./regole/nemici.js";
 import { finestra } from "./passi.js";
-import { reazioneLibera } from "./regole/turno.js";
+import { chiaveTurno, reazioneLibera, segnoReazione } from "./regole/turno.js";
 import { versione } from "./copie.js";
 import { icona } from "./icone.js";
 import { sg } from "./regole/base.js";
 import { conMouse, invito, suComputer } from "./schermo.js";
+import { righeTesto } from "./regole/schermo.js";
 import { testaMaster, piu, titolo } from "./pc/disegno.js";
 
 const BEST = "dm/bestiario", CAMPO = "dm/campo", PNG = "dm/png";
@@ -168,7 +169,8 @@ const FRECCIA = `<svg class="apri" viewBox="0 0 20 20" aria-hidden="true"><path 
    data-apri dà un nome al pannello: resta aperto anche quando lo scontro si ridisegna */
 const rigaApribile = (titolo, sotto, n) => `<span class="ap-testo"><b>${titolo}</b>${sotto ? `<small>${sotto}</small>` : ""}</span>${n != null ? `<span class="ap-n">${n}</span>` : ""}${FRECCIA}`;
 const sbarra = c => c.pf * 2 > c.max ? "" : c.pf * 4 > c.max ? "mid" : "low";
-const reazioneUsata = (c, SC) => !reazioneLibera(c.reazione, SC, (C.gruppi.find(g => g.membri.includes(c.id)) || {}).id);
+const voceDi = id => (C.gruppi.find(g => g.membri.includes(id)) || {}).id;   // nella coda dei turni un branco è una voce sola
+const reazioneUsata = (c, SC) => !reazioneLibera(c.reazione, SC, voceDi(c.id));
 
 /** In cima, quando tocca a una creatura del master: la sua scheda con gli attacchi (pulsante Attacca). */
 let passo = { chiave: "", i: 0 };
@@ -182,7 +184,7 @@ export function htmlTurniMaster(SC) {
     const membri = C.creature.filter(c => g.membri.includes(c.id) && c.pf > 0);
     const modello = P[membri[0]?.creatura];
     /* un branco gioca un membro alla volta: "Lupo 1 → Lupo 2 → …"; il passo si ricorda finché dura il suo turno */
-    const chiave = `${SC.id}:${SC.round}:${SC.turno}`; if (passo.chiave !== chiave) passo = { chiave, i: 0 };
+    const chiave = chiaveTurno(SC); if (passo.chiave !== chiave) passo = { chiave, i: 0 };
     branco = passoBranco(membri, passo.i);
     fila = branco ? `<ol class="branco-fila" aria-label="Il branco, uno alla volta">${membri.map((c, i) =>
       `<li class="${i + 1 < branco.n ? "fatto" : i + 1 === branco.n ? "ora" : ""}"${i + 1 === branco.n ? ' aria-current="step"' : ""}>${esc(c.nome)}</li>`).join("")}</ol>` : "";
@@ -190,10 +192,9 @@ export function htmlTurniMaster(SC) {
   }
   return { rapida, nome, fila, branco, rinforzi: htmlRinforzi(SC), sconfitti: htmlSconfitti() };
 }
-const turnoDi = SC => `${SC.id}:${SC.round}:${SC.turno}`;
 /** Sul computer: la scheda della creatura che il master ha chiesto di vedere («Vedi la scheda»); al turno dopo torna quella di chi gioca. */
 export function schedaGuardata(SC) {
-  const c = guardata && guardata.turno === turnoDi(SC) && C.creature.find(x => x.id === guardata.id), m = c && perId()[c.creatura];
+  const c = guardata && guardata.turno === chiaveTurno(SC) && C.creature.find(x => x.id === guardata.id), m = c && perId()[c.creatura];
   return m ? { id: c.id, nome: c.nome, html: schedaModello(m, c) } : null;
 }
 /** Sul computer, mentre gioca un personaggio: la scheda della prossima creatura del master, per prepararsi. */
@@ -240,7 +241,7 @@ function pannelloCreatura(c, g, SC, conAttacchi) {
       ${(m.reazioni || []).map((r, i) => `<button class="btn" data-nz="reaz-usa" data-id="${c.id}" data-k="${i}">${esc(r.nome)}<small>${esc(chiaro(r.testo || "").slice(0, 70))}${(r.testo || "").length > 70 ? "…" : ""}</small></button>`).join("")}</div>` : ""}
     <div class="m-altro">
       ${c.nascosto && suComputer() ? `<button class="btn link" data-nz="rivela" data-id="${c.id}">Rivela ai giocatori</button>` : ""}
-      ${m ? `<button class="btn link" data-nz="scheda-c" data-id="${c.id}">${suComputer() ? (guardata && guardata.id === c.id && guardata.turno === turnoDi(SC) ? "Chiudi la scheda" : "Vedi la scheda") : schedeAperte.has(c.id) ? "Nascondi la scheda" : `Scheda: ${esc(m.nome)}`}</button>` : ""}
+      ${m ? `<button class="btn link" data-nz="scheda-c" data-id="${c.id}">${suComputer() ? (guardata && guardata.id === c.id && guardata.turno === chiaveTurno(SC) ? "Chiudi la scheda" : "Vedi la scheda") : schedeAperte.has(c.id) ? "Nascondi la scheda" : `Scheda: ${esc(m.nome)}`}</button>` : ""}
       <button class="btn link" data-nz="lato" data-id="${c.id}">${c.tipo === "alleato" ? "Passa ai nemici" : "Passa agli alleati"}</button>
       ${persiste(c, C.creature) ? `<button class="btn link" data-nz="riposo" data-id="${c.id}">Riposo lungo</button>` : ""}
     </div>
@@ -295,7 +296,7 @@ function htmlRinforzi(SC) {
 }
 /** La reazione di una creatura è stata usata (attacco di opportunità o una reazione del manuale): torna al suo turno. */
 export async function segnaReazioneCreatura(id, SC) {
-  const creature = C.creature.map(c => c.id !== id ? c : { ...c, reazione: { scontro: SC.id, round: SC.round, turno: SC.turno } });
+  const creature = C.creature.map(c => c.id !== id ? c : { ...c, reazione: segnoReazione(SC, voceDi(id)) });
   await arch.aggiorna(CAMPO, { creature });
 }
 
@@ -501,11 +502,11 @@ function apriEditor(id, perScontro = false) {
 function disegnaEditor(nuovo = true) {
   const c = ED.bozza, num = 'type="text" inputmode="numeric" pattern="-?[0-9]*" autocomplete="off"';
   const campo = (k, lbl, v, extra = "", ph = "") => `<label class="campo-m"><span class="lbl">${lbl}</span><input data-ed="${k}" value="${esc(v ?? "").replace(/"/g, "&quot;")}" ${extra} placeholder="${esc(ph)}"></label>`;
-  const righe = (k, lbl, v, ph, quante = 3) => `<label class="campo-m"><span class="lbl">${lbl}</span><textarea data-ed="${k}" rows="${quante}" placeholder="${esc(ph)}">${esc(v || "")}</textarea></label>`;
+  const righe = (k, lbl, v, ph, quante = 3) => `<label class="campo-m"><span class="lbl">${lbl}</span><textarea data-ed="${k}" rows="${righeTesto(v, quante)}" placeholder="${esc(ph)}">${esc(v || "")}</textarea></label>`;
   const azioni = (voci, k, togli) => (voci || []).map((a, i) => `<div class="ed-att">
         ${campo(`${k}${i}-nome`, "Nome", a.nome, "", "es. Morso")}
-        <div class="due">${campo(`${k}${i}-colpire`, "Per colpire", a.colpire ?? "", num, "+4")}${campo(`${k}${i}-danni`, "Danni", a.danni || "", "", "2d4+2 perforanti")}</div>
-        ${campo(`${k}${i}-portata`, "Portata o gittata", a.portata || "", "", "es. mischia, portata 1,5 m")}
+        <div class="due">${campo(`${k}${i}-colpire`, "Per colpire", a.colpire ?? "", num, "+4")}${campo(`${k}${i}-portata`, "Portata o gittata", a.portata || "", "", "es. mischia, 1,5 m")}</div>
+        ${campo(`${k}${i}-danni`, "Danni", a.danni || "", "", "es. 2d4+2 perforanti")}
         ${righe(`${k}${i}-nota`, "Che cosa succede", a.nota, "es. il bersaglio cade prono", 2)}
         <button class="btn link" data-ed-togli="${k}${i}">${togli}</button></div>`).join("");
   const altro = [c.azioniBonus, c.reazioni, (c.leggendarie || {}).azioni].reduce((n, l) => n + (l || []).length, 0) + (c.tana ? 1 : 0) + (c.slot && Object.keys(c.slot).length ? 1 : 0);
@@ -525,7 +526,7 @@ function disegnaEditor(nuovo = true) {
       <p class="lbl-sez">Attacchi e azioni</p>
       <div class="ed-attacchi">${azioni(c.azioni, "a", "Togli questa azione")}</div>
       <button class="btn" data-ed-aggiungi="azioni">+ Aggiungi un attacco o un'azione</button>
-      <label class="campo-m"><span class="lbl">Cosa fa in combattimento</span><textarea data-ed="tattica" rows="3" placeholder="es. Attacca chi è isolato, fugge se perde metà dei PF">${esc(c.tattica || "")}</textarea></label>
+      ${righe("tattica", "Cosa fa in combattimento", c.tattica, "es. Attacca chi è isolato, fugge se perde metà dei PF")}
       ${righe("tratti", `Tratti e difese (uno per riga, "Nome: testo")`, scriviTratti(c.tratti), "Difese: resiste al fuoco")}
       <details class="apribile ed-altro" data-apri="ed-altro"${ED.altro ? " open" : ""}><summary>${rigaApribile("Azioni bonus, reazioni, leggendarie", "e slot degli incantesimi e azioni di tana, per chi li ha", altro || null)}</summary><div class="ap-corpo">
         <p class="lbl-sez">Azioni bonus</p>
@@ -743,7 +744,7 @@ export async function clic(b, SC, scrivi) {
     case "apri": { const id = b.dataset.id; aperte = aperte.has(id) ? new Set() : new Set([id]); modoPf = "danno"; if (aperte.has(id)) scriviIn = id; break; }
     case "cifra": { const id = b.dataset.id, ora = qta[id] || ""; qta[id] = (ora === "0" ? "" : ora).slice(0, 2) + b.dataset.v; if (qta[id] === "0") qta[id] = ""; break; }
     case "canc": qta[b.dataset.id] = ""; break;
-    case "scheda-c": { const id = b.dataset.id; if (suComputer()) { guardata = guardata && guardata.id === id && guardata.turno === turnoDi(SC) ? null : { id, turno: turnoDi(SC) }; break; } schedeAperte.has(id) ? schedeAperte.delete(id) : schedeAperte.add(id); break; }
+    case "scheda-c": { const id = b.dataset.id; if (suComputer()) { guardata = guardata && guardata.id === id && guardata.turno === chiaveTurno(SC) ? null : { id, turno: chiaveTurno(SC) }; break; } schedeAperte.has(id) ? schedeAperte.delete(id) : schedeAperte.add(id); break; }
     case "reaz-usa": {
       const c = C.creature.find(x => x.id === b.dataset.id), m = c && perId()[c.creatura], r = m && (m.reazioni || [])[+b.dataset.k];
       await segnaReazioneCreatura(b.dataset.id, SC);

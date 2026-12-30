@@ -103,9 +103,16 @@ export function conCorrezione(r, corr) {
 const CODA_RIPOSO = /\s*·\s*(?:riposo (breve|lungo)|una volta al giorno)[^·]*$/i;
 /** Il testo senza «· riposo lungo» in fondo: serve dove il riposo ha già il suo posto (le tabelle del computer). */
 export const senzaRiposo = testo => String(testo || "").trim().replace(CODA_RIPOSO, "");
+const quanteTornano = r => String(r.torna || "").replace(/\s/g, "").replace("+", " + ");
+/** Quando torna, da scrivere in una colonna: «riposo breve». Le cose degli oggetti tornano all'alba, e a volte solo in parte: «1d3 all'alba». */
+export const quandoTorna = r => r.ogg && r.riposo === "lungo" ? `${quanteTornano(r)} all'alba`.trim() : r.riposo ? `riposo ${r.riposo}` : "";
 /** La riga sotto il nome: che cosa fa e quando torna. I testi delle classi finiscono già con il riposo: se è stato cambiato a mano si
     legge quello nuovo. I dadi vita no: ne torna la metà, lo dice la loro pagina. */
 export function sottoRisorsa(r) {
+  if (r.ogg && r.riposo !== "breve") {
+    const n = quanteTornano(r), piu = r.max > 1, quando = !r.riposo ? `non ${piu ? "tornano" : "torna"}` : n ? `ne ${n === "1" ? "torna" : "tornano"} ${n} all'alba` : `${piu ? "tornano" : "torna"} all'alba`;
+    return [String(r.testo || "").trim(), quando].filter(Boolean).join(" · ");
+  }
   const t = String(r.testo || "").trim(), coda = CODA_RIPOSO.exec(t);
   if (r.k === "dv" || (coda && (coda[1] || "lungo").toLowerCase() === r.riposo)) return t;
   return [coda ? t.slice(0, coda.index) : t, r.riposo && `riposo ${r.riposo}`].filter(Boolean).join(" · ");

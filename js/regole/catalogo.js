@@ -52,7 +52,7 @@ export function appenaNoti(prima, dopo) {
   const cera = cercatore(conChiave(prima));
   return voci(dopo).filter(([, d]) => ![d.n, ...(d.di || [])].some(cera)).map(([, d]) => d.n);
 }
-/** Un altro nome con cui qualcuno chiama quell'oggetto («un amuleto di platino»): svelandolo più avanti lo si riconosce lo stesso. */
+/** Un altro nome con cui qualcuno chiama quell'oggetto («un corno di bronzo»): svelandolo più avanti lo si riconosce lo stesso. */
 export function conAltroNome(elenco, k, nome) {
   const d = elenco[k], r = radici(nome); if (!d || !r || [d.n, ...(d.di || [])].some(n => radici(n) === r)) return elenco;
   return { ...elenco, [k]: { ...d, di: [...(d.di || []), nome.replace(/\s+/g, " ").trim().slice(0, 80)] } };

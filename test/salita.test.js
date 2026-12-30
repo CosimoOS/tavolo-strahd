@@ -1,7 +1,7 @@
 /* Salire di livello e completare il 1° livello (js/regole/salita.js): cosa cambia sulla scheda. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sali, completaPrimo, pfDelLivello } from "../js/regole/salita.js";
+import { cheArriva, completaPrimo, numeriCambiati, pfDelLivello, sali } from "../js/regole/salita.js";
 import { livelloPrima } from "../js/regole/livelli.js";
 
 const scheda = (extra = {}) => ({ level: 3, maxhp: 28, hp: 20, dv: 0, scores: { for: 16, des: 12, cos: 14, int: 10, sag: 10, car: 8 },
@@ -97,4 +97,26 @@ test("completare il 1° livello senza sottoclasse e senza stile: si segnano solo
   assert.equal(stato.maxhp, 12);
   assert.equal("sottoclassi" in stato, false);
   assert.deepEqual(stato.scelte, [{ livello: 1, classe: "ranger", id: "terreno", valore: "foresta" }]);
+});
+
+/* ---------- la carta di fine livello ---------- */
+const foto = (extra = {}) => ({ maxhp: 60, ca: 22, P: 3, perAzione: 2, ini: 2, vel: "9 m", scores: { for: 20, des: 14, cos: 14, int: 11, sag: 10, car: 14 }, slot: [], ...extra });
+
+test("la carta di fine livello dice i numeri cambiati, anche quelli che scendono", () => {
+  const dopo = foto({ maxhp: 68, ca: 21, scores: { ...foto().scores, des: 15 } });
+  assert.deepEqual(numeriCambiati(foto(), dopo), [["Punti ferita massimi", "60 → 68"], ["Classe Armatura", "22 → 21"], ["Destrezza", "14 → 15"]]);
+  assert.deepEqual(numeriCambiati(foto(), foto({ P: 4, perAzione: 3, ini: 3, vel: "10,5 m" })), [["Bonus di competenza", "+3 → +4"], ["Attacchi per azione", "2 → 3"], ["Iniziativa", "+2 → +3"], ["Velocità", "9 m → 10,5 m"]]);
+  assert.deepEqual(numeriCambiati(foto(), foto()), []);
+});
+
+test("gli slot nuovi partono da zero", () => {
+  assert.deepEqual(numeriCambiati(foto({ slot: [{ liv: 1, max: 3 }] }), foto({ slot: [{ liv: 1, max: 4 }, { liv: 2, max: 2 }] })), [["Slot di 1° livello", "3 → 4"], ["Slot di 2° livello", "0 → 2"]]);
+});
+
+test("ciò che arriva si dice per nome; di una domanda si dice la risposta", () => {
+  const st = passo({ novita: [["Aumento dei punteggi di caratteristica", "…"], ["Versatilità marziale (Tasha)", "…"], ["Azione impetuosa", "…"], ["Archetipo marziale", "…"]],
+    scelte: [{ id: "sottoclasse", tipo: "sottoclasse", titolo: "Archetipo marziale" }, { id: "versatilita", tipo: "cambio-stile", titolo: "Versatilità marziale: cambiare uno stile?" }] });
+  assert.deepEqual(cheArriva(st, { talenti: ["Robusto"], scelte: ["Campione"], cambio: { togli: "Difesa", metti: "Protezione" } }), ["Azione impetuosa", "Robusto", "Campione", "Protezione al posto di Difesa"]);
+  assert.deepEqual(cheArriva(st, { cambio: { togli: "", metti: "" } }), ["Azione impetuosa"], "chi non cambia stile non ha niente di nuovo da quella domanda");
+  assert.deepEqual(cheArriva(passo({ novita: [["Maestria", "…"]] }), { scelte: ["Maestria in Furtività e Storia"] }), ["Maestria in Furtività e Storia"]);
 });

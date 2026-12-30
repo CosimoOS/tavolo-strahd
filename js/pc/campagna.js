@@ -28,7 +28,7 @@ const tabella = (colonne, righe) => `<table class="tb cp-tab"><colgroup><col cla
 const capo = (nome, sotto = "", segno = "") => `<th scope="row"><span class="cp-chi">${segno}<span><button type="button" class="tb-nome">${esc(nome)}</button>${sotto ? `<small>${sotto}</small>` : ""}</span></span></th>`;
 const poco = t => `<span class="tb-poco">${t}</span>`;
 
-const rigaPg = (p, seconda) => `<tr data-gr="pg" data-k="${attr(p.k)}">${capo(p.nome, "", avatar(p.stemma, { classe: "av" }))}<td class="tb-testo">${esc(seconda)}</td><td>${p.giocatore ? esc(p.giocatore) : poco("nessuno")}</td></tr>`;
+const rigaPg = (p, seconda) => `<tr data-gr="pg" data-k="${attr(p.k)}">${capo(p.nome, "", avatar(p.stemma, { classe: "av" }))}<td class="tb-testo">${esc(seconda)}</td><td>${p.giocatore ? esc(p.giocatore) : poco(p.senzaNome ? "manca il nome" : "nessuno")}</td></tr>`;
 const htmlPersonaggi = ({ inGioco }) => `<section>${titolo("Personaggi", "", piu(`data-gr="nuovo-pg"`, "Nuovo personaggio", "Nuovo personaggio"))}
     ${inGioco.length ? tabella(["Nome", "Classe e livello", "Giocatore"], inGioco.map(p => rigaPg(p, p.classe)).join("")) : vuoto("Nessun personaggio in gioco. Li crei tu, oppure ognuno crea il suo la prima volta che entra.")}</section>`;
 const htmlCongedati = ({ via }) => via.length ? `<section>${titolo("Congedati", "adesso non giocano: la loro scheda resta salvata com'era")}${tabella(["Nome", "Perché", "Giocatore"], via.map(p => rigaPg(p, p.motivo)).join(""))}</section>` : "";
@@ -60,6 +60,6 @@ const htmlCopie = c => { const spento = c.occupato ? " disabled" : ""; return `$
     ${!c.scheda ? "" : !c.lista ? `<p class="pc-vuoto" role="status">Carico le versioni…</p>` : !c.lista.length ? `<p class="pc-vuoto">Ancora nessuna: si creano da sole mentre si gioca.</p>`
       : `<ul class="cp-versioni">${c.lista.slice(0, 25).map((v, i) => rigaVersione(c, v, i, spento)).join("")}</ul>`}`; };
 const rigaVersione = (c, v, i, spento) => { const d = v.dati || {}, armata = c.conferma === i; return `<li${armata ? " data-armata" : ""}><span><b>${esc(quando(v.t))}</b>
-      <small>${[MOTIVI[v.motivo] || v.motivo, v.da && `da ${c.nomeDi(v.da)}`, d.level && `livello ${d.level}`, d.hp != null && `${d.hp} PF`].filter(Boolean).map(esc).join(" · ")}</small>
+      <small>${[MOTIVI[v.motivo] || v.motivo, v.da && `da ${c.nomeDi(v.da)}`, d.level && `livello\u00a0${d.level}`, d.hp != null && `${d.hp}\u00a0PF`].filter(Boolean).map(esc).join(" · ")}</small>
       ${armata ? `<small role="alert">Prende il posto di quella di adesso, che resta tra le versioni salvate.</small>` : ""}</span>
       <button type="button" class="btn ${armata ? "rosso" : "link"}" data-al="rimetti" data-i="${i}"${spento}>${armata ? "Rimettila" : "Rimetti"}</button></li>`; };

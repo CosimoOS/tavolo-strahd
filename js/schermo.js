@@ -1,6 +1,6 @@
 /* Lo schermo dell'iPhone: tiene la pagina alta quanto lo schermo vero (vedi js/regole/schermo.js) e sa leggere
    le misure, per capire da una foto perché qualcosa finisce nel posto sbagliato. */
-import { altezzaPiena } from "./regole/schermo.js";
+import { altezzaPiena, scorriDi } from "./regole/schermo.js";
 import { toccato, avvisoSpento, perMouse } from "./regole/tocchi.js";
 
 const radice = document.documentElement;
@@ -18,10 +18,12 @@ export const alCambioSchermo = f => grande.addEventListener("change", f);
 
 /** Ridisegnare un pezzo di pagina fa perdere due cose a chi lavora col computer: il comando che stava usando con la tastiera, e il
     punto a cui erano scorse le colonne. Qui, dopo il disegno, tornano com'erano: il fuoco sul comando uguale (stesso id, o stessi
-    data-…, con il cursore dov'era), ogni colonna con lo stesso data-scorre alla stessa altezza. Sul telefono questo non serve.
-    Dappertutto invece, mentre si disegna, si ferma il «change» che Chrome manda togliendo dalla pagina il campo in cui si stava scrivendo:
+    data-…, con il cursore dov'era), ogni colonna con lo stesso data-scorre alla stessa altezza.
+    Sul telefono scorre la pagina intera, e a restare al suo posto è il comando appena toccato: sotto il dito.
+    Dappertutto, mentre si disegna, si ferma il «change» che Chrome manda togliendo dalla pagina il campo in cui si stava scrivendo:
     chi lo ascolta ridisegnerebbe a sua volta, nel mezzo del disegno. */
-const impronta = el => el.id ? `#${el.id}` : `${el.tagName} ${JSON.stringify({ ...el.dataset })}`;
+const segni = el => { const { perche, ...resto } = el.dataset; return resto; };   // il motivo per cui un comando è spento va e viene: il comando è lo stesso
+const impronta = el => el.id ? `#${el.id}` : `${el.tagName} ${JSON.stringify(segni(el))}`;
 const ferma = e => e.stopImmediatePropagation();
 /** Chi ha il fuoco adesso: torna una funzione che glielo rende. Se nel frattempo la pagina è stata ridisegnata, va al comando uguale. */
 export function ricordaFuoco() {
@@ -30,10 +32,33 @@ export function ricordaFuoco() {
   return () => { const x = siVede(a) ? a : [...document.querySelectorAll(tag)].find(n => impronta(n) === segno && siVede(n)); if (x) x.focus({ preventScroll: true }); };
 }
 export function tieniPosto(radice, disegna, { fermaChange = true } = {}) {
-  if (!fermaChange) return suComputer() ? tieniFuocoEColonne(radice, disegna) : disegna();   // dove un campo si salva proprio con quel «change»
+  const fai = () => suComputer() ? tieniFuocoEColonne(radice, disegna) : tieniSottoIlDito(radice, disegna);
+  if (!fermaChange) return fai();   // dove un campo si salva proprio con quel «change»
   radice.addEventListener("change", ferma, true);
-  try { return suComputer() ? tieniFuocoEColonne(radice, disegna) : disegna(); }
-  finally { radice.removeEventListener("change", ferma, true); }
+  try { return fai(); } finally { radice.removeEventListener("change", ferma, true); }
+}
+/* L'ultimo comando toccato nella pagina, e la riga che lo contiene se dopo il ridisegno il comando non c'è più. Un tocco sulle barre
+   fisse o in una finestra lo lascia dov'era: così anche «Annulla», in fondo allo schermo, rimette tutto senza far correre la pagina. */
+const COMANDO = "button,a,label,summary,input,select,textarea,[role=button]", RIGA = "li,tr,article,details";
+let tocco = null;
+addEventListener("click", e => { const x = e.target; if (!x.closest) return; tocco = { el: tocco && fermoSulloSchermo(x) ? tocco.el : x, quando: performance.now() }; }, true);
+const riconoscibile = el => el && (el.id || Object.keys(segni(el)).length > 0);
+const fermoSulloSchermo = el => { for (let x = el; x && x !== document.body; x = x.parentElement) if (/fixed|sticky/.test(getComputedStyle(x).position)) return true; return false; };
+function tieniSottoIlDito(radice, disegna) {
+  const el = tocco && radice.contains(tocco.el) && !fermoSulloSchermo(tocco.el) ? tocco.el : null, t = tocco;
+  if (!el) return disegna();
+  const uguali = (tag, segno) => [...radice.querySelectorAll(tag)].filter(x => impronta(x) === segno && x.getClientRects().length);
+  const comando = el.closest(COMANDO), riga = (comando || el).parentElement?.closest(RIGA);
+  const presi = [comando, riga].filter(x => riconoscibile(x) && radice.contains(x)).map(x => {
+    const tag = x.tagName, segno = impronta(x); return { tag, segno, posto: uguali(tag, segno).indexOf(x), prima: x.getBoundingClientRect() }; });
+  const esito = disegna();
+  for (const { tag, segno, posto, prima } of presi) {
+    const ora = uguali(tag, segno), nuovo = ora[Math.min(posto, ora.length - 1)]; if (!nuovo) continue;
+    const d = scorriDi({ prima, dopo: nuovo.getBoundingClientRect(), finestra: innerHeight, trascorsi: performance.now() - t.quando });
+    if (d) scrollBy({ top: d, behavior: "instant" });
+    tocco = { el: nuovo, quando: t.quando }; break;
+  }
+  return esito;
 }
 function tieniFuocoEColonne(radice, disegna) {
   const a = document.activeElement, dentro = a && a !== document.body && a !== radice && radice.contains(a);

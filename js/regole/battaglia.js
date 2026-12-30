@@ -37,9 +37,10 @@ export const scontroLeggero = opz => !!(opz && opz.scontroLeggero);
 export const partiScontro = ({ leggero }) => ({ azioni: !leggero, reazione: !leggero, attacchiMaster: !leggero, pfNemici: true });
 
 /** I PF che il tabellone del master mostra per i personaggi in campo, in una riga sola: quando cambia, il tabellone si ridisegna.
-    pfDi(id) dà { hp, max, temp } della scheda, o null per chi non ne ha una (i mostri tengono i PF nello scontro stesso). */
-export const firmaPf = (partecipanti, pfDi) => (partecipanti || [])
-  .map(p => { const f = pfDi(p.id); return f ? `${p.id}:${f.hp}/${f.max}+${f.temp || 0}` : ""; }).filter(Boolean).join("|");
+    pfDi(id) dà { hp, max, temp } della scheda, o null per chi non ne ha una (i mostri tengono i PF nello scontro stesso).
+    come(id): come sta, le voci di comeSta (a terra, condizioni, concentrazione), dove il tabellone le mostra. */
+export const firmaPf = (partecipanti, pfDi, come = () => []) => (partecipanti || [])
+  .map(p => { const f = pfDi(p.id); return f ? [`${p.id}:${f.hp}/${f.max}+${f.temp || 0}`, ...come(p.id).map(x => x.testo)].join(" ") : ""; }).filter(Boolean).join("|");
 
 /** Chi del gruppo può combattere: i personaggi in gioco, compresi quelli che tiene il master (in fondo). Chi è congedato no.
     Una persona che non ha ancora nessun personaggio entra con il suo nome, "a mano": il totale d'iniziativa lo scrive il master.

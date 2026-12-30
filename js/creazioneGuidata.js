@@ -9,6 +9,7 @@ import { opzioni } from "./campagna.js";
 import { RAZZE, BACKGROUND, SERIE, PUNTI, razzaDi, backgroundDi, costoPunti, punteggiValidi, problemi, creaPersonaggio, conPunteggio, conMetodo } from "./regole/creazione.js";
 import { AB, ABN, ABL, SK, mod, sg, clone, calcola, normalizza } from "./regole/base.js";
 import { SERVE } from "./regole/abilita.js";
+import { inBreveClasse } from "./regole/multiclasse.js";
 import { ARMI, arma } from "./regole/armi.js";
 import { DOTAZIONI } from "./regole/equipaggiamento.js";
 import { nuovoId, conPersonaggio, persona } from "./regole/gruppo.js";
@@ -29,22 +30,10 @@ const articolo = nome => `${/^(s[^aeiou]|z|gn|ps|x)/i.test(nome) ? "uno" : "un"}
 const PASSI = ["chi", "razza", "classe", "punteggi", "background", "abilita", "equip", "riepilogo"];
 const TITOLI = { chi: "Nome e stemma", razza: "Razza", classe: "Classe", punteggi: "Caratteristiche", background: "Background", abilita: "Abilità", equip: "Equipaggiamento", riepilogo: "Riepilogo" };
 
-/* una riga per presentare ogni classe, e le due caratteristiche che le servono di più (i consigli delle regole libere) */
-const GUIDA = {
-  barbaro: ["Furia in battaglia e pelle dura: picchia forte e incassa.", ["for", "cos"]],
-  bardo: ["Musica, parole e magia: sa fare un po' di tutto.", ["car", "des"]],
-  chierico: ["Magia divina: cura, protegge e punisce.", ["sag", "cos"]],
-  druido: ["Magia della natura e, più avanti, forme animali.", ["sag", "cos"]],
-  guerriero: ["Maestro di armi e armature, colpo dopo colpo.", ["for", "cos"]],
-  ladro: ["Furtivo e preciso: colpisce dove fa più male.", ["des", "int"]],
-  mago: ["Studia la magia arcana dal suo libro degli incantesimi.", ["int", "cos"]],
-  monaco: ["Arti marziali e ki, senza armatura.", ["des", "sag"]],
-  paladino: ["Guerriero consacrato: armi, cure e colpi divini.", ["for", "car"]],
-  ranger: ["Cacciatore ed esploratore, con un po' di magia.", ["des", "sag"]],
-  stregone: ["Magia innata, che piega a suo piacere.", ["car", "cos"]],
-  warlock: ["Magia avuta in dono da un patrono potente.", ["car", "cos"]],
-};
-const principali = z => (GUIDA[z.classe] || [])[1] || [];
+/* le due caratteristiche che servono di più a ogni classe (i consigli delle regole libere) */
+const PRINCIPALI = { barbaro: ["for", "cos"], bardo: ["car", "des"], chierico: ["sag", "cos"], druido: ["sag", "cos"], guerriero: ["for", "cos"], ladro: ["des", "int"],
+  mago: ["int", "cos"], monaco: ["des", "sag"], paladino: ["for", "car"], ranger: ["des", "sag"], stregone: ["car", "cos"], warlock: ["car", "cos"] };
+const principali = z => PRINCIPALI[z.classe] || [];
 const METODI = [
   ["serie", "Serie fissa", "Sei numeri già pronti (15, 14, 13, 12, 10, 8): decidi a quale caratteristica va ciascuno."],
   ["punti", "27 punti", "Si parte da 8 dappertutto e si spendono 27 punti: fino al 13 ogni punto costa 1, il 14 e il 15 costano 2."],
@@ -180,7 +169,7 @@ function passoRazza(z) {
 const creabili = () => Object.values(CLASSI).filter(c => c.creazione).sort((a, b) => a.nome.localeCompare(b.nome, "it"));
 function passoClasse(z) {
   return `<p class="domanda">Qual è la sua classe?</p>
-    <div class="carte">${creabili().map(c => carta(`data-cg-classe="${c.id}"`, z.classe === c.id, c.nome, (GUIDA[c.id] || [""])[0], `d${c.dadoVita}`)).join("")}</div>
+    <div class="carte">${creabili().map(c => carta(`data-cg-classe="${c.id}"`, z.classe === c.id, c.nome, inBreveClasse(c.id), `d${c.dadoVita}`)).join("")}</div>
     <p class="hint">Il numero a destra è il dado vita: più è grande, più punti ferita guadagna a ogni livello.</p>
     ${fondo("Avanti")}`;
 }
@@ -279,12 +268,12 @@ function passoRiepilogo(z) {
   return `<div class="gr-chi">${avatar(P.stemma, { classe: "av" })}<div><p class="domanda">${esc(P.name)}</p><p class="aiuto">${esc([P.tags[0], `${CLASSI[z.classe].nome} 1`, P.tags[1]].join(" · "))}</p></div></div>
     <div class="cg-numeri">${cella("Punti ferita", d.maxhp)}${cella("Classe armatura", a.ca)}${cella("Velocità", d.speed)}</div>
     <div class="cg-car">${AB.map(k => cella(ABN[k], d.scores[k], sg(mod(d.scores[k])))).join("")}</div>
-    <p class="lbl-sez">Abilità</p><p class="cg-testo">${esc(P.skills.join(", "))}</p>
+    <div class="cg-voci"><p class="lbl-sez">Abilità</p><p class="cg-testo">${esc(P.skills.join(", "))}</p>
     <p class="lbl-sez">Attacchi</p><p class="cg-testo">${a.attacchi.length ? esc(a.attacchi.join(", ")) : "Nessun'arma"}</p>
-    ${D.di ? "" : `<p class="lbl-sez">${z.femminile ? "La" : "Lo"} gioca</p><p class="cg-testo">${chi ? esc(persona(g, z.di) || nomeDi(z.di)) : `Nessuno: ${z.femminile ? "la" : "lo"} apri tu dal Tavolo`}</p>`}
+    ${D.di ? "" : `<p class="lbl-sez">${z.femminile ? "La" : "Lo"} gioca</p><p class="cg-testo">${chi ? esc(persona(g, z.di) || nomeDi(z.di)) : `Nessuno: ${z.femminile ? "la" : "lo"} apri tu dal Tavolo`}</p>`}</div>
     <div class="cg-riga cg-livello"><span class="cg-nome"><b>Parte dal livello</b><small>${z.gruppo ? `il gruppo è al ${z.gruppo}` : "di solito si comincia dal 1"}</small></span>
       <span class="stepper"><button class="btn step" type="button" data-cg-liv="-1" aria-label="Un livello in meno"${z.livello <= 1 ? " disabled" : ""}>−</button><b aria-live="polite">${z.livello}</b><button class="btn step" type="button" data-cg-liv="1" aria-label="Un livello in più"${z.livello >= 20 ? " disabled" : ""}>+</button></span></div>
-    <p class="hint">${z.livello > 1 ? `I numeri qui sopra sono del 1° livello: dalla sua scheda sale subito fino al ${z.livello}, e a ogni livello si sceglie cosa prendere. ` : a.daFare ? "Le scelte di classe del 1° livello si fanno alla prima apertura della sua scheda. " : ""}Nome, numeri e competenze si correggono quando vuoi da «Modifica scheda».</p>
+    <p class="hint">${z.livello > 1 ? `I numeri qui sopra sono del 1° livello: dalla sua scheda sale subito fino al ${z.livello}, e a ogni livello si sceglie cosa prendere. ` : a.daFare ? "Le scelte di classe del 1° livello si fanno alla prima apertura della sua scheda. " : ""}Nome, numeri e competenze si correggono quando vuoi dalla sua scheda, con «Modifica».</p>
     ${fondo("Crea il personaggio", "data-cg-crea")}`;
 }
 

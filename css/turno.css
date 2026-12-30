@@ -9,6 +9,7 @@
 .tt-fermo{margin:22px 4px 0;font-size:17px;line-height:1.45}
 .tt .conc-banner{margin:18px 0 0}
 .tt .mt{margin-top:18px}
+.tt .mt .mt-stato,.tt .mt .aiuto{margin-inline:4px}   /* in riga con il titolo, come il movimento */
 
 /* le condizioni che contano in questo turno */
 .tt-avvisi{list-style:none;margin:16px 0 0;padding:4px 16px;border-radius:20px;background:var(--crimson-soft)}

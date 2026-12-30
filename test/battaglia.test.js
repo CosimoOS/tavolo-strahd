@@ -98,6 +98,13 @@ test("firma dei PF: cambia quando un personaggio perde PF, ne recupera o prende 
   assert.notEqual(firmaPf(inCampo, id => id === "rombo" ? { hp: 52, max: 46, temp: 0 } : pfDi(id)), prima);
 });
 
+test("firma dei PF: con lo stato di ognuno cambia anche quando qualcuno cade prono o segna un tiro contro la morte", () => {
+  const sano = () => [], prono = id => id === "rombo" ? [{ testo: "prono", tono: "male" }] : [];
+  assert.equal(firmaPf(inCampo, pfDi, sano), firmaPf(inCampo, pfDi));   // nessuno sta male: la firma di sempre
+  assert.notEqual(firmaPf(inCampo, pfDi, prono), firmaPf(inCampo, pfDi, sano));
+  assert.notEqual(firmaPf(inCampo, pfDi, id => id === "rombo" ? [{ testo: "a terra: 1 successo" }] : []), firmaPf(inCampo, pfDi, id => id === "rombo" ? [{ testo: "a terra" }] : []));
+});
+
 test("firma dei PF: chi non ha una scheda (i mostri) non conta, e senza scontro è vuota", () => {
   assert.equal(firmaPf([{ id: "lupo-1" }], pfDi), "");
   assert.equal(firmaPf(undefined, pfDi), "");

@@ -7,12 +7,13 @@ body:not(.in-scheda){margin-block:0}
 .ptitolo{font-family:var(--f-display);font-weight:900;font-size:clamp(26px,7vw,44px);letter-spacing:.03em;margin:4px 0 26px;color:var(--ink)}
 .pgriglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px;width:100%;max-width:520px}
 @media (min-width:760px){.pgriglia{grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px}}
-.pcard{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px 16px;border:1px solid var(--line);border-radius:16px;
+.pcard{container-type:inline-size;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px 16px;border:1px solid var(--line);border-radius:16px;
   background:linear-gradient(180deg,var(--panel),var(--bg2));transition:border-color .2s,transform .12s;min-height:48px}
 .pcard:hover{border-color:var(--gold-deep)}
 .pcard:active{transform:scale(.97)}
 .pcard svg{width:72px;height:85px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
-.pcard b{font-family:var(--f-display);font-weight:700;font-size:clamp(12px,3.5vw,15px);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+/* un nome di due parole va a capo; una parola lunga (--l: quanto è larga, js/accesso.js) si stringe finché sta nella tessera */
+.pcard b{max-width:100%;font-family:var(--f-display);font-weight:700;font-size:clamp(12px,3.5vw,15px);font-size:clamp(10.5px,calc(100cqi / (var(--l) * 1.2)),clamp(12px,3.5vw,15px));line-height:1.2;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);overflow-wrap:anywhere;text-wrap:balance}
 .pcard small{font-size:13px;color:var(--muted);margin-top:-6px}
 .pmodo{margin-top:26px;font-size:13px;color:var(--muted);max-width:34ch}
 /* chi non trova la sua tessera entra scrivendo il nome d'accesso */

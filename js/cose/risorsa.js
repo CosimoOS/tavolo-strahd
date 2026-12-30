@@ -1,6 +1,6 @@
 /* Una cosa che si conta: quante volte, quando torna, che cosa fa. Quella di una classe si corregge o si nasconde; se ne scrivono di nuove.
    E gli slot degli incantesimi, tutti insieme. I conti stanno in regole/aMano.js. */
-import { cambiaRisorsa, conSlot, manoDi, nuovaRisorsa, togliRisorsa } from "../regole/aMano.js";
+import { cambiaRisorsa, conSlot, manoDi, nuovaRisorsa, quandoTorna, senzaRiposo, togliRisorsa } from "../regole/aMano.js";
 import { apriPagina, parte, testa, testo, voci } from "./pagina.js";
 
 export const TORNA = { breve: "con ogni riposo", lungo: "con il riposo lungo", "": "quando li rimetti tu" };
@@ -30,9 +30,9 @@ export function apriRisorsa(ctx, k = null, { indietro = null } = {}) {
     indietro, modulo,
     vedi() {
       const r = trova(), resto = Math.max(0, r.max - (ctx.S[k] || 0));
-      return `${testa(r.nome, r.mia ? "Scritta da te" : "")}${testo(r.testo)}
+      return `${testa(r.nome, r.mia ? "Scritta da te" : "")}${testo(senzaRiposo(r.testo))}
         <div class="cosa-num"><button type="button" class="btn step" data-r-usa="1" aria-label="Usane una"${resto ? "" : " disabled"}>−</button><b class="num" aria-live="polite">${resto}<small> di ${r.max}</small></b><button type="button" class="btn step" data-r-usa="-1" aria-label="Rimettine una"${resto < r.max ? "" : " disabled"}>+</button></div>
-        ${voci([["Tornano", dv ? "metà con il riposo lungo" : TORNA[r.riposo] || TORNA[""]]])}
+        ${voci([["Tornano", dv ? "metà con il riposo lungo" : (r.ogg && quandoTorna(r)) || TORNA[r.riposo] || TORNA[""]]])}
         ${manoDi(ctx.S, "ris", k) ? `<p class="cosa-nota">Corretta a mano. <button type="button" class="btn link" data-r-suo>Riporta com'era</button></p>` : ""}`;
     },
     tocco(b, p) {

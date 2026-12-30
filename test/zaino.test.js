@@ -1,7 +1,7 @@
 /* Test dello zaino: sintonia (al massimo tre oggetti), quantità, togliere un oggetto, cosa mostra una riga. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cambiaSintonia, cambiaQuantita, togliOggetto, rigaZaino, mettiDaParte, riprendi, scorda } from "../js/regole/zaino.js";
+import { cambiaSintonia, cambiaQuantita, togliOggetto, rigaZaino, mettiDaParte, riprendi, ritrova, scorda } from "../js/regole/zaino.js";
 
 test("mettere un oggetto in sintonia", () => {
   assert.deepEqual(cambiaSintonia([], "Armatura Cremesi"), { inSintonia: ["Armatura Cremesi"], esito: "messa" });
@@ -94,4 +94,14 @@ test("più oggetti da parte, uno dimenticato per sempre, uno che non c'è", () =
   assert.deepEqual(S.daParte.map(x => [x.id, x.t]), [["p1", CREMESI], ["p2", "Scudo"]]);
   S = { ...S, daParte: scorda(S, "p1") }; assert.deepEqual(S.daParte.map(x => x.id), ["p2"]); assert.equal(mettiDaParte(S, { i: 0 }).campi.daParte[1].id, "p3");
   assert.equal(riprendi(S, "p9"), null); assert.deepEqual(scorda({}, "p1"), []);
+});
+
+test("la pagina di un oggetto lo ritrova anche se nel frattempo lo zaino è cambiato", () => {
+  const inv = ["Torcia ×5", "Corda", "Pozione di guarigione ×2"];
+  assert.equal(ritrova(inv, 2, "Pozione di guarigione ×2"), 2);
+  assert.equal(ritrova(inv.slice(1), 2, "Pozione di guarigione ×2"), 1, "ne è sparito uno sopra");
+  assert.equal(ritrova(["Torcia ×5", "Corda", "Pozione di guarigione"], 2, "Pozione di guarigione ×2"), 2, "ne è rimasta una: è la stessa cosa");
+  assert.equal(ritrova(["Corda", "Pozione di guarigione"], 2, "Pozione di guarigione ×2"), 1);
+  assert.equal(ritrova(["Torcia ×5", "Corda"], 2, "Pozione di guarigione ×2"), -1, "non c'è più");
+  assert.equal(ritrova(["Corda", "Corda"], 1, "Corda"), 1, "due uguali: resta il suo posto");
 });

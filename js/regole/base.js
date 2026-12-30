@@ -24,8 +24,17 @@ export const prof = l => 2 + Math.floor((l - 1) / 4);
 export const sg = n => (n >= 0 ? "+" : "−") + Math.abs(n);
 export const clone = o => JSON.parse(JSON.stringify(o));
 
+/** Di che cosa sono fatti i danni di un attacco: [{ n, f, mod, t }]. Un danno che non si tira (il colpo senz'armi, o nessun dado) è una
+    parte con n a zero e il numero già sommato in mod. Chi non fa danni non ha parti. */
+export function danniDi(a) {
+  const t = (a.t || "").toLowerCase(), fisso = (a.dice[0] || 0) + a.mod;
+  const suo = a.dice[0] && a.dice[1] > 1 ? [{ n: a.dice[0], f: a.dice[1], mod: a.mod, t }] : fisso > 0 ? [{ n: 0, f: 1, mod: fisso, t }] : [];
+  return [...suo, ...(a.altri || []).map(x => ({ n: x.n, f: x.f, mod: 0, t: String(x.t || "").toLowerCase() }))];
+}
+/** Una parte dei danni, scritta: «1d8+5», «2d6», o il solo numero se non si tira. */
+export const dado = p => p.n ? `${p.n}d${p.f}${p.mod ? sg(p.mod) : ""}` : String(p.mod);
 /** Danno medio di un attacco: serve solo per ordinare la lista. 1d8+5 → 9,5. I dadi in più di un altro tipo contano anche loro. */
-export const dannoMedio = a => [{ n: a.dice[0], f: a.dice[1] }, ...(a.altri || [])].reduce((t, d) => t + d.n * (d.f + 1) / 2, 0) + a.mod;
+export const dannoMedio = a => danniDi(a).reduce((t, p) => t + p.n * (p.f + 1) / 2 + p.mod, 0);
 
 /* i metri di velocità che dà una classe (barbaro, monaco…) valgono solo con addosso ciò che permette: senza "pesante" (niente
    armatura pesante) o senza "armatura" (né armatura né scudo). Chi ha la CA scritta a mano non ha detto che cosa porta: valgono */
@@ -96,7 +105,8 @@ export function calcola(C, S) {
     const pieni = p => p.filter(x => x[1]);
     const colpire = pieni([[ABL[car], m], ["Competenza", a.comp === false ? 0 : P], ["Arma magica", g], ["Ruolo", C.roleHit || 0], ["Scritto sull'arma", +a.adjHit || 0], ...daStile("colpire"), ...E.pezzi("colpire")]);
     const danni = pieni([[ABL[car], m], ["Arma magica", g], ["Scritto sull'arma", +a.adjDmg || 0], ...daStile("danni"), ...E.pezzi("danni")]);
-    return { ...a, d: [a.t, ...(a.altri || []).map(x => `+${x.n}d${x.f} ${String(x.t || "").toLowerCase()}`), a.note].filter(Boolean).join(" · "), hit: somma(colpire), mod: somma(danni), da: { colpire, danni } };
+    const mod = somma(danni), parti = danniDi({ ...a, mod }), altri = a.altri || [];
+    return { ...a, d: [!parti.length ? "Nessun danno" : parti.length > altri.length ? a.t : "", ...altri.map(x => `+${x.n}d${x.f} ${String(x.t || "").toLowerCase()}`), a.note].filter(Boolean).join(" · "), hit: somma(colpire), mod, da: { colpire, danni } };
   });
   /* quanti attacchi per azione, e da che numero il d20 è critico */
   const perAzione = Math.max(1, conto("attacchi", [["Dalla classe", C.attacks ? C.attacks(L) : 1]]));

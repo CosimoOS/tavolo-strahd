@@ -65,6 +65,7 @@ button.eff-riga{width:100%;border-bottom:0}
 .cosa-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .cosa-testa .aiuto{margin:6px 0 0}
 .cosa-valore{font-size:30px;font-weight:600;line-height:1.1}
+.cosa-valore:not(.num){font-size:17px;font-weight:800;line-height:1.9;color:var(--muted)}
 .cosa-testo{margin:0;max-width:68ch;font-size:16px;line-height:1.5;text-wrap:pretty}
 .cosa-testo+.cosa-testo{margin-top:8px}
 .passo > .cosa-testo+.cosa-testo{margin-top:-8px}   /* tra i pezzi della pagina c'è già lo spazio di .passo */
@@ -110,7 +111,7 @@ section.cosa-parte{margin:6px 0 0;padding:0;border:0;border-radius:0;background:
 .cosa-q.si{color:var(--gold)}
 
 /* ---------- il modulo per scriverla o correggerla ---------- */
-.mag-modulo.m-griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;align-items:start}
+.mag-modulo.m-griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .m-griglia > .campo-m{grid-column:1/-1;min-width:0}
 .m-griglia > .mezza{grid-column:auto}
 .m-aiuto{font-size:14px;font-weight:400;line-height:1.4;color:var(--muted)}
@@ -124,6 +125,12 @@ section.cosa-parte{margin:6px 0 0;padding:0;border:0;border-radius:0;background:
 .m-si .lbl{font-size:16px!important;font-weight:700;letter-spacing:0!important;text-transform:none;color:var(--ink)}
 .mag-modulo .spunta.m-si input{margin-top:10px}
 .mag-modulo textarea{resize:vertical;line-height:1.5}
+.mag-modulo select{text-overflow:ellipsis}
+/* un campo di testo cresce con quello che ci si scrive, dove il browser lo sa fare; altrove parte già alto quanto serve (righeTesto) */
+.mag-modulo textarea,.modulo .campo-m textarea{field-sizing:content;max-height:360px}
+.mag-modulo textarea{min-height:116px}
+.modulo .campo-m textarea{min-height:84px}
+.modulo .ed-att textarea{min-height:62px}
 .m-griglia .seg button{flex:1 1 auto}
 .cambia-num{margin:0;font-size:15px;line-height:1.4;color:var(--muted)}
 .cambia-num:empty,.m-manca:empty{display:none}

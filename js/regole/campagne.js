@@ -53,6 +53,12 @@ export function tessere(c) {
     return { accesso: a, titolo, sotto, stemma: master ? "dm" : primo ? primo.stemma : stemmaDi(titolo, "grigio", "scudo"), master };
   });
 }
+/** Sul computer le tessere sono stendardi appesi accanto al nome della campagna: da quanti punti di finestra in su ce ne stanno n.
+    Uno stendardo non scende sotto i 112 punti, con 16 in mezzo; margini, vuoti e titolo crescono con la finestra e se ne prendono poco meno di metà. */
+export const accantoDa = n => Math.round((128 * n - 16) / .554);
+/** Quanto è larga la parola più lunga di un nome, in volte l'altezza del carattere: serve a scriverla più grande che si può senza spezzarla. */
+const LARGA = { m: 1, w: 1, o: .76, i: .43, j: .43 };
+export const largaCome = nome => Math.max(.71, ...String(nome || "").toLowerCase().split(/\s+/).map(p => +[...p].reduce((t, c) => t + (LARGA[c] || .71), 0).toFixed(2)));
 /** Chi gioca, in parole: { master: "Ada", giocatori: "Ugo, Petrus e Rex" }. master "" se non ha scritto il suo nome. */
 export function chiGioca(c) {
   const t = tessere(c);

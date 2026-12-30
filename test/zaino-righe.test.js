@@ -16,9 +16,22 @@ const riga = (S, n) => righeZaino(S).find(r => r.nome === n);
 /* ---------- le righe ---------- */
 test("ogni riga dice che cos'è solo quando serve: un'armatura, un oggetto magico, una pozione; una torcia no", () => {
   const S = vuota(["Torce ×10", "Cotta di maglia +1", "Scudo", "Anello di protezione", "Pozione di guarigione ×2", "Idolo di legno", "Spada lunga +1", "Mezza armatura"]);
-  assert.equal(riga(S, "Torce").sotto, ""); assert.equal(riga(S, "Torce").n, 10); assert.equal(riga(S, "Idolo di legno").sotto, ""); assert.equal(riga(S, "Idolo di legno").d, null);
+  assert.equal(riga(S, "Torce").sotto, ""); assert.equal(riga(S, "Torce").n, 10); assert.equal(riga(S, "Idolo di legno").d, null);
   assert.equal(riga(S, "Cotta di maglia +1").sotto, "CA 17"); assert.equal(riga(S, "Mezza armatura").sotto, "CA 15 + Destrezza, fino a +2"); assert.equal(riga(S, "Scudo").sotto, "+2 alla CA");
   assert.equal(riga(S, "Anello di protezione").sotto, "Anello · raro · richiede sintonia"); assert.equal(riga(S, "Pozione di guarigione").sotto, "Cura 2d4 + 2 PF"); assert.equal(riga(S, "Spada lunga +1").sotto, "Arma · non comune");
+});
+test("una cosa che nessuno ha descritto lo dice già dalla riga; di quelle note c'è anche la descrizione", () => {
+  const S = vuota(["Idolo di legno", "Torce ×10"]);
+  assert.deepEqual([riga(S, "Idolo di legno").sotto, riga(S, "Idolo di legno").testo], ["da descrivere", ""]);
+  assert.deepEqual([riga(S, "Torce").sotto, riga(S, "Torce").testo], ["", definizione(S, "Torcia").t]); assert.ok(riga(S, "Torce").testo.length > 20);
+  const N = { ...S, oggetti: { "idolo di legno": { n: "Idolo di legno", tipo: "altro", t: "Porta fortuna." } } };
+  assert.deepEqual([riga(N, "Idolo di legno").sotto, riga(N, "Idolo di legno").testo], ["", "Porta fortuna."]);
+});
+test("accanto alla descrizione la riga piccola non ripete i numeri che si leggono lì: resta che cos'è, quanto è raro e che cosa gli manca", () => {
+  const S = vuota(["Cotta di maglia +1", "Scudo", "Pozione di guarigione ×2", "Anello di protezione", "Torcia", "Idolo di legno", "Bacchetta dei dardi incantati"]), accanto = n => riga(S, n).accanto;
+  assert.deepEqual(["Scudo", "Torcia", "Idolo di legno"].map(accanto), ["", "", ""]);
+  assert.equal(accanto("Cotta di maglia +1"), "Armatura · raro"); assert.equal(accanto("Pozione di guarigione"), "Pozione · comune");
+  assert.equal(accanto("Anello di protezione"), riga(S, "Anello di protezione").sotto); assert.equal(accanto("Bacchetta dei dardi incantati"), "Bacchetta · non comune · 7 cariche su 7");
 });
 test("in sintonia non serve più ripeterlo; le cariche si leggono sulla riga", () => {
   const S = vuota(["Anello dell'ariete", "Bacchetta dei dardi incantati"], { attuned: ["Anello dell'ariete"] }), k = risorseOggetti(S).find(r => /ariete/.test(r.ogg)).k;

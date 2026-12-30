@@ -23,7 +23,7 @@ const nomePg = k => PERSONAGGI[k] ? PERSONAGGI[k].name : k;
 const classePg = k => { const r = D.riepilogo(k), C = PERSONAGGI[k]; return r ? (/\d/.test(r.classe) ? r.classe : `${r.classe} ${r.livello}`) : C ? C.classe : ""; };
 function sottoPg(g, k) {
   const di = g.personaggi[k].di;
-  return [classePg(k), di ? (persona(g, di) ? `giocat${oa(k)} da ${persona(g, di)}` : `di «${di}»`) : "senza giocatore"].filter(Boolean).join(" · ");
+  return [classePg(k), di ? (persona(g, di) ? `giocat${oa(k)} da ${persona(g, di)}` : "manca il nome di chi gioca") : "senza giocatore"].filter(Boolean).join(" · ");
 }
 const locale = () => D.archivio && D.archivio.modalita === "locale";
 const notaAccesso = id => locale() ? `In prova chi aggiungi qui entra con il PIN ${D.pinProva}.`
@@ -53,7 +53,7 @@ export function htmlGruppo() {
 /** Le stesse cose per le tabelle del computer (js/pc/campagna.js). registro: gli ultimi accessi, null finché non arrivano. */
 export function datiGruppo(registro) {
   const g = gruppoAttuale(), ids = Object.keys(g.personaggi).filter(k => PERSONAGGI[k]);
-  const pg = k => { const di = g.personaggi[k].di; return { k, nome: nomePg(k), stemma: PERSONAGGI[k].stemma, classe: classePg(k), motivo: motivoCongedo(k), giocatore: di ? persona(g, di) || `«${di}»` : "" }; };
+  const pg = k => { const di = g.personaggi[k].di; return { k, nome: nomePg(k), stemma: PERSONAGGI[k].stemma, classe: classePg(k), motivo: motivoCongedo(k), giocatore: di ? persona(g, di) : "", senzaNome: !!di && !persona(g, di) }; };
   return { g, inGioco: ids.filter(k => !g.personaggi[k].congedo).map(pg), via: ids.filter(k => g.personaggi[k].congedo).map(pg),
     persone: persone(g, k => PERSONAGGI[k] ? PERSONAGGI[k].name : "", registro), nota: notaAccesso("") };
 }
@@ -103,7 +103,7 @@ function disegnaPg(nuovoPasso = true) {
   const testa = `<div class="gr-chi">${avatar(C.stemma, { classe: "av" })}<div><p class="domanda">${esc(C.name)}</p><p class="aiuto">${esc(sottoPg(g, W.k))}</p></div></div>`;
   const k = W.k, elimina = v.P ? `<button class="btn link rosso" type="button" data-gr-elimina>${W.armato ? invito(`Tocca di nuovo per eliminar${lo(k)}`) : "Elimina"}</button>` : "";
   W.f.mostra(v.congedo
-    ? `${testa}<p class="hint">Congedat${oa(k)}: ${esc(motivoCongedo(k))}. Non compare sul Tavolo, tra le schede di chi ${lo(k)} gioca e nell'iniziativa. La sua scheda resta salvata com'era.</p>
+    ? `${testa}<p class="hint">Congedat${oa(k)}${v.congedo.motivo || !v.congedo.dal ? ":" : ""} ${esc(motivoCongedo(k))}. Non compare sul Tavolo, tra le schede di chi ${lo(k)} gioca e nell'iniziativa. La sua scheda resta salvata com'era.</p>
       <div class="fondo colonna"><button class="btn up" type="button" data-gr-richiama>Richiama in gioco</button>${elimina}</div>`
     : `${testa}<p class="lbl-sez">Chi ${lo(k)} gioca</p>
       <div class="seg">${[["", "Nessuno"], ...g.giocatori.map(x => [x.id, nomeDi(x.id)])].map(([id, n]) => `<button type="button" data-gr-di="${esc(id)}" aria-pressed="${W.di === id}">${esc(n)}</button>`).join("")}</div>

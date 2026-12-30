@@ -1,28 +1,28 @@
 /* La scheda del personaggio. È la logica della scheda originale, quasi riga per riga:
    cambia solo da dove arrivano i dati (archivio.js) e quali personaggi mostra (dipende dal profilo). */
-import { AB, ABN, CONDS, COINS, SK, ABL, mod, prof, sg, clone, calcola, attacchiOrdinati, normalizza, quantita, conQuantita } from "./regole/base.js";
+import { AB, ABN, CONDS, COINS, SK, mod, prof, sg, clone, calcola, attacchiOrdinati, danniDi, normalizza, quantita, conQuantita } from "./regole/base.js";
 import { talento } from "./regole/talenti.js";
 import { stiliPer } from "./regole/stili.js";
 import { etichettaIncantesimo, vantaggioConcentrazione } from "./regole/magia.js";
 import { opzioni, suOggetti, suOpzioni } from "./campagna.js";
-import { scorte, usaMunizione } from "./regole/munizioni.js";
-import { danniScritti } from "./regole/attacchi.js";
+import { neRestano, scorte, usaMunizione } from "./regole/munizioni.js";
+import { danniScritti, segnoMagico } from "./regole/attacchi.js";
 import { maxIspirazione, nascosti, sottoRisorsa } from "./regole/aMano.js";
 import { conMassimo, massimo, danno, cura, riduci, segmentiBarra } from "./regole/pf.js";
 import { colpo, statoMorte, avvisoMorte, notaDanno, anteprimaPf } from "./regole/morte.js";
 import { descrivi } from "./regole/modifiche.js";
 import { riposo } from "./regole/riposo.js";
-import { aiPunti } from "./regole/testo.js";
-import { chiave, dedotti } from "./regole/armature.js";
+import { aiPunti, neRestaAncora } from "./regole/testo.js";
+import { caScritta, chiave, dedotti } from "./regole/armature.js";
 import { confronta, inBreve } from "./regole/confronta.js";
 import { difesaDi, perOggetto, quantoCosta, spendiCariche } from "./regole/oggetti.js";
 import { gruppiZaino, rigaZaino, mettiDaParte, riprendi, scorda, maxSintonia } from "./regole/zaino.js";
 import { apri as apriMoneta, htmlMonete, segnaMonete } from "./regole/monete.js";
 import { puoSalire, livelloPrima, viaFino } from "./regole/livelli.js";
-import { attive, aElenco, opzioniDi, quanteDi, tocca, raccogli } from "./regole/scelte.js";
-import { mancanti } from "./regole/percorso.js";
+import { attive, aElenco, opzioniDi, quanteDi, tocca, raccogli, ripulisci } from "./regole/scelte.js";
+import { comeNovita, mancanti } from "./regole/percorso.js";
 import { altriIncantesimi, conto, daScegliere } from "./regole/magieScelte.js";
-import { sali, completaPrimo, pfDelLivello } from "./regole/salita.js";
+import { cheArriva, completaPrimo, numeriCambiati, pfDelLivello, sali } from "./regole/salita.js";
 import { prontoAsi, riconosciAsi, statoAsi, voceAsi } from "./regole/aumenti.js";
 import { differenze, rimetti } from "./regole/annulla.js";
 import { spiega } from "./regole/condizioni.js";
@@ -38,7 +38,7 @@ import { stemma, avatar } from "./stemmi.js";
 import { icona } from "./icone.js";
 import { versione } from "./copie.js";
 import { chiudiPannello, finestra, lasciando, occupata, rivelazione } from "./passi.js";
-import { asiHtml, asiScritto, asiTocco } from "./aumento.js";
+import { asiHtml, asiScritto, asiTocco, talentoInVista } from "./aumento.js";
 import { apriIncantesimi } from "./sceltaIncantesimi.js";
 import { apriScelta, chiaveRiga, elencoScelte, giaTutte, portaHtml, rivelaLivello, sceltaHtml as disegnaScelta } from "./scelteFinestra.js";
 import { testoColpito } from "./regole/battaglia.js";
@@ -46,7 +46,7 @@ import { cdConcentrazione } from "./regole/tavolo.js";
 import { apriCosa } from "./cose/apri.js";
 import { rigaEffetto, senzaEffetto } from "./cose/effetto.js";
 import { rinfresca } from "./cose/pagina.js";
-import { segretoDi, svela } from "./oggettiCampagna.js";
+import { contaCatalogo, descrivi as descriviNelCatalogo, segretoDi, suCatalogo, svela } from "./oggettiCampagna.js";
 import { appenaNoti } from "./regole/catalogo.js";
 import { avviaSchedaPc, cosaAperta, disegnaSchedaPc, sistemaCondivisi } from "./pc/scheda.js";
 import { avviaBarraPc, disegnaBarraPc, segnaSalvata } from "./pc/barra.js";
@@ -78,6 +78,8 @@ const ctx = {
   avvisa: (t, ms) => toast(t, ms),
   /* il master sulla scheda di un altro: un oggetto che il gruppo non conosce, ma il suo catalogo sì → { k, d } */
   segreto: t => perMaster ? segretoDi(t) : null, svela, get master() { return perMaster; },
+  /* e uno che non c'è neanche lì: si scrive da qui, e si torna sulla sua pagina. null finché il catalogo non è arrivato */
+  get descrivi() { return perMaster && contaCatalogo() ? descriviNelCatalogo : null; },
 };
 
 function showFloat(t, undo, ms) {
@@ -148,7 +150,9 @@ function rigaRisorsa(r) {
     <div class="act">${numeri ? (r.max >= 10 ? [-5, -1, 1] : [-1, 1]).map(passo).join("") : `<div class="pips" data-res="${attr(r.k)}" data-max="${r.max}"></div>`}</div></div>`;
 }
 /* un oggetto dello zaino: la losanga se è in sintonia, il nome, in piccolo che cos'è, quanti sono */
-const rigaOggetto = r => `<button class="ogg-riga" type="button" data-apri="ogg:${r.i}">${r.sintonia ? `${losanga(true)}<span class="visually-hidden">In sintonia: </span>` : ""}<span class="riga-t"><b>${esc(r.nome)}</b>${r.sotto ? `<small>${esc(aiPunti(r.sotto))}</small>` : ""}</span>${r.n > 1 ? `<span class="num quanti">×${r.n}</span>` : ""}${icona("destra", "freccia")}</button>`;
+/* per il master: una cosa che ha già descritto nel suo catalogo, e che il gruppo non conosce ancora */
+const tenuto = r => !r.d && perMaster && !!segretoDi(r.t);
+const rigaOggetto = r => `<button class="ogg-riga" type="button" data-apri="ogg:${r.i}">${r.sintonia ? `${losanga(true)}<span class="visually-hidden">In sintonia: </span>` : ""}<span class="riga-t"><b>${esc(r.nome)}</b>${r.sotto ? `<small>${tenuto(r) ? "il gruppo non sa che cos'è" : esc(aiPunti(r.sotto))}</small>` : ""}</span>${r.n > 1 ? `<span class="num quanti">×${r.n}</span>` : ""}${icona("destra", "freccia")}</button>`;
 /* sotto a un elenco, ciò che si è tolto e si può rimettere */
 let VIA = [];
 const viaHtml = tipo => { const v = VIA.filter(x => x.tipo === tipo); return v.length ? `<button class="via-riga" type="button" data-apri="via:${tipo}">${v.length === 1 ? `Tolto: ${esc(v[0].nome)}` : `${v.length} tolti: ${esc(v.map(x => x.nome).join(", "))}`}</button>` : ""; };
@@ -208,8 +212,8 @@ function disegnaScheda() {
 
   $("abil").innerHTML = AB.map(k => `<button class="ab${X.segni[k] ? " cambiato" : ""}" type="button" data-apri="num:${k}"><span class="shield"><span class="lbl">${ABN[k]}</span><span class="mod">${sg(X.M[k])}</span><span class="sc">${X.scores[k]}</span></span><span class="ts${X.tsComp[k] ? " p" : ""}">TS ${sg(X.saves[k])}</span></button>`).join("");
   $("skills").innerHTML = X.skills.map(s => `<button class="sk${s.p ? " p" : ""}${s.m ? " m" : ""}" type="button" data-apri="num:ab:${attr(s.n)}"><span class="n">${s.n} <small>${ABN[s.a]}</small></span><span class="num">${sg(s.v)}</span></button>`).join("");
-  $("atkBody").innerHTML = attacchiOrdinati(X).map(a => `<button class="att-riga" type="button" data-apri="atk:${attr(a.id)}"><span class="riga-t"><b>${esc(a.n)}${a.magic ? `<span class="plus">+${a.magic}</span>` : ""}</b><small>${esc(a.d)}</small></span>
-    <span class="att-num"><span class="oro" title="Per colpire">${sg(a.hit)}</span>${danniScritti(a) ? `<span title="Danni">${danniScritti(a)}</span>` : ""}</span></button>`).join("") + (X.atk.length ? "" : `<p class="vuoto">Nessun attacco: con «Aggiungi» scrivi un'arma.</p>`) + viaHtml("atk");
+  $("atkBody").innerHTML = attacchiOrdinati(X).map(a => `<button class="att-riga" type="button" data-apri="atk:${attr(a.id)}"><span class="riga-t"><b>${esc(a.n)}${segnoMagico(a) ? `<span class="plus">+${segnoMagico(a)}</span>` : ""}</b><small>${esc(a.d)}</small></span>
+    <span class="att-num"><span class="oro" title="Per colpire">${sg(a.hit)}</span>${danniDi(a).length ? `<span title="Danni">${danniScritti(a)}</span>` : ""}</span></button>`).join("") + (X.atk.length ? "" : `<p class="vuoto">Nessun attacco: con «Aggiungi» scrivi un'arma.</p>`) + viaHtml("atk");
 
   $("feats").innerHTML = C.gruppiPrivilegi(L, X, S).map((g, i) => `<h3 class="feat-da">${esc(g.titolo)}</h3>${g.voci.map(([t, p], j) => `<button class="feat" type="button" data-apri="priv:${i}.${j}"><b>${esc(t)}</b><span>${esc(p)}</span></button>`).join("")}`).join("") + viaHtml("priv");
   $("kv").innerHTML = C.kv.map(([a, b], i) => `<button class="kv-riga" type="button" data-apri="kv:${i}"><small>${esc(a)}</small><span>${esc(b)}</span></button>`).join("") || `<p class="vuoto">Lingue, strumenti, armature: con «Aggiungi» le scrivi tu.</p>`;
@@ -230,7 +234,7 @@ function disegnaScheda() {
   $("exhTxt").hidden = !cosaInd; $("exhTxt").textContent = cosaInd ? cosaInd.testo : "";
   $("attTxt").textContent = `Sintonia ${S.attuned.length} su ${maxSintonia(S)}`;
   $("caDa").hidden = !X.voci;
-  if (X.voci) $("caDa").innerHTML = `<p><b>CA ${X.ca}</b> da ciò che indossi: ${X.voci.map(([n, v]) => `${esc(n)} ${v}`).join(" · ")}${X.segni.ca ? " · più gli effetti in corso" : ""}</p><button class="btn link" type="button" data-ca-mano>Torna alla CA scritta a mano (${S.ca})</button>`;
+  if (X.voci) $("caDa").innerHTML = `<p><b>CA ${X.ca}</b> da ciò che indossi: ${X.voci.map(([n, v]) => `${esc(n)} ${v}`).join(" · ")}${X.segni.ca ? " · più gli effetti in corso" : ""}</p>${caScritta(X.voci, S.ca) == null ? "" : `<button class="btn link" type="button" data-ca-mano>Torna alla CA scritta a mano (${S.ca})</button>`}`;
   /* lo zaino: una riga per oggetto, che dice solo ciò che dal nome non si capisce. Toccandola si apre la sua pagina (js/cose/oggetto.js) */
   const z = gruppiZaino(S), legenda = z.addosso.some(r => r.sintonia) ? ` <span>${losanga(true)}in sintonia</span>` : "";
   $("zaino").innerHTML = [["Addosso e in sintonia", z.addosso, legenda], [z.addosso.length ? "Nello zaino" : "Che cosa hai", z.zaino, ""]].filter(g => g[1].length)
@@ -305,7 +309,7 @@ function renderIncantesimi(L, X) {
 function change() {
   /* gli effetti legati alla concentrazione finiscono con lei (o quando ci si concentra su altro) */
   if (S && (S.effetti || []).some(e => e.dura === "conc" && e.perConc !== (S.conc || ""))) S.effetti = S.effetti.filter(e => e.dura !== "conc" || e.perConc === (S.conc || ""));
-  render();
+  render(); rinfresca();
   const k = cur;
   if (!LOADED[k] || !canWrite) return;
   clearTimeout(timers[k]); timers[k] = setTimeout(() => flush(k), 500);
@@ -335,6 +339,8 @@ suOggetti((ora, prima) => {
   if (!S) return; render(); rinfresca();
   const v = perMaster ? [] : appenaNoti(prima, ora); if (v.length) toast(v.length === 1 ? `Adesso sapete che cos'è: ${v[0]}` : `Il master vi ha fatto conoscere ${v.length} oggetti`, 6000);
 });
+/* il master ha scritto o tolto qualcosa nel suo catalogo: lo zaino che sta guardando dice se il gruppo sa che cos'è */
+suCatalogo(() => { if (S && perMaster) render(); });
 /* una finestra che si è aperta da sola: con una tastiera davanti un Invio di troppo non deve rispondere al posto di chi legge, quindi sul
    computer il fuoco va alla finestra e non al suo pulsante */
 function davantiA(finestra, pulsante) { (suComputer() ? $(finestra).firstElementChild : $(pulsante)).focus({ preventScroll: true }); }
@@ -763,7 +769,7 @@ $("undoHp").onclick = () => {
   if (!lastMove || lastMove.who !== cur) return hideLast();
   clearTimeout(floatTimer); rimetti(S, lastMove);
   $("concVeil").hidden = true;   // annullato il danno, non c'è più niente da tirare
-  hideLast(); change(); rinfresca(); toast("Annullato");
+  hideLast(); change(); toast("Annullato");
 };
 
 /* ---------- concentrazione ----------
@@ -820,8 +826,11 @@ const daDove = () => pick.primo ? aZero() : S;
 const sottoInCorso = () => { const v = pick.scelte.sottoclasse; return v && v !== "altra" ? v : undefined; };
 /* cosa porta il livello in più nella classe scelta (per chi ha una sola classe, sempre quella) */
 const passo = () => C.passo(daDove(), pick.classe, sottoInCorso());
-/* chi sceglie: tutte le abilità, quelle in cui ha competenza e quelle già con la maestria */
-const chiSceglie = () => ({ abilita: SK.map(s => s[0]), competenti: D().skills.filter(x => x.p).map(x => x.n), maestrie: C.maestrie(S) });
+/* chi sceglie: tutte le abilità, quelle in cui ha competenza, quelle già con la maestria e quelle prese in questa stessa finestra */
+const chiSceglie = (scelte = pick.scelte) => ({ abilita: SK.map(s => s[0]), competenti: D().skills.filter(x => x.p).map(x => x.n), maestrie: C.maestrie(S),
+  appena: Object.keys(scelte).filter(id => /^abilita/.test(id)).flatMap(id => scelte[id] || []) });
+/* «Nuova classe…» toccata, e la classe ancora da dire: finché non si sa quale, non c'è niente da raccontare né da chiedere */
+const senzaClasse = () => !!pick.nuova && !pick.classe;
 /* un personaggio appena creato ha ancora da fare le scelte del 1° livello (stile, nemico prescelto, sottoclasse…)? */
 function primoDaFare() {
   if (!S.daCompletare || !canWrite) return false;
@@ -837,11 +846,13 @@ function daCapo(classe, nuova = false) {
 function openLevel(primo) {
   primo = primo === true;
   pick = { primo }; daCapo(primo ? C.classeId : C.classiPerLivello(S)[0].id);
-  $("lvTitle").textContent = primo ? `${C.name} · 1° livello` : `${C.name} · livello ${S.level + 1}`;
+  $("lvTitle").textContent = `${C.name}\u00a0· ${primo ? "1°\u00a0livello" : `livello\u00a0${S.level + 1}`}`;
   $("lvIntro").textContent = primo ? "Mancano le scelte del 1° livello. Conferma e la scheda si aggiorna da sola." : "Ecco cosa cambia. Conferma e la scheda si aggiorna da sola.";
-  riepilogoLivello(); renderChoice(); $("veil").hidden = false; $("lvOk").focus();
+  riepilogoLivello(); renderChoice(); $("veil").hidden = false;
+  $("veil").firstElementChild.scrollTop = $("lvChoice").scrollTop = 0; $("lvOk").focus({ preventScroll: true });   // si parte sempre dall'alto, anche se l'ultima volta era scorsa
 }
 function riepilogoLivello() {
+  if (senzaClasse()) { $("lvChanges").innerHTML = ""; $("lvChanges").hidden = true; return; }
   const st = passo(), rows = [];
   /* ciò che porta la sottoclasse scelta in questa finestra si legge sotto il suo nome, non una seconda volta in cima */
   const senza = st.scelte.some(c => c.tipo === "sottoclasse") ? C.passo(daDove(), pick.classe) : st;
@@ -868,25 +879,31 @@ const stileDef = st => ({ id: "stile", titolo: S.styles.some(x => x !== st.stile
 const stiliDa = st => stiliPer(st.id, S.styles.filter(x => x !== st.stilePronto), opzioni().tasha).map(x => ({ id: x.nome, nome: x.nome, testo: x.testo }));
 function renderChoice() {
   const opz = opzioni(), st = passo(); let h = "";
-  /* prima si sceglie quale classe sale: una delle proprie, oppure una nuova (multiclasse, con i requisiti del manuale) */
+  /* prima si sceglie quale classe sale: una delle proprie, oppure una nuova (multiclasse). Si possono prendere tutte: di quelle che il manuale
+     non darebbe si legge che cosa servirebbe, come per i talenti. Sul computer sono tutte in vista, con una riga che le presenta */
   const nuove = pick.primo ? [] : C.classiNuove(S);
   if (!pick.primo && (C.multiclasse || nuove.length)) {
     h += `<div class="choice quale-classe"><div class="lbl">Quale classe sale di livello?</div>` +
       seg("data-classe", [...C.classiPerLivello(S).map(c => [c.id, `${c.nome} ${c.livello} → ${c.livello + 1}`]), ...(nuove.length ? [["+", "Nuova classe…"]] : [])], pick.nuova ? "+" : pick.classe);
-    if (pick.nuova) h += `<select id="clNuova" class="sel-talento" aria-label="Classe nuova"><option value="">Scegli la classe…</option>${nuove.map(c =>
-        `<option value="${c.id}"${c.ok ? "" : " disabled"}${c.id === pick.classe ? " selected" : ""}>${esc(c.nome)}${c.inArrivo ? " (in arrivo)" : c.manca ? ` (serve ${esc(c.manca)})` : ""}</option>`).join("")}</select>
-      <div class="hint">Multiclasse: parti dal 1° livello della classe nuova. Serve almeno 13 nelle caratteristiche richieste, anche per la classe che hai già.</div>`;
+    if (pick.nuova) {
+      const c = nuove.find(x => x.id === pick.classe), largo = suComputer();
+      if (!largo) h += `<select id="clNuova" class="sel-talento" aria-label="Classe nuova"><option value="">Scegli la classe…</option>${nuove.map(x =>
+        `<option value="${x.id}"${x.ok ? "" : " disabled"}${x === c ? " selected" : ""}>${esc(x.nome)}${x.inArrivo ? " (in arrivo)" : x.manca ? ` (servirebbe ${esc(x.manca)})` : ""}</option>`).join("")}</select>`;
+      h += `<div class="hint">${largo || !c ? "Parti dal 1° livello di una seconda classe. Il manuale chiede almeno 13 in certe caratteristiche: dove ti manca qualcosa c'è scritto, e decide il master."
+        : c.manca ? `Il manuale chiederebbe ${esc(c.manca)}: se il master è d'accordo, puoi prenderla lo stesso.` : `${esc(c.testo)} Parti dal suo 1° livello.`}</div>`;
+    }
     h += `</div>`;
+    if (pick.nuova && suComputer()) h += disegnaScelta({ id: "classe-nuova", titolo: "Classe nuova" }, { valore: pick.classe || null,
+      opzioni: nuove.filter(x => x.ok).map(x => ({ id: x.id, nome: x.nome, testo: x.testo, nota: x.manca ? `Servirebbe ${x.manca}` : "" })) });
   }
+  if (senzaClasse()) { tieniPosto($("veil"), () => { $("lvChoice").innerHTML = h; }); $("lvOk").disabled = true; return; }
   if (st.asi) h += `<div class="choice"><div class="lbl">Aumento dei punteggi o talento</div>${asiHtml(pick.asi, { S, X: D(), magia: C.magiaDa(S.level + 1), armature: C.armature || [], tasha: opz.tasha })}</div>`;
   if (st.stile) h += disegnaScelta(stileDef(st), { opzioni: stiliDa(st), valore: pick.style });
   const chi = chiSceglie();
   attive(st.scelte, pick.scelte).forEach(c => {
     if (c.tipo === "cambio-stile") {
-      const nuovi = stiliPer(st.id, S.styles, opz.tasha);
-      h += `<div class="choice"><div class="lbl">${esc(c.titolo)} <small>facoltativo</small></div>
-        <div class="due-sel"><select id="stTogli" aria-label="Stile da togliere"><option value="">Non cambiare</option>${S.styles.map(x => `<option${pick.togli === x ? " selected" : ""}>${esc(x)}</option>`).join("")}</select>
-        <select id="stMetti" aria-label="Stile nuovo"${pick.togli ? "" : " disabled"}><option value="">…con</option>${nuovi.map(x => `<option${pick.metti === x.nome ? " selected" : ""}>${esc(x.nome)}</option>`).join("")}</select></div></div>`;
+      h += disegnaScelta({ id: "stile-via", titolo: c.titolo }, { opzioni: [{ id: "", nome: "Non cambiare" }, ...S.styles.map(x => ({ id: x, nome: `Cambia ${x}` }))], valore: pick.togli || "" })
+        + (pick.togli ? disegnaScelta({ id: "stile-nuovo", titolo: `Al posto di ${pick.togli}` }, { opzioni: stiliPer(st.id, S.styles, opz.tasha).map(x => ({ id: x.nome, nome: x.nome, testo: x.testo })), valore: pick.metti || null }) : "");
       return;
     }
     h += sceltaHtml(c, chi, st);
@@ -895,7 +912,7 @@ function renderChoice() {
   tieniPosto($("veil"), () => { $("lvChoice").innerHTML = h; }); $("lvOk").disabled = !choiceDone();
 }
 function choiceDone() {
-  if (pick.nuova && !C.classiNuove(S).some(c => c.ok && c.id === pick.classe)) return false;
+  if (senzaClasse()) return false;
   const st = passo();
   if (st.asi && !prontoAsi(pick.asi)) return false;
   if (st.stile && !pick.style) return false;
@@ -920,21 +937,14 @@ function confirmLevel() {
   if (st.asi) fatto.asi = voceAsi(pick.asi);
   const era = fotografia(), { stato } = sali(S, st, fatto, C.livelliDopo(S, st.id));
   Object.assign(S, stato);
-  $("veil").hidden = true; change(); mostraLivello(era, st, C.multiclasse ? `${st.nome} al ${st.livello}° livello: ecco cosa è cambiato.` : "Ecco cosa è cambiato.");
+  $("veil").hidden = true; change(); mostraLivello(era, st, C.multiclasse ? `${st.nome} al ${st.livello}° livello: ecco cosa è cambiato.` : "Ecco cosa è cambiato.", fatto.cambio);
 }
 /* la carta di fine salita: i numeri di prima a confronto con quelli di adesso, i privilegi nuovi e gli incantesimi da scegliere */
-function fotografia() { const X = D(); return { maxhp: S.maxhp, P: X.P, scores: { ...S.scores }, slot: slotDi(X.L, X), scelte: C.percorso(S).length, talenti: (S.asi || []).length }; }
-function mostraLivello(era, st, sopra) {
-  const X = D(), cose = [], cambia = (nome, a, b) => { if (a !== b) cose.push([nome, `${a} → ${b}`]); };
-  cambia("Punti ferita massimi", era.maxhp, S.maxhp); cambia("Bonus di competenza", sg(era.P), sg(X.P));
-  AB.forEach(k => cambia(ABL[k], era.scores[k], S.scores[k]));
-  slotDi(X.L, X).forEach(x => cambia(`Slot di ${x.liv}° livello`, (era.slot.find(y => y.liv === x.liv) || { max: 0 }).max, x.max));
-  /* ciò che è arrivato: i privilegi del livello (la sottoclasse per nome) e il talento preso */
-  const talento1 = S.asi.slice(era.talenti).filter(a => a.feat).map(a => (talento(a.feat) || { nome: a.feat }).nome);
-  const scelte = C.percorso(S).filter(r => r.classe === st.id && r.livello === st.livello && r.valore != null && r.valore !== r.def.predefinita).map(r => r.etichetta);
-  /* «Circolo druidico», «Aumento dei punteggi»: sono domande, e la risposta è già scritta qui accanto */
-  const domande = new Set(st.scelte.filter(c => c.tipo === "sottoclasse").map(c => c.titolo));
-  const nuovi = [...new Set([...st.novita.map(n => n[0]).filter(n => !/^Aumento dei punteggi/.test(n) && !domande.has(n)), ...talento1, ...scelte])];
+function fotografia() { const X = D(); return { maxhp: S.maxhp, P: X.P, ca: X.ca, perAzione: X.perAzione, ini: X.ini, vel: X.vel, scores: { ...S.scores }, slot: slotDi(X.L, X), talenti: (S.asi || []).length }; }
+function mostraLivello(era, st, sopra, cambio) {
+  const cose = numeriCambiati(era, fotografia()), nuovi = cheArriva(st, { cambio,
+    talenti: S.asi.slice(era.talenti).filter(a => a.feat).map(a => (talento(a.feat) || { nome: a.feat }).nome),
+    scelte: C.percorso(S).filter(r => r.classe === st.id && r.livello === st.livello && r.valore != null && r.valore !== r.def.predefinita).map(comeNovita) });
   const ancora = !perMaster && S.level < viaFino(opzioni().salite, cur, C.finoAl);
   rivelaLivello(ctx, { sopra, cose, nuovi, ancora: ancora ? () => openLevel() : null, scegliMagia: (classe, parte) => { vaiA("magia"); apriIncantesimi(ctx, classe, parte); } });
 }
@@ -968,30 +978,29 @@ function annullaLivello(u) {
 $("undoLv").onclick = () => annullaLivello($("undoLv"));
 $("lvChoice").addEventListener("change", e => {
   if (e.target.id === "clNuova") { daCapo(e.target.value, true); riepilogoLivello(); renderChoice(); }
-  if (e.target.id === "stTogli") { pick.togli = e.target.value; if (!pick.togli) pick.metti = ""; renderChoice(); }
-  if (e.target.id === "stMetti") { pick.metti = e.target.value; renderChoice(); }
 });
 $("lvChoice").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   if (b.dataset.classe) { const nuova = b.dataset.classe === "+"; daCapo(nuova ? "" : b.dataset.classe, nuova); riepilogoLivello(); }
   else if (pick.asi && asiTocco(pick.asi, b)) { /* cambiato l'aumento o il talento */ }
   else if (b.dataset.sc === "stile") pick.style = b.dataset.v;
+  else if (b.dataset.sc === "stile-via") Object.assign(pick, { togli: b.dataset.v, metti: "" });
+  else if (b.dataset.sc === "stile-nuovo") pick.metti = b.dataset.v;
+  else if (b.dataset.sc === "classe-nuova") { daCapo(b.dataset.v, true); riepilogoLivello(); }
   else if (b.dataset.sc) {
     const c = attive(passo().scelte, pick.scelte).find(x => x.id === b.dataset.sc); if (!c) return;
     const o = opzioniDi(c, chiSceglie()), prima = pick.scelte[c.id], dopo = tocca(c, prima, b.dataset.v, o), n = quanteDi(c, o);
     /* già scelte tutte: lo si dice, invece di non fare niente */
     pick.msg = dopo === prima && aElenco(c) ? { [c.id]: giaTutte(n) } : {};
-    pick.scelte = { ...pick.scelte, [c.id]: dopo };
+    const fatte = { ...pick.scelte, [c.id]: dopo }; pick.scelte = ripulisci(passo().scelte, fatte, chiSceglie(fatte));   // cambiata un'abilità, la maestria su quella se ne va
     if (c.tipo === "sottoclasse") riepilogoLivello();   /* la sottoclasse porta novità, scelte e a volte punti ferita */
   }
   else return;
-  renderChoice();
+  renderChoice(); if (b.dataset.tal) talentoInVista($("lvChoice"));
 });
 /* ciò che si scrive a mano (il nome di una sottoclasse, un incantesimo): senza ridisegnare, o il cursore scapperebbe */
 $("lvChoice").addEventListener("input", e => {
-  const asi = pick.asi && asiScritto(pick.asi, e.target);
-  if (asi === "ridisegna") return renderChoice();
-  if (asi) { $("lvOk").disabled = !choiceDone(); return; }
+  if (pick.asi && asiScritto(pick.asi, e.target)) { $("lvOk").disabled = !choiceDone(); return; }
   const id = e.target.dataset && e.target.dataset.scTesto; if (!id) return;
   pick.testi = { ...pick.testi, [id]: e.target.value }; $("lvOk").disabled = !choiceDone();
 });
@@ -1063,7 +1072,7 @@ $("vistaScheda").addEventListener("click", e => {
     const g = perOggetto(S).find(x => x.k === lo.dataset.da), i = g && g.lista.find(x => x.n === lo.dataset.lanciaOgg); if (!i) return;
     const r = spendiCariche(S, i); if (r.perche) { toast(r.perche, 4000); return; }
     const era = clone(S), prima = S.conc; Object.assign(S, r.campi); if (i.conc) S.conc = i.n; change();
-    ctx.ricorda(`${i.n} · ${quantoCosta(i)}, ne ${r.restano === 1 ? "resta 1" : `restano ${r.restano}`}${i.conc ? (prima && prima !== i.n ? ` · finisce ${prima}` : " · concentrazione") : ""}`, era);
+    ctx.ricorda(`${i.n} · ${quantoCosta(i)}, ${neRestaAncora(r.restano)}${i.conc ? (prima && prima !== i.n ? ` · finisce ${prima}` : " · concentrazione") : ""}`, era);
     return;
   }
   const dp = e.target.closest(".pip[data-dk]");
@@ -1094,7 +1103,7 @@ $("vistaScheda").addEventListener("click", e => {
   if (mu) {
     const id = mu.dataset.mun, d = +mu.dataset.d;
     if (id === "comuni") S.ammo = Math.max(0, (S.ammo || 0) + d);
-    else S.munizioni = (S.munizioni || []).map(m => m.id === id ? { ...m, n: Math.max(0, m.n + d) } : m);
+    else { const m = (S.munizioni || []).find(x => x.id === id); if (m) Object.assign(S, neRestano(S, id, m.n + d)); }   // anche nello zaino, se sta lì
     change(); return;
   }
   const ca = e.target.closest("[data-coin-apri]");
@@ -1112,7 +1121,7 @@ $("notes").addEventListener("input", e => { S.notes = e.target.value; change(); 
 
 /* ---------- la versione per computer (js/pc/) ----------
    Disegna sugli stessi dati e chiama questi comandi: le regole di che cosa cambia restano qui, in un posto solo. */
-avviaSchedaPc({ ctx, sezione, haMagia, togliCondizione, applicaPf, riposa, primaScelta, annullaLivello, chiGioca: () => document.body.classList.contains("master") ? chiGioca() : "", vaiA: sez => vaiA(sez), sali: primo => openLevel(primo),
+avviaSchedaPc({ ctx, sezione, haMagia, tenuto, togliCondizione, applicaPf, riposa, primaScelta, annullaLivello, chiGioca: () => document.body.classList.contains("master") ? chiGioca() : "", vaiA: sez => vaiA(sez), sali: primo => openLevel(primo),
   scrive: () => canWrite, livello: datiLivello, condizioni: () => ({ aperte: condAperte, durata: scegliDurata }), apriMassimo: () => apriPf("massimo"), cambia: (campi, testo) => ctx.conAnnulla(campi, testo),
   /* la voce dello scontro, tra le parti della scheda: solo per chi lo gioca */
   scontro: () => { const q = perMaster ? null : scontroAdesso(); return q ? (q.tocca ? "Tocca a te" : q.tira ? "Iniziativa" : "Scontro") : ""; },

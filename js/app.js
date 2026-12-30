@@ -177,7 +177,7 @@ function apri(id, dove = {}) {
   apriScheda({ archivio: A, personaggi: p.personaggi, master: p.master, profilo: p, sezione: dove.sezione === "scontro" ? null : dove.sezione,
     scontro: { apri: () => mostraVista(true), chiudi: () => mostraVista(false), adesso: scontroPerMe }, altro: { apri: mostraAltro },
     tavolo: { apri: mostraTavolo }, bestiario: { apri: mostraBestiario }, oggetti: { apri: mostraOggetti } });
-  avviaScontro({ archivio: A, profilo: p, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg,
+  avviaScontro({ archivio: A, profilo: p, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, riepilogo: riepilogoPg, modificaScheda, statoScheda, usaMunizionePg,
     passa: passaDaSolo, aperta: schedaAttuale, alTavolo: () => vaiSezione("tavolo"), copia: () => salvaVersioni("fine scontro"), avvisa: toast, conAnnulla: toastConAnnulla });
   aperta = true;
   if (dove.sezione === "scontro") vaiSezione("scontro");

@@ -8,13 +8,15 @@
    Quando non è il proprio turno la stessa pagina si apre in una finestra: si usano le reazioni e si prepara il turno dopo.
    Sul computer non serve la finestra: sta già nella pagina, accanto all'ordine dei turni. */
 import { possibilita, usa, conAttacco, senzaAttacco, differenze, annulla, daAprire, restaDaFare, tettoPunti, prezzo, spendeAnche } from "./regole/possibilita.js";
-import { chiaveTurno, reazioneLibera, giraAzione, giraBonus, conImpetuosa } from "./regole/turno.js";
+import { chiaveTurno, reazioneLibera, segnoReazione, giraAzione, giraBonus, conImpetuosa } from "./regole/turno.js";
 import { htmlATerra, bersagliGiocatore } from "./attacco.js";
 import { finestra, tastierino, vibra } from "./passi.js";
 import { opzioni } from "./campagna.js";
 import { icona } from "./icone.js";
 import { sg } from "./regole/base.js";
 import { livelloDi } from "./regole/magia.js";
+import { nelloScontro } from "./regole/effetti.js";
+import { cariche } from "./regole/testo.js";
 import { suComputer } from "./schermo.js";
 
 const CAR = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
@@ -30,9 +32,11 @@ let Q = null;   // la stessa cosa sul computer, dentro la pagina: { chiave: lo s
 let inPagina = null;   // quale (il mio turno o l'attesa) sta nella pagina adesso: i tocchi sono per lei
 
 export function avviaPossibilita({ datiAttacco, statoScheda, modificaScheda, usaMunizione, curaPg, consumaOggetto, avvisa, aggiorna }) {
-  dati = datiAttacco; stato = statoScheda; modifica = modificaScheda; munizione = usaMunizione; cura = curaPg; consuma = consumaOggetto; toast = avvisa; ridisegna = aggiorna;
+  dati = nelTurnoDi(datiAttacco); stato = statoScheda; modifica = modificaScheda; munizione = usaMunizione; cura = curaPg; consuma = consumaOggetto; toast = avvisa; ridisegna = aggiorna;
   T = F = Q = inPagina = null;
 }
+/* i dati di chi gioca, con gli effetti visti dallo scontro in corso: il Marchio messo in quello di prima non è su nessuno */
+const nelTurnoDi = da => k => { const d = da(k); return d && { ...d, effetto: nelloScontro(d.effetto, SC && SC.id) }; };
 /* v: ciò che è aperto o scelto in una pagina. Dura quanto il turno (o quanto la finestra) */
 const nuova = (pg, chiave) => ({ pg, chiave, aperta: undefined, gruppi: new Set(), su: null, arma: null, punti: 1, dado: null, fatti: [] });
 const senzaScelte = v => Object.assign(v, { su: null, arma: null, punti: 1, dado: null });
@@ -47,13 +51,13 @@ const pips = (restano, max, detto) => `<span class="pips-slot" role="img" aria-l
 function quanto(x) {
   if (x.slot) { const s = x.slot.find(s => s.liberi > 0) || x.slot[0]; return s ? `<span class="tt-dx"><small>${s.liv}°</small>${pips(s.liberi, s.max, `${s.liberi} slot liberi su ${s.max} di ${s.liv}° livello`)}</span>` : ""; }
   const u = x.uso; if (!u) return "";
-  if (u.cariche) return u.max > 6 ? `<span class="tt-dx num">${u.restano}<small>/${u.max}</small></span>` : `<span class="tt-dx">${pips(u.restano, u.max, `${u.restano} cariche su ${u.max}`)}</span>`;
+  if (u.cariche) return u.max > 6 ? `<span class="tt-dx num">${u.restano}<small>/${u.max}</small></span>` : `<span class="tt-dx">${pips(u.restano, u.max, cariche(u.restano, u.max))}</span>`;
   if (u.tetto) return `<span class="tt-dx num">${u.costo}–${u.tetto} <small>${unita(u, u.tetto)}</small></span>`;
   if (prezzo(u) && !u.una) return `<span class="tt-dx num">${u.costo} <small>${unita(u, u.costo)}</small></span>`;
   return u.punti || u.max > 6 ? `<span class="tt-dx num">${u.restano}<small>/${u.max}</small></span>` : `<span class="tt-dx">${pips(u.restano, u.max, `${u.restano} su ${u.max}`)}</span>`;
 }
 /* i numeri di un attacco: per colpire (o la CD) e i danni */
-const numeri = n => `<span class="tt-num"><b class="oro">${n.colpire != null ? sg(n.colpire) : `CD ${n.cd}`}</b>${n.colpire == null && n.ts ? `<em>${CAR[n.ts] || ""}</em>` : ""}<b>${n.danni}</b><em>${esc(n.tipoDanni)}${n.raggi > 1 ? ` · ${n.raggi} raggi` : ""}${n.meta ? " · metà se riesce" : ""}</em></span>`;
+const numeri = n => `<span class="tt-num"><b class="oro">${n.colpire != null ? sg(n.colpire) : `CD ${n.cd}`}</b>${n.colpire == null && n.ts ? `<em>${CAR[n.ts] || ""}</em>` : ""}${n.danni ? `<b>${n.danni}</b>` : ""}<em>${esc(n.tipoDanni)}${n.raggi > 1 ? ` · ${n.raggi} raggi` : ""}${n.meta ? " · metà se riesce" : ""}</em></span>`;
 
 const spenta = x => x.segna && !x.disponibile;
 function voce(x, v, puo, motivo = true) {
@@ -67,7 +71,7 @@ function corpo(x, v, puo) {
   const dett = [x.tipo === "incantesimo" && !x.sposta ? livelloDi(x) : "", x.conc ? "concentrazione" : "",
     x.slot && x.uso ? x.uso.restano === 1 ? "resta 1 uso" : `restano ${x.uso.restano} usi` : "", spendeAnche(x.uso), x.di, x.uso && x.uso.cariche ? `costa ${prezzo(x.uso)}` : "", x.nota].filter(Boolean).join(" · ");
   /* l'attacco di opportunità si fa nel turno di un altro: i numeri delle armi da mischia servono lì, senza cercarli */
-  const mischia = x.id === "opportunita" ? conta(v.pg).armi.filter(a => !a.distanza).map(a => `<div class="tt-breve"><b>${esc(a.nome)}</b><span class="tt-num"><b class="oro">${sg(a.colpire)}</b><b>${a.danni}</b><em>${esc(a.tipoDanni)}${/^\+/.test(a.piu) ? ` ${esc(a.piu)}` : ""}</em></span></div>`).join("") : "";
+  const mischia = x.id === "opportunita" ? conta(v.pg).armi.filter(a => !a.distanza).map(a => `<div class="tt-breve"><b>${esc(a.nome)}</b><span class="tt-num"><b class="oro">${sg(a.colpire)}</b>${a.danni ? `<b>${a.danni}</b>` : ""}<em>${esc(a.tipoDanni)}${/^\+/.test(a.piu) ? ` ${esc(a.piu)}` : ""}</em></span></div>`).join("") : "";
   return (x.testo ? `<p>${esc(x.testo)}</p>` : "") + (dett ? `<p class="tt-dett">${esc(dett)}</p>` : "") + mischia
     + (x.interrompe && x.disponibile ? `<p class="tt-attento">Finisce la concentrazione su ${esc(x.interrompe)}.</p>` : "")
     + (!(x.segna || x.apre) || !x.disponibile ? "" : puo(x) ? scelte(x, v) + comandi(x, v) : `<p class="tt-dett">Si fa nel tuo turno.</p>`);
@@ -122,7 +126,7 @@ function gruppo(v, id, titolo, parti, puo, nota = "") {
 function arma(a, p, puo) {
   const m = a.munizione, senza = m && m.n <= 0, spento = !p.stato.azione ? "Gli attacchi di questo turno sono finiti" : senza ? `${m.nome}: finite` : "";
   const piu = a.piu ? `${a.piu}${p.attivo && p.attivo.su && !p.attivo.caduto && /^\+/.test(a.piu) ? ` su ${p.attivo.su}` : ""}` : "";
-  return `<div class="tt-arma"><span class="riga-t"><b>${esc(a.nome)}</b><span class="tt-num"><b class="oro">${sg(a.colpire)}</b><b>${a.danni}</b><em>${esc(a.tipoDanni)}</em></span>
+  return `<div class="tt-arma"><span class="riga-t"><b>${esc(a.nome)}</b><span class="tt-num"><b class="oro">${sg(a.colpire)}</b>${a.danni ? `<b>${a.danni}</b>` : ""}<em>${esc(a.tipoDanni)}</em></span>
       ${piu ? `<small class="tt-piu">${esc(piu)}</small>` : ""}${m ? `<small${senza ? ' class="tt-no"' : ""}>${esc(m.nome)}: ${m.n}</small>` : a.nota ? `<small>${esc(a.nota)}</small>` : ""}</span>
     ${puo ? `<button class="btn gold" type="button" data-tt="colpo" data-id="${attr(a.wid)}" aria-label="Attacco fatto con ${attr(a.nome)}"${spento ? ` disabled data-perche="${attr(spento)}"` : ""}>Fatto</button>` : ""}</div>`;
 }
@@ -235,7 +239,7 @@ const scrivi = (id, campi) => modifica(id, St => { Object.assign(St, campi); });
 
 function clic(b, v) {
   if (!v) return;
-  const ds = b.dataset, ch = chiaveTurno(SC), id = v.pg.id, per = dati(id).perAzione, ora = { scontro: SC.id, round: SC.round, turno: SC.turno };
+  const ds = b.dataset, ch = chiaveTurno(SC), id = v.pg.id, per = dati(id).perAzione, ora = segnoReazione(SC, id);
   switch (ds.tt) {
     case "apri": v.aperta = v.aperta === ds.id ? null : ds.id; senzaScelte(v); break;
     case "gruppo": v.gruppi.has(ds.id) ? v.gruppi.delete(ds.id) : v.gruppi.add(ds.id); break;
@@ -260,8 +264,8 @@ function clic(b, v) {
     case "usa": {
       const x = trova(conta(v.pg), v.aperta); if (!x || !x.disponibile) return;
       const liv = +ds.liv || 0, quanto = x.uso ? Math.min(v.punti, tettoPunti(x.uso)) : 1, c = suChi(v), w = qualeArma(v);
-      const dove = x.vuole === "bersaglio" && c ? { bersaglio: c.id, nome: c.nome } : x.vuole === "arma" && w ? { arma: w.wid, nome: w.n } : {};
-      const nome = [x.nome + (dove.nome ? ` su ${dove.nome}` : ""), x.rende ? `slot di\u00a0${liv}° recuperato` : liv ? `slot\u00a0di\u00a0${liv}°` : "", x.uso && x.uso.punti ? (ds.me ? `+${quanto} PF` : `${quanto} ${unita(x.uso, quanto)}`) : ""].filter(Boolean).join(" · ");
+      const dove = x.vuole === "bersaglio" && c ? { bersaglio: c.id, nome: c.nome, scontro: SC.id } : x.vuole === "arma" && w ? { arma: w.wid, nome: w.n } : {};
+      const nome = [x.nome + (dove.nome ? ` su ${dove.nome}` : ""), x.rende ? `slot di\u00a0${liv}° recuperato` : liv ? `slot\u00a0di\u00a0${liv}°` : "", x.uso && x.uso.punti ? (ds.me ? `+${quanto} PF` : `${quanto} ${unita(x.uso, quanto)}`) : ""].filter(Boolean).join("\u00a0· ");   // se va a capo, il puntino resta in fondo alla riga
       if (x.costo === "reazione") toast("Reazione segnata: dillo al master", 4000);
       return esegui(v, nome, k => { if (ds.me) cura(k, quanto, v.pg.nome); scrivi(k, usa(stato(k), x, { chiave: ch, liv, dove, quanto, ora })); if (x.consuma) consuma(k, x.consuma); }, x.id);
     }

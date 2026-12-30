@@ -5,7 +5,7 @@
    Finché la schermata è aperta si resta in ascolto: chi viene aggiunto compare da solo.
    Chi non si trova entra scrivendo il nome d'accesso che gli ha dato il master. */
 import { campagnaRicordata, carte, suCarte } from "./campagne.js";
-import { chiGioca, daScegliere, dataEstesa, ordina, tessere } from "./regole/campagne.js";
+import { accantoDa, chiGioca, daScegliere, dataEstesa, largaCome, ordina, tessere } from "./regole/campagne.js";
 import { stemma, stemmaDi } from "./stemmi.js";
 import { pulisciAccesso } from "./regole/gruppo.js";
 import { colori, pezzo } from "./pc/disegno.js";
@@ -18,9 +18,16 @@ let campagna = "", scegliendo = false;   // la campagna mostrata; si sta guardan
 let smetti = null, daRidisegnare = false;
 
 /* ---------- le tessere ----------
-   Sul computer sono stendardi appesi (css/pc.css, «l'ingresso»): i colori vengono dallo stemma, --l è la parola più lunga del nome */
-const lunga = t => Math.max(...String(t).split(/\s+/).map(p => p.length));
-function griglia(campagne, html, chiave) { const g = $("pGriglia"); g.classList.toggle("pcampagne", campagne); g.style.setProperty("--n", persone.length || 1); pezzo(g, html, chiave); }
+   Sul computer sono stendardi appesi (css/pc.css, «l'ingresso»): i colori vengono dallo stemma, --l è quanto è larga la parola più lunga del nome */
+function griglia(campagne, html, chiave) { const g = $("pGriglia"); g.classList.toggle("pcampagne", campagne); g.style.setProperty("--n", persone.length || 1); disponi(campagne); pezzo(g, html, chiave); }
+/* se i nomi sono tanti per la finestra che c'è, gli stendardi vanno sopra (.psopra), su tutta la larghezza; si riguarda quando la finestra si allarga o si stringe */
+let accanto = null;
+function disponi(campagne) {
+  if (accanto) accanto.onchange = null;
+  accanto = matchMedia(`(min-width:${campagne ? 0 : accantoDa(persone.length)}px)`);
+  const fai = () => $("vistaProfili").classList.toggle("psopra", !accanto.matches);
+  accanto.onchange = fai; fai();
+}
 function disegna() {
   const aperte = ordina(carte(), { chiuse: false }), lista = aperte.length ? aperte : ordina(carte());
   if (lista.length > 1 && (scegliendo || daScegliere(carte(), campagna))) return disegnaCampagne(lista);
@@ -30,7 +37,7 @@ function disegna() {
   $("pSotto").textContent = c.inizio ? `iniziata il ${dataEstesa(c.inizio)}` : ""; $("pSotto").hidden = !c.inizio;
   $("pDomanda").textContent = "Chi sei?";
   griglia(false, () => persone.map((t, i) =>
-    `<button class="pcard${t.master ? " luna" : ""}" data-carta="${i}" type="button" style="--i:${i};--l:${lunga(t.titolo)};${colori(t.stemma)}">${stemma(t.stemma, { piena: true })}<b>${esc(t.titolo)}</b><small>${esc(t.sotto)}</small></button>`).join(""), JSON.stringify(persone));
+    `<button class="pcard${t.master ? " luna" : ""}" data-carta="${i}" type="button" style="--i:${i};--l:${largaCome(t.titolo)};${colori(t.stemma)}">${stemma(t.stemma, { piena: true })}<b>${esc(t.titolo)}</b><small>${esc(t.sotto)}</small></button>`).join(""), JSON.stringify(persone));
   $("pCampagne").hidden = lista.length < 2; $("pAltro").hidden = false;
 }
 function disegnaCampagne(lista) {

@@ -43,7 +43,7 @@ export default {
     if (opz.tasha && l === 7) f.push(["Balzo istintivo (Tasha)", "Quando entri in ira ti muovi subito, fino a metà della tua velocità, con la stessa azione bonus."]);
     if ([3, 6, 12, 17].includes(l)) f.push([`Ira: ${ire(l)} volte`, "Un uso in più tra un riposo lungo e l'altro."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
-    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."],
+    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco."],
       ["Movimento veloce", "+3 m di velocità se non indossi un'armatura pesante: la scheda li conta da sola."]);
     if (l === 7) f.push(["Istinto ferino", "Vantaggio ai tiri di iniziativa. Se sei sorpreso agisci lo stesso, purché per prima cosa entri in ira."]);
     if (l === 9 || l === 16) f.push([`Danni dell'ira: +${danni(l)}`, "Cresce il bonus ai danni mentre sei in ira."]);
@@ -51,7 +51,7 @@ export default {
     if (l === 11) f.push(["Ira implacabile", "Se scendi a 0 PF mentre sei in ira e non muori sul colpo: tiro salvezza su Costituzione CD 10 per restare a 1 PF. La CD sale di 5 a ogni uso, fino al prossimo riposo."]);
     if (l === 15) f.push(["Ira persistente", "L'ira finisce prima del tempo solo se perdi i sensi o se decidi tu di terminarla."]);
     if (l === 18) f.push(["Potenza indomabile", "Se il totale di una prova di Forza è più basso del tuo punteggio di Forza, vale il punteggio."]);
-    if (l === 20) f.push(["Campione primordiale", "Forza e Costituzione aumentano di 4, fino a un massimo di 24: aggiornale da Modifica scheda. L'ira non ha più un limite di usi."]);
+    if (l === 20) f.push(["Campione primordiale", "Forza e Costituzione aumentano di 4, fino a un massimo di 24: correggi i due punteggi sulla scheda. L'ira non ha più un limite di usi."]);
     return f;
   },
   velocita: L => L >= 5 ? { nome: "Movimento veloce", metri: 3, senza: "pesante" } : null,
@@ -60,7 +60,7 @@ export default {
       ["Difesa senza armatura", `Senza armatura la CA è 10 + Destrezza + Costituzione (${10 + X.M.des + X.M.cos}), già inclusa; lo scudo si può tenere.`]];
     if (L >= 2) f.push(["Attacco irruento", "Al primo attacco del turno puoi attaccare senza badare alla difesa: vantaggio ai tiri per colpire in mischia con la Forza per questo turno, ma fino al tuo prossimo turno i tiri per colpire contro di te hanno vantaggio."],
       ["Percezione del pericolo", "Vantaggio ai tiri salvezza su Destrezza contro gli effetti che vedi arrivare (trappole, incantesimi), se non sei accecato, assordato o incapacitato."]);
-    if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."],
+    if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco."],
       ["Movimento veloce", "+3 m di velocità se non indossi un'armatura pesante, già inclusi."]);
     if (L >= 7) f.push(["Istinto ferino", "Vantaggio ai tiri di iniziativa. Se all'inizio di uno scontro sei sorpreso e non incapacitato, nel primo turno agisci normalmente, purché per prima cosa entri in ira."]);
     if (L >= 7 && opz.tasha) f.push(["Balzo istintivo", "Nell'azione bonus con cui entri in ira è compreso un movimento fino a metà della tua velocità."]);
@@ -68,7 +68,7 @@ export default {
     if (L >= 11) f.push(["Ira implacabile", "Se scendi a 0 PF mentre sei in ira e non muori sul colpo: tiro salvezza su Costituzione CD 10; se riesci resti a 1 PF. La CD sale di 5 a ogni uso e torna a 10 dopo un riposo breve o lungo."]);
     if (L >= 15) f.push(["Ira persistente", "L'ira finisce prima del tempo solo se perdi i sensi o se decidi tu di terminarla."]);
     if (L >= 18) f.push(["Potenza indomabile", `Se il totale di una prova di Forza è più basso del tuo punteggio di Forza, al suo posto vale il punteggio${X.scores ? ` (${X.scores.for})` : ""}.`]);
-    if (L >= 20) f.push(["Campione primordiale", "Forza e Costituzione aumentano di 4, fino a un massimo di 24: se non l'hai ancora fatto, aggiornale da Modifica scheda."]);
+    if (L >= 20) f.push(["Campione primordiale", "Forza e Costituzione aumentano di 4, fino a un massimo di 24: se non l'hai ancora fatto, correggi i due punteggi sulla scheda."]);
     return f;
   },
 

@@ -1,7 +1,7 @@
 /* Gli oggetti dello zaino: che cosa sono, quando contano, che cosa danno. js/regole/oggetti.js, js/oggetti/ */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { definizione, conosci, cercaOggetti, inUso, serve, effettiOggetti, incantesimiOggetti, risorseOggetti, difesaDi, armaDi, sottoOggetto, ricarica, bevi, radici, CATEGORIE } from "../js/regole/oggetti.js";
+import { definizione, conosci, cercaOggetti, inUso, serve, effettiOggetti, incantesimiOggetti, risorseOggetti, difesaDi, armaDi, sottoOggetto, ricarica, bevi, beviECura, radici, CATEGORIE } from "../js/regole/oggetti.js";
 import { ELENCO_OGGETTI } from "../js/oggetti/elenco.js";
 import { calcola, quantita } from "../js/regole/base.js";
 import { conModifiche, coseDi, descrivi, pezziPf, pfInPiu } from "../js/regole/modifiche.js";
@@ -192,4 +192,14 @@ test("il dizionario: niente doppioni, tutto con un tipo, un testo e numeri che l
 test("due oggetti diversi non si confondono: singolare e plurale portano a uno solo", () => {
   const viste = new Map();
   for (const o of ELENCO_OGGETTI) for (const n of [o.n, ...(o.di || [])]) { const k = radici(n); assert.ok(!viste.has(k) || viste.get(k) === o.n, `«${n}» (${o.n}) si confonde con ${viste.get(k)}`); viste.set(k, o.n); assert.equal((definizione(scheda(), n) || {}).n, o.n, n); }
+});
+
+test("bere una pozione che cura: una in meno, e i PF partono da quelli di adesso", () => {
+  const S = { ...scheda(["Torcia", "Pozione di guarigione ×2"]), hp: 5, deathS: 1, deathF: 2 }, m = massimo(S);
+  const N = beviECura(S, 1, 9);
+  assert.equal(N.hp, Math.min(m, 14)); assert.deepEqual(N.inv, ["Torcia", "Pozione di guarigione"]);
+  assert.deepEqual([N.deathS, N.deathF], [1, 2], "non era a terra: quei conti non si toccano");
+  assert.equal(beviECura({ ...S, hp: 2 }, 1, 9).hp, Math.min(m, 11), "se intanto il master ha segnato un danno, si riparte da lì");
+  const T = beviECura({ ...S, hp: 0 }, 1, 9); assert.deepEqual([T.hp, T.deathS, T.deathF], [Math.min(m, 9), 0, 0], "chi era a terra si rialza");
+  assert.equal(beviECura(S, 0, 9), null, "una torcia non si beve"); assert.equal(beviECura(S, -1, 9), null, "non c'è più");
 });

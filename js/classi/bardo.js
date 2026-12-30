@@ -72,7 +72,7 @@ export default {
     if (L >= 2) f.push(["Factotum", `Metà del bonus di competenza (${sg(Math.floor(X.P / 2))}) a tutte le prove di caratteristica in cui non hai competenza, iniziativa compresa: già incluso.`],
       ["Canto di riposo", `Durante un riposo breve, tu e gli alleati che ti ascoltate e recuperate PF spendendo dadi vita recuperate 1d${dadoCanto(L)} PF in più.`]);
     if (L >= 2 && opz.tasha) f.push(["Ispirazione magica", "Chi ha un tuo dado di Ispirazione bardica e lancia un incantesimo che cura o ferisce può tirarlo e aggiungerlo ai PF o ai danni di un bersaglio."]);
-    if (L >= 3) f.push(["Maestria", maestrie.length ? `Competenza doppia, già inclusa, in: ${maestrie.join(", ")}.` : "Due abilità con competenza doppia: ancora da scegliere (da Modifica scheda)."]);
+    if (L >= 3) f.push(["Maestria", maestrie.length ? `Competenza doppia, già inclusa, in: ${maestrie.join(", ")}.` : "Due abilità con competenza doppia: ancora da scegliere, da «Le tue scelte»."]);
     if (L >= 6) f.push(["Controfascino", "Azione: cominci un'esibizione che dura fino alla fine del tuo prossimo turno. Intanto tu e le creature amiche entro 9 m che ti sentono avete vantaggio ai tiri salvezza contro paura e charme."]);
     if (L >= 10) f.push(["Segreti magici", `${L >= 18 ? "Sei" : L >= 14 ? "Quattro" : "Due"} dei tuoi incantesimi conosciuti possono venire da qualsiasi classe: nell'elenco sono segnati «Segreti magici». Contano come incantesimi da bardo.`]);
     if (L >= 20) f.push(["Ispirazione superiore", "Quando tiri l'iniziativa senza più usi di Ispirazione bardica, ne recuperi uno."]);

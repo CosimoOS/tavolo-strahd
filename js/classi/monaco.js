@@ -44,7 +44,7 @@ export default {
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
     if (l === 4) f.push(["Caduta lenta", "Reazione: riduci i danni da caduta di 5 × il livello da monaco."]);
     if (l === 4 && tasha) f.push(["Guarigione accelerata", "Azione e 2 ki: recuperi un dado delle arti marziali più la competenza in PF."]);
-    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."],
+    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco."],
       ["Colpo stordente", "Quando colpisci in mischia, 1 ki: tiro salvezza su Costituzione o stordito fino alla fine del tuo prossimo turno."]);
     if (l === 5 && tasha) f.push(["Mira focalizzata", "Quando manchi un colpo spendi da 1 a 3 ki: +2 al tiro per ognuno."]);
     if ([5, 11, 17].includes(l)) f.push([`Arti marziali: 1d${dado(l)}`, "Cresce il dado dei colpi senz'armi e delle armi da monaco."]);
@@ -73,7 +73,7 @@ export default {
       ["Movimento senza armatura", `+${metri(L)} m di velocità senza armatura né scudo, già inclusi${L >= 9 ? "; nel tuo turno corri sulle pareti e sull'acqua senza cadere" : ""}.`]);
     if (L >= 3) f.push(["Deviare proiettili", `Reazione quando un attacco con arma a distanza ti colpisce: riduci i danni di 1d10 ${sg(X.M.des + L)}. Se arrivano a 0 e hai una mano libera afferri il proiettile; con 1 ki lo rilanci subito: attacco a distanza con competenza, gittata 6/18 m, e il proiettile conta come arma da monaco.`]);
     if (L >= 4) f.push(["Caduta lenta", `Reazione quando cadi: riduci i danni da caduta di ${5 * L}.`]);
-    if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."],
+    if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco."],
       ["Colpo stordente", `Quando colpisci in mischia, anche senz'armi, 1 ki: tiro salvezza su Costituzione CD ${cd} o stordito fino alla fine del tuo prossimo turno.`]);
     if (tasha) {
       if (L >= 2) f.push(["Arma personalizzata", "Dopo un riposo breve o lungo tocchi un'arma semplice o da guerra che sai usare, né pesante né speciale: diventa un'arma da monaco finché non ne scegli un'altra."]);

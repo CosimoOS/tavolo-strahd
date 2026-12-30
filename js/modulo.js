@@ -11,6 +11,8 @@
      etichetta, aiuto, segnaposto, opzioni, gruppi, passo, segno, min e max possono essere una funzione dei valori.
    v: i valori, che cambiano mentre si scrive. Chi apre il modulo passa qui i tocchi e ciò che si scrive (rispondono con il nome del
    campo cambiato), poi moduloAggiorna porta il resto sullo schermo senza ridisegnare: la tastiera resta aperta e nessun tocco si perde. */
+import { righeTesto } from "./regole/schermo.js";
+
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 const di = (x, v) => typeof x === "function" ? x(v) : x;
 const virgola = n => String(Math.round(n * 10) / 10).replace(".", ",");
@@ -30,7 +32,7 @@ function campo(c, v) {
   if (c.tipo === "si") return `<label class="spunta m-si"><input type="checkbox" id="${id}" data-m="${c.id}"${ora ? " checked" : ""}${di0}><span><span class="lbl">${nome}</span>${sotto}</span></label>`;
   if (c.tipo === "seg") return `<span class="lbl" id="${id}-t">${nome}</span><div class="seg" role="group" aria-labelledby="${id}-t">${nelSeg(c, v)}</div>${sotto}`;
   if (c.tipo === "scelta") return `${capo}<select id="${id}" data-m="${c.id}"${di0}>${nelMenu(c, v)}</select>${sotto}`;
-  if (c.tipo === "area") return `${capo}<textarea id="${id}" data-m="${c.id}" rows="${c.righe || 4}" maxlength="${c.max || 600}" placeholder="${esc(di(c.segnaposto, v))}"${di0}>${esc(ora)}</textarea>${sotto}`;
+  if (c.tipo === "area") return `${capo}<textarea id="${id}" data-m="${c.id}" rows="${righeTesto(ora, c.righe || 4)}" maxlength="${c.max || 600}" placeholder="${esc(di(c.segnaposto, v))}"${di0}>${esc(ora)}</textarea>${sotto}`;
   if (c.tipo === "numero") return `${capo}<span class="m-num"><button type="button" class="btn step" data-m-passo="${c.id}" data-d="-1" aria-label="${nome}: meno">−</button>
     <input id="${id}" data-m="${c.id}" type="text" inputmode="${di(c.segno, v) ? "text" : "decimal"}" autocomplete="off" placeholder="${esc(di(c.segnaposto, v))}" value="${esc(letto(c, v))}"${di0}>
     <button type="button" class="btn step" data-m-passo="${c.id}" data-d="1" aria-label="${nome}: più">+</button></span>${sotto}`;

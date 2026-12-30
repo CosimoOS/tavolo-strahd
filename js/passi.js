@@ -58,8 +58,8 @@ export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => 
       el.querySelector(".passi-ind").hidden = !indietro;
       el.dataset.tono = tono; el.dataset.chiave = chiave;   // lo stile può allargare una finestra precisa (l'editor dei mostri su PC)
       corpo.innerHTML = `<div class="passo${nuovoPasso ? " entra" : ""}">${html}</div>`;
-      if (nuovoPasso) corpo.scrollTop = 0;
       el.hidden = false; segnaPosto();
+      if (nuovoPasso) corpo.scrollTop = 0;   // dopo averla mostrata: di una finestra nascosta il browser ricorda dov'era scorsa, e la riaprirebbe lì
       /* sul computer la tastiera lavora nella finestra, non nella pagina sotto (quella di fianco no: è una pagina come le altre) */
       if (suComputer() && !el.classList.contains("a-lato")) queueMicrotask(() => { if (d.aperta && !el.contains(document.activeElement)) corpo.focus({ preventScroll: true }); });
       /* il pulsante segnato data-invio risponde a Invio. Un momento dopo, non subito: una finestra che si apre da sola non deve sparire
@@ -90,13 +90,19 @@ export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => 
     else if (e.target.closest("[data-passi-resta]") || e.target === chiedi) chiedi.hidden = true;   // anche toccando fuori dal foglio si resta
   };
   el.querySelector(".passi-ind").onclick = () => onIndietro && onIndietro();
-  corpo.onclick = e => onClick(e);
-  corpo.oninput = e => onInput && onInput(e);
-  corpo.onchange = e => onCambio && onCambio(e);   // un numero scritto vale quando si è finito di scriverlo
+  corpo.onclick = lavora(onClick);
+  corpo.oninput = lavora(onInput);
+  corpo.onchange = lavora(onCambio);   // un numero scritto vale quando si è finito di scriverlo
   aperta = d;
   return d;
 }
 export const finestraAperta = () => aperta;
+/* un tocco dentro la finestra può cambiare la scheda: poi è lei a ridisegnarsi, quando ha finito. Se la scheda cambia da un'altra parte
+   mentre la finestra è lì di fianco (sul computer), la si ridisegna da fuori */
+let alLavoro = false;
+const lavora = fai => e => { if (!fai) return; const era = alLavoro; alLavoro = true; try { return fai(e); } finally { alLavoro = era; } };
+/** La finestra sta rispondendo a un tocco fatto dentro di lei. */
+export const finestraAlLavoro = () => alLavoro;
 /** C'è una finestra sopra a tutto, o un modulo a metà nella pagina di fianco: non è il momento di aprirne un'altra da soli. */
 export const occupata = () => document.body.classList.contains("passi-aperta") || (!!aperta && aperta.daSalvare());
 /** Prima di aprire un'altra cosa, cambiare pagina o scheda: se nella pagina di fianco c'è un modulo a metà si chiede, e fai() parte solo con

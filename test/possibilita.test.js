@@ -33,7 +33,7 @@ test("Ogni privilegio di classe finisce nel momento giusto del turno", () => {
     colpisci: ["Colpo divino", "Attacco furtivo", "Colpo stordente", "Palmo tremante", "Tecnica della Mano Aperta", "Uccisore di colossi", "Avversario prescelto", "Scagliare all'inferno", "Colpo di fortuna"],
     bonus: ["Frenesia", "Ispirazione bardica", "Forma selvatica da combattimento", "Forma siderale", "Diffusione di spore", "Spirito totem", "Recuperare energie", "Azione scaltra", "Mani veloci", "Arti marziali", "Raffica di colpi", "Difesa paziente", "Imbrigliare il potere divino", "Svanire", "Fonte di magia", "Ali di drago"],
     azione: ["Presenza intimidatoria", "Controfascino", "Scacciare non morti", "Intervento divino", "Forma selvatica", "Spirito della Fiamma", "Entità simbiotica", "Mente lucida", "Corpo vuoto", "Integrità del corpo", "Abiura nemico", "Tocco purificatore", "Presenza draconica", "Compagno del ranger"],
-    reazione: ["Ritorsione", "Parole taglienti", "Alone di spore", "Infestazione fungina", "Profezia cosmica", "Fiamme cauterizzanti", "Schivata prodigiosa", "Deviare proiettili", "Caduta lenta", "Vendicatore implacabile", "Anima della vendetta", "Parry"],
+    reazione: ["Ritorsione", "Parole taglienti", "Alone di spore", "Infestazione fungina", "Profezia cosmica", "Fiamme cauterizzanti", "Schivata prodigiosa", "Deviare proiettili", "Caduta lenta", "Vendicatore implacabile", "Anima della vendetta", "Parata"],
   };
   for (const [m, lista] of Object.entries(attesi)) for (const n of lista) assert.equal(tutti.get(n), m, n);
   for (const n of ["Attacco extra", "Azione impetuosa", "Critico superiore", "Evocatore possente", "Santuario della natura", "Aura di protezione", "Inafferrabile", "Gergo ladresco", "Tranquillità"]) assert.equal(tutti.get(n), null, n);
@@ -122,6 +122,11 @@ test("Il marchiato è caduto: il Marchio si sposta con l'azione bonus, senza spe
   const c = usa(St, m, { chiave: "s:1:0", dove: { bersaglio: "g1-1", nome: "Lupo 1" } });
   assert.equal(c.slot1, undefined); assert.equal(c.effetto.nome, "Lupo 1"); assert.equal(c.az.bonus, true);
   assert.ok(!nomi(di("rex", S, { vivi: ["g1-2"] }).p.prima).includes("Marchio del cacciatore"), "finché è in piedi resta su di lui");
+});
+
+test("Il Marchio di uno scontro finito: si propone di spostarlo, e i colpi non lo contano finché non lo si fa", () => {
+  const S = { conc: "Marchio del cacciatore", effetto: { id: "marchio", bersaglio: "n2", nome: "Lupo 2", prima: true } }, { p } = di("rex", S, { vivi: ["n1", "n2"] }), m = p.prima[0];
+  assert.equal(m.sposta, true); assert.match(m.testo, /^Lupo 2 era nello scontro di prima/); assert.equal(p.armi[0].piu, ""); assert.equal(p.attivo.caduto, true);
 });
 
 test("Quello che non si può usare lo dice: slot finiti, usi finiti, azione già spesa", () => {
@@ -225,6 +230,12 @@ test("Il movimento: quello della scheda, zero se sei trattenuto, metà per rialz
   assert.deepEqual(di("rex", { conds: ["Prono"] }).p.movimento, { metri: "9 m", nota: "rialzarti ne costa la metà" });
 });
 
+test("Uno stile che usa la reazione compare una volta sola, nella pagina e nella finestra della reazione", () => {
+  const { d, p } = di("rombosogliola", { styles: ["Difesa", "Protezione", "Intercettare"] });
+  assert.deepEqual(d.reazioni.map(r => r.n), ["Protezione", "Intercettare"]);
+  ["Protezione", "Intercettare"].forEach(n => assert.equal(nomi(p.reazioni).filter(x => x === n).length, 1, n));
+});
+
 test("La reazione usata si segna con il momento, e finché non torna le reazioni sono spente", () => {
   const { S, p } = di("rex"), v = voce(p, "Attacco di opportunità");
   assert.deepEqual(usa(S, v, { chiave: "s:1:0", ora: { scontro: "s", round: 1, turno: 2 } }), { reazione: { scontro: "s", round: 1, turno: 2 } });
@@ -314,6 +325,16 @@ test("Il testo non dice ogni quanto torna un uso: nel turno conta solo quanti ne
     for (const k of ["prima", "colpisci", "incantesimi", "altri", "bonus", "azioni", "reazioni", "sempre"])
       for (const v of p[k]) assert.doesNotMatch(v.testo, /riposo (breve|lungo)\.?$/i, `${id}: ${v.nome}`);
   }
+});
+
+/* ---------- le armi: i danni, il tipo, e chi non ne fa ---------- */
+test("Un'arma senza dadi nel turno: il numero fisso, solo i dadi in più, oppure «nessun danno»", () => {
+  const con = w => { const a = di("rombosogliola", { weapons: [{ id: "w1", n: "Rete di spago", t: "Contundenti", note: "", ab: "", dice: [0, 6], magic: 0, ...w }] }).p.armi.find(x => x.nome === "Rete di spago"); return [a.danni, a.tipoDanni]; };
+  assert.deepEqual(con({}), ["", "nessun danno"]);
+  assert.deepEqual(con({ ab: "for" }), ["5", "contundenti"]);
+  assert.deepEqual(con({ altri: [{ n: 1, f: 6, t: "Fuoco" }] }), ["1d6", "fuoco"]);
+  assert.deepEqual(con({ dice: [1, 8], ab: "for", altri: [{ n: 1, f: 6, t: "Fuoco" }] }), ["1d8+5+1d6", "contundenti e fuoco"], "due tipi si dicono tutti e due");
+  assert.deepEqual(con({ dice: [1, 8], ab: "for", altri: [{ n: 1, f: 6, t: "Contundenti" }] }), ["1d8+5+1d6", "contundenti"]);
 });
 
 /* ---------- gli incantesimi che non vengono da una classe: un oggetto, un dono ---------- */

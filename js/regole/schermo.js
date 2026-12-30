@@ -21,6 +21,21 @@ export function altezzaPiena({ installata, schermo, finestra, sopra = 0 }) {
   return manca === 0 || (sopra > 0 && manca > 0 && manca <= sopra + 2) ? alto : null;
 }
 
+/** Di quanto deve scorrere la pagina perché il comando appena toccato resti sotto il dito dopo un ridisegno; 0 se deve stare ferma.
+    Serve sul telefono: segnato un attacco la carta che gli sta sopra sparisce, la lista sale, e il secondo tocco finirebbe su un'altra arma.
+    prima, dopo: { top, bottom } del comando (dopo è null se non c'è più) · finestra: quanto è alto lo schermo · trascorsi: millisecondi dal tocco */
+export function scorriDi({ prima, dopo, finestra, trascorsi }) {
+  if (!prima || !dopo || trascorsi > 1200) return 0;
+  if (prima.bottom <= 0 || prima.top >= finestra) return 0;   // non era in vista: non c'è niente sotto il dito
+  const d = dopo.top - prima.top;
+  return Math.abs(d) < 1 ? 0 : d;
+}
+
+/** Quante righe dare a un campo di testo perché quello che c'è scritto si legga intero, senza scorrere dentro il campo: `minimo`, o quante ne occupa
+    il testo (a circa `colonne` lettere per riga: il telefono), fino a un tetto. Dove il browser sa farlo, il campo poi cresce da solo mentre si scrive. */
+export const righeTesto = (testo, minimo = 3, colonne = 38, tetto = 12) =>
+  Math.min(tetto, Math.max(minimo, String(testo || "").split("\n").reduce((n, r) => n + Math.max(1, Math.ceil(r.length / colonne)), 0)));
+
 /** Il titolo della finestra (la linguetta del browser, il nome nell'elenco delle app aperte).
     Giocatore: il nome del suo personaggio. Master: la sezione in cui si trova (Tavolo, Scontro, Bestiario, Campagna);
     il nome di un personaggio solo mentre ne guarda la scheda.

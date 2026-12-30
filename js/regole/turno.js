@@ -10,14 +10,15 @@
    L'app conta da sola ma non blocca le eccezioni: il gettone "Azione" si può girare a mano (il master concede).
 
    Sulla scheda (St.az) resta solo il conto del turno in corso:
-     { chiave: "idScontro:round:turno", azioni: azioni già cominciate o usate, restano: attacchi che restano
+     { chiave: "idScontro:round:chi gioca", azioni: azioni già cominciate o usate, restano: attacchi che restano
        dell'azione d'attacco in corso, extra: azioni in più (Azione impetuosa), bonus: azione bonus usata,
        raggi + raggiTot: l'incantesimo a raggi in corso e quanti raggi ha in tutto (restano = quelli ancora da tirare) }
    Un conto con una chiave diversa è di un turno passato: vale come turno nuovo.
-   La reazione si ricorda a parte (St.reazione = { scontro, round, turno }) e torna all'inizio del proprio turno. */
+   La reazione si ricorda a parte (St.reazione = { scontro, round, turno, torna }) e torna all'inizio del proprio turno. */
 
-/** Il turno in corso, come stringa: cambia a ogni "Fine turno". */
-export const chiaveTurno = SC => `${SC.id}:${SC.round}:${SC.turno}`;
+/** Il turno in corso, come stringa: cambia a ogni "Fine turno". Dice CHI gioca, non a che posto sta nella coda: quando un nemico cade
+    (o arriva un rinforzo) i posti cambiano, ma il turno resta quello di chi lo sta giocando. */
+export const chiaveTurno = SC => { const v = (SC.ordine || [])[SC.turno]; return `${SC.id}:${SC.round}:${v ? v.id : SC.turno}`; };
 
 /** Il conto del turno: se è di un altro turno (o di una versione vecchia dell'app) si riparte da zero. */
 export function contoTurno(az, chiave) {
@@ -76,13 +77,19 @@ export function giraAzione(az, chiave) {
 }
 export const giraBonus = (az, chiave) => { const t = contoTurno(az, chiave); return { ...t, bonus: !t.bonus }; };
 
-/** La reazione usata al momento `usata` ({ round, turno }) è tornata? Torna quando ricomincia il turno di chi l'ha usata,
-    che sta in posizione `i` nell'ordine. Fuori dall'ordine (i < 0) torna al round dopo. */
+/** Il segno della reazione usata adesso da chi sta alla voce idVoce. «torna» è il round in cui gli ritorna, e si decide subito:
+    questo round se deve ancora giocare, altrimenti il prossimo. Dopo, con la coda che si accorcia, i posti non lo direbbero più. */
+export function segnoReazione(SC, idVoce) {
+  const i = (SC.ordine || []).findIndex(v => v.id === idVoce);
+  return { scontro: SC.id, round: SC.round, turno: SC.turno, torna: i > SC.turno ? SC.round : SC.round + 1 };
+}
+/** La reazione usata al momento `usata` ({ round, turno, torna }) è tornata? Torna quando ricomincia il turno di chi l'ha usata,
+    che adesso sta in posizione `i` nell'ordine. Fuori dall'ordine (i < 0) torna al round dopo. */
 export function reazioneTornata(usata, ora, i) {
   if (!usata) return true;
   if (i < 0) return ora.round > usata.round;
-  const inizio = i > usata.turno ? { round: usata.round, turno: i } : { round: usata.round + 1, turno: i };
-  return ora.round > inizio.round || (ora.round === inizio.round && ora.turno >= inizio.turno);
+  const round = usata.torna ?? (i > usata.turno ? usata.round : usata.round + 1);   // i segni di prima non avevano «torna»
+  return ora.round > round || (ora.round === round && ora.turno >= i);
 }
 /** La reazione di un personaggio o di una creatura nello scontro SC: true se può ancora reagire. */
 export function reazioneLibera(usata, SC, idVoce) {

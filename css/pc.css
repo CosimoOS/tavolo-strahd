@@ -267,6 +267,7 @@
   .tb .tb-poco{color:var(--pc-ink-3);white-space:nowrap}
   .tb-att th:first-child{width:27%}
   .tb-att td:nth-child(2){width:64px}
+  .tb-mun th{width:27%}                 /* i numeri sotto quelli degli attacchi */
   .tb-ris th:first-child{width:25%}
   .tb .tb-usi{white-space:nowrap}
   .tb-usi .pips{width:max-content;margin-left:-7px}
@@ -303,9 +304,17 @@
   .mg-attivo{font-size:14.5px;font-weight:700;color:var(--gold)}
 
   /* zaino */
-  .tb-zaino th:first-child{width:auto}
-  .tb-zaino .tb-mezzo,.tb-zaino thead th:nth-child(2),.tb-zaino thead th:nth-child(3){width:86px;text-align:center}
+  .tb-zaino th:first-child{width:30%}
+  .tb-zaino .tb-mezzo,.tb-zaino thead th:nth-child(3),.tb-zaino thead th:nth-child(4){width:80px;padding-right:0;text-align:center}
   .tb-zaino .tb-passi,.tb-zaino thead th:last-child{width:128px;text-align:right}
+  /* dove c'è meno posto le losanghe si stringono: serve a chi legge che cos'è l'oggetto */
+  @container centro (max-width:699px){
+    .tb-zaino th:first-child{width:27%}
+    .tb-zaino .tb-mezzo,.tb-zaino thead th:nth-child(3),.tb-zaino thead th:nth-child(4){width:62px}
+    .tb-zaino .tb-passi,.tb-zaino thead th:last-child{width:114px}
+    .tb-zaino .tb-due{-webkit-line-clamp:3}
+  }
+  .tb-due{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   .tb-spunta{display:inline-grid;place-items:center;width:34px;height:30px;border:0;border-radius:7px;background:none;color:var(--gold-deep)}
   .tb-spunta .losanga{width:11px;height:11px;margin:0}
   .tb-spunta[aria-pressed=true]{color:var(--gold)}
@@ -384,6 +393,7 @@
   .btn.step{min-width:var(--pc-tasto);min-height:var(--pc-tasto);padding:0;border-radius:9px}
   .btn.up kbd{margin-left:4px;color:inherit;background:rgba(10,8,20,.14);box-shadow:none}
   input,select,textarea{border-radius:9px}
+  .sel-talento{border-color:var(--pc-linea-2);background-color:rgba(0,0,0,.3)}
   .seg button,.passo .seg button{min-height:var(--pc-tasto);padding:0 13px;border:0;border-radius:8px;background:var(--pc-velo-2);color:var(--pc-ink-2);font-size:15px;font-weight:700;transition:background-color .15s,color .15s}
   .seg button:hover:not(:disabled){background:rgba(255,246,232,.16);color:var(--ink)}
   .seg button[aria-pressed="true"],.passo .seg button[aria-pressed="true"]{background:var(--gold);color:#1f1408}
@@ -399,8 +409,8 @@
   .passi-ind:hover,.passi-x:hover{background:var(--pc-velo-2);color:var(--ink)}
   .passi-ind svg,.passi-x svg{width:19px;height:19px}
   .passi-ind{margin-left:-10px}
-  .passi-tit{flex:1;min-width:0;flex-direction:row;align-items:center;gap:16px}
-  .passi-tit b{font-family:var(--f-display);font-size:18px;font-weight:700;letter-spacing:.005em;text-transform:none;color:var(--ink)}
+  .passi-tit{flex:1;flex-direction:row;align-items:center;gap:16px;padding:0}
+  .passi-tit b{text-align:left;font-family:var(--f-display);font-size:18px;font-weight:700;letter-spacing:.005em;text-transform:none;color:var(--ink)}
   .passi-corpo:focus{outline:none}
   .passi-corpo{padding:4px 24px 0;scrollbar-width:thin;scrollbar-color:var(--pc-linea-2) transparent}
   .veil .sheet{scrollbar-width:thin;scrollbar-color:var(--pc-linea-2) transparent}
@@ -423,7 +433,7 @@
   .passo .aiuto{font-size:15.5px}
   .passo .lbl-sez{margin:8px 0 -8px}
   .carta{min-height:52px;padding:9px 16px;border-radius:11px;background:var(--pc-velo);transition:background-color .15s,border-color .15s}
-  .carta:hover:not(:disabled){background:var(--pc-velo-2)}
+  button.carta:hover:not(:disabled){background:var(--pc-velo-2)}
   .carta .c-nome b{font-size:16.5px}
   .extra{min-height:48px;padding:8px 14px;border-radius:11px;background:var(--pc-velo)}
   .tasto,.casella,.totale{border-radius:11px}
@@ -474,7 +484,7 @@
   .passo .modulo > :is(.spunta,.ed-altro){grid-column:1 / -1}
   .modulo .campo-m :is(input,textarea){min-height:38px;padding:6px 12px;border:0;border-radius:9px;background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px var(--pc-linea-2);font-size:15.5px}
   .modulo .campo-m :is(input,textarea):focus{outline:2px solid var(--gold);outline-offset:0}
-  .modulo .campo-m textarea{line-height:1.45;field-sizing:content;max-height:320px}      /* il campo cresce con il testo, dove il browser lo sa fare */
+  .modulo .campo-m textarea{min-height:76px;line-height:1.45}
   .modulo .ed-att textarea{min-height:58px}
   .modulo .campo-m .seg{display:flex;gap:6px}
   .passo .modulo .lbl-sez{margin:14px 0 -6px;font-family:var(--f-display)!important;font-size:17px!important;letter-spacing:.005em!important;color:var(--ink)}
@@ -647,6 +657,8 @@
   .cg-lista small{font-size:14.5px;color:var(--pc-ink-3)}
   .cg-lista .btn.link{min-height:32px}
   .cg-aggiungi .btn{min-height:44px}
+  .cg-voci{display:grid;grid-template-columns:140px minmax(0,1fr);align-items:baseline;gap:10px 16px;margin:4px 0}
+  .cg-voci .lbl-sez{margin:0}
   .cg-numeri,.cg-car{gap:0;border-radius:11px;background:var(--pc-velo)}
   .cg-numeri span,.cg-car span{padding:12px 4px;background:none}
   .cg-numeri span + span,.cg-car span + span{border-radius:0;box-shadow:inset 1px 0 0 var(--pc-linea)}
@@ -670,8 +682,7 @@
   .opz-riga b{font-size:16.5px;font-weight:700}
   .opz-riga small{font-size:14.5px;line-height:1.42;color:var(--pc-ink-2)}
   .opz-riga .opz-nota{margin-top:4px;color:var(--pc-ink-3)}
-  .tal-gruppo .opz-nota{color:var(--warn)}
-  .porta{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 30px;margin:0 0 6px;padding:15px 18px 16px;border-radius:11px;background:rgba(0,0,0,.24)}
+  .porta,.tal-gruppo .porta{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px 30px;margin:0 0 6px;padding:15px 18px 16px;border-radius:11px;background:rgba(0,0,0,.24)}
   .porta p{font-size:15px;opacity:1;color:var(--pc-ink-2)}
   .porta .poi{grid-column:1/-1;color:var(--pc-ink-3)}
   .porta > .lbl{grid-column:1/-1;margin:0 0 -4px;font-size:15.5px!important;color:var(--ink)}
@@ -684,13 +695,12 @@
   .abpick span,.abpick small{display:block}
   .abpick span{margin-bottom:2px;font-family:var(--f-body);font-size:15px;font-weight:700;color:var(--ink)}
   .abpick small{font-size:14px;font-weight:400;color:var(--pc-ink-3)}
-  .tal-cerca{display:flex;gap:8px;margin:16px 0 0}
+  .tal-cerca{flex-direction:row;gap:8px;margin:16px 0 0}
   .tal-cerca .campo-cerca{flex:1}
   .tal-cerca .btn{min-height:40px}
   .tal-cerca .btn[aria-pressed="true"]{color:#1f1408;background:var(--gold);box-shadow:none}
   .tal-cerca + .porta{margin:10px 0 0}
   .tal-gruppo{margin-top:22px}
-  .tal-gruppo:not(:has(.opz-riga:not([hidden]))),.choice:has(.opz-riga:not([hidden])) .tal-niente{display:none}
   .passi[data-chiave="scelta"] .passi-scheda{max-width:900px}
   /* il livello nuovo: a sinistra, fermo, che cosa arriva; a destra le scelte, che scorrono */
   #veil{padding:24px;background:rgba(6,4,8,.66);-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -715,7 +725,8 @@
 
   /* ---------- l'ingresso ----------
      A sinistra la campagna, come il frontespizio di un libro; a destra gli stendardi di chi gioca, appesi in alto: si entra dal proprio.
-     La ricetta del tessuto è quella dello stendardo della scheda (.st), girata in verticale. */
+     Quando i nomi sono tanti per la finestra che c'è (js/accesso.js, .psopra), gli stendardi si prendono tutta la larghezza e la campagna va sotto. */
+  /* La ricetta del tessuto è quella dello stendardo della scheda (.st), girata in verticale. */
   html:has(body:not(.in-scheda))::before{background:radial-gradient(64% 58% at 72% 0,rgba(226,189,112,.13),transparent 74%),var(--pc-fondo)}
   body:not(.in-scheda){max-width:none;margin:0;padding:0}
   .profili{min-height:100dvh;padding:40px}
@@ -728,9 +739,9 @@
   #vistaProfili .plink .btn{min-height:36px;padding:0;font-size:16px;color:var(--pc-ink-2)}
   #vistaProfili .pmodo{grid-row:6;align-self:end;margin:0 0 28px;font-size:14.5px;color:var(--pc-ink-3)}
   #vistaProfili .pgriglia{grid-area:1 / 2 / -1 / 3;max-width:none;width:auto}
-  .pgriglia:not(.pcampagne){--w:clamp(92px,calc((46vw - 16px * (var(--n) - 1)) / var(--n)),190px);display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:var(--w);gap:16px}
-  .pcard{--st-coda:26px;--st-orlo:3px;--st-filo-1:#cfa555;--st-filo-2:#f0d391;container-type:inline-size;position:relative;isolation:isolate;display:grid;grid-template-rows:1fr auto auto auto;justify-items:center;gap:0;
-    height:max(340px,min(62vh,calc(var(--w) * 3.6)));margin-top:-22px;padding:0 12px calc(var(--st-coda) + 24px);border:0;border-radius:0;background:none;color:#fff8ee;filter:drop-shadow(0 16px 18px rgba(0,0,0,.42));transition:translate .28s var(--pc-esce)}
+  .pgriglia:not(.pcampagne){--w:clamp(112px,calc((46vw - 16px * (var(--n) - 1)) / var(--n)),190px);--p-alto:max(340px,min(62vh,calc(var(--w) * 3.6)));display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:var(--w);gap:16px}
+  .pcard{--st-coda:26px;--st-orlo:3px;--st-filo-1:#cfa555;--st-filo-2:#f0d391;container-type:inline-size;position:relative;isolation:isolate;display:grid;grid-template:1fr auto auto auto / minmax(0,1fr);justify-items:center;gap:0;
+    height:var(--p-alto);margin-top:-22px;padding:0 9px calc(var(--st-coda) + 24px);border:0;border-radius:0;background:none;color:#fff8ee;filter:drop-shadow(0 16px 18px rgba(0,0,0,.42));transition:translate .28s var(--pc-esce)}
   .pcard.luna{--st-filo-1:#8794d6;--st-filo-2:#dbe2ff}
   .pcard::before,.pcard::after{content:"";position:absolute;z-index:-1;inset:0;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - var(--st-coda)),0 100%)}
   .pcard::before{background:linear-gradient(180deg,color-mix(in srgb,var(--st-chiaro) 45%,#1c130c),var(--st-filo-1) 70%,var(--st-filo-2))}
@@ -740,7 +751,7 @@
     radial-gradient(86% 30% at 50% 60%,color-mix(in srgb,var(--st-chiaro) 62%,transparent),transparent 76%),
     linear-gradient(180deg,var(--st-scuro),var(--st-campo) 40% 70%,var(--st-scuro))}
   .pcard > svg{grid-row:2;width:min(62cqi,104px);height:auto;aspect-ratio:100/118;filter:drop-shadow(0 7px 9px rgba(0,0,0,.42))}
-  .pcard b{grid-row:3;margin-top:16px;font-size:clamp(13px,calc(100cqi / (var(--l) * .69)),23px);line-height:1.15;letter-spacing:.005em;text-transform:none;color:inherit;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+  .pcard b{grid-row:3;margin-top:16px;font-size:clamp(10.5px,calc(100cqi / var(--l)),23px);line-height:1.15;letter-spacing:.005em;text-transform:none;color:inherit;text-shadow:0 1px 1px rgba(0,0,0,.35)}
   .pcard small{grid-row:4;margin-top:4px;min-height:2.6em;font-size:14.5px;line-height:1.3;color:rgba(255,248,238,.86)}
   .pcard:hover,.pcard:focus-visible{translate:0 14px}
   .pcard:is(:hover,:focus-visible)::after{filter:brightness(1.16)}
@@ -749,6 +760,10 @@
   .cala .pcard{animation:cala .8s var(--pc-esce) calc(var(--i) * 80ms) backwards}
   @keyframes cala{from{transform:translateY(-104%)}}
   @media (prefers-reduced-motion:reduce){.cala .pcard{animation:none}.pcard,.pcard::after{transition:none}}
+  /* gli stendardi sopra, la campagna sotto */
+  #vistaProfili.psopra:not([hidden]){grid-template:auto repeat(4,auto) 1fr / minmax(0,1fr)}
+  #vistaProfili.psopra .pgriglia{--p-alto:clamp(290px,46vh,440px);grid-area:1 / 1;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));grid-auto-flow:row;width:100%;max-width:calc(206px * var(--n) - 16px)}
+  .psopra #pTitolo{margin-top:clamp(28px,7vh,76px)}
   /* più campagne: un elenco al posto degli stendardi */
   #vistaProfili .pcampagne{align-self:center;display:flex;flex-direction:column;gap:12px;width:min(480px,44vw);padding:40px 0}
   .ccard{padding:18px 22px;border:0;border-radius:14px;background:var(--pc-piano-2);box-shadow:inset 0 0 0 1px var(--pc-linea);transition:background-color .15s}
@@ -838,8 +853,9 @@
   .ogg-tasti [aria-pressed="true"]{background:var(--gold-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 45%,transparent)}
   .passo .ogg-bevi{min-height:42px;font-size:16px}
   .mag-modulo{gap:14px}
-  .mag-modulo.m-griglia{gap:14px 10px}
+  .mag-modulo.m-griglia{gap:14px 18px}
   .mag-modulo input:not([type="checkbox"]),.mag-modulo select,.mag-modulo textarea{min-height:40px;padding:7px 12px;border-radius:9px;background-color:rgba(0,0,0,.28);font-size:15.5px}
+  .mag-modulo textarea{min-height:104px}
   .m-num{grid-template-columns:var(--pc-tasto) minmax(0,1fr) var(--pc-tasto)}
   .m-num .btn.step{width:var(--pc-tasto);height:40px;min-height:40px}
   .mag-modulo .m-num input{font-size:17px}

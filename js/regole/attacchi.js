@@ -6,9 +6,9 @@
 import { ARMI, voceArma } from "./armi.js";
 import { aggiungiScorta } from "./munizioni.js";
 import { dueMani } from "./stili.js";
-import { sg } from "./base.js";
+import { dado, danniDi } from "./base.js";
 import { chiave } from "./armature.js";
-import { armaDi, nomeOggetto } from "./oggetti.js";
+import { armaDi, definizione, nomeOggetto } from "./oggetti.js";
 
 export const TIPI_ATTACCO = ["Taglienti", "Perforanti", "Contundenti", "Acido", "Forza", "Freddo", "Fulmine", "Fuoco", "Necrotici", "Psichici", "Radiosi", "Tuono", "Veleno"];
 export const FACCE = [4, 6, 8, 10, 12, 20];
@@ -24,6 +24,10 @@ export function valoriArma(da = null) {
     altroN: x.n, altroF: x.f, altroT: x.t, note: a.note || "", testo: a.testo || "" };
 }
 
+/** Un attacco nuovo si mette anche nello zaino? Da solo soltanto se è un oggetto che l'app conosce e che non c'è già: un pugno o un
+    morso non ci stanno. */
+export const ancheNelloZaino = (S, nome) => !!definizione({}, nome.trim()) && !(S.inv || []).some(t => chiave(t) === chiave(nome));
+
 /** I valori del modulo per un'arma che sta nello zaino: quelli dell'arma da cui viene, con ciò che ha di suo (la magia, i dadi in più).
     null se non è un'arma. */
 export function valoriDaOggetto(S, t) {
@@ -36,6 +40,9 @@ export function conAttaccoDi(S, t) {
   const a = armaDi(S, t); if (!a || !a.da || (S.weapons || []).some(w => chiave(w.n) === chiave(t))) return S;
   return conArma(S, valoriDaOggetto(S, t)) || S;
 }
+
+/** Il bonus magico da scrivere accanto al nome di un attacco; 0 se il nome lo dice già («Pugnale +1»). */
+export const segnoMagico = a => { const m = +a.magic || 0; return m && !new RegExp(`\\+${m}(?!\\d)`).test(a.n || "") ? m : 0; };
 
 /** La scheda con quell'attacco in più, o corretto (id: quale). null senza un nome. La scheda di partenza non si tocca. */
 export function conArma(S, v, id = null) {
@@ -65,7 +72,9 @@ export function conArma(S, v, id = null) {
 function nuovaChiave(armi) { const prese = new Set(armi.map(w => w.id)); let i = armi.length + 1; while (prese.has("w" + i)) i++; return "w" + i; }
 export const togliArma = (S, id) => ({ ...S, weapons: (S.weapons || []).filter(w => w.id !== id) });
 
-/** I danni come si leggono: "1d8+5", "2d6", "+3" se non ci sono dadi, "nessuno" se non ne fa. a: un attacco di calcola(…).atk */
-export const danniScritti = a => a.dice[0] ? `${a.dice[0]}d${a.dice[1]}${a.mod ? sg(a.mod) : ""}` : a.mod ? sg(a.mod) : (a.altri || []).length ? "" : "nessuno";
+/** I danni come si leggono: "1d8+5", "2d6", "6" se non si tirano, "nessuno" se non ne fa. a: un attacco di calcola(…).atk */
+export const danniScritti = a => { const [p] = danniDi(a); return p ? dado(p) : "nessuno"; };
+/** Tutti, con il loro tipo: "1d8+5 taglienti + 2d6 fuoco", o "nessun danno". */
+export const danniDetti = a => danniDi(a).map(p => [dado(p), p.t].filter(Boolean).join(" ")).join(" + ") || "nessun danno";
 /** I nomi delle armi dell'elenco, per suggerirli mentre si scrive. */
 export const NOMI_ARMI = ARMI.map(a => a.n).sort((a, b) => a.localeCompare(b, "it"));

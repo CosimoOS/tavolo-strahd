@@ -2,7 +2,7 @@
    risultare più corta dello schermo (di quanto è alta la fascia con l'orologio) e la barra in basso resta sollevata. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { altezzaPiena, titoloFinestra } from "../js/regole/schermo.js";
+import { altezzaPiena, scorriDi, titoloFinestra, righeTesto } from "../js/regole/schermo.js";
 
 const iphone = { w: 402, h: 874 };
 
@@ -59,4 +59,36 @@ test("master che guarda la scheda di un giocatore: il titolo è il nome di quel 
 
 test("senza un nome (scheda non ancora pronta) resta il nome dell'app", () => {
   assert.equal(titoloFinestra({ master: false, sezione: "scheda", nome: "", titoli: TITOLI }), "Il tavolo");
+});
+
+/* sul telefono, quando un tocco fa ridisegnare la pagina, il comando toccato deve restare sotto il dito */
+test("sopra il comando toccato sparisce una carta: la pagina scorre di altrettanto e il comando resta dov'era", () => {
+  assert.equal(scorriDi({ prima: { top: 400, bottom: 444 }, dopo: { top: 80, bottom: 124 }, finestra: 812, trascorsi: 30 }), -320);
+});
+
+test("sopra il comando toccato compare qualcosa: la pagina scorre in giù di quanto è alto", () => {
+  assert.equal(scorriDi({ prima: { top: 200, bottom: 244 }, dopo: { top: 260, bottom: 304 }, finestra: 812, trascorsi: 30 }), 60);
+});
+
+test("il comando non c'è più, o non si è mosso: la pagina resta ferma", () => {
+  assert.equal(scorriDi({ prima: { top: 400, bottom: 444 }, dopo: null, finestra: 812, trascorsi: 30 }), 0);
+  assert.equal(scorriDi({ prima: { top: 400, bottom: 444 }, dopo: { top: 400.6, bottom: 444.6 }, finestra: 812, trascorsi: 30 }), 0);
+});
+
+test("il ridisegno arriva molto dopo il tocco (un aggiornamento di un altro): non è affare di quel tocco", () => {
+  assert.equal(scorriDi({ prima: { top: 400, bottom: 444 }, dopo: { top: 80, bottom: 124 }, finestra: 812, trascorsi: 4000 }), 0);
+});
+
+test("il comando toccato era già fuori dallo schermo (la pagina è tornata in cima): non si insegue", () => {
+  assert.equal(scorriDi({ prima: { top: 900, bottom: 944 }, dopo: { top: 80, bottom: 124 }, finestra: 812, trascorsi: 30 }), 0);
+  assert.equal(scorriDi({ prima: { top: -90, bottom: -46 }, dopo: { top: 80, bottom: 124 }, finestra: 812, trascorsi: 30 }), 0);
+});
+
+test("un campo di testo si apre alto quanto basta per leggere quello che c'è già scritto", () => {
+  assert.equal(righeTesto("", 2), 2, "vuoto: le righe di sempre");
+  assert.equal(righeTesto(undefined, 3), 3);
+  assert.equal(righeTesto("Il bersaglio cade prono", 2), 2);
+  assert.equal(righeTesto("x".repeat(100), 2, 38), 3, "cento lettere, a 38 per riga");
+  assert.equal(righeTesto("Difese: resiste al fuoco\nFiuto: vantaggio\n\nPassi leggeri: niente tracce", 3), 4, "contano anche gli a capo e le righe vuote");
+  assert.equal(righeTesto("x".repeat(5000), 2), 12, "oltre un certo punto si scorre");
 });

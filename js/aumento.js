@@ -6,8 +6,9 @@ import { TALENTI, requisiti, talento, talentiDisponibili } from "./regole/talent
 import { MODI_ASI } from "./regole/aumenti.js";
 import { AB, ABL, ABN } from "./regole/abilita.js";
 import { mod, sg } from "./regole/base.js";
-import { semplice } from "./regole/cerca.js";
+import { contiene } from "./regole/cerca.js";
 import { suComputer } from "./schermo.js";
+import { righeTesto } from "./regole/schermo.js";
 import { icona } from "./icone.js";
 
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
@@ -29,18 +30,32 @@ function talenti(a, o) {
   const liberi = TALENTI.filter(t => (t.id === "resiliente" || !presi.includes(t.id)) && (t.fonte !== "Tasha" || o.tasha || o.aMano || t.id === a.feat));
   /* tutti si possono prendere: accanto a quelli che il manuale non darebbe c'è scritto che cosa servirebbe */
   const possibili = new Set(talentiDisponibili({ scores: S.scores, magia: o.magia, armature: o.armature, tasha: true }).map(t => t.id));
-  if (suComputer()) return talentiAperti(a, o, liberi, possibili);
-  const voce = t => `<option value="${t.id}"${t.id === a.feat ? " selected" : ""}>${esc(t.nome)}${possibili.has(t.id) ? "" : ` (serve ${esc(requisiti(t))})`}</option>`;
-  const gruppo = (f, nome) => { const v = liberi.filter(t => t.fonte === f); return v.length ? `<optgroup label="${nome}">${v.map(voce).join("")}</optgroup>` : ""; };
-  let h = `<select class="sel-talento" data-asi="feat" aria-label="Talento"><option value="">Scegli un talento…</option><option value="+"${a.feat === "+" ? " selected" : ""}>Scrivine uno tu…</option>
-    ${gruppo("PHB", "Manuale del Giocatore")}${gruppo("Tasha", "Calderone di Tasha")}</select>`;
-  if (a.feat === "+") return h + suo(a);
-  const t = talento(a.feat); if (!t) return h;
-  return h + `<p class="desc-talento">${esc(t.testo)}${requisiti(t) ? `<small>Requisiti: ${esc(requisiti(t))}</small>` : ""}</p>` + chiede(t, a, o);
+  const largo = suComputer();
+  const carta = t => {
+    const preso = t.id === a.feat, domande = preso ? chiede(t, a, o) : "";
+    return `<button type="button" class="opz-riga" data-tal="${t.id}" aria-pressed="${preso}"${preso || risponde(t, a.cerca) ? "" : " hidden"}><span><b>${esc(t.nome)}</b><small>${esc(t.testo)}</small>${possibili.has(t.id) ? "" : `<small class="opz-nota">Servirebbe ${esc(requisiti(t))}</small>`}</span></button>${domande ? `<div class="porta">${domande}</div>` : ""}`;
+  };
+  /* sul telefono, preso uno, gli altri si tolgono: quello che viene dopo resta a portata di dito, non in fondo a cinquanta righe */
+  const scelto = talento(a.feat);
+  if (!largo && (scelto || a.feat === "+")) return `${scelto ? `<div class="tal-gruppo"><div class="opz-righe">${carta(scelto)}</div></div>` : suo(a)}<button type="button" class="btn link tal-altro" data-tal="${a.feat}">Scegline un altro</button>`;
+  const gruppo = (f, nome) => { const v = liberi.filter(t => t.fonte === f); return v.length ? `<div class="tal-gruppo"><div class="lbl">${nome}</div><div class="opz-righe">${v.map(carta).join("")}</div></div>` : ""; };
+  return `<div class="tal-cerca"><label class="${largo ? "campo-cerca" : "mag-cerca"}">${icona("cerca")}<input type="search" data-asi="cerca" value="${esc(a.cerca || "")}" placeholder="Cerca per nome o ${largo ? "per quello che fa" : "effetto"}" aria-label="Cerca un talento" autocomplete="off"></label>
+      <button type="button" class="btn" data-tal="+" aria-pressed="${a.feat === "+"}">Scrivine uno tuo</button></div>
+    ${a.feat === "+" ? `<div class="porta">${suo(a)}</div>` : ""}
+    ${gruppo("PHB", "Manuale del Giocatore")}${gruppo("Tasha", "Calderone di Tasha")}
+    <p class="hint tal-niente">Nessun talento con queste parole: cancella la ricerca, o scrivine uno tuo.</p>`;
+}
+/* I talenti sono tutti in vista con quello che fanno, si cercano per nome o per effetto, e si prende quello che si vuole. Ciò che chiede compare
+   subito sotto di lui. La ricerca nasconde le righe senza ridisegnarle, così il cursore resta nel campo. */
+const risponde = (t, cercate) => contiene(`${t.nome} ${t.testo}`, cercate);
+/** Dopo un tocco su un talento: sul telefono l'elenco si chiude o si riapre, e qui si riporta in vista quello che conta. */
+export function talentoInVista(radice) {
+  if (suComputer()) return;
+  const el = radice.querySelector(`.opz-riga[data-tal][aria-pressed="true"]`) || radice.querySelector(".tal-altro, .tal-cerca"); if (el) el.scrollIntoView({ block: "center" });
 }
 /* un talento che non è nell'elenco: il nome e che cosa fa, scritti a mano */
 const suo = a => `<div class="mag-modulo"><div class="campo-m"><label class="lbl" for="asiNome">Nome</label><input id="asiNome" data-asi="nome" maxlength="60" autocomplete="off" value="${esc(a.nome)}"></div>
-    <div class="campo-m"><label class="lbl" for="asiTesto">Che cosa fa</label><textarea id="asiTesto" data-asi="testo" rows="4" maxlength="600">${esc(a.testo)}</textarea></div></div>`;
+    <div class="campo-m"><label class="lbl" for="asiTesto">Che cosa fa</label><textarea id="asiTesto" data-asi="testo" rows="${righeTesto(a.testo, 4)}" maxlength="600">${esc(a.testo)}</textarea></div></div>`;
 /* ciò che un talento chiede a chi lo prende: a quale caratteristica va il +1, e in quali abilità dà la competenza */
 function chiede(t, a, { S, X }) {
   let h = "";
@@ -49,23 +64,6 @@ function chiede(t, a, { S, X }) {
   const libere = X.skills.filter(s => !s.p || a.abilita.includes(s.n)).map(s => s.n);
   return h + `<div class="lbl">Competenza in ${quante === 1 ? "un'abilità" : `${quante} abilità`} (${a.abilita.length}/${quante})</div><div class="seg">${libere.map(n =>
     `<button type="button" data-fsk="${esc(n)}" aria-pressed="${a.abilita.includes(n)}"${!a.abilita.includes(n) && a.abilita.length >= quante ? " disabled" : ""}>${esc(n)}</button>`).join("")}</div>`;
-}
-/* Sul computer non c'è il menu: i talenti sono tutti in vista con quello che fanno, si cercano per nome o per effetto, e si clicca quello che
-   si vuole. Ciò che chiede compare subito sotto di lui. La ricerca nasconde le carte senza ridisegnarle, così il cursore resta nel campo. */
-const risponde = (t, parole) => { const q = semplice(`${t.nome} ${t.testo}`); return parole.every(p => q.includes(p)); };
-const paroleDi = a => semplice(a.cerca).split(" ").filter(Boolean);
-function talentiAperti(a, o, liberi, possibili) {
-  const parole = paroleDi(a);
-  const carta = t => {
-    const preso = t.id === a.feat, domande = preso ? chiede(t, a, o) : "";
-    return `<button type="button" class="opz-riga" data-tal="${t.id}" aria-pressed="${preso}"${preso || risponde(t, parole) ? "" : " hidden"}><span><b>${esc(t.nome)}</b><small>${esc(t.testo)}</small>${possibili.has(t.id) ? "" : `<small class="opz-nota">Servirebbe ${esc(requisiti(t))}</small>`}</span></button>${domande ? `<div class="porta">${domande}</div>` : ""}`;
-  };
-  const gruppo = (f, nome) => { const v = liberi.filter(t => t.fonte === f); return v.length ? `<div class="tal-gruppo"><div class="lbl">${nome}</div><div class="opz-righe">${v.map(carta).join("")}</div></div>` : ""; };
-  return `<div class="tal-cerca"><label class="campo-cerca">${icona("cerca")}<input type="search" data-asi="cerca" value="${esc(a.cerca || "")}" placeholder="Cerca per nome o per quello che fa" aria-label="Cerca un talento" autocomplete="off"></label>
-      <button type="button" class="btn" data-tal="+" aria-pressed="${a.feat === "+"}">Scrivine uno tuo</button></div>
-    ${a.feat === "+" ? `<div class="porta">${suo(a)}</div>` : ""}
-    ${gruppo("PHB", "Manuale del Giocatore")}${gruppo("Tasha", "Calderone di Tasha")}
-    <p class="hint tal-niente">Nessun talento con queste parole: cancella la ricerca, o scrivine uno tuo.</p>`;
 }
 /** Un tocco su uno dei suoi pulsanti: cambia lo stato e risponde vero (allora si ridisegna). */
 export function asiTocco(a, b) {
@@ -78,14 +76,12 @@ export function asiTocco(a, b) {
   else return false;
   return true;
 }
-/** Il menu dei talenti e i campi scritti a mano: "ridisegna", "fatto", o niente se non era suo. */
+/** La ricerca dei talenti e i campi scritti a mano: vero se era suo. */
 export function asiScritto(a, el) {
-  const k = el.dataset && el.dataset.asi; if (!k) return "";
+  const k = el.dataset && el.dataset.asi; if (!k) return false;
+  a[k] = el.value;
   if (k === "cerca") {
-    a.cerca = el.value; const parole = paroleDi(a);
-    el.closest(".choice").querySelectorAll(".opz-riga[data-tal]").forEach(b => { b.hidden = b.getAttribute("aria-pressed") !== "true" && !risponde(talento(b.dataset.tal), parole); });
-    return "fatto";
+    el.closest(".choice").querySelectorAll(".opz-riga[data-tal]").forEach(b => { b.hidden = b.getAttribute("aria-pressed") !== "true" && !risponde(talento(b.dataset.tal), a.cerca); });
   }
-  if (k !== "feat") { a[k] = el.value; return "fatto"; }
-  a.feat = el.value; a.featAb = null; a.abilita = []; return "ridisegna";
+  return true;
 }

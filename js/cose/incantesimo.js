@@ -34,7 +34,7 @@ export function apriIncantesimo(ctx, nome = null, { classe = "", dono = false, p
   let scritto = "";
   const modulo = {
     titolo: nuovo ? "Un incantesimo" : nome, si: nuovo ? "Aggiungi" : "Salva",
-    aiuto: nuovo ? "Scrivi il nome di uno del manuale e il resto si compila da solo, oppure inventalo." : qui.i.extra ? "" : "Vale solo sulla tua scheda: quello dell'elenco resta com'è.",
+    aiuto: nuovo ? "Scrivi il nome di uno del manuale e il resto si compila da solo, oppure inventalo." : qui.i.extra ? "" : `Vale solo ${ctx.master ? "su questa" : "sulla tua"} scheda: quello dell'elenco resta com'è.`,
     campi: [
       { id: "n", tipo: "testo", etichetta: "Nome", max: 60, segnaposto: "Es. Dardo incantato", elenco: nuovo ? ELENCO.map(i => i.n) : null },
       ...(nuovo && classi.length ? [{ id: "da", tipo: "scelta", etichetta: "Da dove viene", opzioni: [...classi.map(m => [m.id, m.nome]), ["", "Un oggetto, un dono, un talento"]] }] : []),

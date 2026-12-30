@@ -12,8 +12,9 @@ body.passi-aperta{overflow:hidden}
 .passi-ind[hidden]{display:none}
 .passi-ind svg,.passi-x svg{width:22px;height:22px}
 .passi-ind:hover,.passi-x:hover{color:var(--ink);background:var(--panel)}
-.passi-tit{display:flex;flex-direction:column;align-items:center;gap:6px}
-.passi-tit b{font-family:var(--f-display);letter-spacing:.12em;text-transform:uppercase;font-size:15px;color:var(--gold)}
+/* il titolo può essere il nome di un oggetto, anche lungo: due righe al massimo, staccate dai tondi ai lati */
+.passi-tit{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:0 10px}
+.passi-tit b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-family:var(--f-display);letter-spacing:.12em;text-transform:uppercase;font-size:15px;line-height:1.3;color:var(--gold);text-align:center;text-wrap:balance;overflow-wrap:anywhere}
 .passi-pallini{display:flex;gap:8px}
 .passi-pallini i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--gold-deep)}
 .passi-pallini i.fatto{background:var(--gold-deep)}

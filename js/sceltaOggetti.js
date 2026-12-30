@@ -8,24 +8,25 @@ import { icona } from "./icone.js";
 import { finestra } from "./passi.js";
 import { conMouse, suComputer } from "./schermo.js";
 import { conAttaccoDi } from "./regole/attacchi.js";
-import { clone, quantita } from "./regole/base.js";
+import { clone } from "./regole/base.js";
 import { CATEGORIE, cercaOggetti, definizione, nomeOggetto, reparti, sottoOggetto } from "./regole/oggetti.js";
 import { conMassimo } from "./regole/pf.js";
 import { aiPunti } from "./regole/testo.js";
-import { aggiungiAlloZaino } from "./regole/zaino.js";
+import { aggiungiAlloZaino, righeZaino } from "./regole/zaino.js";
 import { apriOggettoNuovo } from "./cose/oggetto.js";
 import { esc } from "./cose/pagina.js";
 
 const MASSIMO = 80;   // cercando, le righe che si mostrano: di più non servono a nessuno
 const attesa = ms => new Promise(r => setTimeout(r, ms));
 
-/** cerca: già scritto; scegli(o): con «È questo» (o ciò che dice questo) si torna a chi ha aperto la finestra; prima: com'era quando la si è lasciata. */
-export function apriOggetti(ctx, { cerca = "", scegli = null, questo = "È questo", indietro = null, prima = null } = {}) {
+/** cerca: già scritto; scegli(o): con «È questo» (o ciò che dice questo) si torna a chi ha aperto la finestra; titolo: in cima, se non è il nome
+    di chi ha lo zaino; prima: com'era quando la si è lasciata. */
+export function apriOggetti(ctx, { cerca = "", scegli = null, questo = "È questo", titolo = "", indietro = null, prima = null } = {}) {
   const tutti = reparti(), z = prima || { rep: tutti[0].id, cerca, aperti: new Set(), y: 0 };
   let mostrati = [];                                   // gli oggetti nelle righe, nell'ordine in cui si vedono: ogni pulsante dice il suo posto
-  const corpo = () => document.querySelector(suComputer() ? "#passi .mag-lista" : "#passi .passi-corpo"), torna = () => apriOggetti(ctx, { scegli, questo, indietro, prima: z });
+  const corpo = () => document.querySelector(suComputer() ? "#passi .mag-lista" : "#passi .passi-corpo"), torna = () => apriOggetti(ctx, { scegli, questo, titolo, indietro, prima: z });
   /* quanti ne ha già, contando insieme «Torcia» e «Torce ×10» */
-  function neHa(o) { return (ctx.S.inv || []).reduce((n, t) => n + ((d => (d ? d.n : nomeOggetto(t)) === o.n)(definizione(ctx.S, t)) ? quantita(t).n : 0), 0); }
+  function neHa(o) { return righeZaino(ctx.S).reduce((n, r) => n + ((r.d ? r.d.n : nomeOggetto(r.t)) === o.n ? r.n : 0), 0); }
   const sotto = (o, categoria) => { const n = scegli || ctx.catalogo ? 0 : neHa(o); return [o.raro || o.sint ? sottoOggetto(o) : categoria ? CATEGORIE[o.tipo] : "", o.costo, n && `ne hai ${n}`].filter(Boolean).join(" · "); };
   function riga(o, categoria) {
     const n = mostrati.push(o) - 1, aperta = z.aperti.has(o.n), s = sotto(o, categoria);
@@ -43,7 +44,7 @@ export function apriOggetti(ctx, { cerca = "", scegli = null, questo = "È quest
     const capito = !uguale && definizione({}, parola), suo = capito && !v.some(o => o.n === capito.n) ? [{ ...capito, n: nomeOggetto(parola) }] : [];
     const trovati = [...suo, ...v.slice(0, MASSIMO)];
     const com = !scegli && !uguale && !suo.length ? `<button type="button" class="bv mag-scrivi" data-ro-come>${icona("piu")}Metti «${esc(parola)}» così com'è</button>` : "";
-    return `${trovati.length ? gruppo("", trovati, true) : `<p class="mag-niente">Nessun oggetto con «${esc(parola)}». Se è una cosa della vostra storia, scrivila tu.</p>`}
+    return `${trovati.length ? gruppo("", trovati, true) : `<p class="mag-niente">Nessun oggetto con «${esc(parola)}». ${scegli ? "Prova con una parola sola, o torna indietro e scrivi tu che cos'è." : "Se è una cosa della vostra storia, scrivila tu."}</p>`}
       ${v.length > MASSIMO ? `<p class="mag-niente">Ce ne sono altri ${v.length - MASSIMO}: scrivi qualche lettera in più.</p>` : ""}${com}${scrivi}`;
   }
   /* sul computer i reparti restano in vista anche cercando: ci si torna con un clic */
@@ -63,7 +64,7 @@ export function apriOggetti(ctx, { cerca = "", scegli = null, questo = "È quest
   }
 
   const d = finestra({
-    chiave: "oggetti", titolo: suComputer() && !scegli && !ctx.catalogo ? `Nello zaino di ${ctx.C.name}` : ctx.C.name, onIndietro: indietro,
+    chiave: "oggetti", titolo: titolo || (suComputer() && !scegli && !ctx.catalogo ? `Nello zaino di ${ctx.C.name}` : ctx.C.name), onIndietro: indietro,
     rinfresca: () => { const y = corpo().scrollTop; d.pezzo(".mag-lista", lista()); corpo().scrollTop = y; },   // «ne hai 1» dopo «Annulla»
     onInput: e => {
       if (!e.target.matches("[data-ro-cerca]")) return; z.cerca = e.target.value;
@@ -81,7 +82,7 @@ export function apriOggetti(ctx, { cerca = "", scegli = null, questo = "È quest
       if ("roCome" in k) { metti(z.cerca); z.cerca = ""; return disegna(false); }
       if (!k.roMetti) return;
       const o = mostrati[+k.roMetti]; if (scegli) return scegli(o);
-      metti(o); const piccolo = b.closest(".mag-riga").querySelector(".mag-apri small"); piccolo.textContent = sotto(o, !!z.cerca.trim());
+      metti(o); const piccolo = b.closest(".mag-riga").querySelector(".mag-apri small"); piccolo.textContent = aiPunti(sotto(o, !!z.cerca.trim()));
       b.setAttribute("aria-pressed", "true"); await attesa(1100); b.setAttribute("aria-pressed", "false");   // la spunta dice che è fatto, poi si può prenderne un altro
     },
   });

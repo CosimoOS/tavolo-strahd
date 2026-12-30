@@ -2,7 +2,7 @@
    effetti legati a un oggetto (valgono solo finché lo porti). */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { riconosci, caCalcolata, indossa, chiave, portati, dedotti } from "../js/regole/armature.js";
+import { caScritta, riconosci, caCalcolata, indossa, chiave, portati, dedotti } from "../js/regole/armature.js";
 import { conModifiche } from "../js/regole/modifiche.js";
 import { calcola } from "../js/regole/base.js";
 import { PERSONAGGI } from "../js/personaggi/index.js";
@@ -117,4 +117,11 @@ test("CA scritta a mano: se il numero torna con ciò che è nello zaino, si sa c
   assert.deepEqual(dedotti({ ...S, ca: 17 }), ["cotta di maglia"]);
   assert.deepEqual(dedotti({ ...S, ca: 14 }), ["scudo"]);
   assert.equal(dedotti({ ...S, ca: 23 }), null, "un numero che non torna: non si indovina"); assert.equal(dedotti({ ...S, inv: [], ca: 12 }), null);
+});
+
+test("alla CA scritta a mano si torna solo se è un altro numero", () => {
+  const { voci } = caCalcolata({ indossati: ["corazza di scaglie", "scudo"], des: 1, stili: [] });
+  assert.equal(caScritta(voci, 18), 18);
+  assert.equal(caScritta(voci, 17), null, "è già quella: tornarci non cambia niente");
+  assert.equal(caScritta(null, 15), null, "la CA è già quella scritta a mano");
 });

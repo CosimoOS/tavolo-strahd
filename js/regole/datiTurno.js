@@ -2,7 +2,7 @@
    privilegi, condizioni. Lo usano gli attacchi guidati (js/attacco.js) e la pagina «Tocca a te» (js/possibilita.js).
    Funzione pure, provata da test/possibilita.test.js. P: il personaggio (js/classi/componi.js); St: la sua scheda;
    opz: le regole del tavolo ({ munizioniInfinite }). */
-import { calcola, attacchiOrdinati, STYLES } from "./base.js";
+import { calcola, attacchiOrdinati, danniDi, STYLES } from "./base.js";
 import { INCANTESIMI_ATTACCO, extraDisponibili, dadiIncantesimo, raggiIncantesimo, notaIncantesimo, usabileInCombattimento, comeSiLancia } from "./magia.js";
 import { altriIncantesimi } from "./magieScelte.js";
 import { attiviOggetti } from "./oggetti.js";
@@ -20,7 +20,7 @@ export function datiTurno(P, St, opz = {}) {
   /* Arma magica attiva: +1 a colpire e ai danni con l'arma incantata */
   const eff = effettoAttivo(St), piu = a => bonusColpire(eff, a.id);
   const armi = attacchiOrdinati(X).map(a => ({ ...a, hit: a.hit + piu(a), mod: a.mod + piu(a) })).map(a => ({ n: a.n, tipo: "arma", wid: a.id, munizione: munizioneDi(St, a, opz.munizioniInfinite), hit: a.hit, t: (a.t || "").toLowerCase(), nota: a.note || "", distanza: !!a.ranged,
-    parti: [{ n: a.dice[0], f: a.dice[1], mod: a.mod, t: (a.t || "").toLowerCase() }, ...(a.altri || []).map(x => ({ n: x.n, f: x.f, mod: 0, t: String(x.t || "").toLowerCase() }))], dice: a.dice, mod: a.mod, magic: a.magic }));
+    parti: danniDi(a), dice: a.dice, mod: a.mod, magic: a.magic }));
   /* 2. gli incantesimi d'attacco che conosce o ha preparato (trucchetti compresi) */
   const magie = P.magie ? P.magie(L, X, St) : [], noti = new Set(), schede = {};
   const incantesimi = [];
@@ -62,7 +62,7 @@ export function datiTurno(P, St, opz = {}) {
     ...incTesti.filter(i => comeSiLancia(i) === "Azione bonus").map(i => lancio(i, "bonus")),
   ];
   const reazioni = [
-    ...privilegi.filter(([, t]) => /\breazion/i.test(t || "")).map(([n, t]) => ({ n: n.replace(/^Talento: /, ""), testo: t, tipo: "privilegio" })),
+    ...privilegi.filter(([n, t]) => /\breazion/i.test(t || "") && !n.startsWith("Stile di combattimento: ")).map(([n, t]) => ({ n: n.replace(/^Talento: /, ""), testo: t, tipo: "privilegio" })),
     ...(St.styles || []).filter(n => /\breazion/i.test(STYLES[n] || "")).map(n => ({ n, testo: STYLES[n], tipo: "stile" })),
     ...incTesti.filter(i => comeSiLancia(i) === "Reazione").map(i => lancio(i, "reazione")),
   ];

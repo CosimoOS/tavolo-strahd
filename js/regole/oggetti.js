@@ -13,6 +13,8 @@ import { arma } from "./armi.js";
 import { chiave, riconosci } from "./armature.js";
 import { conQuantita, quantita } from "./base.js";
 import { aggiungiEffetto } from "./modifiche.js";
+import { cura } from "./pf.js";
+import { neRestaAncora } from "./testo.js";
 
 export const CATEGORIE = { arma: "Arma", armatura: "Armatura", scudo: "Scudo", munizioni: "Munizioni", dotazione: "Equipaggiamento da avventura", strumento: "Strumento", focus: "Focus per incantesimi",
   pozione: "Pozione", pergamena: "Pergamena", anello: "Anello", bacchetta: "Bacchetta", bastone: "Bastone", verga: "Verga", meraviglioso: "Oggetto meraviglioso", tesoro: "Tesoro", altro: "Oggetto" };
@@ -127,7 +129,7 @@ export function reparti() {
   const messi = new Map();
   ELENCO_OGGETTI.forEach(o => { const k = posto(o).join("|"); messi.set(k, [...(messi.get(k) || []), { ...o, da: "app" }]); });
   const ordine = v => v.sort((a, b) => a.n.localeCompare(b.n, "it"));
-  return [...(noti.length ? [{ id: "campagna", nome: "Della campagna", gruppi: [{ nome: "Che conoscete già", lista: ordine(noti.map(o => ({ ...o, da: "campagna" }))) }] }] : []),
+  return [...(noti.length ? [{ id: "campagna", nome: "Della campagna", gruppi: [{ nome: "Quelli che il gruppo conosce", lista: ordine(noti.map(o => ({ ...o, da: "campagna" }))) }] }] : []),
     ...REPARTI.map(([id, nome, gruppi]) => ({ id, nome, gruppi: gruppi.map(g => ({ nome: g, lista: ordine(messi.get(`${id}|${g}`) || []) })).filter(g => g.lista.length) }))];
 }
 
@@ -198,24 +200,33 @@ export function perOggetto(S) {
 export function spendiCariche(S, i) {
   const spese = S[i.k] || 0, restano = Math.max(0, i.max - spese), costo = i.costo || 1;
   if (restano >= costo) return { campi: { [i.k]: spese + costo }, restano: restano - costo };
-  return { perche: restano ? `Servono ${costo} cariche, ${restano === 1 ? "ne resta 1" : `ne restano ${restano}`}` : `Cariche finite${i.riposo === "lungo" ? ": tornano all'alba" : i.riposo === "breve" ? ": tornano con un riposo breve" : ""}` };
+  return { perche: restano ? `Servono ${costo} cariche, ${neRestaAncora(restano)}` : `Cariche finite${i.riposo === "lungo" ? ": tornano all'alba" : i.riposo === "breve" ? ": tornano con un riposo breve" : ""}` };
 }
 const volte = (n, dopo) => `${n === 1 ? "una volta" : `${n} volte`} ${dopo}`;
 /** Quanto costa lanciarlo: «a volontà», «3 cariche», «una volta al giorno». */
 export const quantoCosta = i => i.cariche ? (i.costo || 1) === 1 ? "1 carica" : `${i.costo} cariche` : !i.max ? "a volontà" : volte(i.max, i.riposo === "breve" ? "per riposo" : i.riposo === "" ? "in tutto" : "al giorno");
 /** Gli oggetti magici in uso che si adoperano da soli, senza lanciare un incantesimo: [{ nome, testo, uso }]. Il momento in cui servono
     si legge dal testo (possibilita.js). */
-export const attiviOggetti = S => inUso(S).filter(({ d }) => (d.raro || d.da !== "app") && !(d.inc || []).length && !d.bevi)
+export const attiviOggetti = S => inUso(S).filter(({ d }) => aCariche(d) && !(d.inc || []).length && !d.bevi)
   .map(({ k, t, d }) => { const c = d.usi && chiaveUsi(k, d), max = d.usi && quanteUsi(S, c, d);
     return { nome: nomeOggetto(t), testo: d.t || "", uso: d.usi ? { k: c, max, restano: Math.max(0, max - (S[c] || 0)), ...(max > 1 ? { cariche: true } : {}) } : null }; });
 
 /** Le cariche e gli usi degli oggetti in uso: [{ k, nome, testo, max, riposo, ogg }]. comune: roba non magica (la borsa da guaritore). */
-export const risorseOggetti = S => inUso(S).filter(({ d }) => d.usi).map(({ k, t, d }) => ({ k: chiaveUsi(k, d), nome: d.usi.nome || nomeOggetto(t), testo: tornaUsi(d.usi), max: d.usi.max, riposo: d.usi.riposo, ogg: k, ...(d.usi.torna ? { torna: d.usi.torna } : {}), ...(d.raro || d.da !== "app" ? {} : { comune: true }) }));
-/** Quando tornano gli usi di un oggetto, in una frase. */
-export function tornaUsi(u) {
+export const risorseOggetti = S => inUso(S).filter(({ d }) => d.usi).map(({ k, t, d }) => ({ k: chiaveUsi(k, d), nome: d.usi.nome || nomeOggetto(t), testo: cheSiFa(d), max: d.usi.max, riposo: d.usi.riposo, ogg: k, ...(d.usi.torna ? { torna: d.usi.torna } : {}), ...(aCariche(d) ? {} : { comune: true }) }));
+/* che cosa ci si fa, in poche parole: gli incantesimi che fa lanciare, o la frase della descrizione che parla delle cariche o di un'azione */
+function cheSiFa(d) {
+  const nomi = (d.inc || []).map(i => i.n); if (nomi.length) return nomi.length > 4 ? `${nomi.slice(0, 3).join(", ")} e altri ${nomi.length - 3}` : nomi.join(", ");
+  const frasi = String(d.t || "").match(/[^.]+/g) || [], f = (frasi.find(x => /caric|una volta al giorno|azione\b/i.test(x)) || frasi[0] || "").trim();
+  return f.length <= 120 ? f : `${f.slice(0, 120).replace(/\s+\S*$/, "").replace(/[,:;]+$/, "")}…`;
+}
+/** Un oggetto magico, o descritto a mano, ha cariche; la roba comune (la borsa da guaritore) ha usi. */
+export const aCariche = d => !!d.raro || d.da !== "app";
+/** Quando tornano gli usi di un oggetto, o le sue cariche, in una frase. */
+export function tornaUsi(u, cariche = false) {
+  const tutti = cariche ? "tutte" : "tutti";
   if (u.torna) return `All'alba ne ${String(u.torna).trim() === "1" ? "torna" : "tornano"} ${String(u.torna).replace(/\s/g, "").replace("+", " + ")}`;
-  if (u.riposo === "lungo") return u.max > 1 ? "Tornano tutti all'alba" : "Torna ogni giorno all'alba";
-  return u.riposo === "breve" ? `${u.max > 1 ? "Tornano tutti" : "Torna"} con un riposo breve` : "Finiti gli usi, è finito";
+  if (u.riposo === "lungo") return u.max > 1 ? `Tornano ${tutti} all'alba` : "Torna ogni giorno all'alba";
+  return u.riposo === "breve" ? `${u.max > 1 ? `Tornano ${tutti}` : "Torna"} con un riposo breve` : `Finit${cariche ? "e le cariche" : "i gli usi"}, l'oggetto è consumato`;
 }
 
 /** Gli usi di un oggetto dello zaino, anche se adesso non conta: { k, max, restano }; null se non ne ha. */
@@ -248,4 +259,10 @@ export function bevi(S, i) {
   const q = quantita(t), nome = nomeOggetto(t), b = d.bevi || {}, campi = { inv: q.n > 1 ? S.inv.map((x, n) => n === i ? conQuantita(q.nome, q.n - 1) : x) : S.inv.filter((_, n) => n !== i) };
   if ((b.eff || []).length) campi.effetti = b.eff.reduce((effetti, { cosa, come, n, testo }) => aggiungiEffetto({ effetti }, { nome, cosa, come, ...(n != null ? { n } : {}), ...(testo ? { testo } : {}), dura: "riposo" }), S.effetti || []);
   return { nome, cura: b.cura ? { n: b.cura[0], f: b.cura[1], piu: b.cura[2] || 0 } : null, dura: b.dura || "", campi };
+}
+/** Una pozione che cura, con quello che è uscito dai dadi → la scheda dopo: una in meno, i PF ritrovati, e chi era a terra si rialza.
+    S è la scheda di adesso, non quella di quando si è aperta la pagina: mentre si tirano i dadi il master può aver segnato un danno. */
+export function beviECura(S, i, tot) {
+  const q = bevi(S, i); if (!q) return null;
+  return { ...S, ...q.campi, ...cura(S, tot), ...(S.hp === 0 ? { deathS: 0, deathF: 0 } : {}) };
 }

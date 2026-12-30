@@ -1,6 +1,6 @@
 /* Gli oggetti della campagna, per il master. Li scrive lui (o parte da uno dell'app, o li legge da un file) e decide quando il gruppo sa
-   che cosa sono: fino ad allora chi li ha nello zaino ne legge solo il nome. Li dà a un personaggio, anche con un altro nome («un amuleto
-   di platino»). In cima ci sono le cose che qualcuno ha e che nessuno ha ancora descritto.
+   che cosa sono: fino ad allora chi li ha nello zaino ne legge solo il nome. Li dà a un personaggio, anche con un altro nome («un corno
+   di bronzo»). In cima ci sono le cose che qualcuno ha e che nessuno ha ancora descritto.
    I conti stanno in regole/catalogo.js. Le pagine sono quelle degli oggetti della scheda (js/cose/): qui la scheda è finta.
 
    dm/oggetti → { elenco }        tutto, con le note: lo leggono solo i master
@@ -69,8 +69,8 @@ export const elencoCatalogo = parola => E && { righe: righeCatalogo(E, D.persona
 /** Quale oggetto è aperto lo decide la pagina, ma cambia anche da qui: un nome corretto, un oggetto appena scritto. */
 let aperta = () => {};
 export const suAperta = f => { aperta = f; };
-/** Il modulo per descrivere una cosa che qualcuno ha già nello zaino. */
-export const descrivi = nome => apriOggettoNuovo(ctx, { nome, finito: v => { apriVoce(chiave(v.nome), { indietro: null }); aperta(chiave(v.nome)); } });
+/** Il modulo per descrivere una cosa che qualcuno ha già nello zaino. poi: dove si va quando è scritta; se no alla sua pagina nel catalogo. */
+export const descrivi = (nome, { indietro = null, poi = null } = {}) => apriOggettoNuovo(ctx, { nome, indietro, finito: v => { if (poi) return poi(); apriVoce(chiave(v.nome), { indietro: null }); aperta(chiave(v.nome)); } });
 
 /* ---------- l'elenco ---------- */
 export function apriCatalogo({ prima = null } = {}) {
@@ -175,7 +175,7 @@ function apriDai(k, { indietro }) {
     campi: [
       { id: "chi", tipo: "scelta", etichetta: "Personaggio", opzioni: pg.map(p => [p.k, `${p.nome}${hanno.includes(p.nome) ? " (ce l'ha già)" : ""}`]) },
       { id: "noto", tipo: "si", etichetta: "Sa che cos'è", aiuto: v => v.noto ? "Il gruppo legge la descrizione, e nello zaino conta subito." : "Legge solo il nome che scrivi qui sotto. Quando lo farai conoscere, la descrizione arriva da sola.", se: () => !d.noto },
-      { id: "come", tipo: "testo", etichetta: "Che nome legge nello zaino", max: 80, segnaposto: "Es. un amuleto di platino", se: v => !d.noto && !v.noto },
+      { id: "come", tipo: "testo", etichetta: "Che nome legge nello zaino", max: 80, segnaposto: "Es. un corno di bronzo", se: v => !d.noto && !v.noto },
     ],
     valori: () => ({ chi: (pg.find(p => !hanno.includes(p.nome)) || pg[0]).k, noto: !!d.noto, come: d.n }),
     cambia: (v, id) => { if (id === "noto" && v.noto) v.come = d.n; },

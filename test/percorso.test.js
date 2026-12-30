@@ -6,7 +6,7 @@ import { PERSONAGGI } from "../js/personaggi/index.js";
 import { CLASSI } from "../js/classi/index.js";
 import { componi } from "../js/classi/componi.js";
 import { normalizza, calcola, clone } from "../js/regole/base.js";
-import { applica, mancanti, opzioniRiga } from "../js/regole/percorso.js";
+import { applica, comeNovita, mancanti, opzioniRiga } from "../js/regole/percorso.js";
 
 const { petrus, rombosogliola, rex } = PERSONAGGI;
 const nuovo = (classe, extra = {}, opz = { tasha: false }) => {
@@ -152,4 +152,11 @@ test("che cosa porta una sottoclasse: quello che si ha adesso e quello che arriv
   /* salendo di livello si guarda già il livello che arriva, anche di una classe che non si ha ancora */
   assert.ok(!petrus.cosaPorta(S, "druido", "luna", 1).some(v => v.ora));
   assert.ok(petrus.cosaPorta({ ...S, livelli: { ranger: 7 } }, "chierico", "vita", 1).some(v => v.livello === 1 && v.ora));
+});
+
+test("nella carta di fine livello ogni scelta dice che cos'è: «Competenza in Inganno», non solo «Inganno»", () => {
+  const riga = (def, valore, etichetta = "") => ({ def, valore, etichetta });
+  assert.equal(comeNovita(riga({ id: "abilita-multiclasse", tipo: "abilita" }, ["Inganno"], "Inganno")), "Competenza in Inganno");
+  assert.equal(comeNovita(riga({ id: "maestria-1", tipo: "maestria" }, ["Inganno", "Percezione"], "Inganno, Percezione")), "Maestria in Inganno e Percezione");
+  assert.equal(comeNovita(riga({ id: "preda", titolo: "Preda del cacciatore" }, "colosso", "Uccisore di colossi")), "Uccisore di colossi");
 });

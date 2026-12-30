@@ -310,6 +310,7 @@
   .sc-col > .pc-tit{padding:0 8px}
   .sc-scheda{padding:18px 32px 48px;container:scheda / inline-size}
   @media (max-width:1279.98px){.sc-scheda{padding-inline:22px}}
+  .sc-scheda > .avviso-conferma{margin-bottom:26px;border-radius:10px}   /* un attacco da confermare: è un avviso, non il titolo della creatura */
 
   /* ---------- l'ordine, con le creature dentro ---------- */
   .q-stemma{flex:none;display:block;width:20px;height:24px}

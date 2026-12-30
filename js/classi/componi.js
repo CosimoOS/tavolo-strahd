@@ -7,7 +7,8 @@
    opzioni() dà le regole del tavolo, per ora { tasha: true/false } (opzioni del Calderone di Tasha). */
 import { talento } from "../regole/talenti.js";
 import { slotMezzo, slotTerzo } from "./comune.js";
-import { classiPrendibili } from "../regole/multiclasse.js";
+import { abilitaInPiu, armatureInPiu, classiPrendibili, competenzeInPiu } from "../regole/multiclasse.js";
+import { elencoNomi } from "../regole/gruppo.js";
 import { identita } from "../regole/identita.js";
 import { ELENCO, semprePronti, perNome, trucchettiDi } from "./incantesimi.js";
 import { righe } from "../regole/percorso.js";
@@ -79,6 +80,10 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
   const livelloDi = (cosa, L = null) => parti(St, L).filter(p => p.cl[cosa]).reduce((m, p) => Math.max(m, p.lv), 0);
   /* quanti usi ha una risorsa: quelli della classe, o quelli scritti a mano; nessuno se è stata nascosta */
   const usiDi = (k, n) => { const c = manoDi(St, "ris", k); return !c ? n : c.via ? 0 : c.max ?? n; };
+  /* ciò che dà una classe presa dopo la prima (regole/multiclasse.js): le competenze che ancora non si hanno, e un'abilità da alcune */
+  const prime = (S, id) => { const v = vociDi(S).map(x => x.classe), i = v.indexOf(id); return i < 0 ? v : v.slice(0, i); };
+  const competenzeDopo = (S, id) => { const p = prime(S, id), v = p.length ? competenzeInPiu(p, id) : [], t = elencoNomi(v); return t ? [["Competenze in più", `${t[0].toUpperCase()}${t.slice(1)}. I tiri salvezza restano quelli della prima classe.`]] : []; };
+  const abilitaDopo = (S, id) => prime(S, id).length && abilitaInPiu(id) ? [{ id: "abilita-multiclasse", tipo: "abilita", titolo: `Un'abilità da ${CLASSI[id].nome.toLowerCase()}`, quante: abilitaInPiu(id), tra: CLASSI[id].creazione.abilita.tra }] : [];
   const elenco = (S, re) => ((S && S.scelte) || []).filter(x => re.test(x.id)).flatMap(x => [].concat(x.valore));
   const max = (f, d = 0, L = null) => parti(St, L).reduce((m, p) => Math.max(m, f(p) || 0), d);
   const prima1 = (f, L = null) => { for (const p of parti(St, L)) { const v = f(p); if (v) return v; } return null; };
@@ -120,7 +125,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     /* numeri */
     get hitDie() { return primaCl().dadoVita; }, get hpAvg() { return primaCl().pfMedia; }, get saves() { return primaCl().ts; }, get asi() { return primaCl().asi; },
     pfMediaDi: id => (CLASSI[id] || {}).pfMedia || 0, pfRazza: P.pfPerLivello || 0,
-    get armature() { return [...new Set(parti().flatMap(p => [...(p.cl.armature || []), ...(p.sub.armature || [])]))]; },
+    get armature() { return [...new Set(parti().flatMap((p, i) => [...(i ? armatureInPiu(p.id) : p.cl.armature || []), ...(p.sub.armature || [])]))]; },
     get roleHit() { return max(p => p.sub.bonusColpire); },
     get secondWind() { return parti().some(p => p.cl.secondWind) && usiDi("re", 1) > 0; },
     get surge() { return parti().some(p => p.cl.surge) && usiDi("ai", 1) > 0; },
@@ -247,7 +252,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
       const t = tutte(S).find(x => x.id === id) || (CLASSI[id] ? conSub({ classe: id, sottoclasse: sottoDi(id, S) }) : tutte(S)[0]), l = (livelli(S)[t.id] || 0) + 1;
       const daScegliere = !!t.cl.sottoclasseAl && l === t.cl.sottoclasseAl && !fissa(t.id) && !sceltaSub(t.id, S);
       const sub = daScegliere ? (sotto && (t.cl.sottoclassi || {})[sotto]) || {} : t.sub;
-      const domanda = daScegliere ? [domandaSub(t.cl)] : [];
+      const domanda = daScegliere ? [domandaSub(t.cl)] : [], seconda = l === 1 && S.level > 0;
       return {
         id: t.id, nome: t.cl.nome, livello: l, dado: t.cl.dadoVita, pfMedia: t.cl.pfMedia,
         /* PF massimi in più a ogni livello: dalla razza (scritti nel personaggio) e dalla sottoclasse (Discendenza draconica) */
@@ -255,14 +260,14 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
         asi: t.cl.asi.includes(l), stile: (t.cl.stileAl && l === t.cl.stileAl) || (sub.stileExtraAl && l === sub.stileExtraAl),
         /* uno stile messo a mano prima di arrivare al livello che lo dà: la finestra lo trova già scelto */
         get stilePronto() { const r = C.percorso(S).find(x => x.mano && x.def.tipo === "stile" && stileAdatto(x.valore, t.id)); return r ? r.valore : null; },
-        novita: [...t.cl.novita(l, opz()), ...(sub.novita ? sub.novita(l, opz()) : [])],
-        scelte: [...domanda, ...(t.cl.scelte ? t.cl.scelte(l, S, opz()) : []), ...(sub.scelte ? sub.scelte(l, S, opz()) : [])].filter(c => !c.dopo),
+        novita: [...(seconda ? competenzeDopo(S, t.id) : []), ...t.cl.novita(l, opz()), ...(sub.novita ? sub.novita(l, opz()) : [])],
+        scelte: [...(seconda ? abilitaDopo(S, t.id) : []), ...domanda, ...(t.cl.scelte ? t.cl.scelte(l, S, opz()) : []), ...(sub.scelte ? sub.scelte(l, S, opz()) : [])].filter(c => !c.dopo),
       };
     },
     /* tutto quello che si è scelto finora e ciò che manca, da rivedere e correggere (regole/percorso.js) */
     percorso: S => righe(C.partiDi(S), S || St, opz()),
     /* le classi con il loro livello, la sottoclasse e la domanda che la sceglie */
-    partiDi: S => parti(S || St).map(p => ({ ...p, sottoclasse: sottoDi(p.id, S || St), domanda: domandaSub(p.cl) })),
+    partiDi: S => parti(S || St).map(p => ({ ...p, sottoclasse: sottoDi(p.id, S || St), domanda: domandaSub(p.cl), inPiu: abilitaDopo(S || St, p.id) })),
     /* cosa porta una sottoclasse, livello per livello: ora = quello che si avrebbe già (o a quel livello di classe), il resto arriva dopo */
     cosaPorta(S, id, chiave, lv = livelli(S)[id] || 0) {
       const sub = ((CLASSI[id] || {}).sottoclassi || {})[chiave];
@@ -284,7 +289,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     gruppiPrivilegi(L, X, S) {
       S = S || St; const voci = (da, v, extra) => privilegiConMano(S, da, v, extra), asi = (S.asi || []).map((a, i) => ({ a, i })).filter(x => x.a.feat);
       const gruppi = [
-        ...parti(S, L).flatMap(p => [{ titolo: p.sub.nome, voci: voci(`${p.id}.${sottoDi(p.id, S)}`, p.sub.privilegi ? p.sub.privilegi(p.lv, X, S, opz()) : []) }, { titolo: p.cl.nome, voci: voci(p.id, p.cl.privilegi(p.lv, X, S, opz())) }]),
+        ...parti(S, L).flatMap(p => [{ titolo: p.sub.nome, voci: voci(`${p.id}.${sottoDi(p.id, S)}`, p.sub.privilegi ? p.sub.privilegi(p.lv, X, S, opz()) : []) }, { titolo: p.cl.nome, voci: voci(p.id, [...competenzeDopo(S, p.id), ...p.cl.privilegi(p.lv, X, S, opz())]) }]),
         { titolo: (S.styles || []).length > 1 ? "Stili di combattimento" : "Stile di combattimento", stili: true,
           voci: voci("stile", (S.styles || []).map(n => [n, `${STYLES[n] || ""}${(STILI.find(s => s.nome === n) || {}).conta ? " Già nei numeri della scheda." : ""}`.trim()]), i => ({ da: "stile", i })) },
         { titolo: "Talenti", talenti: true, voci: voci("talento", asi.map(({ a }) => { const t = talento(a.feat); return t ? [t.nome, t.testo] : [a.feat, a.testo || ""]; }), k => ({ da: "talento", i: asi[k].i })) },

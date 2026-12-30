@@ -112,6 +112,7 @@ body.master-scontro .dock-in{display:none}
 .ora-testa h2,.mio-turno h2{margin:0;display:flex;align-items:center;gap:12px;font-size:26px;line-height:1.15;letter-spacing:.03em;text-transform:none;color:var(--ink)}
 .ora-testa h2::after,.mio-turno h2::after{display:none}
 .ora-testa h2 .segno{width:12px;height:12px;flex:none;transform:rotate(45deg)}
+.ora-testa h2 .conta{flex:none;font-family:var(--f-body);font-size:16px;font-weight:600;letter-spacing:0;white-space:nowrap}
 .ora-testa > p{margin:0;color:var(--muted);font-size:16px}
 .ora-testa > p b{color:var(--gold);font-weight:700}
 .ora-testa .riga-az{display:flex;gap:10px;margin-top:4px}
@@ -168,6 +169,10 @@ body.master-scontro .dock-in{display:none}
 .q-tu{font-size:13px;color:var(--gold);font-weight:700}
 .q-pf{font-family:var(--f-num);font-size:14px;color:var(--muted)}
 .q-pf b{color:var(--ink);font-size:16px}
+/* il master, sul telefono: come sta un personaggio, sotto il suo nome */
+.q-sta{grid-column:2;display:flex;flex-wrap:wrap;gap:1px 12px;margin:1px 0 0 18px;font-size:14.5px;line-height:1.4;color:var(--muted)}
+.q-sta .male{color:#ffb3bf}
+.q-sta .conc{color:var(--gold)}
 .coda > li.ora{border:1px solid var(--gold-deep);border-radius:12px;background:var(--gold-soft)}
 .ora .q-ini{color:var(--gold)}
 .q-adesso{font-family:var(--f-display);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
@@ -203,6 +208,17 @@ body.master-scontro .dock-in{display:none}
 .m-testa .pf b{font-size:17px;color:var(--ink)}
 .m-testa .apri{width:18px;height:18px;flex:none;color:var(--muted);transition:transform .2s}
 .m-crea.aperta > .m-testa .apri{transform:rotate(180deg)}
+/* telefono: il nome si legge per intero. Nella riga di una creatura sola la CA scende sotto i PF, e accanto al nome resta posto */
+@media (max-width:999.98px){
+  .m-testa .nome{overflow:visible;white-space:normal;overflow-wrap:anywhere;line-height:1.25;text-wrap:balance}
+  .q-solo .m-testa{display:grid;grid-template-columns:8px minmax(0,1fr) auto 18px;gap:0 10px}
+  .q-solo .m-testa .pf{min-width:0}
+  .q-solo .m-testa .ca{grid-area:2/3;text-align:right}
+  .q-solo .m-testa .m-tag{grid-area:2/2;justify-self:start;margin-top:2px}
+  .q-solo .m-testa .m-tag ~ .m-tag{grid-row:3}
+  .q-solo .m-testa .pf{grid-area:1/3}
+  .q-solo .m-testa .apri{grid-area:1/4}
+}
 .m-tag{flex:none;padding:2px 8px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted);white-space:nowrap}
 .m-barra{height:4px;border-radius:999px;background:var(--line);overflow:hidden;margin:-4px 0 6px}
 .m-barra i{display:block;height:100%;border-radius:inherit;background:var(--ok);transition:width .4s cubic-bezier(.16,1,.3,1)}
@@ -249,7 +265,7 @@ body.master-scontro .dock-in{display:none}
 .slot-scelta{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .slot-scelta button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:72px;padding:10px 8px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);font:inherit}
 .slot-scelta button b{font-size:15px}
-.slot-scelta button small{font-family:var(--f-num);font-size:13px;color:var(--muted)}
+.slot-scelta button small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 .slot-scelta button[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft)}
 .slot-scelta button[aria-pressed="true"] small{color:var(--gold)}
 .slot-scelta button:disabled{opacity:.45}

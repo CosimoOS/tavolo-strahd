@@ -85,6 +85,7 @@
 .cg-numeri b,.cg-car b{font-family:var(--f-num);font-size:22px;font-weight:600;color:var(--ink)}
 .cg-car b{font-size:19px}
 .cg-car i{font-style:normal;font-family:var(--f-num);font-size:13px;color:var(--gold)}
+.cg-voci{display:contents}
 .cg-testo{margin:0;line-height:1.5}
 .cg-problemi{margin:0;padding-left:20px;line-height:1.6}
 .passi[data-chiave="creazione"] .campo-m select{width:100%;min-height:48px}

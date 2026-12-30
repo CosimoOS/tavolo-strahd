@@ -8,17 +8,18 @@
    js/scheda.js, che passa ciò che serve con avviaSchedaPc({…}). L'aspetto: css/pc.css. */
 import { AB, ABN, CONDS, sg } from "../regole/base.js";
 import { opzioni } from "../campagna.js";
+import { caScritta } from "../regole/armature.js";
 import { scorte } from "../regole/munizioni.js";
 import { maxIspirazione, nascosti } from "../regole/aMano.js";
 import { massimo, segmentiBarra } from "../regole/pf.js";
 import { anteprimaPf, avvisoMorte } from "../regole/morte.js";
 import { spiega } from "../regole/condizioni.js";
-import { aiPunti } from "../regole/testo.js";
+import { aiPunti, cariche } from "../regole/testo.js";
 import { descrivi } from "../regole/modifiche.js";
 import { datiTurno } from "../regole/datiTurno.js";
 import { possibilita } from "../regole/possibilita.js";
 import { nelTurno, tabellaAttacchi, tabellaMagie, tabellaRisorse, tabellaZaino } from "../regole/tabelle.js";
-import { cambiaQuantita, cambiaSintonia, indossaOggetto, rigaZaino } from "../regole/zaino.js";
+import { cambiaQuanti, cambiaSintonia, indossaOggetto, rigaZaino } from "../regole/zaino.js";
 import { elencoNomi } from "../regole/gruppo.js";
 import { paroleChi } from "../regole/identita.js";
 import { smalti, stemma } from "../stemmi.js";
@@ -114,7 +115,7 @@ function stendardo({ C, S, X }) {
   const chi = F.chiGioca(), da = `giocat${C.femminile ? "a" : "o"} da `, che = paroleChi(C).filter(Boolean);
   pezzo("pcChi", `<h1${C.name.length > 16 ? ` class="lungo"` : ""} style="--n:${lettere(C.name).toFixed(1)}">${esc(C.name)}</h1>
     <p class="st-classe">${esc(C.classe)} · <b>livello ${X.L}</b></p>
-    <p class="st-tag" title="${attr([...che, ...(chi ? [da + chi] : [])].join(" · "))}">${[...che.map(esc), ...(chi ? [`<span class="st-da">${da}</span>${esc(chi)}`] : [])].join(" · ")}</p>
+    <p class="st-tag" title="${attr([...che, ...(chi ? [da + chi] : [])].join(" · "))}">${[...che.map(x => esc(aiPunti(x))), ...(chi ? [`<span class="st-da">${da.replaceAll(" ", "&nbsp;")}</span>${esc(chi)}`] : [])].join("&nbsp;· ")}</p>
     <p class="st-az">${F.scrive() ? `<button type="button" data-apri="chi">Modifica</button><button type="button" data-apri="agg">Aggiungi</button>` : ""}${lv.puoSalire ? `<button type="button" data-fa="sali">Sali di livello</button>` : ""}</p>`);
   const su = k => X.segni[k] ? " cambiato" : "";
   pezzo("pcAb", `<span class="st-ts" title="Tiri salvezza: con la losanga quelli in cui sei competente">TS</span>` + AB.map(k => `<button type="button" class="st-cella${su(k)}" data-apri="num:${k}" aria-label="${nomeAb(k)} ${sg(X.M[k])}, punteggio ${X.scores[k]}, tiro salvezza ${sg(X.saves[k])}${X.tsComp[k] ? " con competenza" : ""}">
@@ -196,7 +197,7 @@ function azioni(D) {
   const passo = (r, n) => `<button type="button" class="pc-passo" data-pool="${attr(r.k)}" data-n="${n}" data-max="${r.max}" aria-label="${n < 0 ? "Spendi" : "Riprendi"} ${Math.abs(n)}: ${attr(r.nome)}">${n < 0 ? "−" : "+"}${Math.abs(n)}</button>`;
   const turno = nelTurno(C, S, X, possibilita(datiTurno(C, S, opzioni()), { chiave: "scheda", reazione: true, vivi: [], pozioniBonus: opzioni().pozioniBonus }));
   return `<div class="pc-blocco">${titolo("Attacchi", quanti, aggiungi("atk", "un attacco"))}
-    ${att.length ? tabella("tb-att", ["Nome", "Colpire", "Danni", "Tipo", "Note"], att.map(a => riga(`atk:${a.id}`, `${nome(`atk:${a.id}`, a.nome, a.magico ? `<span class="tb-piu">+${a.magico}</span>` : "")}<td class="num oro">${a.colpire}</td><td class="num">${esc(a.danni)}${a.anche.map(x => `<small>${esc(x)}</small>`).join("")}</td><td>${esc(a.tipo)}</td><td class="tb-testo">${esc(aiPunti(a.note))}</td>`)).join("")) : vuoto("Nessun attacco: con «Aggiungi» scrivi un'arma.")}
+    ${att.length ? tabella("tb-att", ["Nome", "Colpire", "Danni", "Tipo", "Note"], att.map(a => riga(`atk:${a.id}`, `${nome(`atk:${a.id}`, a.nome, a.magico ? `<span class="tb-piu">+${a.magico}</span>` : "")}<td class="num oro">${a.colpire}</td>${a.danni ? `<td class="num">${esc(a.danni)}${a.anche.map(x => `<small>${esc(x)}</small>`).join("")}</td>` : `<td class="tb-poco">nessuno</td>`}<td>${esc(a.tipo)}</td><td class="tb-testo">${esc(aiPunti(a.note))}</td>`)).join("")) : vuoto("Nessun attacco: con «Aggiungi» scrivi un'arma.")}
     ${nota ? `<p class="pc-nota">${esc(nota)}</p>` : ""}${tolti(D, "atk")}</div>
   ${mun.length ? `<div class="pc-blocco">${titolo("Munizioni")}${tabella("tb-mun", null, mun.map(m => riga(`mun:${m.id}`, `${nome(`mun:${m.id}`, m.nome)}<td class="tb-passi"><button type="button" class="pc-passo" data-mun="${attr(m.id)}" data-d="-1" aria-label="Togli una: ${attr(m.nome)}">−</button><b class="num">${m.n}</b><button type="button" class="pc-passo" data-mun="${attr(m.id)}" data-d="1" aria-label="Aggiungi una: ${attr(m.nome)}">+</button></td>`)).join(""))}</div>` : ""}
   <div class="pc-blocco">${titolo("Risorse", "le losanghe vuote sono disponibili", aggiungi("ris", "una risorsa"))}
@@ -222,25 +223,26 @@ function incantesimi(D) {
   const nessuno = (l, primo) => vuoto(!t.livelli.some(x => x.voci.length) && primo ? "Ancora nessun incantesimo: sceglili qui sopra." : `Nessun incantesimo di questo livello: gli slot servono ${C.punizione ? "anche per le punizioni o " : ""}per lanciare più in alto quelli che hai.`);
   return `<div class="mg-testa">${classi ? `<div class="mg-classi">${classi}</div>` : `<p class="pc-nota">${t.oggetti.length ? "Questi incantesimi te li danno i tuoi oggetti." : "Questi incantesimi vengono da un dono o da un talento."}</p>`}${aggiungi("inc", "un incantesimo")}</div>
   ${t.livelli.map((l, i) => gruppo(esc(l.titolo), l.slot ? `${pips(l.slot.k, l.slot.max)}${dato("slot", `${l.slot.restano} slot su ${l.slot.max}`)}` : l.liv ? "" : "a volontà", l.voci.length ? tabella("tb-inc", null, l.voci.map(voce).join("")) : nessuno(l, !i))).join("")}
-  ${t.oggetti.map(g => gruppo(dato(g.apri, esc(g.nome)), g.uso ? dato(g.apri, `${g.uso.restano} cariche su ${g.uso.max}`) : "", tabella("tb-inc", null, g.voci.map(suo).join("")))).join("")}
+  ${t.oggetti.map(g => gruppo(dato(g.apri, esc(g.nome)), g.uso ? dato(g.apri, cariche(g.uso.restano, g.uso.max)) : "", tabella("tb-inc", null, g.voci.map(suo).join("")))).join("")}
   ${t.doni.length ? gruppo("Da doni e talenti", "", tabella("tb-inc", null, t.doni.map(suo).join(""))) : ""}${tolti(D, "inc")}`;
 }
 
 function zaino(D) {
   const { S, X } = D, z = tabellaZaino(S), puo = F.scrive();
   const spunta = (che, i, su, si, no) => puo ? `<button type="button" class="tb-spunta" data-fa="${che}:${i}" aria-pressed="${su}" aria-label="${su ? si : no}" title="${su ? si : no}">${losanga(su)}</button>` : su ? losanga(true) : "";
-  const oggetto = r => riga(r.apri, `${nome(r.apri, r.nome, r.sotto ? `<small>${esc(aiPunti(r.sotto))}</small>` : "")}
+  const oggetto = r => riga(r.apri, `${nome(r.apri, r.nome, r.accanto ? `<small>${esc(aiPunti(r.accanto))}</small>` : "")}
+    <td class="tb-testo">${r.testo ? `<span class="tb-due">${esc(aiPunti(r.testo))}</span>` : `<span class="tb-poco">${F.tenuto(r) ? "Il gruppo non sa che cos'è" : "Ancora da descrivere"}</span>`}</td>
     <td class="tb-mezzo">${r.puoSintonia ? spunta("sintonia", r.i, r.sintonia, `Togli la sintonia: ${attr(r.nome)}`, `Metti in sintonia: ${attr(r.nome)}`) : ""}</td>
     <td class="tb-mezzo">${r.indossa || r.addosso ? spunta("addosso", r.i, r.addosso, `Togli di dosso: ${attr(r.nome)}`, `Indossa: ${attr(r.nome)}`) : ""}</td>
-    <td class="tb-passi">${puo ? `<button type="button" class="pc-passo" data-fa="quanti:${r.i}:-1"${r.n > 1 ? "" : " disabled"} aria-label="Uno in meno: ${attr(r.nome)}">−</button>` : ""}<b class="num">${r.n}</b>${puo ? `<button type="button" class="pc-passo" data-fa="quanti:${r.i}:1" aria-label="Uno in più: ${attr(r.nome)}">+</button>` : ""}</td>`);
+    <td class="tb-passi">${puo ? `<button type="button" class="pc-passo" data-fa="quanti:${r.i}:-1"${r.n > (r.scorta ? 0 : 1) ? "" : " disabled"} aria-label="Uno in meno: ${attr(r.nome)}">−</button>` : ""}<b class="num">${r.n}</b>${puo ? `<button type="button" class="pc-passo" data-fa="quanti:${r.i}:1" aria-label="Uno in più: ${attr(r.nome)}">+</button>` : ""}</td>`);
   const daParte = (S.daParte || []).map(v => {
     const n = rigaZaino(v.t, []).nome, era = [v.indossato && "addosso", v.sintonia && "in sintonia", v.armi.length && "tra gli attacchi"].filter(Boolean);
     const dal = v.dal ? `dal ${new Date(v.dal).toLocaleDateString("it-IT", { day: "numeric", month: "long" })}` : "";
     return `<tr><th scope="row">${esc(n)}<small>${esc(aiPunti([dal, era.length ? `era ${elencoNomi(era)}` : ""].filter(Boolean).join(" · ")))}</small></th><td class="tb-fa"><button type="button" class="btn" data-riprendi="${v.id}">Riprendi</button><button type="button" class="tb-x" data-scorda="${v.id}" aria-label="Togli per sempre ${attr(n)}">${icona("chiudi")}</button></td></tr>`;
   }).join("");
-  const ca = X.voci ? `<p class="pc-nota">${dato("num:ca", `CA ${X.ca}`)} da ciò che indossi: ${X.voci.map(([n, v]) => `${esc(n)} ${v}`).join(", ")}${X.segni.ca ? ", più gli effetti in corso" : ""}.${puo ? ` <button type="button" class="pc-dato" data-ca-mano>Torna alla CA scritta a mano (${S.ca})</button>` : ""}</p>` : "";
+  const ca = X.voci ? `<p class="pc-nota">${dato("num:ca", `CA ${X.ca}`)} da ciò che indossi: ${X.voci.map(([n, v]) => `${esc(n)} ${v}`).join(", ")}${X.segni.ca ? ", più gli effetti in corso" : ""}.${puo && caScritta(X.voci, S.ca) != null ? ` <button type="button" class="pc-dato" data-ca-mano>Torna alla CA scritta a mano (${S.ca})</button>` : ""}</p>` : "";
   return `${z.gruppi.length ? z.gruppi.map((g, i) => `<div class="pc-blocco">${titolo(g.titolo, i ? "" : `Sintonia ${z.sintonia.n} su ${z.sintonia.max}`, i ? "" : aggiungi("ogg", "un oggetto"))}
-    ${tabella("tb-zaino", i ? null : ["Oggetto", "Sintonia", "Addosso", "Quanti"], g.righe.map(oggetto).join(""))}${i ? "" : ca}</div>`).join("")
+    ${tabella("tb-zaino", i ? null : ["Oggetto", "Che cos'è", "Sintonia", "Addosso", "Quanti"], g.righe.map(oggetto).join(""))}${i ? "" : ca}</div>`).join("")
     : `<div class="pc-blocco">${titolo("Che cosa hai", "", aggiungi("ogg", "un oggetto"))}${vuoto("Lo zaino è vuoto. Con «Aggiungi» cerchi un oggetto e ne leggi la descrizione, o lo scrivi tu.")}</div>`}
   ${daParte ? `<div class="pc-blocco">${titolo("Da parte", "adesso non li hai con te")}${tabella("tb-parte", null, daParte)}</div>` : ""}`;
 }
@@ -313,7 +315,7 @@ function clic(e) {
     if (q.esito === "piena") ctx.avvisa(`Hai già ${max} ${max === 1 ? "oggetto" : "oggetti"} in sintonia: prima toglila a un altro.`, 4500);
     else F.cambia({ attuned: q.inSintonia }, q.esito === "messa" ? `In sintonia: ${n}` : `Sintonia tolta: ${n}`);
   } else if (che === "addosso") { const q = indossaOggetto(ctx.S, +i); F.cambia(q.campi, q.messo ? `Addosso: ${q.nome}` : `Tolto di dosso: ${q.nome}`); }
-  else if (che === "quanti") { const q = cambiaQuantita({ inv: ctx.S.inv, inSintonia: ctx.S.attuned || [] }, +i, +d); ctx.salva({ inv: q.inv, attuned: q.inSintonia }); }
+  else if (che === "quanti") ctx.salva(cambiaQuanti(ctx.S, +i, +d).campi);
 }
 
 /* ---------- le cose che stanno sia sul telefono sia qui, e sono una sola ---------- */

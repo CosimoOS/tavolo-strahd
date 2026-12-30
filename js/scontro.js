@@ -20,11 +20,12 @@ import { sg } from "./regole/base.js";
 import { schermoBattaglia, tornaAlloScontro, scontroLeggero, partiScontro, firmaPf, delGruppo } from "./regole/battaglia.js";
 import { opzioni, suOpzioni } from "./campagna.js";
 import { cifra } from "./regole/tastiera.js";
-import { dopoDi, puntoTurno } from "./regole/tavolo.js";
+import { comeSta, dopoDi, puntoTurno } from "./regole/tavolo.js";
 import { alCambioSchermo, conMouse, invito, suComputer, tieniPosto } from "./schermo.js";
 import { CAMPI, pezzo, segnoCreatura, testaMaster, titolo, vuoto } from "./pc/disegno.js";
 import { chiudiAccanto, disegnaColonna } from "./pc/gruppo.js";
 import { totaleIniziativa, ordina, pariConPrecedente, avanza, indietro } from "./regole/combattimento.js";
+import { chiaveTurno } from "./regole/turno.js";
 
 const DOC = "scontro/attuale", TIRI = "scontro/attuale/tiri";
 const $ = id => document.getElementById(id);
@@ -32,7 +33,7 @@ function esc(t) { const e = document.createElement("span"); e.textContent = t; r
 
 let arch = null, dm = false, miei = [], info = () => null, toast = () => {};
 let ascolti = [], SC = null, TIRATI = {}, vista = false, rimandato = null, ultimoAvviso = "", inVolo = false;
-let inizioTurno = () => [], pfDi = () => null, copiaFine = () => {}, passaScheda = () => {}, schedaAperta = () => null, alTavolo = () => {};
+let inizioTurno = () => [], pfDi = () => null, riepilogoDi = () => null, copiaFine = () => {}, passaScheda = () => {}, schedaAperta = () => null, alTavolo = () => {};
 /* il master cambia le regole del tavolo (scontro leggero o completo): la schermata si ridisegna */
 suOpzioni(() => { if (SC) { modoScontro(); if (SC.stato === "in corso") disegna(true); } });
 /* la finestra si allarga o si stringe: lo scontro da telefono e quello da computer sono impaginati in modo diverso */
@@ -43,20 +44,20 @@ document.addEventListener("scheda:aggiornata", () => {
   if (!dm && vista && suComputer()) disegna();   // i vitali sono lì accanto: una condizione o un danno segnati lì cambiano ciò che si può fare qui
 });
 /* la scheda di un personaggio cambia (un danno segnato a mano, una cura, i PF temporanei): il tabellone del master la segue subito.
-   L'ordine dei turni si ridisegna solo se cambiano i numeri che mostra; la colonna del gruppo, sul computer, sempre: ci sono anche le condizioni. */
+   L'ordine dei turni si ridisegna solo se cambia ciò che mostra: i PF e, sul telefono, come sta ognuno. La colonna del gruppo, sul computer, sempre. */
 let pfVisti = "";
 document.addEventListener("schede:cambiate", () => {
   if (!dm || !SC || SC.stato !== "in corso") return;
   gruppoAccanto();
-  const f = firmaPf(SC.partecipanti, pfDi); if (f === pfVisti) return;
+  const f = firmaPf(SC.partecipanti, pfDi, comeStaDi); if (f === pfVisti) return;
   pfVisti = f; disegna();
 });
 let chiSono = "", inviando = false, prec = null, congedo = null, visti = new Set(), apertoPer = "";
 const secondi = ms => (ms / 1000).toFixed(1).replace(".", ",") + " s";
 
 /* ---------- avvio e arresto (li chiama app.js) ---------- */
-export function avviaScontro({ archivio, profilo, datiIniziativa, datiAttacco, spendiSlot, inizioTurno: iniziaTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi: pf, modificaScheda, statoScheda, usaMunizionePg, passa, aperta, alTavolo: tornaAlTavolo, copia, avvisa, conAnnulla }) {
-  pfDi = pf || (() => null); copiaFine = copia || (() => {}); modScheda = modificaScheda || (() => {});
+export function avviaScontro({ archivio, profilo, datiIniziativa, datiAttacco, spendiSlot, inizioTurno: iniziaTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi: pf, riepilogo, modificaScheda, statoScheda, usaMunizionePg, passa, aperta, alTavolo: tornaAlTavolo, copia, avvisa, conAnnulla }) {
+  pfDi = pf || (() => null); riepilogoDi = riepilogo || (() => null); copiaFine = copia || (() => {}); modScheda = modificaScheda || (() => {});
   inizioTurno = iniziaTurno || (() => []); passaScheda = passa || (() => {}); schedaAperta = aperta || (() => null); alTavolo = tornaAlTavolo || (() => {});
   arch = archivio; dm = !!profilo.master; miei = dm ? [] : profilo.personaggi.slice();
   info = datiIniziativa; toast = avvisa; SC = null; TIRATI = {}; rimandato = null; ultimoAvviso = "";
@@ -181,7 +182,7 @@ function aggiorna() {
   const a = attivo();
   aggiornaPossibilita(SC, !!(a && mio(a.id)));
   if (a) {
-    const chiave = `${SC.id}:${SC.round}:${SC.turno}`;
+    const chiave = chiaveTurno(SC);   // di chi è il turno, non a che posto sta: quando un nemico cade i posti cambiano
     if (chiave !== ultimoAvviso) {
       const primo = !ultimoAvviso.startsWith(SC.id + ":");
       ultimoAvviso = chiave;
@@ -680,13 +681,15 @@ function nomeConConta(v, semplice = false) {
   const prima = conteViste.get(v.id); conteOra.set(v.id, c.vivi);
   return `${esc(base)} <span class="conta${prima != null && prima !== c.vivi ? " cambia" : ""}">×${c.vivi}</span>`;
 }
+/* sul telefono il master legge qui, sotto il nome, come sta un personaggio; sul computer c'è la colonna del gruppo */
+const comeStaDi = id => { const r = !suComputer() && riepilogoDi(id); return r ? comeSta(r) : []; };
 function rigaVoce(v, i, fantasma = null) {
   const ora = i === SC.turno && !fantasma, lt = lato(v.id), crea = creature(v);
   const ms = !dm && crea ? membri(v.id).filter(c => c.ferite !== "sconfitto" || uscenti.has(c.id)) : [];
   const gruppo = !dm && ms.length > 1;
   const stato = !dm && crea && ms.length === 1 ? etichetta(ms[0]) : "";
-  /* master, creatura da sola nel suo gruppo: la riga stessa ha CA, PF e si apre col tocco. Sul computer anche l'ultima rimasta di un branco, quando le altre sono uscite */
-  const n = dm && crea && contaGruppo(v.id), solo = n && (n.tot === 1 || (suComputer() && n.vivi === 1 && !n.membri.some(id => uscenti.has(id))));
+  /* master, creatura da sola nel suo gruppo, o l'ultima rimasta di un branco quando le altre sono uscite: la riga stessa ha CA, PF e si apre col tocco */
+  const n = dm && crea && contaGruppo(v.id), solo = n && (n.tot === 1 || (n.vivi === 1 && !n.membri.some(id => uscenti.has(id))));
   if (solo) {
     const testa = `<span class="segno" aria-hidden="true"></span><span class="nome">${nomeConConta(v, true)}</span>${v.nascosto && !suComputer() ? `<span class="m-tag">nascosto</span>` : ""}`;
     return `<li class="lato-${lt}${ora ? " ora" : ""}${v.nascosto ? " nascosto" : ""}${fantasma ? " esce-presto" : ""}"${fantasma ? ` style="--d:${ATTESA_USCITA - (Date.now() - fantasma.t)}ms"` : ""}${ora ? ' aria-current="step"' : ""}>
@@ -694,7 +697,7 @@ function rigaVoce(v, i, fantasma = null) {
   }
   const membriHtml = dm ? (crea ? righeCreature(v.id, SC, { uscenti, ritardo: ritardoUscita, attacchi: !scontroLeggero(opzioni()) }) : "")
     : gruppo ? `<ul class="q-membri">${ms.map(c => `<li${c.ferite === "sconfitto" ? ` class="esce-presto" style="--d:${ritardoUscita(c.id)}ms"` : ""}><span>${esc(c.nome)}</span>${etichetta(c)}</li>`).join("")}</ul>` : "";
-  const pf = dm && !crea ? pfDi(v.id) : null;
+  const pf = dm && !crea ? pfDi(v.id) : null, sta = pf ? comeStaDi(v.id) : [];
   return `<li class="lato-${lt}${ora ? " ora" : ""}${mio(v.id) ? " mio" : ""}${v.nascosto ? " nascosto" : ""}${fantasma ? " esce-presto" : ""}"${fantasma ? ` style="--d:${ATTESA_USCITA - (Date.now() - fantasma.t)}ms"` : ""}${ora ? ' aria-current="step"' : ""}>
       <span class="q-ini">${v.tot}</span>
       <div class="q-riga">${segnoVoce(v)}${dm && !crea && PERSONAGGI[v.id] && suComputer() ? `<button type="button" class="q-nome" data-gc-apri="${esc(v.id)}" title="Segna danni, cure e condizioni">${nomeConConta(v)}</button>` : `<span class="q-nome">${nomeConConta(v)}</span>`}
@@ -702,7 +705,7 @@ function rigaVoce(v, i, fantasma = null) {
         ${pf ? `<span class="q-pf"><b>${pf.hp}</b>${pf.temp ? `<em class="pf-piu">+${pf.temp}</em>` : ""}/${pf.max}</span>` : ""}
         ${ora ? `<span class="q-adesso">adesso</span>` : mio(v.id) ? `<span class="q-tu">tu</span>` : ""}
         ${dm && pariConPrecedente(SC.ordine || [], i) && !fantasma ? `<button class="btn link scambia" data-az="scambia" data-i="${i}" aria-label="Metti ${esc(v.nome)} prima">Scambia</button>` : ""}</div>
-      ${membriHtml}</li>`;
+      ${sta.length ? `<p class="q-sta">${sta.map(x => `<span${x.tono ? ` class="${x.tono}"` : ""}>${esc(x.testo)}</span>`).join("")}</p>` : ""}${membriHtml}</li>`;
 }
 /* la coda: da chi agisce fino in fondo, poi "Round N+1" e chi ha già giocato */
 function coda(daDove = SC.turno, senzaPrimo = false) {
@@ -729,7 +732,7 @@ function quandoTocca() {
     passi++;
     if (mio(v.id) && !out.some(x => x.id === v.id)) out.push({ id: v.id, nome: v.nome, passi });
   }
-  return out.map(x => `<b>${esc(x.nome)}</b> ${x.passi === 1 ? "è il prossimo" : `tra ${x.passi} turni`}`).join(" · ");
+  return out.map(x => `<b>${esc(x.nome)}</b> ${x.passi > 1 ? `tra ${x.passi} turni` : PERSONAGGI[x.id] && PERSONAGGI[x.id].femminile ? "è la prossima" : "è il prossimo"}`).join(" · ");
 }
 const SPADE_R = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 /* lo stendardo in testa prende i colori di chi sta giocando: il suo stemma, o una losanga per le creature del master */

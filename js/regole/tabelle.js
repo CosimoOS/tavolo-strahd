@@ -1,9 +1,9 @@
 /* La versione per computer mette in tabella ciò che il telefono mostra in elenchi: qui si decide che cosa sta in ogni colonna.
    Funzioni pure, provate da test/tabelle.test.js. C: il personaggio (js/classi/componi.js) · S: la sua scheda · X: i numeri (calcola).
    «apri» è sempre ciò che si passa ad apriCosa (js/cose/apri.js): ogni riga porta alla pagina di quella cosa. Chi disegna: js/pc/. */
-import { ABL, ABN, AB, COINS, attacchiOrdinati, sg } from "./base.js";
-import { danniScritti } from "./attacchi.js";
-import { senzaRiposo } from "./aMano.js";
+import { ABL, ABN, AB, COINS, attacchiOrdinati, dado, danniDi, sg } from "./base.js";
+import { segnoMagico } from "./attacchi.js";
+import { quandoTorna, senzaRiposo } from "./aMano.js";
 import { comeSiLancia, livelloDi } from "./magia.js";
 import { altriIncantesimi, conto, daScegliere } from "./magieScelte.js";
 import { scorte } from "./munizioni.js";
@@ -13,14 +13,14 @@ import { nomePulito, senzaCosto } from "./possibilita.js";
 import { gruppiZaino, maxSintonia, rigaZaino } from "./zaino.js";
 
 /* ---------- attacchi ---------- */
-/** [{ id, nome, magico, colpire: «+8», danni: «1d8+5», anche: [«+1d6 fuoco»], tipo, note, distanza }], dal più forte. */
-export const tabellaAttacchi = X => attacchiOrdinati(X).map(a => ({ id: a.id, nome: a.n, magico: +a.magic || 0, colpire: sg(a.hit), danni: danniScritti(a),
-  anche: (a.altri || []).map(x => `+${x.n}d${x.f}${x.t ? ` ${x.t.toLowerCase()}` : ""}`), tipo: (a.t || "").toLowerCase(), note: a.note || "", distanza: !!a.ranged }));
+/** [{ id, nome, magico, colpire: «+8», danni: «1d8+5», anche: [«+1d6 fuoco»], tipo, note, distanza }], dal più forte. Chi non fa danni ha danni e tipo vuoti. */
+export const tabellaAttacchi = X => attacchiOrdinati(X).map(a => { const [p, ...altre] = danniDi(a);
+  return { id: a.id, nome: a.n, magico: segnoMagico(a), colpire: sg(a.hit), danni: p ? dado(p) : "", anche: altre.map(x => `+${dado(x)}${x.t ? ` ${x.t}` : ""}`), tipo: p ? p.t : "", note: a.note || "", distanza: !!a.ranged }; });
 
 /* ---------- risorse ---------- */
 /** Ciò che si conta: { k, nome, testo, max, restano, torna, numeri }. numeri: troppi per le losanghe, si scrivono. */
 export const tabellaRisorse = (C, S, X) => C.contate(X.L, X, S).map(r => ({ k: r.k, nome: r.nome, testo: senzaRiposo(r.testo), max: r.max, restano: Math.max(0, r.max - (S[r.k] || 0)),
-  torna: r.k === "dv" ? "metà col riposo lungo" : r.riposo ? `riposo ${r.riposo}` : "", numeri: !!r.punti || r.max > 12 }));
+  torna: r.k === "dv" ? "metà col riposo lungo" : quandoTorna(r), numeri: !!r.punti || r.max > 12 }));
 
 /* ---------- incantesimi ---------- */
 const slotDi = (C, S, X) => (C.risorse ? C.risorse(X.L, X, S) : []).filter(r => /^slot\d$/.test(r.k) && r.max > 0)

@@ -23,13 +23,19 @@ const crea = (classe, L, extra = {}) => { const P = { id: "x", name: "Ada", clas
 test("gli attacchi: per colpire, danni, tipo e note ognuno nella sua colonna, dal più forte", () => {
   const S = di(petrus), righe = tabellaAttacchi(X(petrus, S));
   assert.equal(righe[0].nome, "Arco lungo · freccia +1");
-  assert.deepEqual(righe.find(r => r.id === "w4"), { id: "w4", nome: "Pugnale +1", magico: 1, colpire: "+8", danni: "1d4+5", anche: [], tipo: "perforanti", note: "lancio 6/18 m", distanza: false });
+  assert.deepEqual(righe.find(r => r.id === "w4"), { id: "w4", nome: "Pugnale +1", magico: 0, colpire: "+8", danni: "1d4+5", anche: [], tipo: "perforanti", note: "lancio 6/18 m", distanza: false });
   assert.equal(righe.find(r => r.id === "w1").distanza, true);
 });
 test("i dadi in più di un'arma stanno accanto ai suoi danni, con il loro tipo", () => {
   const S = di(rombosogliola, { weapons: [{ id: "w1", n: "Lama ardente", t: "Taglienti", note: "", ab: "for", dice: [1, 8], magic: 0, altri: [{ n: 1, f: 6, t: "Fuoco" }] }] });
   const [r] = tabellaAttacchi(X(rombosogliola, S));
   assert.deepEqual(r.anche, ["+1d6 fuoco"]); assert.equal(r.danni, "1d8+5"); assert.equal(r.tipo, "taglienti");
+});
+test("chi non fa danni non ha né un numero né un tipo; con i soli dadi in più si leggono quelli, senza il segno più", () => {
+  const con = w => tabellaAttacchi(X(rombosogliola, di(rombosogliola, { weapons: [{ id: "w1", n: "Rete di spago", t: "Contundenti", note: "", ab: "", dice: [0, 6], magic: 0, ...w }] })))[0];
+  assert.deepEqual([con({}).danni, con({}).tipo, con({}).anche], ["", "", []]);
+  const fuoco = con({ altri: [{ n: 1, f: 6, t: "Fuoco" }, { n: 1, f: 4, t: "Acido" }] });
+  assert.deepEqual([fuoco.danni, fuoco.tipo, fuoco.anche], ["1d6", "fuoco", ["+1d4 acido"]]);
 });
 
 /* ---------- risorse ---------- */
@@ -48,6 +54,16 @@ test("una risorsa che non torna da sola lo dice, e tanti punti si contano a nume
 test("le mani del paladino si contano a punti, e il riposo scritto in coda al testo non si legge due volte", () => {
   const S = di(rex), r = tabellaRisorse(rex, S, X(rex, S)).find(x => /mani/i.test(x.nome));
   assert.equal(r.numeri, true); assert.doesNotMatch(r.testo, /riposo/i); assert.equal(r.torna, "riposo lungo");
+});
+
+test("le cariche di un oggetto tornano all'alba, e accanto si legge che cosa ci si fa", () => {
+  const inv = ["Anello dell'ariete", "Bastone del potere", "Bastone del colpire", "Amuleto del guado"];
+  const S = di(rombosogliola, { inv, attuned: inv, oggetti: { "amuleto del guado": { n: "Amuleto del guado", tipo: "meraviglioso", t: "Un sasso levigato dal fiume.", usi: { max: 3, riposo: "breve" }, inc: [{ n: "Passo asciutto", costo: 1 }] } } });
+  const righe = tabellaRisorse(rombosogliola, S, X(rombosogliola, S)), di2 = n => { const r = righe.find(x => x.nome === n); return [r.torna, r.testo]; };
+  assert.deepEqual(di2("Anello dell'ariete"), ["1d3 all'alba", "Azione: da 1 a 3 cariche per colpire una creatura che vedi entro 18 m, con +7"]);
+  assert.deepEqual(di2("Bastone del potere"), ["2d8 + 4 all'alba", "Dardo incantato, Raggio di affaticamento, Levitazione e altri 6"]);
+  assert.equal(di2("Bastone del colpire")[0], "1d6 + 4 all'alba"); assert.match(di2("Bastone del colpire")[1], /caric/, "la frase che parla delle cariche, non quella sull'arma");
+  assert.deepEqual(di2("Amuleto del guado"), ["riposo breve", "Passo asciutto"]);
 });
 
 /* ---------- incantesimi ---------- */

@@ -33,7 +33,7 @@ export const TALENTI = [
   { id: "maestro-armature-medie", nome: "Maestro delle armature medie", fonte: "PHB", req: { armatura: "media" }, testo: "Le armature medie non ti danno svantaggio a Furtività e ti fanno aggiungere fino a +3 di Destrezza alla CA." },
   { id: "maestro-armature-pesanti", nome: "Maestro delle armature pesanti", fonte: "PHB", req: { armatura: "pesante" }, piu1: ["for"], testo: "+1 a Forza. Con armatura pesante i danni contundenti, perforanti e taglienti non magici che subisci calano di 3." },
   { id: "maestro-armi", nome: "Maestro d'armi", fonte: "PHB", piu1: ["for", "des"], testo: "+1 a Forza o Destrezza e competenza in quattro armi a scelta." },
-  { id: "maestro-armi-possenti", nome: "Maestro d'armi possenti", fonte: "PHB", testo: "Dopo un critico o un nemico abbattuto, attacco in mischia come azione bonus. Con un'arma pesante: −5 al tiro per colpire per +10 ai danni, se vuoi." },
+  { id: "maestro-armi-possenti", nome: "Maestro d'armi possenti", fonte: "PHB", testo: "Dopo un critico o un nemico abbattuto, attacco in mischia come azione bonus. Con un'arma pesante (spadone, maglio, ascia bipenne, alabarda, falcione, picca): −5 al tiro per colpire per +10 ai danni, se vuoi." },
   { id: "maestro-armi-asta", nome: "Maestro delle armi su asta", fonte: "PHB", testo: "Con alabarda, falcione, bastone o lancia: azione bonus per un colpo col manico (1d4); attacco di opportunità quando entrano nella tua portata." },
   { id: "maestro-scudi", nome: "Maestro degli scudi", fonte: "PHB", testo: "Dopo l'azione di attacco, azione bonus per spingere col scudo; aggiungi lo scudo ai tiri salvezza su Destrezza mirati a te; Eludere con la reazione." },
   { id: "mente-acuta", nome: "Mente acuta", fonte: "PHB", piu1: ["int"], testo: "+1 a Intelligenza; sai sempre dov'è il nord e che ora è; ricordi tutto dell'ultimo mese." },
@@ -48,7 +48,7 @@ export const TALENTI = [
   { id: "sentinella", nome: "Sentinella", fonte: "PHB", testo: "Chi colpisci con un attacco di opportunità si ferma; Disimpegno non ti sfugge; reazione per attaccare chi colpisce un alleato vicino a te." },
   { id: "sterminatore-maghi", nome: "Sterminatore di maghi", fonte: "PHB", testo: "Reazione per attaccare chi lancia incantesimi vicino a te; chi colpisci ha svantaggio a mantenere la concentrazione; vantaggio ai tiri salvezza contro incantesimi lanciati vicino." },
   { id: "tenace", nome: "Tenace", fonte: "PHB", piu1: ["cos"], testo: "+1 a Costituzione; spendendo dadi vita recuperi almeno il doppio della Costituzione." },
-  { id: "tiratore-scelto", nome: "Tiratore scelto", fonte: "PHB", testo: "Nessuno svantaggio a lunga gittata; ignori copertura parziale e tre quarti. A distanza: −5 al tiro per colpire per +10 ai danni, se vuoi." },
+  { id: "tiratore-scelto", nome: "Tiratore scelto", fonte: "PHB", testo: "Con arco, balestra e ogni arma a distanza: nessuno svantaggio a lunga gittata, ignori copertura parziale e tre quarti e, se vuoi, −5 al tiro per colpire per +10 ai danni." },
   /* ---------- Calderone omnicomprensivo di Tasha ---------- */
   { id: "iniziato-artefice", nome: "Iniziato artefice", fonte: "Tasha", testo: "Un trucchetto e un incantesimo di 1° livello da artefice; competenza con un attrezzo da artigiano." },
   { id: "chef", nome: "Chef", fonte: "Tasha", piu1: ["cos", "sag"], testo: "+1 a Costituzione o Saggezza. In un riposo breve chi mangia il tuo cibo recupera 1d8 PF in più; dolcetti che danno PF temporanei." },

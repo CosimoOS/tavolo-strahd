@@ -13,6 +13,8 @@ import { persona } from "./regole/gruppo.js";
 import { motivoCongedo } from "./gruppo.js";
 import { alCambioSchermo, invito, suComputer, tieniPosto } from "./schermo.js";
 import { finestraAperta } from "./passi.js";
+import { apriCatalogo, contaCatalogo, suCatalogo } from "./oggettiCampagna.js";
+import { dettoCatalogo } from "./regole/catalogo.js";
 import { comeSta, puntoTavolo } from "./regole/tavolo.js";
 import { armaPannello, avviaGruppoPc, disegnaPannello, scegliPg, sceltoPg, tabellaGruppo } from "./pc/gruppo.js";
 import { pezzo, piu, testaMaster, titolo } from "./pc/disegno.js";
@@ -76,6 +78,7 @@ function disegna() {
 function riempi(el) {
   const gruppo = D.schede().map(D.riepilogo).filter(Boolean), g = gruppoAttuale();
   if (suComputer()) return riempiPc(el, gruppo, g);
+  const oggetti = contaCatalogo();
   el.innerHTML = `<header class="testa-pagina"><h1>Tavolo</h1><p>${esc(g.nome)} · <b>sei il master</b></p></header>
     ${gruppo.length ? cartaScontro(D.scontro()) : ""}
     <div class="tav-parte" data-parte="gruppo"><h2 class="sez">Il gruppo ${gruppo.length ? `<span>${invito("tocca per aprire la scheda")}</span>` : ""}</h2>
@@ -86,6 +89,7 @@ function riempi(el) {
     <div class="tav-parte" data-parte="strumenti"><h2 class="sez">Strumenti</h2>
     <section class="lista tav-strumenti">
       <button class="riga" data-tav="bestiario" type="button"><span class="riga-t"><b>Bestiario</b><small>mostri e persone, per preparare gli scontri</small></span>${FRECCIA}</button>
+      <button class="riga" data-tav-oggetti type="button"><span class="riga-t"><b>Oggetti della campagna</b><small>${oggetti ? dettoCatalogo(oggetti) : "Carico…"}</small></span>${FRECCIA}</button>
       <button class="riga" data-tav="altro" type="button"><span class="riga-t"><b>Copie di sicurezza</b><small>storico delle schede e copia su file</small></span>${FRECCIA}</button>
       <button class="riga" data-tav="altro" type="button"><span class="riga-t"><b>Regole del tavolo e accessi</b><small>Tasha, pozioni, chi è entrato</small></span>${FRECCIA}</button>
     </section></div>`;
@@ -115,6 +119,7 @@ document.addEventListener("click", e => {
   if (riga) { const k = riga.dataset.gpRiga, qui = riga.classList.contains("scelto"); if (qui && !e.detail) D.apriScheda(k); else if (!qui) { scegliPg(k); disegna(); } return; }
   const via = e.target.closest("[data-congedato]"); if (via) { D.apriPg(via.dataset.congedato); return; }
   if (e.target.closest("[data-tav-nuovo]")) { D.nuovoPersonaggio(); return; }
+  if (e.target.closest("[data-tav-oggetti]")) { apriCatalogo(); return; }
   const gruppo = () => D.schede().map(D.riepilogo).filter(Boolean);
   const liv = e.target.closest("[data-liv]");
   if (liv) {
@@ -156,5 +161,5 @@ document.addEventListener("keydown", e => {
 /* le schede cambiano (PF, condizioni) o lo scontro va avanti: il Tavolo si aggiorna da solo */
 document.addEventListener("schede:cambiate", disegna);
 document.addEventListener("scontro:cambiato", disegna);
-suOpzioni(disegna); suGruppo(disegna); alCambioSchermo(disegna);
+suOpzioni(disegna); suGruppo(disegna); alCambioSchermo(disegna); suCatalogo(() => { if (!suComputer()) disegna(); });
 document.addEventListener("change", e => { const c = e.target.closest("#vistaTavolo [data-sal]"); if (c && sal) { c.checked ? sal.add(c.dataset.sal) : sal.delete(c.dataset.sal); } });

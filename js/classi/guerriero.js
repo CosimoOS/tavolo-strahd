@@ -27,19 +27,19 @@ export default {
     if (l === 2) f.push(["Azione impetuosa", "Un'azione in più nel turno, una volta per riposo."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
     if (opz.tasha && this.asi.includes(l)) f.push(["Versatilità marziale (Tasha)", "Puoi cambiare uno stile di combattimento con un altro."]);
-    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usa l'azione di attacco."]);
+    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco."]);
     if (l === 9) f.push(["Indomito", "Ripeti un tiro salvezza fallito, una volta per riposo lungo."]);
-    if (l === 11) f.push(["Attacco extra (2)", "Tre attacchi quando usa l'azione di attacco."]);
+    if (l === 11) f.push(["Attacco extra (2)", "Tre attacchi quando usi l'azione di attacco."]);
     if (l === 13) f.push(["Indomito (2 usi)", "Due usi per riposo lungo."]);
     if (l === 17) f.push(["Azione impetuosa (2 usi) e Indomito (3 usi)", "Due azioni impetuose per riposo, ma una sola per turno."]);
-    if (l === 20) f.push(["Attacco extra (3)", "Quattro attacchi quando usa l'azione di attacco."]);
+    if (l === 20) f.push(["Attacco extra (3)", "Quattro attacchi quando usi l'azione di attacco."]);
     return f;
   },
   privilegi(L, X, S) {
     const f = [];
     f.push(["Recuperare energie", "Azione bonus, 1d10 + livello PF, una volta per riposo."]);
     if (L >= 2) f.push([nImp(L) > 1 ? "Azione impetuosa (2 usi)" : "Azione impetuosa", "Un'azione in più nel turno, una volta per riposo."]);
-    if (nAtt(L) > 1) f.push([nAtt(L) === 2 ? "Attacco extra" : `Attacco extra (${nAtt(L) - 1})`, `${parole[nAtt(L)]} attacchi quando usa l'azione di attacco.`]);
+    if (nAtt(L) > 1) f.push([nAtt(L) === 2 ? "Attacco extra" : `Attacco extra (${nAtt(L) - 1})`, `${parole[nAtt(L)]} attacchi quando usi l'azione di attacco.`]);
     if (nInd(L)) f.push([nInd(L) > 1 ? `Indomito (${nInd(L)} usi)` : "Indomito", "Ripeti un tiro salvezza fallito, per riposo lungo."]);
     return f;
   },

@@ -40,6 +40,7 @@
 .az .num small{font-family:var(--f-display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .az .num b{font-family:var(--f-num);font-size:18px;font-weight:600}
 .az .num b.oro{color:var(--gold)}
+.az .num b i{font-family:var(--f-body);font-size:16px;font-style:normal;font-weight:500}   /* «perforanti» è una parola, non un numero */
 .az .num.danni{grid-column:1/-1}
 .az .num.danni b{font-size:16px;line-height:1.35}
 .az .num.danni i{font-style:normal}
@@ -69,7 +70,7 @@
 .modulo{display:flex;flex-direction:column;gap:12px}
 .campo-m{display:flex;flex-direction:column;gap:4px}
 .campo-m input,.campo-m select,.campo-m textarea{min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit}
-.campo-m textarea{font-family:var(--f-num);font-size:14px;line-height:1.5;resize:vertical}
+.campo-m textarea{font-family:var(--f-body);font-size:15px;line-height:1.5;resize:vertical}
 .modulo .tre{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .modulo .tre input{font-family:var(--f-num);text-align:center}
 .spunta{display:flex;align-items:center;gap:10px;min-height:48px}
@@ -103,7 +104,6 @@
 .passo .modulo{gap:14px}
 .h2-azioni{display:inline-flex;gap:4px;margin-left:auto}
 .btn.rosso{border-color:var(--crimson);color:var(--crimson)}
-.passo .campo-m textarea{font-family:var(--f-body);font-size:15px}
 /* Mostri / Persone nella preparazione */
 .schede-prep{margin:0 0 6px}
 .schede-prep button{min-height:44px;padding:8px 18px}

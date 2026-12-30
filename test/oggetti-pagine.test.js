@@ -1,12 +1,13 @@
 /* Le regole che servono alle pagine degli oggetti: la pagina di uno, la ricerca, uno nuovo scritto a mano (js/cose/oggetto.js, js/sceltaOggetti.js). */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cercaOggetti, conosci, definizione, incantesimiDellOggetto, quantoCosta, reparti, tornaUsi } from "../js/regole/oggetti.js";
+import { aCariche, cercaOggetti, conosci, definizione, incantesimiDellOggetto, quantoCosta, reparti, risorseOggetti, tornaUsi } from "../js/regole/oggetti.js";
 import { conPezzo, incDefinito, nuovoOggetto, scriviOggetto, valoriInc, valoriOggetto } from "../js/regole/oggettoMio.js";
 import { conAttaccoDi, valoriDaOggetto } from "../js/regole/attacchi.js";
 import { perOggetto, spendiCariche, usoDellOggetto } from "../js/regole/oggetti.js";
 import { conMassimo } from "../js/regole/pf.js";
 import { righeZaino, rinominaOggetto } from "../js/regole/zaino.js";
+import { sottoRisorsa } from "../js/regole/aMano.js";
 import { livelloDi } from "../js/regole/magia.js";
 import { ELENCO_OGGETTI } from "../js/oggetti/elenco.js";
 
@@ -49,7 +50,27 @@ test("quando tornano gli usi di un oggetto si legge in una frase", () => {
   assert.equal(tornaUsi({ max: 3, riposo: "lungo" }), "Tornano tutti all'alba");
   assert.equal(tornaUsi({ max: 1, riposo: "lungo" }), "Torna ogni giorno all'alba");
   assert.equal(tornaUsi({ max: 1, riposo: "breve" }), "Torna con un riposo breve");
-  assert.equal(tornaUsi({ max: 3, riposo: "" }), "Finiti gli usi, è finito");
+  assert.equal(tornaUsi({ max: 3, riposo: "" }), "Finiti gli usi, l'oggetto è consumato");
+});
+
+test("le cariche tornano tutte, gli usi tornano tutti", () => {
+  assert.equal(tornaUsi({ max: 3, riposo: "lungo" }, true), "Tornano tutte all'alba");
+  assert.equal(tornaUsi({ max: 3, riposo: "breve" }, true), "Tornano tutte con un riposo breve");
+  assert.equal(tornaUsi({ max: 3, riposo: "" }, true), "Finite le cariche, l'oggetto è consumato");
+  assert.equal(tornaUsi({ max: 1, riposo: "" }, true), "Finite le cariche, l'oggetto è consumato");
+  const S = { ...S0, inv: ["Borsa da guaritore", "Amuleto del guado"], oggetti: { "amuleto del guado": { n: "Amuleto del guado", tipo: "meraviglioso" } } };
+  assert.equal(aCariche(definizione(S, "Borsa da guaritore")), false); assert.equal(aCariche(definizione(S, "Amuleto del guado")), true);
+});
+
+test("tra le risorse, un oggetto dice che cosa si fa con le sue cariche e quando tornano", () => {
+  const sotto = (o, altro = {}) => { const S = { ...S0, inv: [o.n || o], attuned: [o.n || o], oggetti: o.n ? { [o.n.toLowerCase()]: o } : {}, ...altro }; return sottoRisorsa(risorseOggetti(S)[0]); };
+  assert.equal(sotto({ n: "Amuleto del guado", tipo: "meraviglioso", t: "Un sasso levigato.", usi: { max: 3, riposo: "lungo" }, inc: [{ n: "Passo asciutto", costo: 1 }] }), "Passo asciutto · tornano all'alba");
+  assert.equal(sotto("Perla del potere"), "Azione: recuperi uno slot già speso, fino al 3° livello · torna all'alba");
+  assert.equal(sotto("Gemma della visione"), "Azione, con una carica: per 10 minuti, guardando attraverso la gemma, vedi il vero fino a 36 m · ne tornano 1d3 all'alba");
+  assert.equal(sotto({ n: "Amuleto del guado", tipo: "meraviglioso", usi: { max: 2, riposo: "breve" } }), "riposo breve", "senza descrizione si dice almeno quando tornano");
+  assert.equal(sotto("Bastone del gelo").split(" · ")[0], "Nube di nebbia, Tempesta di ghiaccio, Muro di ghiaccio, Cono di freddo", "«e altri» solo se ne resta fuori più d'uno");
+  assert.equal(sotto({ n: "Amuleto del guado", tipo: "meraviglioso", t: "Si spezza e fa luce.", usi: { max: 1, riposo: "" } }), "Si spezza e fa luce · non torna");
+  const lungo = sotto("Bacchetta della paralisi").split(" · ")[0]; assert.ok(lungo.length <= 121 && lungo.endsWith("…"), "una frase lunga si accorcia: tutta si legge nella sua pagina"); assert.doesNotMatch(lungo, /[,:;. ]…$/);
 });
 
 test("gli incantesimi di un oggetto si leggono anche se adesso non conta", () => {

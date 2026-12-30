@@ -1,7 +1,8 @@
 /* Test delle azioni del turno (Manuale del giocatore): Attacco extra, incantesimi, Azione impetuosa, bonus e reazione. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { statoTurno, dopoAttacco, dopoAzione, dopoRaggio, dopoBonus, conImpetuosa, giraAzione, giraBonus, impetuosaPronta, reazioneTornata, reazioneLibera, chiaveTurno } from "../js/regole/turno.js";
+import { statoTurno, dopoAttacco, dopoAzione, dopoRaggio, dopoBonus, conImpetuosa, giraAzione, giraBonus, impetuosaPronta, reazioneTornata, reazioneLibera, segnoReazione, chiaveTurno } from "../js/regole/turno.js";
+import { togliDaOrdine, inserisciInOrdine } from "../js/regole/nemici.js";
 
 const K = "s1:2:0", USI = { usate: 0, max: 1 };
 
@@ -65,6 +66,58 @@ test("la reazione torna all'inizio del proprio turno", () => {
   assert.equal(reazioneTornata(usata, { round: 2, turno: 5 }, 5), true);
   assert.equal(reazioneLibera(usata, { id: "altro", round: 2, turno: 4, ordine: [] }, "x"), true);
   assert.equal(reazioneLibera(null, { id: "s1" }, "x"), true);
+});
+
+/* Un turno è di chi lo gioca, non del posto nella coda: quando un nemico cade la coda si accorcia, e il posto di tutti gli altri cambia. */
+const CODA = ["lupo", "ada", "corvo", "bruno"].map((id, i) => ({ id, nome: id, tot: 20 - i, bonus: 0 }));
+const scontro = (chi, round = 2, ordine = CODA) => ({ id: "s1", round, ordine, turno: ordine.findIndex(v => v.id === chi) });
+const senza = (SC, id) => ({ ...SC, ...togliDaOrdine(SC, id) });
+
+test("chi abbatte un nemico che stava prima nella coda è sempre nello stesso turno", () => {
+  const prima = scontro("ada"), dopo = senza(prima, "lupo");
+  assert.equal(dopo.turno, 0, "il posto cambia");
+  assert.equal(chiaveTurno(dopo), chiaveTurno(prima), "il turno no");
+  const az = dopoAttacco(null, chiaveTurno(prima), 2);
+  assert.equal(statoTurno(az, chiaveTurno(dopo), 2).prossimoAttacco, 2, "il primo attacco resta fatto");
+});
+
+test("un nemico che muore nel proprio turno: per chi viene dopo comincia un turno nuovo", () => {
+  const prima = scontro("corvo"), dopo = senza(prima, "corvo");
+  assert.equal(dopo.ordine[dopo.turno].id, "bruno");
+  assert.equal(dopo.turno, prima.turno, "il posto è lo stesso");
+  assert.notEqual(chiaveTurno(dopo), chiaveTurno(prima), "il turno è di un altro");
+});
+
+test("i rinforzi che entrano più in alto non cambiano il turno di chi sta giocando", () => {
+  const prima = scontro("ada"), dopo = { ...prima, ...inserisciInOrdine(prima, { id: "orso", nome: "orso", tot: 30, bonus: 0 }) };
+  assert.equal(dopo.turno, 2);
+  assert.equal(chiaveTurno(dopo), chiaveTurno(prima));
+});
+
+test("lo stesso personaggio, un round dopo: un altro turno", () => {
+  assert.notEqual(chiaveTurno(scontro("ada", 3)), chiaveTurno(scontro("ada", 2)));
+});
+
+test("la reazione torna al proprio turno anche se nel frattempo la coda si è accorciata", () => {
+  /* Bruno reagisce mentre gioca Ada: in questo round deve ancora giocare, e la reazione gli torna al suo turno di questo round */
+  let SC = scontro("ada");
+  const usata = segnoReazione(SC, "bruno");
+  assert.equal(reazioneLibera(usata, SC, "bruno"), false);
+  SC = senza(senza(SC, "lupo"), "corvo");
+  assert.equal(reazioneLibera(usata, SC, "bruno"), false, "sta ancora giocando Ada");
+  SC = { ...SC, turno: SC.turno + 1 };
+  assert.equal(SC.ordine[SC.turno].id, "bruno");
+  assert.equal(reazioneLibera(usata, SC, "bruno"), true, "tocca a Bruno");
+  /* Ada reagisce nel turno del corvo: ha già giocato, le torna al round dopo */
+  let dopo = scontro("corvo");
+  const diAda = segnoReazione(dopo, "ada");
+  dopo = senza(senza(dopo, "lupo"), "corvo");
+  assert.equal(reazioneLibera(diAda, dopo, "ada"), false, "tocca a Bruno, stesso round");
+  assert.equal(reazioneLibera(diAda, { ...dopo, turno: 0, round: 3 }, "ada"), true);
+  /* usata nel proprio turno: torna al prossimo */
+  const mia = segnoReazione(scontro("ada"), "ada");
+  assert.equal(reazioneLibera(mia, scontro("ada"), "ada"), false);
+  assert.equal(reazioneLibera(mia, scontro("ada", 3), "ada"), true);
 });
 
 test("Azione impetuosa: un Dardo con l'azione e un altro Dardo con l'azione in più (regola del master)", () => {

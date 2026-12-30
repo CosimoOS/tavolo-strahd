@@ -6,13 +6,14 @@
 import { finestra, vibra } from "./passi.js";
 import { invito, tieniPosto } from "./schermo.js";
 import { icona } from "./icone.js";
-import { asiHtml, asiScritto, asiTocco } from "./aumento.js";
+import { asiHtml, asiScritto, asiTocco, talentoInVista } from "./aumento.js";
 import { calcola } from "./regole/base.js";
 import { aElenco, completa, quanteDi, tocca, piuAvanti } from "./regole/scelte.js";
 import { applica, chiaveRiga, conAggiunta, mancanti, opzioniRiga, siToglie, togliRiga } from "./regole/percorso.js";
 import { cambiaAsi, etichettaAsi, prontoAsi, riconosciAsi, statoAsi, voceAsi } from "./regole/aumenti.js";
 import { confronta, inBreve } from "./regole/confronta.js";
 import { daScegliere, fraseMancanti } from "./regole/magieScelte.js";
+import { aiPunti } from "./regole/testo.js";
 export { chiaveRiga };
 
 function esc(t) { const e = document.createElement("span"); e.textContent = t; return e.innerHTML.replace(/"/g, "&quot;"); }
@@ -49,7 +50,7 @@ export const giaTutte = n => invito(`Ne hai già scelte ${NUMERI[n] || n}: tocca
 /** Le righe di «Le tue scelte» per la pagina Abilità. Le alternative facoltative mai prese stanno in fondo, chiuse. */
 export function elencoScelte(righe, modifica) {
   const riga = r => {
-    const manca = mancanti([r]).length > 0, dove = esc([r.def.titolo, daDove(r)].filter(Boolean).join(" · "));
+    const manca = mancanti([r]).length > 0, dove = esc(aiPunti([r.def.titolo, daDove(r)].filter(Boolean).join(" · ")));
     const dentro = `<span class="riga-t"><b${manca ? ` class="manca"` : ""}>${manca ? "Da scegliere" : esc(r.etichetta)}</b><small>${dove}</small></span>`;
     return modifica ? `<button type="button" class="riga riga-scelta" data-scelta="${esc(chiaveRiga(r))}">${dentro}<span class="cosa${manca ? " ora" : ""}">${manca ? "Scegli" : "Cambia"}</span></button>` : `<div class="riga">${dentro}</div>`;
   };
@@ -73,6 +74,7 @@ function perAsi(ctx, r = null, solo = "") {
 }
 /* ridisegnando dopo un tocco l'elenco non si muove sotto il dito */
 function fermo(disegna) { const corpo = document.querySelector("#passi .passi-corpo"), y = corpo.scrollTop; tieniPosto(corpo, disegna); corpo.scrollTop = y; }
+function conTalento(b, disegna) { fermo(disegna); if (b.dataset.tal) talentoInVista(document.querySelector("#passi .passi-corpo")); }
 
 /** La finestra di una scelta: si cambia, o si toglie. avanti: finita questa, passa alla prossima ancora da fare. */
 export function apriScelta(ctx, chiave, { avanti = false } = {}) {
@@ -111,7 +113,7 @@ export function apriScelta(ctx, chiave, { avanti = false } = {}) {
     chiave: "scelta", titolo: ctx.C.name,
     onInput: e => {
       const r = trova(); if (!r) return;
-      if (z.asi) { const cosa = asiScritto(z.asi, e.target); if (cosa === "ridisegna") return fermo(disegna); if (!cosa) return; }
+      if (z.asi) { if (!asiScritto(z.asi, e.target)) return; }
       else if (e.target.dataset.scTesto) z.testo = e.target.value; else return;
       document.querySelector("#passi [data-sc-ok]").disabled = !salvabile(r, z.asi ? [] : opzioniRiga(ctx.C, ctx.S, r));
     },
@@ -120,7 +122,7 @@ export function apriScelta(ctx, chiave, { avanti = false } = {}) {
       if ("scNo" in b.dataset) return d.chiudi();
       const r = trova(); if (!r) return d.chiudi();
       if ("scTogli" in b.dataset) { const N = togliRiga(ctx.C, ctx.S, r); d.chiudi(); return ctx.conAnnulla(N, `Tolto: ${r.etichetta}`, "prima di togliere una scelta"); }
-      if (z.asi && asiTocco(z.asi, b)) return fermo(disegna);
+      if (z.asi && asiTocco(z.asi, b)) return conTalento(b, disegna);
       const o = z.asi ? [] : opzioniRiga(ctx.C, ctx.S, r);
       if (b.dataset.sc) {
         const c = perDisegno(r.def), ora = tocca(c, z.valore, b.dataset.v, o);
@@ -156,11 +158,11 @@ export function apriAggiunta(ctx, che, { indietro = null } = {}) {
   }
   const d = finestra({
     chiave: "scelta", titolo: ctx.C.name, onIndietro: () => indietro && indietro(),
-    onInput: e => { const cosa = z.asi && asiScritto(z.asi, e.target); if (cosa === "ridisegna") fermo(disegna); else if (cosa) document.querySelector("#passi [data-sc-ok]").disabled = !pronta(); },
+    onInput: e => { if (z.asi && asiScritto(z.asi, e.target)) document.querySelector("#passi [data-sc-ok]").disabled = !pronta(); },
     onClick: e => {
       const b = e.target.closest("button"); if (!b || b.disabled) return;
       if ("scNo" in b.dataset) return d.chiudi();
-      if (z.asi && asiTocco(z.asi, b)) return fermo(disegna);
+      if (z.asi && asiTocco(z.asi, b)) return conTalento(b, disegna);
       if (b.dataset.sc) { z.valore = tocca(def, z.valore, b.dataset.v, che.opzioni); return fermo(disegna); }
       if (!("scOk" in b.dataset)) return;
       if (z.asi) { z.asi = riconosciAsi(z.asi); if (!prontoAsi(z.asi)) return fermo(disegna); }

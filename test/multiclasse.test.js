@@ -3,23 +3,27 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PERSONAGGI } from "../js/personaggi/index.js";
 import { normalizza } from "../js/regole/base.js";
-import { classiPrendibili } from "../js/regole/multiclasse.js";
+import { calcola } from "../js/regole/base.js";
+import { applica, chiaveRiga, mancanti } from "../js/regole/percorso.js";
+import { opzioniDi, ripulisci } from "../js/regole/scelte.js";
+import { classiPrendibili, competenzeInPiu } from "../js/regole/multiclasse.js";
+import { componi } from "../js/classi/componi.js";
+import { CLASSI } from "../js/classi/index.js";
 
 const R = PERSONAGGI.rombosogliola, stato = (P, extra = {}) => normalizza(P.def, extra);
 const voce = (lista, id) => lista.find(c => c.id === id);
 
-test("requisiti: 13 nelle caratteristiche della classe nuova (Rombosogliola: Paladino sì, Ranger e Druido no)", () => {
+test("tutte le classi si possono prendere: di quelle che il manuale non darebbe si dice che cosa servirebbe", () => {
   const l = classiPrendibili({ for: 20, des: 14, cos: 14, int: 11, sag: 10, car: 14 }, ["guerriero"], ["guerriero", "paladino", "ranger", "druido"]);
-  assert.equal(voce(l, "paladino").ok, true);
-  assert.equal(voce(l, "ranger").ok, false);
-  assert.equal(voce(l, "ranger").manca, "Saggezza 13");
-  assert.equal(voce(l, "druido").ok, false);
+  assert.deepEqual([voce(l, "paladino").ok, voce(l, "paladino").manca], [true, ""]);
+  assert.deepEqual([voce(l, "ranger").ok, voce(l, "ranger").manca], [true, "Saggezza 13"]);
+  assert.equal(voce(l, "druido").ok, true);
   assert.equal(voce(l, "guerriero"), undefined, "la classe che ha già non è nuova");
 });
 
-test("requisiti: serve 13 anche nella propria classe, altrimenti niente multiclasse", () => {
+test("requisiti: servirebbe 13 anche nella propria classe, e si dice quale", () => {
   const l = classiPrendibili({ for: 10, des: 10, cos: 10, int: 10, sag: 16, car: 10 }, ["guerriero"], ["guerriero", "druido"]);
-  assert.equal(voce(l, "druido").ok, false);
+  assert.equal(voce(l, "druido").ok, true);
   assert.equal(voce(l, "druido").manca, "Forza o Destrezza 13 (per lasciare il Guerriero)");
 });
 
@@ -63,4 +67,61 @@ test("classe nuova: il passaggio di livello elenca i privilegi che si ricevono a
   const S = stato(R), p = R.passo(S, "paladino");
   assert.ok(p.novita.length > 0, "almeno un privilegio da mostrare");
   assert.ok(p.novita.every(([t, d]) => t && d), "ognuno con titolo e spiegazione");
+});
+
+/* ---------- ciò che dà una seconda classe: meno di quello che ha chi ci nasce, e solo se non si ha già ---------- */
+const nuovo = (classe, extra) => { const def = { ...PERSONAGGI.rombosogliola.def, livelli: null, scelte: [], styles: [], asi: [], sottoclassi: {}, ...extra }, C = componi({ id: "prova", name: "Prova", classe, def, skills: [], kv: [] }, CLASSI); return { C, S: normalizza(def, {}) }; };
+
+test("competenze in più: solo quelle che le classi di prima non davano già", () => {
+  assert.deepEqual(competenzeInPiu(["mago"], "ladro"), ["armature leggere", "arnesi da scasso"]);
+  assert.deepEqual(competenzeInPiu(["guerriero"], "paladino"), [], "un guerriero le ha già tutte");
+  assert.deepEqual(competenzeInPiu(["mago", "ladro"], "guerriero"), ["armature medie", "scudi", "armi semplici", "armi da guerra"]);
+  assert.deepEqual(competenzeInPiu(["guerriero"], "monaco"), [], "le spade corte sono armi da guerra");
+  assert.deepEqual(competenzeInPiu(["guerriero"], "mago"), []);
+});
+
+test("la seconda classe dice che competenze porta, e chiede l'abilità quando il manuale ne dà una", () => {
+  const { C, S } = nuovo("mago", { level: 4 }), p = C.passo(S, "ladro");
+  assert.equal(p.novita[0][0], "Competenze in più"); assert.match(p.novita[0][1], /^Armature leggere e arnesi da scasso\./);
+  const scelta = p.scelte.find(c => c.id === "abilita-multiclasse");
+  assert.deepEqual([scelta.tipo, scelta.quante, scelta.titolo], ["abilita", 1, "Un'abilità da ladro"]);
+  assert.ok(scelta.tra.includes("Furtività") && !scelta.tra.includes("Arcano"));
+  /* salire nella propria classe, o al 2° livello di quella nuova, non chiede niente */
+  assert.ok(!C.passo(S, "mago").novita.some(n => n[0] === "Competenze in più"));
+  const S2 = { ...S, level: 5, livelli: { mago: 4, ladro: 1 } };
+  assert.ok(!C.passo(S2, "ladro").novita.some(n => n[0] === "Competenze in più") && !C.passo(S2, "ladro").scelte.some(c => c.id === "abilita-multiclasse"));
+  /* il 1° livello di chi nasce ladro */
+  const L = nuovo("ladro", { level: 0 }); assert.ok(!L.C.passo(L.S, "ladro").scelte.some(c => c.id === "abilita-multiclasse"));
+  assert.ok(!R.passo(stato(R), "paladino").novita.some(n => n[0] === "Competenze in più"), "un guerriero non riceve niente di nuovo dal paladino");
+});
+
+test("l'abilità presa con la seconda classe conta, si rivede tra «Le tue scelte» e si può cambiare", () => {
+  const { C, S } = nuovo("mago", { level: 5, livelli: { mago: 4, ladro: 1 } });
+  const manca = mancanti(C.percorso(S)).find(r => r.def.id === "abilita-multiclasse"); assert.ok(manca, "da scegliere, finché non si sceglie");
+  const N = applica(C, S, manca, ["Furtività"]), riga = C.percorso(N).find(r => chiaveRiga(r) === chiaveRiga(manca));
+  assert.equal(riga.etichetta, "Furtività"); assert.equal(calcola(C, N).skills.find(s => s.n === "Furtività").p, true);
+  /* al personaggio che ha una classe sola non si chiede niente */
+  const L = nuovo("ladro", { level: 3 }); assert.ok(!L.C.percorso(L.S).some(r => r.def.id === "abilita-multiclasse"));
+});
+
+test("le competenze della seconda classe si leggono tra i suoi privilegi", () => {
+  const { C, S } = nuovo("mago", { level: 5, livelli: { mago: 4, ladro: 1 } }), X = calcola(C, S);
+  const ladro = C.gruppiPrivilegi(5, X, S).find(g => g.titolo === "Ladro"); assert.equal(ladro.voci[0][0], "Competenze in più");
+  assert.ok(!C.gruppiPrivilegi(5, X, S).find(g => g.titolo === "Mago").voci.some(v => v[0] === "Competenze in più"));
+});
+
+test("le armature che si sanno portare: una seconda classe non dà quelle pesanti", () => {
+  const { C, S } = nuovo("mago", { level: 5, livelli: { mago: 4, guerriero: 1 } }); calcola(C, S);
+  assert.deepEqual([...C.armature].sort(), ["leggera", "media"]);
+  const G = nuovo("guerriero", { level: 5, livelli: { guerriero: 4, mago: 1 } }); calcola(G.C, G.S);
+  assert.ok(G.C.armature.includes("pesante"));
+});
+
+test("la maestria può andare anche all'abilità scelta nello stesso passaggio; cambiandola, la maestria su quella se ne va", () => {
+  const maestria = { id: "maestria-1", tipo: "maestria", titolo: "Maestria", quante: 2 }, abilita = { id: "abilita-multiclasse", tipo: "abilita", titolo: "Un'abilità", quante: 1, tra: ["Furtività", "Inganno"] };
+  const chi = scelta => ({ abilita: ["Arcano", "Storia", "Furtività", "Inganno"], competenti: ["Arcano", "Storia"], maestrie: [], appena: scelta });
+  assert.deepEqual(opzioniDi(maestria, chi(["Furtività"])).map(o => o.id), ["Arcano", "Storia", "Furtività"]);
+  assert.deepEqual(opzioniDi(abilita, chi(["Furtività"])).map(o => o.id), ["Furtività", "Inganno"], "la sua resta tra le possibili");
+  const fatte = { "abilita-multiclasse": ["Inganno"], "maestria-1": ["Arcano", "Furtività"] };
+  assert.deepEqual(ripulisci([abilita, maestria], fatte, chi(["Inganno"])), { "abilita-multiclasse": ["Inganno"], "maestria-1": ["Arcano"] });
 });
