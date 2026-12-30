@@ -14,6 +14,7 @@ import { maxIspirazione, nascosti } from "../regole/aMano.js";
 import { massimo, segmentiBarra } from "../regole/pf.js";
 import { anteprimaPf, avvisoMorte } from "../regole/morte.js";
 import { spiega } from "../regole/condizioni.js";
+import { diciCariche } from "../regole/attacchi.js";
 import { aiPunti, cariche } from "../regole/testo.js";
 import { descrivi } from "../regole/modifiche.js";
 import { datiTurno } from "../regole/datiTurno.js";
@@ -193,12 +194,14 @@ function centro(D) {
 const tolti = (D, tipo) => { const v = D.via.filter(x => x.tipo === tipo); return v.length ? `<button type="button" class="pc-tolti" data-apri="via:${tipo}">${v.length === 1 ? `Tolto: ${esc(v[0].nome)}` : `${v.length} tolti: ${esc(v.map(x => x.nome).join(", "))}`}</button>` : ""; };
 
 function azioni(D) {
-  const { C, S, X } = D, att = tabellaAttacchi(X), ris = tabellaRisorse(C, S, X), mun = scorte(S, opzioni().munizioniInfinite), nota = C.atkNota ? C.atkNota(X.L) : "";
+  const { C, S, X } = D, att = tabellaAttacchi(X, S), ris = tabellaRisorse(C, S, X), mun = scorte(S, opzioni().munizioniInfinite), nota = C.atkNota ? C.atkNota(X.L) : "";
   const quanti = `${dato("num:attacchi", X.perAzione > 1 ? `${X.perAzione} per azione` : "uno per azione")}${dato("num:critico", `critico ${X.critMin >= 20 ? "con 20" : `${X.critMin}–20`}`)}`;
+  /* le cariche della cosa con cui si attacca, sotto il suo nome: poche sono losanghe da toccare, tante (o quelle che ancora non contano) si leggono */
+  const conta = c => !c ? "" : c.max <= 6 && !c.manca ? `<span class="tb-car">${pips(c.k, c.max)}</span>` : `<small>${diciCariche(c)}</small>`;
   const passo = (r, n) => `<button type="button" class="pc-passo" data-pool="${attr(r.k)}" data-n="${n}" data-max="${r.max}" aria-label="${n < 0 ? "Spendi" : "Riprendi"} ${Math.abs(n)}: ${attr(r.nome)}">${n < 0 ? "−" : "+"}${Math.abs(n)}</button>`;
   const turno = nelTurno(C, S, X, possibilita(datiTurno(C, S, opzioni()), { chiave: "scheda", reazione: true, vivi: [], pozioniBonus: opzioni().pozioniBonus }));
   return `<div class="pc-blocco">${titolo("Attacchi", quanti, aggiungi("atk", "un attacco"))}
-    ${att.length ? tabella("tb-att", ["Nome", "Colpire", "Danni", "Tipo", "Note"], att.map(a => riga(`atk:${a.id}`, `${nome(`atk:${a.id}`, a.nome, a.magico ? `<span class="tb-piu">+${a.magico}</span>` : "")}<td class="num oro">${a.colpire}</td>${a.danni ? `<td class="num">${esc(a.danni)}${a.anche.map(x => `<small>${esc(x)}</small>`).join("")}</td>` : `<td class="tb-poco">nessuno</td>`}<td>${esc(a.tipo)}</td><td class="tb-testo">${esc(aiPunti(a.note))}</td>`)).join("")) : vuoto("Nessun attacco: con «Aggiungi» scrivi un'arma.")}
+    ${att.length ? tabella("tb-att", ["Nome", "Colpire", "Danni", "Tipo", "Note"], att.map(a => riga(`atk:${a.id}`, `${nome(`atk:${a.id}`, a.nome, `${a.magico ? `<span class="tb-piu">+${a.magico}</span>` : ""}${conta(a.cariche)}`)}<td class="num oro">${a.colpire}</td>${a.danni ? `<td class="num">${esc(a.danni)}${a.anche.map(x => `<small>${esc(x)}</small>`).join("")}</td>` : `<td class="tb-poco">nessuno</td>`}<td>${esc(a.tipo)}</td><td class="tb-testo">${esc(aiPunti(a.note))}</td>`)).join("")) : vuoto("Nessun attacco: con «Aggiungi» scrivi un'arma.")}
     ${nota ? `<p class="pc-nota">${esc(nota)}</p>` : ""}${tolti(D, "atk")}</div>
   ${mun.length ? `<div class="pc-blocco">${titolo("Munizioni")}${tabella("tb-mun", null, mun.map(m => riga(`mun:${m.id}`, `${nome(`mun:${m.id}`, m.nome)}<td class="tb-passi"><button type="button" class="pc-passo" data-mun="${attr(m.id)}" data-d="-1" aria-label="Togli una: ${attr(m.nome)}">−</button><b class="num">${m.n}</b><button type="button" class="pc-passo" data-mun="${attr(m.id)}" data-d="1" aria-label="Aggiungi una: ${attr(m.nome)}">+</button></td>`)).join(""))}</div>` : ""}
   <div class="pc-blocco">${titolo("Risorse", "le losanghe vuote sono disponibili", aggiungi("ris", "una risorsa"))}

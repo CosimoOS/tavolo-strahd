@@ -5,7 +5,8 @@ import { PERSONAGGI } from "../js/personaggi/index.js";
 import { CLASSI } from "../js/classi/index.js";
 import { componi } from "../js/classi/componi.js";
 import { attacchiOrdinati, calcola, clone, normalizza } from "../js/regole/base.js";
-import { ancheNelloZaino, conArma, danniDetti, danniScritti, segnoMagico, togliArma, valoriArma } from "../js/regole/attacchi.js";
+import { ancheNelloZaino, caricheDi, conArma, danniDetti, danniScritti, diciCariche, segnoMagico, togliArma, valoriArma } from "../js/regole/attacchi.js";
+import { usoDellOggetto } from "../js/regole/oggetti.js";
 import { cambiaScorta, togliScorta } from "../js/regole/munizioni.js";
 import { conResistenze } from "../js/regole/attacco.js";
 import { conMano, nascosti } from "../js/regole/aMano.js";
@@ -143,4 +144,36 @@ test("un «+1» scritto in fondo al nome vale anche per colpire e per i danni", 
   const N = conArma(S, { ...v, nome: "Spada lunga +1" }, "w1");
   assert.equal(conArma(N, { ...valoriArma(N.weapons[0]), magic: 0 }, "w1").weapons[0].magic, 0, "tolto a mano, resta tolto");
   assert.equal(conArma(S, { ...v, nome: "Ascia +1d6" }, "w1").weapons[0].magic, 0);
+});
+
+/* ---------- le cariche della cosa con cui si attacca ---------- */
+const MAZZA = "Mazza del Terrore", conMazza = (extra = {}) => di({ inv: ["Mazza del terrore"], attuned: ["Mazza del terrore"], ...extra });
+
+test("la Mazza del terrore ha tre cariche: l'attacco le trova dal nome, ed è lo stesso conto dello zaino", () => {
+  const S = conMazza(), c = caricheDi(S, MAZZA);
+  assert.deepEqual([c.max, c.restano, c.manca, c.posto], [3, 3, "", 0]);
+  assert.equal(c.k, usoDellOggetto(S, "Mazza del terrore").k);
+  assert.equal(caricheDi({ ...S, [c.k]: 2 }, MAZZA).restano, 1, "spese da una parte, spese dappertutto");
+  assert.match(c.d.t, /spaventat/, "con che cosa fa una carica");
+  assert.equal(caricheDi({ ...S, mano: { ris: { [c.k]: { max: 5 } } } }, MAZZA).max, 5, "corrette a mano, valgono anche qui");
+});
+
+test("se le cariche ancora non contano si sa che cosa manca: prima lo zaino, poi la sintonia", () => {
+  const c = caricheDi(di({ inv: ["Torcia"], attuned: [] }), MAZZA);
+  assert.deepEqual([c.max, c.manca, c.posto], [3, "zaino", -1]);
+  assert.equal(caricheDi(conMazza({ attuned: [] }), MAZZA).manca, "sintonia");
+});
+
+test("nello zaino può chiamarsi in un modo un po' diverso; un attacco senza cariche non ha niente da dire", () => {
+  const c = caricheDi(di({ inv: ["Torcia", "La mazza del terrore"], attuned: ["La mazza del terrore"] }), MAZZA);
+  assert.deepEqual([c.posto, c.manca], [1, ""]);
+  ["Maglio", "Ascia d'argento", "Morso", ""].forEach(n => assert.equal(caricheDi(conMazza(), n), null, n));
+});
+
+test("accanto all'attacco le cariche si leggono sempre: quante ne restano, o che cosa manca per usarle", () => {
+  const dice = S => diciCariche(caricheDi(S, MAZZA)), S = conMazza();
+  assert.equal(dice({ ...S, [caricheDi(S, MAZZA).k]: 1 }), "2 cariche su 3");
+  assert.equal(dice(di({ inv: ["Torcia"], attuned: [] })), "3 cariche, ma non è nello zaino");
+  assert.equal(dice(conMazza({ attuned: [] })), "3 cariche, ma non è in sintonia");
+  assert.equal(diciCariche({ max: 1, manca: "addosso" }), "1 carica, ma non è addosso");
 });

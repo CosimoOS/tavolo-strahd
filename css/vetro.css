@@ -299,6 +299,11 @@ body.con-pf .nav-tit{opacity:0!important}
 /* attacchi: righe con i due numeri a destra */
 .att-riga{display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 18px 10px 0;border-top:1px solid var(--line)}
 .att-riga:first-child{border-top:0}
+/* le cariche della cosa con cui si attacca: sotto i suoi numeri, a destra come nelle risorse */
+.att-voce{border-top:1px solid var(--line)}
+.att-voce:first-child{border-top:0}
+.att-voce .att-riga{min-height:0;padding-bottom:6px}
+.att-car{display:flex;justify-content:flex-end;padding:0 18px 14px 0}
 .att-riga .riga-t b .plus{font-family:var(--f-num);font-size:13px;color:var(--gold);margin-left:4px}
 .att-num{display:flex;gap:6px;flex:none}
 .att-num span{font-family:var(--f-num);font-weight:600;font-size:15px;padding:6px 10px;border-radius:12px;background:rgba(255,240,220,.06);border:1px solid var(--line)}

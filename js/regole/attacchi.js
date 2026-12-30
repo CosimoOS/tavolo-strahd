@@ -8,7 +8,8 @@ import { aggiungiScorta } from "./munizioni.js";
 import { dueMani } from "./stili.js";
 import { dado, danniDi } from "./base.js";
 import { chiave } from "./armature.js";
-import { armaDi, definizione, nomeOggetto } from "./oggetti.js";
+import { armaDi, definizione, nomeOggetto, radici, serve, usoDellOggetto } from "./oggetti.js";
+import { cariche } from "./testo.js";
 
 export const TIPI_ATTACCO = ["Taglienti", "Perforanti", "Contundenti", "Acido", "Forza", "Freddo", "Fulmine", "Fuoco", "Necrotici", "Psichici", "Radiosi", "Tuono", "Veleno"];
 export const FACCE = [4, 6, 8, 10, 12, 20];
@@ -40,6 +41,17 @@ export function conAttaccoDi(S, t) {
   const a = armaDi(S, t); if (!a || !a.da || (S.weapons || []).some(w => chiave(w.n) === chiave(t))) return S;
   return conArma(S, valoriDaOggetto(S, t)) || S;
 }
+
+/** Le cariche della cosa con cui si attacca (la Mazza del terrore): { k, max, restano, d: che cos'è, posto: dov'è nello zaino, -1 se non c'è,
+    manca: "zaino", "sintonia" o "addosso" se ancora non contano, "" se si possono spendere }. null se non ne ha. L'attacco e l'oggetto si
+    riconoscono dal nome, anche se nello zaino è scritto un po' diverso. */
+export function caricheDi(S, nome) {
+  const inv = S.inv || [], r = radici(nome), uguale = inv.findIndex(t => chiave(t) === chiave(nome)), posto = uguale < 0 && r ? inv.findIndex(t => radici(nomeOggetto(t)) === r) : uguale;
+  const t = posto < 0 ? nome : inv[posto], uso = usoDellOggetto(S, t);
+  return uso && { ...uso, d: definizione(S, t), posto, manca: posto < 0 ? "zaino" : serve(S, t) };
+}
+/** Le cariche in poche parole, accanto all'attacco: «2 cariche su 3», o che cosa manca per usarle: «3 cariche, ma non è nello zaino». */
+export const diciCariche = c => c.manca ? `${cariche(c.max)}, ma non è ${{ zaino: "nello zaino", sintonia: "in sintonia", addosso: "addosso" }[c.manca]}` : cariche(c.restano, c.max);
 
 /** Il bonus magico da scrivere accanto al nome di un attacco; 0 se il nome lo dice già («Pugnale +1»). */
 export const segnoMagico = a => { const m = +a.magic || 0; return m && !new RegExp(`\\+${m}(?!\\d)`).test(a.n || "") ? m : 0; };

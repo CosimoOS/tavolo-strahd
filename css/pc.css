@@ -271,6 +271,7 @@
   .tb .tb-poco{color:var(--pc-ink-3);white-space:nowrap}
   .tb-att th:first-child{width:27%}
   .tb-att td:nth-child(2){width:64px}
+  .tb-car{display:block;margin:1px 0 -3px -7px}         /* le cariche della cosa con cui si attacca, in riga con il nome */
   .tb-mun th{width:27%}                 /* i numeri sotto quelli degli attacchi */
   .tb-ris th:first-child{width:25%}
   .tb .tb-usi{white-space:nowrap}

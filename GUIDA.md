@@ -206,6 +206,10 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
 - **Attacchi scritti a mano** (*+ Aggiungi → Un attacco*): se il nome è quello di un'arma del manuale arrivano da soli dadi, tipo di
   danno e caratteristica; il resto lo decidi tu, anche un danno fisso (*1 fisso*) o nessun danno. *Metti anche nello zaino* è già
   acceso quando è un'arma che si porta, e spento per un morso o un colpo senz'armi.
+- **Cariche accanto all'attacco:** se attacchi con un oggetto che ne ha, come la *Mazza del terrore*, le trovi sotto i suoi numeri come
+  losanghe da toccare (vuote = disponibili), e nella sua pagina con − e +. È lo stesso conto dello zaino e delle risorse: spese da una
+  parte, spese dappertutto. Se ancora non contano la riga dice perché (*3 cariche, ma non è nello zaino*): aprila e tocca il
+  pulsante che manca (*Metti nello zaino*, *Metti in sintonia*, *Indossa*).
 - **Munizioni:** con la regola del tavolo *Munizioni comuni infinite* (accesa) le frecce normali non si contano.
   Si contano solo le **munizioni speciali**, ognuna con il suo nome (es. *Frecce d'argento*), sotto gli attacchi.
   Ognuna è legata alla sua arma: nello scontro ogni tiro con quell'arma ne toglie una e l'app dice quante ne restano.
@@ -497,6 +501,8 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 55** le cariche di un oggetto si vedono e si spendono anche accanto al suo attacco. Se la tua arma magica è scritta solo tra
+  gli attacchi, la prima volta aprila e tocca *Metti nello zaino*, poi *Metti in sintonia*: da lì in poi le cariche si contano.
 - **Con la versione 54**, sul telefono del master, toccare una creatura del bestiario la apre **da leggere**: attacchi, capacità, incantesimi. Da lì
   *Aggiungi allo scontro* oppure *Modifica*. Prima quelle della campagna aprivano subito il modulo per modificarle.
   Accanto ai livelli degli incantesimi si vedono le losanghe con il numero di slot.

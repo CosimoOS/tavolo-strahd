@@ -2,7 +2,7 @@
    Funzioni pure, provate da test/tabelle.test.js. C: il personaggio (js/classi/componi.js) · S: la sua scheda · X: i numeri (calcola).
    «apri» è sempre ciò che si passa ad apriCosa (js/cose/apri.js): ogni riga porta alla pagina di quella cosa. Chi disegna: js/pc/. */
 import { ABL, ABN, AB, COINS, attacchiOrdinati, dado, danniDi, sg } from "./base.js";
-import { segnoMagico } from "./attacchi.js";
+import { caricheDi, segnoMagico } from "./attacchi.js";
 import { quandoTorna, senzaRiposo } from "./aMano.js";
 import { comeSiLancia, livelloDi } from "./magia.js";
 import { altriIncantesimi, conto, daScegliere } from "./magieScelte.js";
@@ -13,9 +13,10 @@ import { nomePulito, senzaCosto } from "./possibilita.js";
 import { gruppiZaino, maxSintonia, rigaZaino } from "./zaino.js";
 
 /* ---------- attacchi ---------- */
-/** [{ id, nome, magico, colpire: «+8», danni: «1d8+5», anche: [«+1d6 fuoco»], tipo, note, distanza }], dal più forte. Chi non fa danni ha danni e tipo vuoti. */
-export const tabellaAttacchi = X => attacchiOrdinati(X).map(a => { const [p, ...altre] = danniDi(a);
-  return { id: a.id, nome: a.n, magico: segnoMagico(a), colpire: sg(a.hit), danni: p ? dado(p) : "", anche: altre.map(x => `+${dado(x)}${x.t ? ` ${x.t}` : ""}`), tipo: p ? p.t : "", note: a.note || "", distanza: !!a.ranged }; });
+/** [{ id, nome, magico, colpire: «+8», danni: «1d8+5», anche: [«+1d6 fuoco»], tipo, note, distanza }], dal più forte. Chi non fa danni ha danni e tipo vuoti.
+    Con la scheda accanto (S), cariche: { k, max, restano, manca } se la cosa con cui si attacca ne ha (caricheDi in attacchi.js). */
+export const tabellaAttacchi = (X, S = null) => attacchiOrdinati(X).map(a => { const [p, ...altre] = danniDi(a), c = S && caricheDi(S, a.n);
+  return { id: a.id, nome: a.n, magico: segnoMagico(a), colpire: sg(a.hit), danni: p ? dado(p) : "", anche: altre.map(x => `+${dado(x)}${x.t ? ` ${x.t}` : ""}`), tipo: p ? p.t : "", note: a.note || "", distanza: !!a.ranged, ...(c ? { cariche: { k: c.k, max: c.max, restano: c.restano, manca: c.manca } } : {}) }; });
 
 /* ---------- risorse ---------- */
 /** Ciò che si conta: { k, nome, testo, max, restano, torna, numeri }. numeri: troppi per le losanghe, si scrivono. */

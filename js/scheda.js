@@ -6,7 +6,7 @@ import { stiliPer } from "./regole/stili.js";
 import { etichettaIncantesimo, vantaggioConcentrazione } from "./regole/magia.js";
 import { opzioni, suOggetti, suOpzioni } from "./campagna.js";
 import { neRestano, scorte, usaMunizione } from "./regole/munizioni.js";
-import { danniScritti, segnoMagico } from "./regole/attacchi.js";
+import { caricheDi, danniScritti, diciCariche, segnoMagico } from "./regole/attacchi.js";
 import { maxIspirazione, nascosti, sottoRisorsa } from "./regole/aMano.js";
 import { conMassimo, massimo, danno, cura, riduci, segmentiBarra } from "./regole/pf.js";
 import { colpo, statoMorte, avvisoMorte, notaDanno, anteprimaPf } from "./regole/morte.js";
@@ -153,6 +153,14 @@ function rigaRisorsa(r) {
   return `<div class="res${numeri ? " riserva" : ""}"><button class="what apre" type="button" data-apri="ris:${attr(r.k)}"><b>${esc(r.nome)}${numeri ? ` <span class="di">${resto}/${r.max}</span>` : ""}</b><small>${esc(sottoRisorsa(r))}</small></button>
     <div class="act">${numeri ? (r.max >= 10 ? [-5, -1, 1] : [-1, 1]).map(passo).join("") : `<div class="pips" data-res="${attr(r.k)}" data-max="${r.max}"></div>`}</div></div>`;
 }
+/* un attacco: il nome, per colpire, i danni. Se la cosa con cui si attacca ha delle cariche (la Mazza del terrore) stanno qui: poche sono
+   losanghe da toccare, tante si leggono sotto il nome e si spendono dalla sua pagina. Se ancora non contano si legge che cosa manca */
+function rigaAttacco(a) {
+  const c = caricheDi(S, a.n), poche = !!c && !c.manca && c.max <= 6;
+  const riga = `<button class="att-riga" type="button" data-apri="atk:${attr(a.id)}"><span class="riga-t"><b>${esc(a.n)}${segnoMagico(a) ? `<span class="plus">+${segnoMagico(a)}</span>` : ""}</b><small>${esc(a.d)}</small>${c && !poche ? `<small>${diciCariche(c)}</small>` : ""}</span>
+    <span class="att-num"><span class="oro" title="Per colpire">${sg(a.hit)}</span>${danniDi(a).length ? `<span title="Danni">${danniScritti(a)}</span>` : ""}</span></button>`;
+  return poche ? `<div class="att-voce">${riga}<div class="att-car"><span class="pips" data-res="${attr(c.k)}" data-max="${c.max}"></span></div></div>` : riga;
+}
 /* un oggetto dello zaino: la losanga se è in sintonia, il nome, in piccolo che cos'è, quanti sono */
 /* per il master: una cosa che ha già descritto nel suo catalogo, e che il gruppo non conosce ancora */
 const tenuto = r => !r.d && perMaster && !!segretoDi(r.t);
@@ -215,8 +223,7 @@ function disegnaScheda() {
 
   $("abil").innerHTML = AB.map(k => `<button class="ab${X.segni[k] ? " cambiato" : ""}" type="button" data-apri="num:${k}"><span class="shield"><span class="lbl">${ABN[k]}</span><span class="mod">${sg(X.M[k])}</span><span class="sc">${X.scores[k]}</span></span><span class="ts${X.tsComp[k] ? " p" : ""}">TS ${sg(X.saves[k])}</span></button>`).join("");
   $("skills").innerHTML = X.skills.map(s => `<button class="sk${s.p ? " p" : ""}${s.m ? " m" : ""}" type="button" data-apri="num:ab:${attr(s.n)}"><span class="n">${s.n} <small>${ABN[s.a]}</small></span><span class="num">${sg(s.v)}</span></button>`).join("");
-  $("atkBody").innerHTML = attacchiOrdinati(X).map(a => `<button class="att-riga" type="button" data-apri="atk:${attr(a.id)}"><span class="riga-t"><b>${esc(a.n)}${segnoMagico(a) ? `<span class="plus">+${segnoMagico(a)}</span>` : ""}</b><small>${esc(a.d)}</small></span>
-    <span class="att-num"><span class="oro" title="Per colpire">${sg(a.hit)}</span>${danniDi(a).length ? `<span title="Danni">${danniScritti(a)}</span>` : ""}</span></button>`).join("") + (X.atk.length ? "" : `<p class="vuoto">Nessun attacco: con «Aggiungi» scrivi un'arma.</p>`) + viaHtml("atk");
+  $("atkBody").innerHTML = attacchiOrdinati(X).map(rigaAttacco).join("") + (X.atk.length ? "" : `<p class="vuoto">Nessun attacco: con «Aggiungi» scrivi un'arma.</p>`) + viaHtml("atk");
 
   $("feats").innerHTML = C.gruppiPrivilegi(L, X, S).map((g, i) => `<h3 class="feat-da"><button type="button" data-apri="gru:${attr(g.id)}">${esc(g.titolo)}${icona("destra")}</button></h3>${g.voci.map(([t, p], j) => `<button class="feat" type="button" data-apri="priv:${i}.${j}"><b>${esc(t)}</b><span>${esc(p)}</span></button>`).join("")}`).join("") + viaHtml("priv") + (lv.righe.length ? `<button class="via-riga" type="button" data-apri="scelte">Rivedi le scelte</button>` : "");
   $("kv").innerHTML = C.kv.map(([a, b], i) => `<button class="kv-riga" type="button" data-apri="kv:${i}"><small>${esc(a)}</small><span>${esc(b)}</span></button>`).join("") || `<p class="vuoto">Lingue, strumenti, armature: con «Aggiungi» le scrivi tu.</p>`;

@@ -1,18 +1,28 @@
 /* Un attacco della scheda: quanto colpisce, quanti danni fa e da dove vengono i numeri; si corregge tutto, o se ne scrive uno nuovo.
+   Se si fa con un oggetto che ha delle cariche (la Mazza del terrore) si spendono anche da qui, o si legge che cosa manca per farlo.
    E le munizioni che si contano. I conti stanno in regole/attacchi.js e regole/munizioni.js. */
 import { aggiungiOggetto, calcola, dado, danniDi, sg } from "../regole/base.js";
 import { AB, ABL } from "../regole/abilita.js";
-import { FACCE, NOMI_ARMI, TIPI_ATTACCO, ancheNelloZaino, conArma, danniDetti, togliArma, valoriArma, valoriDaOggetto } from "../regole/attacchi.js";
+import { FACCE, NOMI_ARMI, TIPI_ATTACCO, ancheNelloZaino, caricheDi, conArma, danniDetti, togliArma, valoriArma, valoriDaOggetto } from "../regole/attacchi.js";
 import { conMano } from "../regole/aMano.js";
 import { aggiungiScorta, cambiaScorta, scortaAlPosto, togliScorta } from "../regole/munizioni.js";
 import { confronta, inBreve } from "../regole/confronta.js";
 import { opzioni } from "../campagna.js";
 import { apriPagina, esc, parte, testa, testo, voci } from "./pagina.js";
+import { cambiaQui, caricheHtml, indossa, parla, sintonia, spese, titoloCariche } from "./usare.js";
 
 /* un danno che non si tira (il colpo senz'armi): tanti danni quanti sono i «dadi» */
 const DADI = [...FACCE.map(f => [f, `d${f}`]), [1, "1 fisso"]];
 const scritto = q => q.map(([n, x]) => [n, sg(x)]);
 const conta = (n, uno, tanti) => `${n} ${n === 1 ? uno : tanti}`;
+
+/* le cariche della cosa con cui si attacca. Finché non contano si dice perché, con il comando per farle contare */
+const MANCA = { zaino: ["è nello zaino", "Metti nello zaino"], sintonia: ["è in sintonia con", "Metti in sintonia"], addosso: ["è addosso a", "Indossa"] };
+function cariche(ctx, c) {
+  if (!c.manca) return caricheHtml(c.d, c);
+  const [quando, comando] = MANCA[c.manca], chi = c.manca === "zaino" ? "" : parla(ctx, " te", " chi ce l'ha");
+  return parte(titoloCariche(c.d, c.max), `<p class="cosa-nota">${c.max === 1 ? "Si può usare" : `Ne ha ${c.max}. Si possono usare`} quando ${quando}${chi}.</p><div class="ogg-tasti"><button type="button" class="btn up" data-a-usa="${c.manca}">${comando}</button></div>`);
+}
 
 /** id: quale attacco della scheda; null per scriverne uno nuovo. nome: già scritto; daOggetto: l'arma dello zaino da cui prendere i numeri. */
 export function apriArma(ctx, id = null, { nome = "", daOggetto = null, indietro = null, finito = null } = {}) {
@@ -74,18 +84,27 @@ export function apriArma(ctx, id = null, { nome = "", daOggetto = null, indietro
   return apriPagina(ctx, {
     indietro, modulo,
     vedi() {
-      const a = trova(), [p, ...altri] = danniDi(a), mun = a.mun && (ctx.S.munizioni || []).find(m => m.id === a.mun);
+      const a = trova(), [p, ...altri] = danniDi(a), mun = a.mun && (ctx.S.munizioni || []).find(m => m.id === a.mun), c = caricheDi(ctx.S, a.n);
       return `${testa(a.n, [p && p.t.charAt(0).toUpperCase() + p.t.slice(1), a.note].filter(Boolean).join(" · "))}
         <div class="cosa-due"><div><span class="lbl">Per colpire</span><b class="num">${sg(a.hit)}</b></div><div><span class="lbl">Danni</span>${p ? `<b class="num">${dado(p)}</b><small>${esc([p.t, ...altri.map(x => `più ${dado(x)} ${x.t}`)].filter(Boolean).join(", "))}</small>` : `<b>nessuno</b>`}</div></div>
-        ${testo(a.testo)}
+        ${testo(a.testo || (c && c.d.t))}
+        ${c ? cariche(ctx, c) : ""}
         ${parte("Per colpire", voci(scritto(a.da.colpire)))}${a.da.danni.length ? parte("Ai danni", voci(scritto(a.da.danni))) : ""}
         ${mun ? `<p class="cosa-nota">Usa ${esc(mun.nome)}: ${mun.n === 1 ? "ne resta una" : `ne restano ${mun.n}`}.</p>` : ""}`;
     },
-    comandi: () => [
+    tocco(b, p) {
+      const k = b.dataset, a = trova(), c = (k.oUsa || k.aUsa) && caricheDi(ctx.S, a.n); if (!c) return false;
+      if (k.oUsa) { ctx.salva(spese(c, +k.oUsa)); p.disegna(); }
+      else if (c.manca === "zaino") cambiaQui(ctx, p, { inv: aggiungiOggetto(ctx.S.inv, a.n) }, `Nello zaino: ${a.n}`);
+      else if (c.manca === "sintonia") sintonia(ctx, p, ctx.S.inv[c.posto], a.n);
+      else indossa(ctx, p, c.posto);
+      return true;
+    },
+    comandi: () => { const c = caricheDi(ctx.S, prima.n); return [
       { id: "togli", nome: "Togli", tono: "rosso", fai: p => p.fatto(sua ? conMano(ctx.S, "atk", prima.n, { via: true }) : togliArma(ctx.S, id), `Tolto dagli attacchi: ${prima.n}`) },
       !sua && { id: "parte", nome: "Metti da parte", fai: p => { p.chiudi(); ctx.daParte({ arma: id }); } },
-      { id: "modifica", nome: "Modifica", tono: "up" },
-    ],
+      { id: "modifica", nome: "Modifica", tono: c && c.manca ? "" : "up" },   // d'oro solo se la pagina non ha già un comando suo
+    ]; },
   });
 }
 

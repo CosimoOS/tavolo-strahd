@@ -36,6 +36,12 @@ test("gli attacchi: per colpire, danni, tipo e note ognuno nella sua colonna, da
   assert.deepEqual(righe.find(r => r.id === "w4"), { id: "w4", nome: "Pugnale +1", magico: 0, colpire: "+8", danni: "1d4+5", anche: [], tipo: "perforanti", note: "lancio 6/18 m", distanza: false });
   assert.equal(righe.find(r => r.id === "w1").distanza, true);
 });
+test("accanto a un attacco le cariche del suo oggetto; se ancora non contano, che cosa manca", () => {
+  const armi = [{ id: "w1", n: "Mazza del Terrore", t: "Contundenti", ab: "for", dice: [1, 6], magic: 0 }, { id: "w2", n: "Maglio", t: "Contundenti", ab: "for", dice: [2, 6], magic: 0 }];
+  const cariche = extra => { const S = di(rombosogliola, { weapons: armi, inv: ["Mazza del terrore"], attuned: [], ...extra }); return tabellaAttacchi(X(rombosogliola, S), S).map(r => [r.nome, r.cariche && [r.cariche.max, r.cariche.restano, r.cariche.manca]]); };
+  assert.deepEqual(cariche({ attuned: ["Mazza del terrore"] }).sort(), [["Maglio", undefined], ["Mazza del Terrore", [3, 3, ""]]]);
+  assert.deepEqual(cariche({}).sort(), [["Maglio", undefined], ["Mazza del Terrore", [3, 3, "sintonia"]]], "senza sintonia non si spendono, ma si sa che ci sono");
+});
 test("i dadi in più di un'arma stanno accanto ai suoi danni, con il loro tipo", () => {
   const S = di(rombosogliola, { weapons: [{ id: "w1", n: "Lama ardente", t: "Taglienti", note: "", ab: "for", dice: [1, 8], magic: 0, altri: [{ n: 1, f: 6, t: "Fuoco" }] }] });
   const [r] = tabellaAttacchi(X(rombosogliola, S));

@@ -16,17 +16,17 @@ import { CATEGORIE, RARITA, aCariche, armaDi, bevi, beviECura, daScrivere, defin
 import { comEra, conPezzo, eQuesto, incDefinito, nuovoOggetto, scriviOggetto, valoriDi, valoriInc, valoriOggetto } from "../regole/oggettoMio.js";
 import { conMassimo } from "../regole/pf.js";
 import { aiPunti } from "../regole/testo.js";
-import { cambiaQuanti, cambiaSintonia, difesaInBreve, indossaOggetto, maxSintonia, righeZaino, rinominaOggetto, ritrova, togliDalloZaino } from "../regole/zaino.js";
+import { cambiaQuanti, difesaInBreve, righeZaino, rinominaOggetto, ritrova, togliDalloZaino } from "../regole/zaino.js";
 import { apriOggetti } from "../sceltaOggetti.js";
 import { apriArma } from "./attacco.js";
 import { apriEffetto, campiCosa, rigaEffetto, senzaEffetto } from "./effetto.js";
 import { apriPagina, esc, parte, testa, testo } from "./pagina.js";
+import { cambiaQui, caricheHtml, frase, indossa, parla, sintonia, spese } from "./usare.js";
 
 const maiuscola = t => t.charAt(0).toUpperCase() + t.slice(1);
 const losanga = piena => `<i class="losanga${piena ? " piena" : ""}" aria-hidden="true"></i>`;
 /* una riga che si tocca: il nome, in piccolo che cosa vuol dire, a destra dove porta */
 const riga = (dati, nome, sotto, segno = icona("destra", "freccia")) => `<button type="button" class="riga riga-scelta" ${dati}><span class="riga-t"><b>${esc(nome)}</b>${sotto ? `<small>${esc(aiPunti(sotto))}</small>` : ""}</span>${segno}</button>`;
-const frase = (...v) => v.filter(Boolean).join(". ");
 /* dove sta adesso l'oggetto che era al posto i: con la pagina aperta lo zaino può cambiare. −1 se non c'è più */
 const segui = (ctx, i) => { let t = ctx.S.inv[i]; return () => { i = ritrova(ctx.S.inv, i, t); if (i >= 0) t = ctx.S.inv[i]; return i; }; };
 const NON_CE = "Questo oggetto non è più nello zaino.";
@@ -88,8 +88,6 @@ const siConta = (r, d) => r.n > 1 || !d || !!d.bevi || ["pozione", "pergamena", 
 /* che cosa ci si fa, se è una cosa che si consuma: [il comando, che cosa si dice dopo] */
 const consuma = d => !d ? null : d.tipo === "pergamena" ? ["Leggi", "Hai letto"] : !d.bevi && d.tipo !== "pozione" ? null : /^(olio|unguento|polvere)/i.test(d.n) ? ["Usa", "Hai usato"] : ["Bevi", "Hai bevuto"];
 
-/* la pagina parla a chi porta l'oggetto; al master che guarda la scheda di un altro parla di lui */
-const parla = (ctx, tu, altro) => ctx.master ? altro : tu;
 
 /** Che cosa dà un oggetto: la difesa, i bonus, gli incantesimi, l'attacco. qui: da dove tornare. → { html(), tocco(b, p) } */
 export function cheDa(ctx, posto, qui) {
@@ -127,8 +125,6 @@ export function apriOggetto(ctx, i, { indietro = null } = {}) {
   let t = (ctx.S.inv || [])[i]; if (t == null) return null;
   const posto = () => { i = ritrova(ctx.S.inv, i, t); if (i >= 0) t = ctx.S.inv[i]; return i; }, r = () => righeZaino(ctx.S)[posto()], qui = () => apriOggetto(ctx, posto(), { indietro });
   const da = cheDa(ctx, posto, qui);
-  /* una scelta fatta nella pagina: si salva, la pagina si aggiorna e si dice che cosa è cambiato nei numeri */
-  function fai(N, detto, p) { const M = conMassimo(ctx.S, { ...ctx.S, ...N }), v = inBreve(confronta(ctx.C, ctx.S, M)); ctx.salva(M); p.disegna(); ctx.avvisa(frase(detto, v), 4000); }
   const tasto = (dati, on, si, no) => `<button type="button" class="bv" ${dati} aria-pressed="${on}">${losanga(on)}${on ? si : no}</button>`;
 
   /* il master, sulla scheda di un altro: nel suo catalogo quest'oggetto c'è, e il gruppo non lo sa */
@@ -144,12 +140,6 @@ export function apriOggetto(ctx, i, { indietro = null } = {}) {
   function serve(x, d) {
     if (x.serve === "sintonia") return `<p class="cosa-nota">${parla(ctx, "Finché non è in sintonia con te non ti dà niente.", "Finché non è in sintonia con chi lo porta non dà niente.")}${sintoniaDi(d) && ` ${esc(sintoniaDi(d))}`}</p>`;
     return x.serve === "addosso" ? `<p class="cosa-nota">Conta solo quando ${d.tipo === "scudo" ? parla(ctx, "lo imbracci", "lo imbraccia") : `${d.tipo === "armatura" ? "la" : "lo"} ${parla(ctx, "indossi", "indossa")}`}.</p>` : "";
-  }
-  function cariche(x, d) {
-    if (!x.uso) return "";
-    const { k, max, restano } = x.uso, nome = aCariche(d) ? ["carica", "Cariche"] : ["uso", "Usi"];
-    return parte(max === 1 ? "Si usa una volta" : nome[1], `<div class="cosa-num"><button type="button" class="btn step" data-o-usa="1" aria-label="Spendi: 1 ${nome[0]}"${restano ? "" : " disabled"}>−</button><b class="num" aria-live="polite">${restano}<small> di ${max}</small></b><button type="button" class="btn step" data-o-usa="-1" aria-label="Rimetti: 1 ${nome[0]}"${restano < max ? "" : " disabled"}>+</button></div>
-      <p class="cosa-nota centro" data-k="${esc(k)}">${esc(tornaUsi({ ...d.usi, max }, aCariche(d)))}.</p>`);
   }
   /* le munizioni che si contano possono finire; per togliere il resto c'è «Togli» */
   const quanti = x => `<div class="ogg-quanti"><span>${x.scorta ? "Quante ne restano<small>Lo stesso numero che si legge tra gli attacchi.</small>" : parla(ctx, "Quanti ne hai", "Quanti ne ha")}</span><span class="ogg-passi"><button type="button" class="btn step" data-o-n="-1" aria-label="Uno in meno"${x.n > (x.scorta ? 0 : 1) ? "" : " disabled"}>−</button><b class="num" aria-live="polite">${x.n}</b><button type="button" class="btn step" data-o-n="1" aria-label="Uno in più">+</button></span></div>`;
@@ -172,7 +162,7 @@ export function apriOggetto(ctx, i, { indietro = null } = {}) {
         ${tasti.length ? `<div class="ogg-stato"><div class="ogg-tasti">${tasti.join("")}</div>${d ? serve(x, d) : ""}</div>` : ""}
         ${consuma(d) ? `<button type="button" class="btn up ogg-bevi" data-o-bevi>${consuma(d)[0]}</button>` : ""}
         ${inciso ? parte(inciso.n, testo(inciso.t)) : ""}
-        ${d ? cariche(x, d) : ""}
+        ${d && x.uso ? caricheHtml(d, x.uso) : ""}
         ${d && !(d.bevi && !d.eff) ? da.html() : ""}
         ${siConta(x, d) ? quanti(x) : ""}
         ${d ? nota(x, d) : ""}
@@ -180,16 +170,13 @@ export function apriOggetto(ctx, i, { indietro = null } = {}) {
     },
     tocco(b, p) {
       const k = b.dataset, x = r(); if (!x) return false;
-      if ("oSint" in k) {
-        const max = maxSintonia(ctx.S, ctx.C), q = cambiaSintonia(ctx.S.attuned || [], t, max);
-        if (q.esito === "piena") ctx.avvisa(`${parla(ctx, "Hai", "Ha")} già ${max} ${max === 1 ? "oggetto" : "oggetti"} in sintonia: prima toglila a un altro.`, 4500);
-        else fai({ attuned: q.inSintonia }, q.esito === "messa" ? `In sintonia: ${x.nome}` : `Sintonia tolta: ${x.nome}`, p);
-      } else if ("oSu" in k) { const q = indossaOggetto(ctx.S, posto()); fai(q.campi, q.messo ? `Addosso: ${q.nome}` : `Tolto di dosso: ${q.nome}`, p); }
-      else if (k.oUsa) { ctx.salva({ [x.uso.k]: Math.max(0, Math.min(x.uso.max, x.uso.max - x.uso.restano + +k.oUsa)) }); p.disegna(); }
+      if ("oSint" in k) sintonia(ctx, p, t, x.nome);
+      else if ("oSu" in k) indossa(ctx, p, posto());
+      else if (k.oUsa) { ctx.salva(spese(x.uso, +k.oUsa)); p.disegna(); }
       else if (k.oN) { const q = cambiaQuanti(ctx.S, posto(), +k.oN); t = q.t; ctx.salva(q.campi); p.disegna(); }
       else if ("oBevi" in k) consumaPagina(ctx, posto, qui, p);
-      else if ("oSuo" in k) fai(comEra(ctx.S, posto()), "Tornato com'era", p);
-      else if ("oNome" in k) { const N = rinominaOggetto(ctx.S, posto(), x.d.n); t = N.inv[i]; fai(N, `Adesso si chiama ${x.d.n}`, p); }
+      else if ("oSuo" in k) cambiaQui(ctx, p, comEra(ctx.S, posto()), "Tornato com'era");
+      else if ("oNome" in k) { const N = rinominaOggetto(ctx.S, posto(), x.d.n); t = N.inv[i]; cambiaQui(ctx, p, N, `Adesso si chiama ${x.d.n}`); }
       else if (k.oSvela) { ctx.svela(k.oSvela); p.disegna(); }
       else if ("oDescrivi" in k) ctx.descrivi(x.nome, { indietro: qui, poi: qui });
       else if ("oCerca" in k) apriOggetti(ctx, { cerca: x.nome, titolo: `Che cos'è ${x.nome}`, indietro: qui, scegli: o => { ctx.salva(conMassimo(ctx.S, eQuesto(ctx.S, posto(), o))); qui(); } });
