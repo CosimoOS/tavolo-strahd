@@ -115,7 +115,12 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
   (o riaverla). Cambia **solo quella che tocchi**, in qualunque ordine. Vale per tutto: slot, risorse, **dadi vita**, usi degli oggetti (il Dardo caotico…), azione, bonus e reazione
   nello scontro. *Riposo breve* e *Riposo lungo* le ricaricano, e se hai toccato per sbaglio c'è *Annulla*.
 - **Ispirazione:** fino a 4 losanghe sotto le statistiche. È l'unica al contrario: piena = ce l'hai e la puoi spendere.
-- **Privilegi:** sono raccolti per classe, poi i talenti e i tratti di razza.
+- **Privilegi:** ognuno sta sotto ciò a cui appartiene: sottoclasse, classe, *Stile di combattimento*, *Talenti*, *Razza*,
+  *Background*. Quando ne aggiungi uno l'app chiede **a che cosa appartiene**; puoi anche scrivere un titolo tuo (*Doni oscuri*).
+  *Altro* sta in fondo e si vede solo se c'è qualcosa dentro. Con *Modifica* si sposta anche una voce che dà la classe.
+  Se scrivi il nome di uno stile, di un talento o di un'opzione della tua classe che è nel manuale, l'app lo riconosce e i suoi
+  bonus entrano nei numeri. Uno scritto a mano prima della versione 44 si apre e si tocca **Fallo contare**.
+- **Allineamento, tratti caratteriali, ideali, legami e difetti** si scrivono in *Competenze → + Aggiungi*: i titoli sono già pronti.
 - **Salire di livello:** lo decide il **master**. Quando dà il via, sul telefono compare una finestra grande
   (*Il master ti ha concesso un livello*); se scegli *Più tardi*, in cima alla scheda resta la fascia dorata *Sali al livello N*. Mostra cosa cambia e le scelte da fare
   (classe, punteggi o talento, stile, opzioni). Ogni scelta è una **riga con la sua spiegazione**: la sottoclasse
@@ -476,6 +481,8 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 44**: chi aveva scritto a mano uno stile o un talento del manuale (per esempio *Duellare*) lo trova già al suo
+  posto; per farlo contare nei numeri lo apre e tocca *Fallo contare*.
 - **Con la versione 43 non c'è niente da preparare**: ogni losanga si segna da sola, e la pagina che sul telefono si chiamava
   *Abilità* adesso è *Privilegi*, come sul computer.
 - **Con la versione 42 non c'è niente da preparare**: si apre l'app e basta (se vedi ancora quella vecchia, chiudila e riaprila).

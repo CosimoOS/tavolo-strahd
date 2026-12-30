@@ -13,7 +13,7 @@ export function apriCompetenza(ctx, i = null, { indietro = null } = {}) {
       titolo: r ? r[0] : "Una competenza o una lingua", si: r ? "Salva" : "Aggiungi",
       aiuto: r ? "" : "Armature, armi, strumenti, lingue, o qualunque cosa da ricordare del personaggio. Per un'abilità o un tiro salvezza scegli «Abilità e tiri salvezza».",
       campi: [
-        { id: "a", tipo: "testo", etichetta: "Titolo", max: 60, segnaposto: "Es. Lingue", elenco: ["Armature", "Armi", "Strumenti", "Lingue", "Sensi", "Aspetto", "Ideali", "Legami", "Difetti"] },
+        { id: "a", tipo: "testo", etichetta: "Titolo", max: 60, segnaposto: "Es. Lingue", elenco: ["Armature", "Armi", "Strumenti", "Lingue", "Sensi", "Allineamento", "Aspetto", "Tratti caratteriali", "Ideali", "Legami", "Difetti"] },
         { id: "b", tipo: "area", etichetta: "Che cosa", righe: 4, max: 600, segnaposto: "Es. Comune, Elfico, Draconico" },
       ],
       valori: () => r ? { a: r[0], b: r[1] } : { a: "", b: "" },

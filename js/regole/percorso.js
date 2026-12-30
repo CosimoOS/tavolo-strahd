@@ -25,7 +25,7 @@ export const chiaveRiga = r => r.def.tipo === "asi" ? `asi|${r.indice}` : r.mano
 
 /* le opzioni che le proprie classi danno a qualche livello, e che si possono avere in più: una voce per tipo, con tutte le sue
    opzioni. Fuori ciò che si scrive o si segna altrove (le abilità) e le alternative che ne sostituiscono un'altra */
-function opzioniDiClasse(parti, S, opz) {
+export function opzioniDiClasse(parti, S, opz) {
   const tutte = new Map();
   for (const p of parti) for (let l = 1; l <= 20; l++) [p.cl, p.sub].forEach(da => (da.scelte ? da.scelte(l, S, opz) : []).forEach(d => {
     if (d.tipo || !d.opzioni || d.predefinita != null) return;

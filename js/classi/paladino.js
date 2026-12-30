@@ -133,7 +133,11 @@ export default {
     return f;
   },
   privilegi(L, X, S, opz) {
-    const car = Math.max(1, X.M.car), f = [];
+    const car = Math.max(1, X.M.car);
+    const f = [["Percezione del divino", `Azione: fino alla fine del tuo prossimo turno senti dove sono celestiali, immondi e non morti entro 18 m, se non hanno copertura totale, e i luoghi o gli oggetti consacrati o profanati. ${perRiposo(1 + Math.max(0, X.M.car))}`],
+      ["Imposizione delle mani", `Azione: tocchi una creatura e le rendi PF presi da una riserva di ${5 * L}, che torna piena con un riposo lungo. 5 punti curano invece una malattia o un veleno. Non funziona su non morti e costrutti.`]];
+    if (L >= 2) f.push(["Punizione divina", "Dopo un colpo in mischia spendi uno slot: +2d8 danni radianti con uno di 1°, +1d8 per ogni livello in più, fino a 5d8. Un altro 1d8 contro immondi e non morti."]);
+    if (L >= 11) f.push(["Punizione divina migliorata", "+1d8 danni radianti a ogni colpo con un'arma da mischia."]);
     if (L >= 6) f.push(["Aura di protezione", `Tu e gli alleati entro ${L >= 18 ? 9 : 3} m aggiungete +${car} a tutti i tiri salvezza (già incluso nei tuoi).`]);
     if (L >= 10) f.push(["Aura di coraggio", `Tu e gli alleati entro ${L >= 18 ? 9 : 3} m non potete essere spaventati.`]);
     if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco."]);
@@ -163,7 +167,8 @@ export default {
         return f;
       },
       privilegi(L, X) {
-        const f = [];
+        const f = [], pronti = (GIURAMENTO.vendetta || []).filter(([l]) => l <= L).flatMap(([, v]) => v);
+        if (pronti.length) f.push(["Incantesimi del giuramento", `Sempre pronti, senza contare tra i preparati: ${pronti.join(", ")}.`]);
         if (L >= 3) f.push(["Voto di inimicizia", "Incanalare divinità, azione bonus: vantaggio ai tiri per colpire contro una creatura entro 3 m per 1 minuto."]);
         if (L >= 3) f.push(["Abiura nemico", `Incanalare divinità, azione: una creatura entro 18 m, tiro salvezza su Saggezza CD ${8 + X.P + X.M.car} o spaventata per 1 minuto con velocità 0 (svantaggio al tiro per immondi e non morti). Se riesce, velocità dimezzata.`]);
         if (L >= 7) f.push(["Vendicatore implacabile", "Dopo un attacco di opportunità riuscito ti muovi di metà velocità, senza provocare attacchi di opportunità."]);

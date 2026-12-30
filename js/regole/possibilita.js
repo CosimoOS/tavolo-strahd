@@ -41,6 +41,7 @@ const A_MANO = {
   "Vendicatore implacabile": "reazione", "Incantatore da guerra": "reazione",
   "Fortunato": "sempre", "Indomito": "sempre", "Indomabile": "sempre", "Fortuna dell'Oscuro": "sempre", "Carica arcana": "sempre",
   "Tutt'uno con le ombre": "azione", "Patto della Lama": "azione",
+  "Punizione divina": null, "Punizione divina migliorata": null,   // la punizione ha la sua voce con gli slot, e quella migliorata è già nella nota dell'attacco
   "Attacco extra": null, "Azione impetuosa": null, "Patto della Catena": null,
   /* chierico: ciò che cambia un tiro già in corso, o che è un altro a fare */
   "Incanalare divinità: Ira distruttiva": "sempre", "Incanalare divinità: Colpo guidato": "sempre", "Colpo fulminante": "sempre", "Voce dell'autorità": "sempre",

@@ -15,6 +15,7 @@ import { righe } from "../regole/percorso.js";
 import { ABL } from "../regole/abilita.js";
 import { STILI, STYLES, stileAdatto } from "../regole/stili.js";
 import { conCorrezione, manoDi, privilegiConMano, chiaveVoce } from "../regole/aMano.js";
+import { alLoroPosto, razzaOBackground, riconosci } from "../regole/privilegi.js";
 import { altriIncantesimi } from "../regole/magieScelte.js";
 import { risorseOggetti } from "../regole/oggetti.js";
 
@@ -27,6 +28,16 @@ export const slotPieno = l => PIENO[Math.max(0, Math.min(20, l))];
 /** Chi sa lanciare gli incantesimi: la classe, o la sottoclasse quando la classe da sola non ne lancia (Cavaliere Mistico,
     Mistificatore Arcano: le loro voci stanno in `lancia`, scritte come quelle di una classe). null se a quel livello nessuna delle due. */
 const chiLancia = p => p.cl.magia(p.lv) ? p.cl : p.sub && p.sub.lancia && p.sub.lancia.magia(p.lv) ? p.sub.lancia : null;
+
+/* la voce «Incantesimi» del manuale, con i numeri di chi gioca, per le classi che non la raccontano già da sole (chierico, warlock) */
+const LANCIA_COME = { bardo: "bardo", druido: "druido", mago: "mago", paladino: "paladino", ranger: "ranger", stregone: "stregone", guerriero: "mago", ladro: "mago" };
+const RITUALI = { bardo: "Quelli con «rituale» che conosci li lanci anche come rituali.", druido: "Quelli con «rituale» li lanci come rituali se li hai preparati.", mago: "Quelli con «rituale» li lanci come rituali anche senza prepararli, se sono nel libro." };
+function diMagia(p, X) {
+  const da = chiLancia(p), nome = LANCIA_COME[p.id]; if (!da || !nome) return [];
+  const car = da.carMagia, b = X.P + X.M[car], n = da.quantiPreparati ? da.quantiPreparati(p.lv, X) : da.quantiConosciuti(p.lv);
+  const quanti = !da.quantiPreparati ? `Ne conosci ${n}: non si preparano, sono sempre pronti.` : `Ogni giorno, dopo un riposo lungo, ne prepari ${n} ${p.id === "mago" ? "tra quelli del tuo libro" : `tra tutti quelli da ${nome}`}.`;
+  return [[`Incantesimi da ${nome}`, [`Li lanci con ${ABL[car]}: CD ${8 + b}, ${b >= 0 ? "+" : ""}${b} per colpire.`, quanti, RITUALI[p.id]].filter(Boolean).join(" ")]];
+}
 
 /** Livello da incantatore per gli slot: le classi "piene" contano intere, le "mezze" (paladino, ranger) metà e chi lancia per un
     terzo un terzo, per difetto. Con una sola classe che lancia incantesimi si usa la sua tabella; con più di una, quella del multiclasse. */
@@ -284,28 +295,32 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     /* dadi vita: "5d10 + 1d8" per i multiclasse; quelli uguali si contano insieme (guerriero 7 e paladino 1: "8d10") */
     dadiVita: S => dadiUguali(S).map(([d, n]) => `${n}d${d}`).join(" + "),
 
-    /* privilegi mostrati nella scheda, divisi per provenienza: [{ titolo, voci: [[nome, testo, info]] }], senza gruppi vuoti.
-       Ognuno si può riscrivere o nascondere (regole/aMano.js). info: { chiave, da, i?, n0, t0, cambiata? }
+    /* privilegi mostrati nella scheda, divisi per ciò a cui appartengono: [{ id, titolo, voci: [[nome, testo, info]] }], senza gruppi vuoti.
+       Ognuno si può riscrivere, spostare o nascondere (regole/aMano.js, regole/privilegi.js). info: { chiave, da, i?, n0, t0, d0, dove, cambiata? }
          da: "scheda" (classe, sottoclasse, razza: togliendolo si nasconde) · "stile", "talento", "scelta" (i: il posto nel loro elenco)
-             · "mano" (scritto da chi gioca, in S.privilegi) */
+             · "mano" (scritto da chi gioca, in S.privilegi) · d0: il suo gruppo, dove: quello in cui sta adesso */
     gruppiPrivilegi(L, X, S) {
       S = S || St; const voci = (da, v, extra) => privilegiConMano(S, da, v, extra), asi = (S.asi || []).map((a, i) => ({ a, i })).filter(x => x.a.feat);
+      const tratti = voci("razza", P.privilegi || [], (i, n) => ({ d0: razzaOBackground(n) }));
       const gruppi = [
-        ...parti(S, L).flatMap(p => [{ titolo: p.sub.nome, voci: voci(`${p.id}.${sottoDi(p.id, S)}`, p.sub.privilegi ? p.sub.privilegi(p.lv, X, S, opz()) : []) }, { titolo: p.cl.nome, voci: voci(p.id, [...competenzeDopo(S, p.id), ...p.cl.privilegi(p.lv, X, S, opz())]) }]),
-        { titolo: (S.styles || []).length > 1 ? "Stili di combattimento" : "Stile di combattimento", stili: true,
+        ...parti(S, L).flatMap(p => { const sub = `${p.id}.${sottoDi(p.id, S)}`; return [{ id: sub, titolo: p.sub.nome, voci: voci(sub, p.sub.privilegi ? p.sub.privilegi(p.lv, X, S, opz()) : []) },
+          { id: p.id, titolo: p.cl.nome, voci: voci(p.id, [...competenzeDopo(S, p.id), ...diMagia(p, X), ...p.cl.privilegi(p.lv, X, S, opz())]) }]; }),
+        { id: "stile", titolo: "Stile di combattimento",
           voci: voci("stile", (S.styles || []).map(n => [n, `${STYLES[n] || ""}${(STILI.find(s => s.nome === n) || {}).conta ? " Già nei numeri della scheda." : ""}`.trim()]), i => ({ da: "stile", i })) },
-        { titolo: "Talenti", talenti: true, voci: voci("talento", asi.map(({ a }) => { const t = talento(a.feat); return t ? [t.nome, t.testo] : [a.feat, a.testo || ""]; }), k => ({ da: "talento", i: asi[k].i })) },
-        { titolo: "Razza e background", voci: voci("razza", P.privilegi || []) },
+        { id: "talento", titolo: "Talenti", voci: voci("talento", asi.map(({ a }) => { const t = talento(a.feat); return t ? [t.nome, t.testo] : [a.feat, a.testo || ""]; }), k => ({ da: "talento", i: asi[k].i })) },
+        { id: "razza", titolo: "Razza", voci: tratti },
+        { id: "background", titolo: "Background", voci: [] },
       ];
-      /* le opzioni di classe aggiunte a mano (una manovra in più, un secondo totem) che la classe non racconta già da sola */
+      /* le opzioni di classe aggiunte a mano (una manovra in più, un secondo totem) che la classe non racconta già da sola: stanno con la loro classe */
       const dette = new Set(gruppi.flatMap(g => g.voci).map(v => chiaveVoce(v[0].replace(/^[^:]+: /, "")))), testi = gruppi.flatMap(g => g.voci).map(v => v[1]).join(" ");
       const scelte = C.percorso(S).filter(r => r.mano && r.def.opzioni).flatMap(r => [].concat(r.valore).map(id => ({ r, o: r.def.opzioni.find(o => o.id === id) }))).filter(({ o }) => o && !dette.has(chiaveVoce(o.nome)) && !testi.includes(o.nome));
-      return [...gruppi,
-        { titolo: "Aggiunti a mano", voci: [...voci("scelta", scelte.map(({ o }) => [o.nome, o.testo || ""]), k => ({ da: "scelta", i: scelte[k].r.indice })), ...(S.privilegi || []).map(([n, t], i) => [n, t, { chiave: `mano/${i}`, da: "mano", i, n0: n, t0: t }])] },
-      ].filter(g => g.voci.length);
+      /* quelli scritti a mano: dove si è detto, o dove dice il nome per quelli scritti prima che si potesse dire */
+      const miei = (S.privilegi || []).map(([n, t, d], i) => { const dove = d || (riconosci(C, S, n) || {}).gruppo || "altro"; return [n, t, { chiave: `mano/${i}`, da: "mano", i, n0: n, t0: t, d0: dove, dove }]; });
+      return alLoroPosto(gruppi, [...voci("scelta", scelte.map(({ o }) => [o.nome, o.testo || ""]), k => ({ da: "scelta", i: scelte[k].r.indice, d0: scelte[k].r.classe || "altro" })), ...miei])
+        .map(g => g.id === "stile" && g.voci.length > 1 ? { ...g, titolo: "Stili di combattimento" } : g);
     },
     /* gli stessi in un elenco di fila; talenti e stili si riconoscono dal nome */
-    feats: (L, X, S) => C.gruppiPrivilegi(L, X, S).flatMap(g => g.voci.map(([n, t]) => [g.talenti ? `Talento: ${n}` : g.stili ? `Stile di combattimento: ${n}` : n, t])),
+    feats: (L, X, S) => C.gruppiPrivilegi(L, X, S).flatMap(g => g.voci.map(([n, t, { da }]) => [da === "talento" ? `Talento: ${n}` : da === "stile" ? `Stile di combattimento: ${n}` : n, t])),
     opzioni: opz,
   };
   return C;

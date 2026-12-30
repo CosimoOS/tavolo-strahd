@@ -3,7 +3,7 @@
    S.mano tiene SOLO le differenze, divise per tipo:
      ts       { sag: true, for: false }        competenza nei tiri salvezza
      ab       { "Furtività": 0 | 0.5 | 1 | 2 }  competenza nelle abilità (niente, metà, sì, doppia)
-     priv     { "<chiave>": { n, t } | { via } }                     un privilegio riscritto, o nascosto
+     priv     { "<chiave>": { n, t, dove } | { via } }               un privilegio riscritto, spostato in un altro gruppo, o nascosto
      ris      { "<k>": { nome, testo, max, riposo } | { via } }      una risorsa con usi corretta, o nascosta (re, ai, ind, dv e slot1…9 compresi)
      inc      { "<nome>": { via } }             un incantesimo sempre pronto che non si vuole vedere
      atk      { "<nome>": { via } }             un attacco che dà la sottoclasse e che non si vuole vedere
@@ -119,30 +119,36 @@ export function sottoRisorsa(r) {
 }
 
 /* ---------- privilegi ---------- */
-/** Riscrive un privilegio (dati: { n, t }) o lo toglie (null). info: il terzo pezzo della voce, da C.gruppiPrivilegi; senza, è uno nuovo. */
+/* il posto di un privilegio (regole/privilegi.js), ripulito; "" se non è detto */
+const posto = d => /^t:/.test(d || "") ? (pulito(d.slice(2), 40) ? `t:${pulito(d.slice(2), 40)}` : "altro") : pulito(d, 80);
+/** Riscrive un privilegio (dati: { n, t, dove? }) o lo toglie (null). info: il terzo pezzo della voce, da C.gruppiPrivilegi; senza, è uno
+    nuovo. dove: a che cosa appartiene; se non è detto resta dov'è. */
 export function cambiaPrivilegio(S, info, dati) {
-  const v = dati && [pulito(dati.n, 60), pulito(dati.t, 1200)], miei = S.privilegi || [];
+  const miei = S.privilegi || [], suo = info && info.da === "mano" && (miei[info.i] || [])[2], dove = dati && (dati.dove != null ? posto(dati.dove) : info && info.da === "mano" ? suo : info && info.dove);
+  const v = dati && [pulito(dati.n, 60), pulito(dati.t, 1200), ...(dove ? [dove] : [])];
   if (!info) return v && v[0] ? { ...S, privilegi: [...miei, v] } : S;
   if (info.da === "mano") return { ...S, privilegi: v ? miei.map((x, i) => i === info.i ? v : x) : miei.filter((_, i) => i !== info.i) };
   if (!v) return conMano(S, "priv", info.chiave, { via: true });
-  const c = { ...(v[0] && v[0] !== info.n0 ? { n: v[0] } : {}), ...(v[1] !== info.t0 ? { t: v[1] } : {}) };
+  const c = { ...(v[0] && v[0] !== info.n0 ? { n: v[0] } : {}), ...(v[1] !== info.t0 ? { t: v[1] } : {}), ...(dove && info.d0 && dove !== info.d0 ? { dove } : {}) };
   return conMano(S, "priv", info.chiave, Object.keys(c).length ? c : null);
 }
-/** Un privilegio nuovo con ciò che porta: gli usi da contare (max, riposo) e un numero della scheda che cambia (cosa, quanto). null senza un nome. */
-export function nuovoPrivilegio(S, { n, t, max, riposo, cosa, quanto }) {
+/** Un privilegio nuovo con ciò che porta: gli usi da contare (max, riposo) e un numero della scheda che cambia (cosa, quanto). null senza un nome.
+    base: la scheda che ha già il privilegio, se è uno del manuale (regole/privilegi.js). */
+export function nuovoPrivilegio(S, { n, t, dove, max, riposo, cosa, quanto }, base) {
   const nome = pulito(n, 60); if (!nome) return null;
-  let N = cambiaPrivilegio(S, null, { n, t });
+  let N = base || cambiaPrivilegio(S, null, { n, t, dove });
   if (max) N = nuovaRisorsa(N, { nome, max, riposo });
   if (cosa && quanto) { const E = { ...N, effetti: aggiungiEffetto(N, { nome, cosa, come: "piu", n: quanto, dura: "sempre" }) }; N = massimo(E) === massimo(N) ? E : { ...E, hp: seguiMassimo(N, E) }; }
   return N;
 }
-/** Le voci di un gruppo con le correzioni: [[nome, testo, info]]. da: da dove vengono, serve anche a distinguere due privilegi con lo stesso nome. */
+/** Le voci di un gruppo con le correzioni: [[nome, testo, info]]. da: da dove vengono, serve anche a distinguere due privilegi con lo stesso nome.
+    extra(i, voce): che altro si sa della voce; d0: il gruppo in cui sta da sola, se non è `da`. */
 export function privilegiConMano(S, da, voci, extra = () => ({})) {
   const corr = (S.mano || {}).priv || {};
   return voci.map(([n, t], i) => {
     const chiave = `${da}/${chiaveVoce(n)}`, c = corr[chiave] || {};
-    return c.via ? null : [c.n ?? n, c.t ?? t, { chiave, da: "scheda", n0: n, t0: t, ...(c.n != null || c.t != null ? { cambiata: true } : {}), ...extra(i) }];
-  }).filter(Boolean);
+    return c.via ? null : [c.n ?? n, c.t ?? t, { chiave, da: "scheda", n0: n, t0: t, d0: da, ...(c.n != null || c.t != null || c.dove ? { cambiata: true } : {}), ...extra(i, n) }];
+  }).filter(Boolean).map(([n, t, info]) => [n, t, { ...info, dove: (corr[info.chiave] || {}).dove || info.d0 }]);
 }
 
 /* ---------- incantesimi ---------- */

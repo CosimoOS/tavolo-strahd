@@ -97,8 +97,9 @@ export default {
       scelte(l) {
         return l === 3 ? [{ id: "abilita-sapienza", tipo: "abilita", titolo: "Competenze bonus: tre abilità", quante: 3 }] : [];
       },
-      privilegi(L) {
-        const f = [["Parole taglienti", `Reazione, quando una creatura che vedi entro 18 m fa un tiro per colpire, una prova di caratteristica o un tiro di danno: spendi un uso di Ispirazione bardica e sottrai il d${dadoIsp(L)} al suo tiro, dopo che ha tirato ma prima di conoscere l'esito. Non funziona su chi non ti sente o è immune allo charme.`]];
+      privilegi(L, X, S) {
+        const abilita = scelteElenco(S, "abilita-sapienza");
+        const f = [["Competenze bonus", abilita.length ? `Competenza, già inclusa, in: ${abilita.join(", ")}.` : "Competenza in tre abilità: ancora da scegliere, da «Le tue scelte»."], ["Parole taglienti", `Reazione, quando una creatura che vedi entro 18 m fa un tiro per colpire, una prova di caratteristica o un tiro di danno: spendi un uso di Ispirazione bardica e sottrai il d${dadoIsp(L)} al suo tiro, dopo che ha tirato ma prima di conoscere l'esito. Non funziona su chi non ti sente o è immune allo charme.`]];
         if (L >= 6) f.push(["Segreti magici aggiuntivi", "Due incantesimi in più, di qualsiasi classe e di un livello che puoi lanciare: nell'elenco sono segnati «Segreti magici». Contano come incantesimi da bardo e sono già aggiunti al totale di quelli che conosci."]);
         if (L >= 14) f.push(["Abilità impareggiabile", `Quando fai una prova di caratteristica puoi spendere un uso di Ispirazione bardica e aggiungere il d${dadoIsp(L)} al tiro: lo decidi dopo aver tirato, prima di conoscere l'esito.`]);
         return f;

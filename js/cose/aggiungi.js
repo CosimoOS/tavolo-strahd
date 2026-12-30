@@ -26,14 +26,14 @@ const primi = o => { const v = o.slice(0, 3).map(x => x.nome); return `${v.join(
 /* ciò che si scrive a mano: chiave, nome, una riga che lo spiega, che cosa apre */
 const A_MANO = [
   ["ogg", "Oggetto nello zaino", "Dall'elenco, con la sua descrizione, o scritto da te", (ctx, o) => apriOggetti(ctx, o)],
-  ["priv", "Privilegio o tratto", "Un dono, una benedizione, un tratto: con i suoi usi e il suo bonus", (ctx, o) => apriPrivilegio(ctx, null, o)],
+  ["priv", "Privilegio o tratto", "Uno stile, un dono, un tratto: scegli tu a che cosa appartiene", (ctx, o) => apriPrivilegio(ctx, null, o)],
   ["eff", "Bonus o effetto", "Un numero che cambia finché dura: un incantesimo, una pozione, una maledizione", (ctx, o) => apriEffetto(ctx, null, o)],
   ["ris", "Risorsa con gli usi", "Qualcosa che si usa un certo numero di volte e torna con un riposo", (ctx, o) => apriRisorsa(ctx, null, o)],
   ["atk", "Attacco", "Un'arma, un morso, un colpo particolare", (ctx, o) => apriArma(ctx, null, o)],
   ["mun", "Munizioni", "Frecce d'argento, dardi magici: da contare", (ctx, o) => apriScorta(ctx, null, o)],
   ["inc", "Incantesimo", "Dall'elenco, scritto da te, o dato da un dono", (ctx, o) => apriNuovoIncantesimo(ctx, o)],
   ["num", "Abilità e tiri salvezza", "Una competenza in più, anche doppia", (ctx, o) => apriElencoNumeri(ctx, o)],
-  ["kv", "Competenza o lingua", "Armature, armi, strumenti, lingue", (ctx, o) => apriCompetenza(ctx, null, o)],
+  ["kv", "Competenza o lingua", "Armature, armi, strumenti, lingue; e allineamento, ideali, legami, difetti", (ctx, o) => apriCompetenza(ctx, null, o)],
   ["res", "Resistenza a un danno", "Fuoco, veleno, tagliente: i danni si dimezzano da soli", (ctx, o) => apriResistenze(ctx, o)],
 ];
 

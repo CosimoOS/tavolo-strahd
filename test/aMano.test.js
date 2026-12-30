@@ -170,7 +170,7 @@ test("un talento con +1 a una caratteristica, e uno inventato dal master", () =>
   assert.equal(N.scores.sag, 11); assert.equal(X(rombosogliola, N).tsComp.sag, true);
   assert.equal(cambiaAsi(N, 0, { feat: "mobile" }).scores.sag, 10);
   const M = cambiaAsi(S, null, { feat: "Occhio del corvo", testo: "Vedi attraverso i corvi." });
-  assert.deepEqual(rombosogliola.gruppiPrivilegi(6, X(rombosogliola, M), M).find(g => g.talenti).voci.map(v => v.slice(0, 2)), [["Occhio del corvo", "Vedi attraverso i corvi."]]);
+  assert.deepEqual(rombosogliola.gruppiPrivilegi(6, X(rombosogliola, M), M).find(g => g.id === "talento").voci.map(v => v.slice(0, 2)), [["Occhio del corvo", "Vedi attraverso i corvi."]]);
 });
 
 test("i talenti e gli aumenti stanno tra «Le tue scelte», ognuno con il suo nome", () => {

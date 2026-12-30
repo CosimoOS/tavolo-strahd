@@ -67,7 +67,7 @@ export default {
       privilegi(L, X) {
         const f = [], cm = this.critMin(L);
         if (L >= 3) f.push([cm === 18 ? "Critico superiore" : "Critico migliorato", `Gli attacchi con arma sono critici con ${cm === 18 ? "18, 19 o 20" : "19 o 20"}.`]);
-        if (L >= 7) f.push(["Atleta straordinario", `+${Math.ceil(X.P / 2)} alle prove di For, Des e Cos senza competenza, iniziativa compresa.`]);
+        if (L >= 7) f.push(["Atleta straordinario", `+${Math.ceil(X.P / 2)} alle prove di For, Des e Cos senza competenza, iniziativa compresa: già incluso.${X.M.for > 0 ? ` Il salto in lungo con rincorsa arriva ${String(Math.round(X.M.for * 3) / 10).replace(".", ",")} m più lontano.` : ""}`]);
         if (L >= 18) f.push(["Sopravvissuto", `Con al massimo metà dei PF, recupera ${5 + X.M.cos} PF all'inizio di ogni turno.`]);
         return f;
       },

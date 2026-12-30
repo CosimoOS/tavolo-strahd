@@ -141,12 +141,13 @@ export function apriScelta(ctx, chiave, { avanti = false } = {}) {
 }
 
 /** Aggiungere a mano una scelta che nessun livello ha dato. che: una voce di percorso.js → aggiunte(C, S), oppure { id: "talento" | "punti" }.
-    indietro(): torna al menu da cui si arriva. */
-export function apriAggiunta(ctx, che, { indietro = null } = {}) {
-  const asi = che.id === "talento" || che.id === "punti" ? { ...statoAsi(), mode: che.id === "talento" ? "feat" : "two" } : null, z = { valore: null, asi };
+    indietro(): torna al menu da cui si arriva. asi: da che cosa si parte (un talento già toccato) · base: la scheda da cui si parte, se
+    con questa scelta se ne va qualcos'altro (lo stesso talento scritto a mano). */
+export function apriAggiunta(ctx, che, { indietro = null, asi: pronto = null, base = ctx.S } = {}) {
+  const asi = che.id === "talento" || che.id === "punti" ? pronto || { ...statoAsi(), mode: che.id === "talento" ? "feat" : "two" } : null, z = { valore: null, asi };
   const TIT = { talento: "Talento", punti: "Aumento dei punteggi" }, titolo = TIT[che.id] || che.titolo;
   const pronta = () => z.asi ? prontoAsi(z.asi) : z.valore != null;
-  const dopo = () => z.asi ? cambiaAsi(ctx.S, null, voceAsi(z.asi)) : conAggiunta(ctx.C, ctx.S, che.id, z.valore, che.classe);
+  const dopo = () => z.asi ? cambiaAsi(base, null, voceAsi(z.asi)) : conAggiunta(ctx.C, base, che.id, z.valore, che.classe);
   const spiega = asi ? "In più rispetto a quelli dei livelli: punteggi e punti ferita si aggiornano da soli." : che.id === "stile" ? "In più rispetto a quelli della classe. Quelli che danno un bonus entrano subito nei numeri." : `${che.nomeClasse ? `${che.nomeClasse}. ` : ""}In più rispetto a quelle dei livelli.`;
   const def = { id: che.id, titolo };
   function disegna(nuovo = false) {

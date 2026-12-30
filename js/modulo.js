@@ -3,7 +3,7 @@
      testo    max (lettere), segnaposto, elenco: nomi suggeriti mentre si scrive
      area     max, segnaposto, righe
      numero   min, max, passo, segno (+2), vuoto: si può lasciare in bianco. Si scrive, o si tocca meno e più
-     scelta   opzioni: [[valore, nome]], oppure gruppi: [[titolo, [[valore, nome]]]]
+     scelta   opzioni: [[valore, nome]], oppure gruppi: [[titolo, [[valore, nome]]]] (senza titolo: stanno da sole)
      seg      opzioni: [[valore, nome]], tutte in vista
      si       acceso o spento
      titolo   un titoletto tra i campi
@@ -22,7 +22,7 @@ const numero = (c, v, t) => { const n = parseFloat(String(t).replace("−", "-")
 const visibile = (c, v) => !c.se || !!c.se(v);
 const opzione = (x, ora) => `<option value="${esc(x[0])}"${String(x[0]) === String(ora ?? "") ? " selected" : ""}>${esc(x[1])}</option>`;
 const tutte = (c, v) => c.gruppi ? di(c.gruppi, v).flatMap(g => g[1]) : di(c.opzioni, v);
-const nelMenu = (c, v) => c.gruppi ? di(c.gruppi, v).map(([t, o]) => `<optgroup label="${esc(t)}">${o.map(x => opzione(x, v[c.id])).join("")}</optgroup>`).join("") : di(c.opzioni, v).map(x => opzione(x, v[c.id])).join("");
+const nelMenu = (c, v) => c.gruppi ? di(c.gruppi, v).map(([t, o]) => { const h = o.map(x => opzione(x, v[c.id])).join(""); return t ? `<optgroup label="${esc(t)}">${h}</optgroup>` : h; }).join("") : di(c.opzioni, v).map(x => opzione(x, v[c.id])).join("");
 const nelSeg = (c, v) => di(c.opzioni, v).map(o => `<button type="button" data-m-seg="${c.id}" data-v="${esc(o[0])}" aria-pressed="${String(o[0]) === String(v[c.id] ?? "")}">${esc(o[1])}</button>`).join("");
 
 function campo(c, v) {
