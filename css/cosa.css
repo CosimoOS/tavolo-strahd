@@ -78,6 +78,15 @@ section.cosa-parte{margin:6px 0 0;padding:0;border:0;border-radius:0;background:
 .cosa-voci > div:first-child{border-top:0}
 .cosa-voci dt{font-size:16px}
 .cosa-voci dd{margin:0;font-size:16px;font-weight:600;text-align:right}
+/* che cosa porta una classe: il livello a sinistra, i nomi accanto */
+.orig-livelli{margin:0}
+.orig-livelli > div{display:grid;grid-template-columns:3.2ch minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.orig-livelli > div:first-child{border-top:0}
+.orig-livelli dt{font-family:var(--f-num);font-size:16px;font-weight:600;line-height:1.45;color:var(--muted);font-variant-numeric:tabular-nums}
+.orig-livelli dd{margin:0;font-size:16px;line-height:1.45;text-wrap:pretty}
+.orig-livelli p{margin:0}
+.orig-livelli p + p{margin-top:8px}
+.orig-livelli p span{color:var(--muted)}
 /* il numero in mezzo, meno e più ai lati: si tocca o si scrive */
 .cosa-num{display:flex;align-items:center;justify-content:center;gap:20px;padding:6px 0}
 .cosa-num b,.cosa-num input{min-width:3ch;font-family:var(--f-num);font-size:44px;font-weight:600;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}

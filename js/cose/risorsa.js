@@ -1,6 +1,8 @@
 /* Una cosa che si conta: quante volte, quando torna, che cosa fa. Quella di una classe si corregge o si nasconde; se ne scrivono di nuove.
    E gli slot degli incantesimi, tutti insieme. I conti stanno in regole/aMano.js. */
 import { cambiaRisorsa, conSlot, manoDi, nuovaRisorsa, quandoTorna, senzaRiposo, togliRisorsa } from "../regole/aMano.js";
+import { origineRisorsa } from "../regole/origine.js";
+import { daDoveHtml, toccoDaDove } from "./origine.js";
 import { apriPagina, parte, testa, testo, voci } from "./pagina.js";
 
 export const TORNA = { breve: "con ogni riposo", lungo: "con il riposo lungo", "": "quando li rimetti tu" };
@@ -30,12 +32,13 @@ export function apriRisorsa(ctx, k = null, { indietro = null } = {}) {
     indietro, modulo,
     vedi() {
       const r = trova(), resto = Math.max(0, r.max - (ctx.S[k] || 0));
-      return `${testa(r.nome, r.mia ? "Scritta da te" : "")}${testo(senzaRiposo(r.testo))}
+      return `${testa(r.nome)}${testo(senzaRiposo(r.testo))}
         <div class="cosa-num"><button type="button" class="btn step" data-r-usa="1" aria-label="Usane una"${resto ? "" : " disabled"}>−</button><b class="num" aria-live="polite">${resto}<small> di ${r.max}</small></b><button type="button" class="btn step" data-r-usa="-1" aria-label="Rimettine una"${resto < r.max ? "" : " disabled"}>+</button></div>
         ${voci([["Tornano", dv ? "metà con il riposo lungo" : (r.ogg && quandoTorna(r)) || TORNA[r.riposo] || TORNA[""]]])}
-        ${manoDi(ctx.S, "ris", k) ? `<p class="cosa-nota">Corretta a mano. <button type="button" class="btn link" data-r-suo>Riporta com'era</button></p>` : ""}`;
+        ${manoDi(ctx.S, "ris", k) ? `<p class="cosa-nota">Corretta a mano. <button type="button" class="btn link" data-r-suo>Riporta com'era</button></p>` : ""}${daDoveHtml(origineRisorsa(ctx.C, ctx.S, ctx.X, r))}`;
     },
     tocco(b, p) {
+      if (toccoDaDove(ctx, b, () => apriRisorsa(ctx, k, { indietro }))) return true;
       if (b.dataset.rUsa) { const r = trova(); ctx.salva({ [k]: Math.max(0, Math.min(r.max, (ctx.S[k] || 0) + +b.dataset.rUsa)) }); }
       else if ("rSuo" in b.dataset) ctx.salva(cambiaRisorsa(ctx.C, ctx.S, k, null));
       else return false;

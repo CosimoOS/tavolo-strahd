@@ -24,11 +24,11 @@ const magiaSelvaggia = { fonte: PHB, ...compatta({
 
 /* Gli incantesimi che arrivano con l'origine, due per ogni livello di incantesimo (al 1°, 3°, 5°, 7° e 9° livello da stregone), senza
    contare tra i conosciuti. Salendo se ne può cambiare uno con un altro dello stesso livello, di certe scuole, dagli elenchi di
-   stregone, warlock e mago: si parte da quelli del manuale, e si cambiano da «Le tue scelte» (dopo: true, il livello non lo chiede). */
+   stregone, warlock e mago: si parte da quelli del manuale, e si cambiano da «Rivedi le scelte» (dopo: true, il livello non lo chiede). */
 const LIVELLI = [1, 3, 5, 7, 9], e = nomi => `${nomi.slice(0, -1).join(", ")} e ${nomi[nomi.length - 1]}`;
 function dallOrigine({ id, nome, scuole, nomi, altri, fissi = [], segno }) {
   const presi = (S, l) => { const v = scelta(S, `${id}-${l}`); return Array.isArray(v) && v.length ? v : nomi[l]; };
-  const cambio = `Salendo di livello puoi cambiarne uno con un altro dello stesso livello, di ${scuole}, degli elenchi di stregone, warlock o mago: da «Le tue scelte».`;
+  const cambio = `Salendo di livello puoi cambiarne uno con un altro dello stesso livello, di ${scuole}, degli elenchi di stregone, warlock o mago: da «Rivedi le scelte».`;
   return {
     per: l => l === 1 ? [[nome, `${e([...fissi, ...nomi[1]])}: li conosci sempre, senza contare tra gli altri; altri due arrivano al 3°, 5°, 7° e 9° livello. ${cambio} ${segno}`,
       (L, X, S) => `Sempre conosciuti, senza contare tra gli altri: ${[...fissi, ...LIVELLI.filter(x => x <= L).flatMap(x => presi(S, x))].join(", ")}. ${cambio}`]] : [[nome, `Conosci sempre anche ${e(nomi[l])}.`, null]],

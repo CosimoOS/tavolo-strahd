@@ -21,6 +21,7 @@ import { possibilita } from "../regole/possibilita.js";
 import { nelTurno, pezziCa, tabellaAttacchi, tabellaMagie, tabellaRisorse, tabellaZaino } from "../regole/tabelle.js";
 import { cambiaQuanti, cambiaSintonia, indossaOggetto, rigaZaino } from "../regole/zaino.js";
 import { elencoNomi } from "../regole/gruppo.js";
+import { origineTag } from "../regole/origine.js";
 import { paroleChi } from "../regole/identita.js";
 import { smalti, stemma } from "../stemmi.js";
 import { elencoScelte } from "../scelteFinestra.js";
@@ -115,7 +116,7 @@ function stendardo({ C, S, X }) {
   const chi = F.chiGioca(), da = `giocat${C.femminile ? "a" : "o"} da `, che = paroleChi(C).filter(Boolean);
   pezzo("pcChi", `<h1${C.name.length > 16 ? ` class="lungo"` : ""} style="--n:${lettere(C.name).toFixed(1)}">${esc(C.name)}</h1>
     <p class="st-classe">${esc(C.classe)} · <b>livello ${X.L}</b></p>
-    <p class="st-tag" title="${attr([...che, ...(chi ? [da + chi] : [])].join(" · "))}">${[...che.map(x => esc(aiPunti(x))), ...(chi ? [`<span class="st-da">${da.replaceAll(" ", "&nbsp;")}</span>${esc(chi)}`] : [])].join("&nbsp;· ")}</p>
+    <p class="st-tag" title="${attr([...che, ...(chi ? [da + chi] : [])].join(" · "))}">${[...che.map(x => { const g = origineTag(C, S, x); return g ? `<button type="button" data-apri="gru:${attr(g)}">${esc(aiPunti(x))}</button>` : esc(aiPunti(x)); }), ...(chi ? [`<span class="st-da">${da.replaceAll(" ", "&nbsp;")}</span>${esc(chi)}`] : [])].join("&nbsp;· ")}</p>
     <p class="st-az">${F.scrive() ? `<button type="button" data-apri="chi">Modifica</button><button type="button" data-apri="agg">Aggiungi</button>` : ""}${lv.puoSalire ? `<button type="button" data-fa="sali">Sali di livello</button>` : ""}</p>`);
   const su = k => X.segni[k] ? " cambiato" : "";
   pezzo("pcAb", `<span class="st-ts" title="Tiri salvezza: con la losanga quelli in cui sei competente">TS</span>` + AB.map(k => `<button type="button" class="st-cella${su(k)}" data-apri="num:${k}" aria-label="${nomeAb(k)} ${sg(X.M[k])}, punteggio ${X.scores[k]}, tiro salvezza ${sg(X.saves[k])}${X.tsComp[k] ? " con competenza" : ""}">
@@ -248,12 +249,12 @@ function zaino(D) {
 }
 
 function privilegi(D) {
-  const { C, S, X } = D, lv = F.livello(), scelte = elencoScelte(lv.righe, F.scrive());
+  const { C, S, X } = D, lv = F.livello(), scelte = elencoScelte(lv.daFare, F.scrive());
   return `<div class="priv-due"><div>
-      <div class="pc-blocco">${titolo("Le tue scelte", lv.daFare.length ? `${lv.daFare.length} da fare` : "", aggiungi("scelte", "una scelta: uno stile, un talento, una manovra"))}<div class="pc-righe">${scelte || vuoto("Ancora nessuna: qui stanno la sottoclasse, gli stili, i talenti e il resto che scegli salendo.")}</div>${lv.puoAnnullare ? `<p class="pc-nota">${ANNULLA_LIV}</p>` : ""}</div>
-      <div class="pc-blocco">${titolo("Competenze", "", aggiungi("kv", "una competenza o una lingua"))}${C.kv.length ? `<div class="pc-righe">${C.kv.map(([a, b], i) => `<button type="button" class="priv-kv" data-apri="kv:${i}"><small>${esc(a)}</small><span>${esc(b)}</span></button>`).join("")}</div>` : vuoto("Lingue, strumenti, armature: con «Aggiungi» le scrivi tu.")}</div>
+      ${scelte ? `<div class="pc-blocco">${titolo("Da scegliere")}<div class="pc-righe">${scelte}</div></div>` : ""}
+      <div class="pc-blocco">${titolo("Privilegi e tratti", "", aggiungi("priv", "un privilegio"))}${C.gruppiPrivilegi(X.L, X, S).map((g, i) => `<h3 class="priv-da"><button type="button" data-apri="gru:${attr(g.id)}">${esc(g.titolo)}${icona("destra")}</button></h3><div class="pc-righe">${g.voci.map(([t, p], j) => `<button type="button" class="priv-voce" data-apri="priv:${i}.${j}"><b>${esc(t)}</b><span>${esc(p)}</span></button>`).join("")}</div>`).join("")}${tolti(D, "priv")}${lv.righe.length || lv.puoAnnullare ? `<p class="pc-nota priv-fondo">${lv.righe.length ? `<button type="button" class="pc-dato" data-apri="scelte">Rivedi le scelte</button>` : ""}${lv.puoAnnullare ? ANNULLA_LIV : ""}</p>` : ""}</div>
     </div><div>
-      <div class="pc-blocco">${titolo("Privilegi e tratti", "", aggiungi("priv", "un privilegio"))}${C.gruppiPrivilegi(X.L, X, S).map((g, i) => `<h3 class="priv-da">${esc(g.titolo)}</h3><div class="pc-righe">${g.voci.map(([t, p], j) => `<button type="button" class="priv-voce" data-apri="priv:${i}.${j}"><b>${esc(t)}</b><span>${esc(p)}</span></button>`).join("")}</div>`).join("")}${tolti(D, "priv")}</div>
+      <div class="pc-blocco">${titolo("Competenze", "", aggiungi("kv", "una competenza o una lingua"))}${C.kv.length ? `<div class="pc-righe">${C.kv.map(([a, b], i) => `<button type="button" class="priv-kv" data-apri="kv:${i}"><small>${esc(a)}</small><span>${esc(b)}</span></button>`).join("")}</div>` : vuoto("Lingue, strumenti, armature: con «Aggiungi» le scrivi tu.")}</div>
     </div></div>`;
 }
 

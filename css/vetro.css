@@ -242,7 +242,12 @@ body.con-pf .nav-tit{opacity:0!important}
 .eroe-classe{margin:0;font-size:16px;color:var(--muted)}
 .eroe-classe b{color:var(--gold);font-weight:800}
 .eroe .tags{justify-content:center;margin:12px 0 16px}
-.tags > span:not(.tag-az){font-size:13px;font-weight:700;color:var(--muted);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,240,220,.04)}
+/* un'etichetta che si riconosce si tocca, e dice che cos'è */
+.tags > .tag-da{position:relative;font-family:inherit;line-height:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.tags > .tag-da::after{content:"";position:absolute;inset:-8px -3px}
+.tags > .tag-da:active{opacity:.6}
+@media (hover:hover){.tags > .tag-da:hover{color:var(--gold)}}
+.tags > .tag-da,.tags > span:not(.tag-az){font-size:13px;font-weight:700;color:var(--muted);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,240,220,.04)}
 .eroe-az{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
 .pf{padding:16px 18px}
 .pf-testa{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -347,6 +352,10 @@ body.con-pf .nav-tit{opacity:0!important}
 #feats .feat{padding:12px 18px 12px 0;border-top:1px solid var(--line)}
 #feats .feat-da{margin:0;padding:18px 18px 4px 0;border-top:1px solid var(--line);font-family:var(--f-display);font-size:17px;font-weight:700;line-height:1.25;letter-spacing:.02em;color:var(--gold)}
 #feats .feat-da:first-child{border-top:0}
+/* il titolo si tocca: dice che cos'è una classe, un archetipo, la razza */
+.feat-da button{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:-10px 0 -8px;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.feat-da button:active{opacity:.6}
+.feat-da svg{flex:none;width:16px;height:16px;opacity:.75}
 #feats .feat-da + .feat{border-top:0;padding-top:6px}
 #feats .feat b{display:block;font-family:var(--f-body);font-size:17px;font-weight:700}
 

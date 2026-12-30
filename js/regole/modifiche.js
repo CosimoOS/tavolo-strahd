@@ -77,7 +77,7 @@ export function conModifiche(S, caClasse = 0, senza = null, diClasse = [], velIn
   const arm = Array.isArray(S.indossati)
     ? caCalcolata({ leggi: t => difesaDi(S, t), indossati: addosso.filter(k => S.indossati.includes(k)), des: Math.floor((scores.des - 10) / 2), stili: S.styles,
       senza: senza && { nome: senza.nome, base: senza.base || 10, scudo: senza.scudo !== false, bonus: senza.car ? Math.floor((scores[senza.car] - 10) / 2) : 0, di: NOMI_CAR[senza.car] || "" } }) : null;
-  const ca = conto("ca", [...(arm ? arm.voci : [["Scritta sulla scheda", S.ca]]), ["Dalla classe", caClasse]]), metriVel = conto("vel", [["Velocità della scheda", metri(S.speed)], ...velInPiu]);
+  const ca = conto("ca", [...(arm ? arm.voci : [["Scritta sulla scheda", S.ca]]), ["Difesa migliorata", caClasse]]), metriVel = conto("vel", [["Velocità della scheda", metri(S.speed)], ...velInPiu]);
   const vel = `${num(Math.max(0, metriVel))} m`;
   if (metriVel < 0) da.vel.push(["Non scende sotto zero", -metriVel]);
   const bonus = { ts: applica("ts", 0), colpire: applica("colpire", 0), danni: applica("danni", 0), ini: applica("ini", 0) };

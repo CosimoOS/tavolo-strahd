@@ -140,7 +140,7 @@ export default {
     if (l > 1 && livSlot(l) > livSlot(l - 1)) f.push([`Slot del patto di ${livSlot(l)}° livello`, "Ogni incantesimo si lancia a questo livello, e fino a questo livello puoi impararne di nuovi."]);
     if (l > 1 && conosciuti(l) > conosciuti(l - 1)) f.push(["Un incantesimo conosciuto in più", "Lo scegli tra quelli da warlock fino al livello dei tuoi slot; puoi anche cambiarne uno che conosci già."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
-    if (opz.tasha && this.asi.includes(l)) f.push(["Versatilità occulta (Tasha)", `Puoi cambiare un trucchetto da warlock con un altro, oppure il dono del patto${l >= 12 ? " o un incantesimo dell'Arcanum mistico" : ""} (da «Le tue scelte»). Le suppliche che chiedevano il dono di prima si cambiano con lui.`]);
+    if (opz.tasha && this.asi.includes(l)) f.push(["Versatilità occulta (Tasha)", `Puoi cambiare un trucchetto da warlock con un altro, oppure il dono del patto${l >= 12 ? " o un incantesimo dell'Arcanum mistico" : ""} (da «Rivedi le scelte»). Le suppliche che chiedevano il dono di prima si cambiano con lui.`]);
     if (l === 4 || l === 10) f.push(["Un trucchetto in più", `Il ${l === 4 ? "terzo" : "quarto"} trucchetto da warlock.`]);
     if (arc) f.push([`Arcanum mistico (${arc[1]}° livello)`, `Un incantesimo da warlock di ${arc[1]}° livello, che scegli qui sotto: lo lanci una volta per riposo lungo, senza spendere slot.`]);
     if (l === 20) f.push(["Maestro dell'occulto", "Una volta per riposo lungo, con 1 minuto di supplica al patrono recuperi tutti gli slot del patto."]);

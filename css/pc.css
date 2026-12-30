@@ -111,6 +111,9 @@
   .st-classe{margin-top:3px!important;font-size:16px;line-height:1.25;color:rgba(255,248,238,.92);text-wrap:balance}
   .st-classe b{font-weight:700}
   .st-tag{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:1px!important;font-size:14px;line-height:1.3;color:rgba(255,248,238,.76)}
+  .st-tag button{display:inline;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit}
+  .st-tag button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+  .st-tag button:active{opacity:.6}
   .st-az{display:flex;flex-wrap:wrap;gap:2px 16px}
   .st .st-az button{min-height:28px;font-size:14.5px;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:rgba(255,248,238,.4);text-underline-offset:4px}
   .st .st-az button:hover{text-decoration-color:currentColor}
@@ -327,7 +330,7 @@
 
   /* privilegi */
   .priv-due{display:grid;grid-template-columns:minmax(0,1fr);gap:34px 40px}
-  @container centro (min-width:760px){.priv-due{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}}
+  @container centro (min-width:760px){.priv-due{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
   .priv-voce,.priv-kv{display:block;width:calc(100% + 24px);margin:0 -12px;padding:9px 12px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:15.5px;line-height:1.4;text-align:left;transition:background-color .12s}
   .priv-voce:hover,.priv-kv:hover{background:var(--pc-velo)}
   .priv-voce b{display:block;font-weight:700}
@@ -335,6 +338,11 @@
   .priv-kv small{display:block;font-size:14px;color:var(--pc-ink-3)}
   .priv-da{margin:18px 0 2px;font-family:var(--f-body);font-size:15px;font-weight:700;color:var(--gold)}
   .pc-tit + .priv-da{margin-top:0}
+  .priv-da button{display:flex;align-items:center;gap:5px;width:calc(100% + 24px);min-height:36px;margin:0 -12px;padding:4px 12px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;transition:background-color .12s}
+  .priv-da button:hover{background:var(--pc-velo)}
+  .priv-da button:active{opacity:.6}
+  .priv-da svg{flex:none;width:14px;height:14px;opacity:.7}
+  .priv-fondo{margin-top:18px}
   .pc-righe .riga-scelta{width:calc(100% + 24px);min-height:0;margin:0 -12px;padding:9px 12px;border:0;border-radius:8px}
   .pc-righe .riga-scelta:hover{background:var(--pc-velo)}
   .pc-righe .riga-t{gap:0}
@@ -843,6 +851,7 @@
   .cosa-parte h3 .num{font-size:16px}
   .cosa-voci > div{padding:6px 0}
   .cosa-voci :is(dt,dd){font-size:15.5px}
+  .orig-livelli :is(dt,dd){font-size:15.5px}
   .cosa-num{gap:14px}
   .cosa-num b,.cosa-num input{font-size:38px!important}
   .cosa-num .btn.step{width:42px;height:42px;font-size:20px}

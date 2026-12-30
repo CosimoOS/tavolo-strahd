@@ -55,6 +55,10 @@ export function competenzeInPiu(prima, nuova) {
   const note = new Set(prima.flatMap((id, i) => daClasse(id, i > 0))); if (note.has(GUE)) note.add(CORTE);
   return daClasse(nuova, true).filter(x => !note.has(x));
 }
+/** Che cosa sa usare chi ha quella classe: per nascita, o presa dopo un'altra (meno cose). */
+export const saUsare = (id, dopo = false) => daClasse(id, dopo);
+/** Che cosa chiede il manuale per prenderla come seconda classe: «Forza 13 e Carisma 13». */
+export const requisitiClasse = id => ((CLASSI_MANUALE[id] || [])[1] || []).map(g => g.map(k => NOME[k]).join(" o ") + " 13").join(" e ");
 /** Quante abilità dà una classe presa dopo la prima. */
 export const abilitaInPiu = id => (COMPETENZE[id] || [])[2] || 0;
 /** Le armature che dà una classe presa dopo la prima, con i nomi delle regole. */

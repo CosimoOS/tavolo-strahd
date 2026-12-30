@@ -120,6 +120,9 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
   *Altro* sta in fondo e si vede solo se c'è qualcosa dentro. Con *Modifica* si sposta anche una voce che dà la classe.
   Se scrivi il nome di uno stile, di un talento o di un'opzione della tua classe che è nel manuale, l'app lo riconosce e i suoi
   bonus entrano nei numeri. Uno scritto a mano prima della versione 44 si apre e si tocca **Fallo contare**.
+- **Da dove viene ogni cosa:** tocca il **titolo** di un gruppo (*Campione*, *Guerriero*, *Nobile*, *Umano*…) e leggi che cos'è, quando si
+  sceglie, in quale manuale sta, che cosa ti dà già e che cosa arriverà, livello per livello. Anche la pagina di un privilegio, di una
+  risorsa, di un incantesimo e di una competenza finisce con *Da dove viene*: toccando quella riga si arriva a chi te la dà.
 - **Allineamento, tratti caratteriali, ideali, legami e difetti** si scrivono in *Competenze → + Aggiungi*: i titoli sono già pronti.
 - **Salire di livello:** lo decide il **master**. Quando dà il via, sul telefono compare una finestra grande
   (*Il master ti ha concesso un livello*); se scegli *Più tardi*, in cima alla scheda resta la fascia dorata *Sali al livello N*. Mostra cosa cambia e le scelte da fare
@@ -128,7 +131,7 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
   *Conferma* resta sempre in vista e si accende quando non manca niente. *Annulla l'ultimo livello* torna indietro di uno.
   Sotto le cose che arrivano adesso, in grigio, c'è che cosa darà **il livello dopo** nella stessa classe: per esempio, a chi prende
   il paladino l'app dice subito che lo *Stile di combattimento* arriva *al 2° livello da paladino*. Se il vostro master lo dà prima,
-  lo aggiungi a mano da *Le tue scelte*, e a quel livello lo trovi già scelto.
+  lo aggiungi a mano da *Rivedi le scelte*, e a quel livello lo trovi già scelto.
   Alla fine una pagina riassume che cosa è cambiato davvero: PF, CA, iniziativa, usi in più, e che cosa ha preso il posto di che cosa.
   - **I talenti** si leggono tutti con quello che fanno, e si cercano per nome o per effetto (*arco*, *iniziativa*, *armi pesanti*).
     Se il manuale chiederebbe qualcosa che non hai, c'è scritto, ma puoi prenderli lo stesso. *Scrivine uno tuo* per quello che manca.
@@ -149,9 +152,9 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
     *Guida di Xanathar* (Sogni e Pastore, da controllare con il master). Toccandone una leggi che cosa porta subito e, in *Più avanti*,
     che cosa arriva dopo e a che livello. Sono **riassunti** scritti per l'app: per la regola intera si apre il manuale.
     Se quella che vuoi non c'è, *Un'altra* la aggiunge con il suo nome, e i privilegi li scrivi tu con *+ Aggiungi*.
-  - **Le tue scelte** (pagina *Privilegi*: sul telefono sotto l'elenco delle abilità, sul computer in cima): tutto quello che hai
-    scelto salendo, livello per livello.
-    *Cambia* corregge una scelta senza dover tornare indietro di livello; ***+ Aggiungi*** ne mette una **in più** rispetto a quelle che
+  - **Le scelte fatte:** se ne manca una, in cima alla pagina *Privilegi* compare *Da scegliere*, che sparisce appena hai scelto.
+    Per correggerne una, in fondo ai privilegi tocca *Rivedi le scelte*: si apre tutto quello che hai scelto salendo, livello per livello.
+    *Cambia* corregge una scelta senza dover tornare indietro di livello; ***Aggiungi una scelta*** ne mette una **in più** rispetto a quelle che
     ti danno i livelli (compare con scritto *a mano*, e *Togli* la leva). In fondo, *Alternative facoltative* raccoglie le opzioni di
     Tasha che prendono il posto di un privilegio (per il ranger: *Avversario prescelto*, *Esploratore esperto*, *Consapevolezza primitiva*…)
     e gli incantesimi della sottoclasse che si possono scambiare.
@@ -481,6 +484,7 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 45 non c'è niente da preparare**: *Le tue scelte* non è più una sezione, si apre da *Rivedi le scelte* in fondo ai privilegi.
 - **Con la versione 44**: chi aveva scritto a mano uno stile o un talento del manuale (per esempio *Duellare*) lo trova già al suo
   posto; per farlo contare nei numeri lo apre e tocca *Fallo contare*.
 - **Con la versione 43 non c'è niente da preparare**: ogni losanga si segna da sola, e la pagina che sul telefono si chiamava

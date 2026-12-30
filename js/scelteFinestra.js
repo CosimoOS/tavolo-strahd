@@ -1,4 +1,4 @@
-/* «Le tue scelte»: rivedere, correggere, togliere e aggiungere ciò che si è scelto (sottoclasse, stile, maestrie, talenti…),
+/* Le scelte fatte salendo di livello: rivedere, correggere, togliere e aggiungere ciò che si è scelto (sottoclasse, stile, maestrie, talenti…),
    e la carta che si gira quando il livello è fatto. I conti stanno in regole/percorso.js, regole/aumenti.js e regole/scelte.js.
 
    ctx: la scheda aperta { C: le regole del personaggio, S: il suo stato, X: i suoi numeri, salva(statoNuovo, motivo),
@@ -47,11 +47,11 @@ export function portaHtml(C, S, classe, chiave, lv) {
 /** Ciò che si dice a chi tocca un'opzione in più quando le ha già scelte tutte. */
 export const giaTutte = n => invito(`Ne hai già scelte ${NUMERI[n] || n}: toccane una per toglierla.`);
 
-/** Le righe di «Le tue scelte» per la pagina Privilegi. Le alternative facoltative mai prese stanno in fondo, chiuse. */
+/** Le righe delle scelte: quelle da fare nella pagina Privilegi, tutte in «Rivedi le scelte». Le alternative facoltative mai prese stanno in fondo, chiuse. */
 export function elencoScelte(righe, modifica) {
   const riga = r => {
-    const manca = mancanti([r]).length > 0, dove = esc(aiPunti([r.def.titolo, daDove(r)].filter(Boolean).join(" · ")));
-    const dentro = `<span class="riga-t"><b${manca ? ` class="manca"` : ""}>${manca ? "Da scegliere" : esc(r.etichetta)}</b><small>${dove}</small></span>`;
+    const manca = mancanti([r]).length > 0, dove = esc(aiPunti([!manca && r.def.titolo, daDove(r)].filter(Boolean).join(" · ")));
+    const dentro = `<span class="riga-t"><b${manca ? ` class="manca"` : ""}>${esc(manca ? r.def.titolo : r.etichetta)}</b><small>${dove}</small></span>`;
     return modifica ? `<button type="button" class="riga riga-scelta" data-scelta="${esc(chiaveRiga(r))}">${dentro}<span class="cosa${manca ? " ora" : ""}">${manca ? "Scegli" : "Cambia"}</span></button>` : `<div class="riga">${dentro}</div>`;
   };
   const facoltativa = r => r.def.predefinita != null && r.valore === r.def.predefinita;
@@ -76,8 +76,9 @@ function perAsi(ctx, r = null, solo = "") {
 function fermo(disegna) { const corpo = document.querySelector("#passi .passi-corpo"), y = corpo.scrollTop; tieniPosto(corpo, disegna); corpo.scrollTop = y; }
 function conTalento(b, disegna) { fermo(disegna); if (b.dataset.tal) talentoInVista(document.querySelector("#passi .passi-corpo")); }
 
-/** La finestra di una scelta: si cambia, o si toglie. avanti: finita questa, passa alla prossima ancora da fare. */
-export function apriScelta(ctx, chiave, { avanti = false } = {}) {
+/** La finestra di una scelta: si cambia, o si toglie. avanti: finita questa, passa alla prossima ancora da fare.
+    indietro(): torna alla pagina da cui si arriva, con la freccia o con «Annulla». */
+export function apriScelta(ctx, chiave, { avanti = false, indietro = null } = {}) {
   let z = null, fatte = 0;
   const trova = () => ctx.C.percorso(ctx.S).find(r => chiaveRiga(r) === z.chiave);
   function apri(k) {
@@ -107,10 +108,10 @@ export function apriScelta(ctx, chiave, { avanti = false } = {}) {
       ${sotto && r.valore ? `<p class="hint">Se la cambi, le scelte legate a quella di adesso si tolgono e i punti ferita si sistemano da soli. Una copia della scheda resta nello storico.</p>` : ""}
       <div class="fondo">${siToglie(r) ? `<button type="button" class="btn rosso" data-sc-togli>Togli</button>` : ""}<button type="button" class="btn" data-sc-no>${avanti && !uguale(r) || !avanti ? "Annulla" : "Più tardi"}</button>
         <button type="button" class="btn up" data-sc-ok${si ? "" : " disabled"}>${avanti && restano > 1 ? "Salva e continua" : "Salva"}</button></div>`,
-      { nuovoPasso: nuovo, passo: avanti ? fatte + 1 : 0, di: avanti && fatte + restano > 1 ? fatte + restano : 0 });
+      { nuovoPasso: nuovo, passo: avanti ? fatte + 1 : 0, di: avanti && fatte + restano > 1 ? fatte + restano : 0, indietro: !!indietro });
   }
   const d = finestra({
-    chiave: "scelta", titolo: ctx.C.name,
+    chiave: "scelta", titolo: ctx.C.name, onIndietro: () => indietro && indietro(),
     onInput: e => {
       const r = trova(); if (!r) return;
       if (z.asi) { if (!asiScritto(z.asi, e.target)) return; }
@@ -119,7 +120,7 @@ export function apriScelta(ctx, chiave, { avanti = false } = {}) {
     },
     onClick: e => {
       const b = e.target.closest("button"); if (!b || b.disabled) return;
-      if ("scNo" in b.dataset) return d.chiudi();
+      if ("scNo" in b.dataset) return indietro ? indietro() : d.chiudi();
       const r = trova(); if (!r) return d.chiudi();
       if ("scTogli" in b.dataset) { const N = togliRiga(ctx.C, ctx.S, r); d.chiudi(); return ctx.conAnnulla(N, `Tolto: ${r.etichetta}`, "prima di togliere una scelta"); }
       if (z.asi && asiTocco(z.asi, b)) return conTalento(b, disegna);

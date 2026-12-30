@@ -27,6 +27,7 @@ import { comeNovita, mancanti } from "./regole/percorso.js";
 import { altriIncantesimi, conto, daScegliere } from "./regole/magieScelte.js";
 import { annuncio, cheArriva, completaPrimo, numeriCambiati, pfDelLivello, sali } from "./regole/salita.js";
 import { prontoAsi, riconosciAsi, statoAsi, voceAsi } from "./regole/aumenti.js";
+import { origineTag } from "./regole/origine.js";
 import { differenze, rimetti } from "./regole/annulla.js";
 import { spiega } from "./regole/condizioni.js";
 import { datiTurno } from "./regole/datiTurno.js";
@@ -165,15 +166,14 @@ function disegnaScheda() {
   $("subclass").hidden = !C.sub; $("subclass").previousSibling.textContent = C.sub ? " · " : "";
   disegnaChi();
   if ($("crest").dataset.tipo !== C.stemma) { $("crest").innerHTML = stemma(C.stemma, { piena: true }); $("crest").dataset.tipo = C.stemma; }
-  $("tags").innerHTML = C.tags.map(t => `<span>${esc(t)}</span>`).join("") + `<span class="tag-az"><button class="tag-mod" type="button" data-apri="chi">Modifica</button><button class="tag-mod" type="button" data-apri="agg">Aggiungi</button></span>`;
+  $("tags").innerHTML = C.tags.map(t => { const g = origineTag(C, S, t); return g ? `<button class="tag-da" type="button" data-apri="gru:${attr(g)}">${esc(t)}</button>` : `<span>${esc(t)}</span>`; }).join("") + `<span class="tag-az"><button class="tag-mod" type="button" data-apri="chi">Modifica</button><button class="tag-mod" type="button" data-apri="agg">Aggiungi</button></span>`;
   /* con il via del master non c'è il pulsantino: una fascia grande in cima alla scheda (e la finestra che si apre da sola) */
   $("lvV").textContent = L; $("lvUp").hidden = !lv.puoSalire;
   const salita = avviso("sali"), indietro = avviso("scelte");
   $("primoFascia").hidden = !avviso("primo"); $("salitaFascia").hidden = !salita; $("scelteFascia").hidden = !indietro;
   if (salita) { $("salitaFasciaSu").textContent = salita.sopra; $("salitaFasciaTxt").textContent = salita.testo; }
   $("scelteFascia").innerHTML = indietro ? `<span><small>${indietro.sopra}</small><b>${esc(indietro.testo)}</b></span>${icona("destra")}` : "";
-  $("scelteTxt").textContent = lv.daFare.length ? `${lv.daFare.length} da fare` : "";
-  $("scelteLista").innerHTML = elencoScelte(lv.righe, canWrite) || `<p class="vuoto">Ancora nessuna: qui stanno la sottoclasse, gli stili, i talenti e il resto che scegli salendo.</p>`;
+  $("scelteSec").hidden = !lv.daFare.length; $("scelteLista").innerHTML = elencoScelte(lv.daFare, canWrite);
   $("undoLv").hidden = !lv.puoAnnullare;
   $("caV").textContent = X.ca; $("iniV").textContent = sg(X.ini); $("iniL").textContent = C.ready(L) ? "Iniz. vant." : "Iniziativa"; $("spdV").textContent = X.vel;
   [["caV", "ca"], ["spdV", "vel"], ["iniV", "ini"], ["ppNum", "pp"]].forEach(([id, k]) => $(id).parentNode.classList.toggle("cambiato", !!X.segni[k]));
@@ -218,7 +218,7 @@ function disegnaScheda() {
   $("atkBody").innerHTML = attacchiOrdinati(X).map(a => `<button class="att-riga" type="button" data-apri="atk:${attr(a.id)}"><span class="riga-t"><b>${esc(a.n)}${segnoMagico(a) ? `<span class="plus">+${segnoMagico(a)}</span>` : ""}</b><small>${esc(a.d)}</small></span>
     <span class="att-num"><span class="oro" title="Per colpire">${sg(a.hit)}</span>${danniDi(a).length ? `<span title="Danni">${danniScritti(a)}</span>` : ""}</span></button>`).join("") + (X.atk.length ? "" : `<p class="vuoto">Nessun attacco: con «Aggiungi» scrivi un'arma.</p>`) + viaHtml("atk");
 
-  $("feats").innerHTML = C.gruppiPrivilegi(L, X, S).map((g, i) => `<h3 class="feat-da">${esc(g.titolo)}</h3>${g.voci.map(([t, p], j) => `<button class="feat" type="button" data-apri="priv:${i}.${j}"><b>${esc(t)}</b><span>${esc(p)}</span></button>`).join("")}`).join("") + viaHtml("priv");
+  $("feats").innerHTML = C.gruppiPrivilegi(L, X, S).map((g, i) => `<h3 class="feat-da"><button type="button" data-apri="gru:${attr(g.id)}">${esc(g.titolo)}${icona("destra")}</button></h3>${g.voci.map(([t, p], j) => `<button class="feat" type="button" data-apri="priv:${i}.${j}"><b>${esc(t)}</b><span>${esc(p)}</span></button>`).join("")}`).join("") + viaHtml("priv") + (lv.righe.length ? `<button class="via-riga" type="button" data-apri="scelte">Rivedi le scelte</button>` : "");
   $("kv").innerHTML = C.kv.map(([a, b], i) => `<button class="kv-riga" type="button" data-apri="kv:${i}"><small>${esc(a)}</small><span>${esc(b)}</span></button>`).join("") || `<p class="vuoto">Lingue, strumenti, armature: con «Aggiungi» le scrivi tu.</p>`;
   const dur = S.durate || {};
   /* si vedono solo le condizioni che hai, più "Aggiungi" che apre l'elenco intero (lo fa il CSS con .raccolte) */
@@ -890,7 +890,7 @@ function riepilogoLivello() {
     (poi ? `<li class="poi"><span>${esc(poi[0])}</span><span class="nuovo-t">${esc(poi[1])}</span></li>` : "");
   $("lvChanges").hidden = !rows.length && !nuove.length && !poi;
 }
-/* una scelta della classe: lo stesso disegno della finestra «Le tue scelte» (scelteFinestra.js) */
+/* una scelta della classe: lo stesso disegno della finestra delle scelte (scelteFinestra.js) */
 const sceltaHtml = (c, chi, st) => disegnaScelta(c, { opzioni: opzioniDi(c, chi), valore: pick.scelte[c.id], testo: pick.testi[c.id] || "", msg: pick.msg[c.id] || "",
   sotto: v => c.tipo === "sottoclasse" ? portaHtml(C, S, st.id, v, st.livello) : "" });
 const seg = (attr, voci, attivo) => `<div class="seg">${voci.map(([v, t, dis]) => `<button ${attr}="${esc(v)}" aria-pressed="${attivo === v}"${dis ? " disabled" : ""}>${esc(t)}</button>`).join("")}</div>`;

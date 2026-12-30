@@ -1,4 +1,4 @@
-/* «Le tue scelte»: tutto quello che si è scelto salendo di livello, una riga per scelta, e come correggerlo dopo.
+/* Le scelte fatte: tutto quello che si è scelto salendo di livello, una riga per scelta, e come correggerlo dopo.
    Funzioni pure, provate da test/percorso.test.js. La scheda le usa attraverso C.percorso(S).
 
    Una riga: { classe, nomeClasse, livello (di quella classe), def (la scelta com'è scritta nella classe),

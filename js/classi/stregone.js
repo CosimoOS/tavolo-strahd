@@ -66,7 +66,7 @@ export default {
     if (l > 1 && conosciuti(l) > conosciuti(l - 1)) f.push(["Un incantesimo conosciuto in più", "Lo scegli tra quelli da stregone dei livelli di slot che hai; puoi anche cambiarne uno che conosci già."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
     if (l === 4 || l === 10) f.push(["Un trucchetto in più", `Il ${l === 4 ? "quinto" : "sesto"} trucchetto da stregone.`]);
-    if (opz.tasha && this.asi.includes(l)) f.push(["Stregoneria versatile (Tasha)", "Puoi cambiare un'opzione di Metamagia con un'altra (da «Le tue scelte»), oppure un trucchetto da stregone con un altro."]);
+    if (opz.tasha && this.asi.includes(l)) f.push(["Stregoneria versatile (Tasha)", "Puoi cambiare un'opzione di Metamagia con un'altra (da «Rivedi le scelte»), oppure un trucchetto da stregone con un altro."]);
     if (opz.tasha && l === 5) f.push(["Guida magica (Tasha)", "Quando fallisci una prova, con 1 punto stregoneria ritiri il d20 e tieni il nuovo risultato."]);
     if (l === 20) f.push(["Ripristino stregonesco", "Con un riposo breve recuperi 4 punti stregoneria."]);
     return f;

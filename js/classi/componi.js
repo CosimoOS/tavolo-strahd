@@ -150,6 +150,15 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     indom: L => { const n = max(p => p.cl.indomito && p.cl.indomito(p.lv), 0, L); return n ? usiDi("ind", n) : 0; },
     get indName() { return prima1(p => p.cl.nomeIndomito) || ""; },
     critMin: L => parti(St, L).reduce((m, p) => Math.min(m, (p.sub.critMin || p.cl.critMin || (() => 20))(p.lv)), 20),
+    /* il nome di chi dà un numero, da leggere accanto al suo pezzo: la classe o la sottoclasse («Campione», per il critico) */
+    daChi(cosa, L) {
+      const pp = parti(St, L), nomi = f => pp.filter(p => f(p.sub)).map(p => p.sub.nome).join(", ");
+      if (cosa === "ruolo") return nomi(s => s.bonusColpire) || "Ruolo";
+      if (cosa === "prove") return nomi(s => s.bonusProve || s.bonusIni) || "Dalla sottoclasse";
+      const vale = cosa === "critico" ? (da, lv) => da.critMin ? 20 - da.critMin(lv) : 0 : (da, lv) => da.attacchi ? da.attacchi(lv, St) - 1 : 0;
+      const v = pp.flatMap(p => [[p.cl.nome, vale(p.cl, p.lv)], [p.sub.nome, vale(p.sub, p.lv)]]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0];
+      return v ? v[0] : "Per tutti";
+    },
     athlete: L => parti(St, L).some(p => p.sub.atleta && p.sub.atleta(p.lv)),
     ready: L => parti(St, L).some(p => p.cl.prontezza && p.cl.prontezza(p.lv)),
     caBonus: L => max(p => p.cl.bonusCa && p.cl.bonusCa(p.lv), 0, L),

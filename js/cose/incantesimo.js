@@ -3,10 +3,13 @@
 import { sg } from "../regole/base.js";
 import { chiedeTiro, comeSiLancia, etichettaIncantesimo, livelloDi } from "../regole/magia.js";
 import { altriIncantesimi, metti, riportaIncantesimo, riscrivi, togliIncantesimo } from "../regole/magieScelte.js";
+import { origineIncantesimo } from "../regole/origine.js";
 import { ELENCO } from "../classi/incantesimi.js";
 import { chiave } from "../regole/armature.js";
 import { incantesimiDellOggetto } from "../regole/oggetti.js";
 import { apriIncantesimoOggetto } from "./oggetto.js";
+import { daDoveHtml, toccoDaDove } from "./origine.js";
+import { apriNumero } from "./numero.js";
 import { RIPOSI, TORNA } from "./risorsa.js";
 import { apriPagina, testa, testo, voci } from "./pagina.js";
 
@@ -68,10 +71,16 @@ export function apriIncantesimo(ctx, nome = null, { classe = "", dono = false, p
       const usi = i.k ? [["Usi", `${Math.max(0, i.max - (ctx.S[i.k] || 0))} di ${i.max}`], ["Tornano", TORNA[i.riposo ?? "lungo"]]] : [];
       return `${testa(i.n, [livelloDi(i), etichettaIncantesimo(i, m && classi.length > 1 ? m.nome : "")].join(" · "))}${testo(i.t) || `<p class="cosa-nota">Nessuna descrizione: scrivila con «Modifica».</p>`}
         ${voci([...usi, ...(serve.cd && cd != null ? [["CD del tiro salvezza", String(cd)]] : []), ...(serve.colpire && col != null ? [["Per colpire", sg(col)]] : [])])}
-        ${i.fisso ? `<p class="cosa-nota">Sempre pronto: non conta tra quelli che scegli.</p>` : i.extra ? `<p class="cosa-nota">Non viene da una classe: non usa gli slot.</p>` : i.fuori ? `<p class="cosa-nota">Non è nell'elenco della tua classe.</p>` : ""}
-        ${i.mio && dellElenco(i.n) ? `<p class="cosa-nota">Riscritto a mano. <button type="button" class="btn link" data-i-suo>Riporta com'era</button></p>` : ""}`;
+        ${i.fisso ? `<p class="cosa-nota">Non conta tra quelli che scegli.</p>` : i.extra ? `<p class="cosa-nota">Non usa gli slot.</p>` : ""}
+        ${i.mio && dellElenco(i.n) ? `<p class="cosa-nota">Riscritto a mano. <button type="button" class="btn link" data-i-suo>Riporta com'era</button></p>` : ""}
+        ${daDoveHtml(origineIncantesimo(ctx.C, ctx.S, i, m))}${m && serve.cd && i.cd == null ? `<button type="button" class="btn link cosa-vai" data-i-cd>Come si arriva alla CD ${cd}</button>` : ""}`;
     },
-    tocco(b, p) { if (!("iSuo" in b.dataset)) return false; ctx.salva(riportaIncantesimo(ctx.S, nome)); p.disegna(); return true; },
+    tocco(b, p) {
+      const qui = () => apriIncantesimo(ctx, nome, { classe, indietro, finito });
+      if (toccoDaDove(ctx, b, qui)) return true;
+      if ("iCd" in b.dataset) { apriNumero(ctx, "cd", { classe, indietro: qui }); return true; }
+      if (!("iSuo" in b.dataset)) return false; ctx.salva(riportaIncantesimo(ctx.S, nome)); p.disegna(); return true;
+    },
     comandi: () => [
       { id: "togli", nome: "Togli", tono: "rosso", fai: p => { const { i } = trova(); p.fatto(togliIncantesimo(ctx.S, i), i.fisso ? `Tolto: ${i.n}. Lo rimetti da «Aggiungi»` : `Tolto: ${i.n}`); } },
       { id: "modifica", nome: "Modifica", tono: "up" },

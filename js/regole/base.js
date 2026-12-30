@@ -53,7 +53,7 @@ const somma = p => Math.round(p.reduce((t, x) => t + x[1], 0) * 10) / 10;
  */
 export function calcola(C, S) {
   if (C.vediStato) C.vediStato(S);                     // le regole dei multiclasse leggono i livelli di ogni classe
-  const L = S.level, M = {}, mano = S.mano || {}, manoTs = mano.ts || {}, manoAb = mano.ab || {};
+  const L = S.level, daChi = c => C.daChi ? C.daChi(c, L) : "Dalla classe", M = {}, mano = S.mano || {}, manoTs = mano.ts || {}, manoAb = mano.ab || {};
   /* effetti dei talenti presi: competenze nei tiri salvezza e nelle abilità, iniziativa, Percezione passiva, velocità */
   const tal = (S.asi || []).filter(a => a.feat).map(a => ({ a, t: talento(a.feat) })).filter(x => x.t);
   const tsExtra = tal.filter(x => x.t.effetti && x.t.effetti.ts && x.a.scelta).map(x => x.a.scelta);
@@ -81,9 +81,9 @@ export function calcola(C, S) {
     const sua = C.skills.includes(n) || abExtra.includes(n), auto = sua ? (maestrie.includes(n) ? 2 : 1) : (ath && ["for", "des", "cos"].includes(a)) || fact ? 0.5 : 0;
     const grado = manoAb[n] ?? auto, fisico = ath && ["for", "des", "cos"].includes(a);
     const comp = grado === 2 ? ["Competenza doppia", 2 * P] : grado === 1 ? ["Competenza", P] : grado === 0 ? ["", 0] : fisico ? ["Atleta straordinario", half] : ["Metà competenza", Math.floor(P / 2)];
-    return { n, a, p: grado >= 1, m: grado === 2, grado, auto, v: conto("ab:" + n, [[ABL[a], M[a]], comp, ["Dalla sottoclasse", prove[a] || 0], ...tutte]) };
+    return { n, a, p: grado >= 1, m: grado === 2, grado, auto, v: conto("ab:" + n, [[ABL[a], M[a]], comp, [daChi("prove"), prove[a] || 0], ...tutte]) };
   });
-  const ini = conto("ini", [["Destrezza", M.des], ath ? ["Atleta straordinario", half] : ["Metà competenza", fact], ["Dalla sottoclasse", (prove.des || 0) + (C.bonusIni ? C.bonusIni(L, P, M) : 0)], ...daTalenti("ini"), ...tutte]);
+  const ini = conto("ini", [["Destrezza", M.des], ath ? ["Atleta straordinario", half] : ["Metà competenza", fact], [daChi("prove"), (prove.des || 0) + (C.bonusIni ? C.bonusIni(L, P, M) : 0)], ...daTalenti("ini"), ...tutte]);
   /* prove passive: 10 più il bonus dell'abilità. Il +5 di Osservatore vale per Percezione e Indagare */
   const passiva = (n, extra = []) => [["Base", 10], ...da["ab:" + n], ...extra];
   const pp = conto("pp", passiva("Percezione", daTalenti("pp")));
@@ -103,14 +103,14 @@ export function calcola(C, S) {
     const a = pugno(a0), car = a.ab === "fin" ? (M.des > M.for ? "des" : "for") : a.ab, m = M[car] || 0, g = +a.magic || 0, stile = bonusStile(S.styles, a);
     const daStile = dove => stile.da.filter(([n]) => dove === "colpire" ? n === "Tiro" : n !== "Tiro");
     const pieni = p => p.filter(x => x[1]);
-    const colpire = pieni([[ABL[car], m], ["Competenza", a.comp === false ? 0 : P], ["Arma magica", g], ["Ruolo", C.roleHit || 0], ["Scritto sull'arma", +a.adjHit || 0], ...daStile("colpire"), ...E.pezzi("colpire")]);
+    const colpire = pieni([[ABL[car], m], ["Competenza", a.comp === false ? 0 : P], ["Arma magica", g], [daChi("ruolo"), C.roleHit || 0], ["Scritto sull'arma", +a.adjHit || 0], ...daStile("colpire"), ...E.pezzi("colpire")]);
     const danni = pieni([[ABL[car], m], ["Arma magica", g], ["Scritto sull'arma", +a.adjDmg || 0], ...daStile("danni"), ...E.pezzi("danni")]);
     const mod = somma(danni), parti = danniDi({ ...a, mod }), altri = a.altri || [];
     return { ...a, d: [!parti.length ? "Nessun danno" : parti.length > altri.length ? a.t : "", ...altri.map(x => `+${x.n}d${x.f} ${String(x.t || "").toLowerCase()}`), a.note].filter(Boolean).join(" · "), hit: somma(colpire), mod, da: { colpire, danni } };
   });
   /* quanti attacchi per azione, e da che numero il d20 è critico */
-  const perAzione = Math.max(1, conto("attacchi", [["Dalla classe", C.attacks ? C.attacks(L) : 1]]));
-  const critMin = Math.max(2, Math.min(20, conto("critico", [["Dalla classe", C.critMin ? C.critMin(L) : 20]])));
+  const perAzione = Math.max(1, conto("attacchi", [[daChi("attacchi"), C.attacks ? C.attacks(L) : 1]]));
+  const critMin = Math.max(2, Math.min(20, conto("critico", [[daChi("critico"), C.critMin ? C.critMin(L) : 20]])));
   return { L, P, M, saves, tsComp, skills, ini, pp, passive, atk, perAzione, critMin, ca: E.ca, vel: E.vel, res: E.res, scores: E.scores, segni: E.segni,
     bonus: { ...E.bonus, ini: somma(E.pezzi("ini")) }, voci: E.voci, da, pezzi: E.pezzi };
 }

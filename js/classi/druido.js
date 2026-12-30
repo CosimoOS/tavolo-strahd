@@ -98,7 +98,7 @@ export default {
     if (L >= 2) {
       const luna = circoloDi(S) === "luna", ore = Math.floor(L / 2);
       f.push(["Forma selvatica", `${luna ? "Azione bonus" : "Azione"}, due volte per riposo breve: diventi una bestia che hai già visto, di grado di sfida fino a ${gradoForma(L, luna)}${L < 4 ? ", che non nuoti né voli" : L < 8 ? ", che non voli" : ""}, per ${ore} ${ore === 1 ? "ora" : "ore"}. Hai i suoi PF e la sua CA; a 0 PF torni te stesso e i danni in più passano a te. Da bestia non lanci incantesimi${L >= 18 ? " con componenti materiali" : ", ma mantieni la concentrazione"}.`]);
-      if (!circoloDi(S)) f.push(["Circolo druidico", "Ancora da scegliere: lo trovi in «Le tue scelte», qui sopra."]);
+      if (!circoloDi(S)) f.push(["Circolo druidico", "Ancora da scegliere: lo trovi in «Da scegliere», qui sopra."]);
     }
     if (L >= 2 && opz.tasha) f.push(["Compagno selvatico", `Azione e un uso di Forma selvatica: lanci Trova famiglio senza componenti; il famiglio è un folletto e resta ${Math.max(1, Math.floor(L / 2))} ${Math.floor(L / 2) > 1 ? "ore" : "ora"}.`]);
     if (L >= 18) f.push(["Corpo senza tempo", "Invecchi di un anno ogni dieci."]);

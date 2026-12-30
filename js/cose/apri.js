@@ -7,6 +7,8 @@
      ogg:4 · oin:4.0               un oggetto, dal suo posto nello zaino; un incantesimo che fa lanciare lui
      kv:3 · res                    una riga di «Competenze», le resistenze
      eff:e1 · mano                 un effetto in corso, i numeri corretti a mano
+     gru:guerriero.campione        una classe, un archetipo, la razza: il titolo di un gruppo di privilegi
+     scelte                        le scelte fatte salendo di livello
      chi                           «Modifica scheda»: nome, classi, numeri di base
      agg · agg:ris                 il menu «Aggiungi», o direttamente una cosa nuova
      via:ris                       ciò che si è tolto da un elenco, da rimettere */
@@ -18,6 +20,7 @@ import { apriCorrezioni, apriEffetto } from "./effetto.js";
 import { apriIncantesimo } from "./incantesimo.js";
 import { apriNumero } from "./numero.js";
 import { apriIncantesimoOggetto, apriOggetto } from "./oggetto.js";
+import { apriOrigine, apriScelte } from "./origine.js";
 import { apriPrivilegio } from "./privilegio.js";
 import { apriRisorsa, apriSlot } from "./risorsa.js";
 
@@ -36,6 +39,8 @@ export function apriCosa(ctx, che) {
   if (tipo === "res") return apriResistenze(ctx);
   if (tipo === "eff") return apriEffetto(ctx, id);
   if (tipo === "mano") return apriCorrezioni(ctx, apriNumero);
+  if (tipo === "gru") return apriOrigine(ctx, id);
+  if (tipo === "scelte") return apriScelte(ctx, { aggiungi: indietro => apriAggiungi(ctx, { quale: "scelte", indietro }) });
   if (tipo === "chi") return apriChi(ctx);
   if (tipo === "agg") return apriAggiungi(ctx, { quale: id });
   if (tipo === "via") return apriTolti(ctx, id);

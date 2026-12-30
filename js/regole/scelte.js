@@ -12,7 +12,7 @@
    `senza: [id, valore]` lega una scelta a un'altra dello stesso passaggio: sparisce quando quell'altra vale così;
    `con: [id, valore]` al contrario: compare solo quando quell'altra vale così.
    `predefinita: valore` è ciò che vale se non si è mai scelto (le alternative facoltative di Tasha: "no");
-   `dopo: true`: salendo non si chiede, si cambia quando si vuole da «Le tue scelte» (gli incantesimi dell'origine dello stregone).
+   `dopo: true`: salendo non si chiede, si cambia quando si vuole da «Rivedi le scelte» (gli incantesimi dell'origine dello stregone).
 
    Chi sceglie: { abilita: tutte le abilità, competenti: quelle in cui ha competenza, maestrie: quelle già raddoppiate,
                   appena: le abilità scelte in questo stesso passaggio (la maestria può andare anche a loro) } */

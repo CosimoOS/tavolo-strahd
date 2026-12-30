@@ -2,6 +2,7 @@
    E uno nuovo scritto a mano, con i suoi usi e il suo bonus. I conti stanno in regole/aMano.js e regole/percorso.js. */
 import { cambiaPrivilegio } from "../regole/aMano.js";
 import { aggiungiPrivilegio, conManuale, delManuale, postiPrivilegi, riconosci } from "../regole/privilegi.js";
+import { origineVoce } from "../regole/origine.js";
 import { statoAsi } from "../regole/aumenti.js";
 import { STILI } from "../regole/stili.js";
 import { TALENTI } from "../regole/talenti.js";
@@ -9,6 +10,7 @@ import { chiaveRiga, siToglie, togliRiga } from "../regole/percorso.js";
 import { coseDi } from "../regole/modifiche.js";
 import { apriAggiunta, apriScelta } from "../scelteFinestra.js";
 import { gruppiCose } from "./effetto.js";
+import { daDoveHtml, toccoDaDove } from "./origine.js";
 import { RIPOSI } from "./risorsa.js";
 import { apriPagina, cheCambia, testa, testo } from "./pagina.js";
 
@@ -35,9 +37,9 @@ export function apriPrivilegio(ctx, quale = null, { indietro = null } = {}) {
     return `<p class="cosa-nota">${r.pronto ? "Nel manuale c'è già. Scritto a mano si legge e basta; con «Fallo contare» entra nei numeri, e le tue parole restano." : "Nel manuale c'è già, e chiede una scelta: finché non la fai si legge e basta."}</p><p class="cambia-num">${r.pronto ? cheCambia(ctx, conVero(r)) : ""}</p>`; };
   return apriPagina(ctx, {
     indietro,
-    vedi: () => { const [n, t, info] = trova(), g = gruppi().find(g => g.voci.some(v => v[2].chiave === info.chiave && v[2].i === info.i)) || G; return `${testa(n, da === "mano" ? `${g.titolo} · scritto da te` : g.titolo)}${testo(t) || `<p class="cosa-nota">Ancora nessuna descrizione: scrivila con «Modifica».</p>`}
-      ${delLibro()}${info.cambiata ? `<p class="cosa-nota">Cambiato a mano. <button type="button" class="btn link" data-p-suo>Riporta com'era</button></p>` : ""}`; },
-    tocco(b, p) { if (!("pSuo" in b.dataset)) return false; const v = trova()[2]; ctx.salva(cambiaPrivilegio(ctx.S, v, { n: v.n0, t: v.t0, dove: v.d0 })); p.disegna(); return true; },
+    vedi: () => { const [n, t, info] = trova(), g = gruppi().find(g => g.voci.some(v => v[2].chiave === info.chiave && v[2].i === info.i)) || G, o = origineVoce(ctx.C, ctx.S, g, trova()); return `${testa(n, o.gruppo === g.id ? "" : `Adesso sta sotto «${g.titolo}»`)}${testo(t) || `<p class="cosa-nota">Ancora nessuna descrizione: scrivila con «Modifica».</p>`}
+      ${delLibro()}${info.cambiata ? `<p class="cosa-nota">Cambiato a mano. <button type="button" class="btn link" data-p-suo>Riporta com'era</button></p>` : ""}${daDoveHtml(o)}`; },
+    tocco(b, p) { if (toccoDaDove(ctx, b, () => apriPrivilegio(ctx, quale, { indietro }))) return true; if (!("pSuo" in b.dataset)) return false; const v = trova()[2]; ctx.salva(cambiaPrivilegio(ctx.S, v, { n: v.n0, t: v.t0, dove: v.d0 })); p.disegna(); return true; },
     comandi: () => [
       (!scelta || siToglie(scelta)) && { id: "togli", nome: "Togli", tono: "rosso", fai: p => p.fatto(scelta ? togliRiga(ctx.C, ctx.S, riga()) : cambiaPrivilegio(ctx.S, trova()[2], null), da === "scheda" ? `Tolto: ${nome}. Lo rimetti da «Aggiungi»` : `Tolto: ${nome}`) },
       { id: "modifica", nome: scelta ? "Riscrivi" : "Modifica", tono: scelta || vero() ? "" : "up" },
