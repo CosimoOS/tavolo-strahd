@@ -117,6 +117,11 @@ test("lo zaino: ogni oggetto con ciò che si può fare senza aprirlo", () => {
   const torce = righe.find(r => r.nome === "Torce"); assert.equal(torce.n, 10); assert.equal(torce.indossa, false);
   assert.ok(t.gruppi.every(g => g.righe.length > 0), "nessun gruppo vuoto");
 });
+test("i titoli dello zaino vanno bene per chi lo porta e per il master che lo guarda", () => {
+  const titoli = extra => tabellaZaino(di(rombosogliola, { attuned: [], indossati: [], addosso: [], ...extra })).gruppi.map(g => g.titolo);
+  assert.deepEqual(titoli({ inv: ["Corda"] }), ["Nello zaino"]);
+  assert.deepEqual(titoli({ inv: ["Corda", "Scudo"], indossati: ["scudo"] }), ["Addosso e in sintonia", "Nello zaino"]);
+});
 test("lo zaino vuoto non ha gruppi; la sintonia si può dare solo a chi la richiede o ce l'ha già", () => {
   assert.deepEqual(tabellaZaino(di(rombosogliola, { inv: [], attuned: [] })).gruppi, []);
   const S = di(rombosogliola, { inv: ["Scudo", "Corda"], attuned: ["Corda"] }), r = tabellaZaino(S).gruppi.flatMap(g => g.righe);

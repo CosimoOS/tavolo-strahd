@@ -76,6 +76,8 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
   const tutte = (S = St) => vociDi(S).map(conSub);
   /* la prima classe: dà il dado vita, i tiri salvezza e i primi aumenti dei punteggi */
   const primaCl = () => (parti()[0] || { cl: CLASSI[base[0].classe] }).cl;
+  /* i dadi vita per tipo, [[10, 7], [6, 2]]: guerriero e paladino hanno lo stesso dado e fanno una riserva sola, come dice il manuale */
+  const dadiUguali = (S = St, L = null) => { const m = new Map(); parti(S, L).forEach(p => m.set(p.cl.dadoVita, (m.get(p.cl.dadoVita) || 0) + p.lv)); return m.size ? [...m] : [[primaCl().dadoVita, L || 0]]; };
   /* il livello della classe che ha una certa cosa (l'1d10 di Recuperare energie aggiunge i livelli da guerriero, non tutti) */
   const livelloDi = (cosa, L = null) => parti(St, L).filter(p => p.cl[cosa]).reduce((m, p) => Math.max(m, p.lv), 0);
   /* quanti usi ha una risorsa: quelli della classe, o quelli scritti a mano; nessuno se è stata nascosta */
@@ -188,7 +190,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     contate(L, X, S) {
       S = S || St; L = L ?? S.level; const corr = (S.mano || {}).ris || {}, con = r => conCorrezione(r, corr);
       const energie = parti(S, L).some(p => p.cl.secondWind), scatto = parti(S, L).some(p => p.cl.surge), indomito = C.indom(L);
-      const dadi = parti(S, L), piu = X && X.M ? X.M.cos : 0, dado = dadi.length > 1 ? "ogni dado" : `1d${primaCl().dadoVita}`;
+      const dadi = dadiUguali(S, L), piu = X && X.M ? X.M.cos : 0, dado = dadi.length > 1 ? "ogni dado" : `1d${dadi[0][0]}`;
       return [
         energie && con({ k: "re", nome: "Recuperare energie", testo: `Azione bonus: 1d10 + ${C.energie(L)} PF`, max: Math.max(1, C.reUses(L)), riposo: "breve" }),
         scatto && con({ k: "ai", nome: "Azione impetuosa", testo: "Un'azione in più nel turno", max: Math.max(1, C.surges(L)), riposo: "breve" }),
@@ -196,7 +198,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
         ...C.riserve(L, X, S).map(r => ({ ...r, punti: true })),
         (indomito || (corr.ind && !corr.ind.via && max(p => p.cl.indomito && p.cl.indomito(p.lv), 0, L))) && con({ k: "ind", nome: C.indName || "Indomito", testo: "Ripeti un tiro salvezza fallito", max: indomito, riposo: "lungo" }),
         ...risorseOggetti(S).filter(r => !r.comune).map(con),
-        con({ k: "dv", nome: `Dadi vita ${dadi.length > 1 ? C.dadiVita(S) : `d${primaCl().dadoVita}`}`, testo: `Durante un riposo breve: ${dado} ${piu < 0 ? "−" : "+"}${Math.abs(piu)} PF ciascuno`, max: L, riposo: "lungo" }),
+        con({ k: "dv", nome: `Dadi vita ${dadi.length > 1 ? C.dadiVita(S) : `d${dadi[0][0]}`}`, testo: `Durante un riposo breve: ${dado} ${piu < 0 ? "−" : "+"}${Math.abs(piu)} PF ciascuno`, max: L, riposo: "lungo" }),
       ].filter(r => r && r.max > 0);
     },
     /* le chiavi di ciò che torna con un riposo ("breve" o "lungo"); il lungo ricarica anche quello che torna con il breve.
@@ -279,8 +281,8 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     /* compatibilità con il passaggio di livello a classe singola */
     featuresAt: L => { const t = tutte()[0]; return [...t.cl.novita(L, opz()), ...(t.sub.novita ? t.sub.novita(L, opz()) : [])]; },
     scelte: (L, S) => { const t = tutte()[0]; return [...(t.cl.scelte ? t.cl.scelte(L, S, opz()) : []), ...(t.sub.scelte ? t.sub.scelte(L, S, opz()) : [])]; },
-    /* dadi vita: "5d10 + 1d8" per i multiclasse */
-    dadiVita: S => parti(S).map(p => `${p.lv}d${p.cl.dadoVita}`).join(" + "),
+    /* dadi vita: "5d10 + 1d8" per i multiclasse; quelli uguali si contano insieme (guerriero 7 e paladino 1: "8d10") */
+    dadiVita: S => dadiUguali(S).map(([d, n]) => `${n}d${d}`).join(" + "),
 
     /* privilegi mostrati nella scheda, divisi per provenienza: [{ titolo, voci: [[nome, testo, info]] }], senza gruppi vuoti.
        Ognuno si può riscrivere o nascondere (regole/aMano.js). info: { chiave, da, i?, n0, t0, cambiata? }

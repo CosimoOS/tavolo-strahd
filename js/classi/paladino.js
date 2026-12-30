@@ -123,14 +123,12 @@ export default {
     if (l === 3 && opz.tasha) f.push(["Imbrigliare il potere divino (Tasha)", "Azione bonus: spendi un uso di Incanalare divinità e recuperi uno slot, non oltre metà del tuo bonus di competenza. Una volta per riposo lungo; due dal 7° livello, tre dal 15°."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
     if (opz.tasha && this.asi.includes(l)) f.push(["Versatilità marziale (Tasha)", "Puoi cambiare lo stile di combattimento."]);
-    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco. Slot di 2° livello."]);
+    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco."]);
+    if (l % 4 === 1 && l >= 5 && l <= 17) f.push([`Slot di ${(l + 3) / 4}° livello`, "Nuovi incantesimi tra cui scegliere i preparati."]);
     if (l === 6) f.push(["Aura di protezione", "Tu e gli alleati entro 3 m aggiungete il tuo Carisma ai tiri salvezza."]);
-    if (l === 9) f.push(["Slot di 3° livello", "Nuovi incantesimi tra cui scegliere i preparati."]);
     if (l === 10) f.push(["Aura di coraggio", "Tu e gli alleati entro 3 m non potete essere spaventati."]);
     if (l === 11) f.push(["Punizione divina migliorata", "+1d8 danni radianti a ogni colpo in mischia."]);
-    if (l === 13) f.push(["Slot di 4° livello", "Nuovi incantesimi tra cui scegliere i preparati."]);
     if (l === 14) f.push(["Tocco purificatore", "Azione: termini un incantesimo su di te o su una creatura consenziente che tocchi, tante volte per riposo lungo quanto il tuo Carisma."]);
-    if (l === 17) f.push(["Slot di 5° livello", "Nuovi incantesimi tra cui scegliere i preparati."]);
     if (l === 18) f.push(["Aure migliorate", "Le aure arrivano a 9 m."]);
     return f;
   },

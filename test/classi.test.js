@@ -40,6 +40,15 @@ test("cosa arriva salendo di livello", () => {
   assert.ok(rex.featuresAt(9).some(f => f[0] === "Slot di 3° livello"));
 });
 
+test("paladino e ranger: ogni livello di slot nuovo si annuncia per nome, come per chi lancia sempre", () => {
+  for (const id of ["paladino", "ranger"]) {
+    const nomi = l => CLASSI[id].novita(l, {}).map(f => f[0]);
+    [[5, 2], [9, 3], [13, 4], [17, 5]].forEach(([l, liv]) => assert.ok(nomi(l).includes(`Slot di ${liv}° livello`), `${id} ${l}: manca «Slot di ${liv}° livello»`));
+    assert.deepEqual([3, 4, 6, 7, 8, 10, 11, 12, 14, 15, 16, 18, 19, 20].flatMap(nomi).filter(n => /^Slot di/.test(n)), [], `${id}: solo ai livelli in cui gli slot arrivano davvero`);
+    assert.doesNotMatch(CLASSI[id].novita(5, {}).find(f => f[0] === "Attacco extra")[1], /Slot/, "una volta sola");
+  }
+});
+
 test("stili: per classe, quelli di Tasha solo se accesi", () => {
   assert.ok(stiliPer("paladino", ["Difesa"]).every(s => s.nome !== "Tiro" && s.nome !== "Difesa"));
   assert.ok(stiliPer("paladino", [], true).some(s => s.nome === "Guerriero benedetto"));

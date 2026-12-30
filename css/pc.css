@@ -710,9 +710,10 @@
   #veil .chg{grid-area:3/1/5/2;margin:0;padding:0 24px 20px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--pc-linea-2) transparent}
   #veil .chg li{align-items:baseline;padding:10px 0;border-top-color:var(--pc-linea);font-size:15.5px}
   #veil .chg li:first-child{border-top:1px solid var(--pc-linea)}
-  #veil .chg li:not(.new) span:first-child{color:var(--pc-ink-2)}
-  #veil .chg li:not(.new) span:last-child{font-weight:600;white-space:nowrap}
-  #veil .chg li.new .nuovo-t{font-size:14.5px;color:var(--pc-ink-3)}
+  #veil .chg li:not(.new,.poi) span:first-child{color:var(--pc-ink-2)}
+  #veil .chg li:not(.new,.poi) span:last-child{font-weight:600;white-space:nowrap}
+  #veil .chg .nuovo-t{font-size:14.5px;color:var(--pc-ink-3)}
+  #veil .chg li.poi{color:var(--pc-ink-3)}
   #lvChoice{grid-area:1/2/4/3;display:flex;flex-direction:column;gap:28px;min-width:0;padding:24px 28px 20px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--pc-linea-2) transparent}
   #lvChoice > *{flex:none}
   #veil .foot{grid-area:4/2;position:static;margin:0;padding:14px 28px 20px;background:none}

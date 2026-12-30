@@ -22,7 +22,7 @@ import { puoSalire, livelloPrima, viaFino } from "./regole/livelli.js";
 import { attive, aElenco, opzioniDi, quanteDi, tocca, raccogli, ripulisci } from "./regole/scelte.js";
 import { comeNovita, mancanti } from "./regole/percorso.js";
 import { altriIncantesimi, conto, daScegliere } from "./regole/magieScelte.js";
-import { cheArriva, completaPrimo, numeriCambiati, pfDelLivello, sali } from "./regole/salita.js";
+import { annuncio, cheArriva, completaPrimo, numeriCambiati, pfDelLivello, sali } from "./regole/salita.js";
 import { prontoAsi, riconosciAsi, statoAsi, voceAsi } from "./regole/aumenti.js";
 import { differenze, rimetti } from "./regole/annulla.js";
 import { spiega } from "./regole/condizioni.js";
@@ -138,7 +138,7 @@ function datiLivello() {
   const sopra = daMaster ? (mancano > 1 ? `Il master ti ha concesso ${mancano} livelli` : "Il master ti ha concesso un livello") : `Parte dal ${concesso}°: ancora ${mancano} ${mancano === 1 ? "livello" : "livelli"}`;
   const avvisi = primoDaFare() ? [{ fa: "primo", sopra: "Il 1° livello non è completo", testo: "Fai le scelte" }] : [
     delMaster && { fa: "sali", sopra, testo: `Sali al livello ${L + 1}` },
-    daFare.length && canWrite && { fa: "scelte", sopra: daFare.length === 1 ? "Ti resta una scelta da fare" : `Ti restano ${daFare.length} scelte da fare`, testo: daFare[0].def.titolo }].filter(Boolean);
+    daFare.length && canWrite && { fa: "scelte", sopra: daFare.length === 1 ? "Resta una scelta da fare" : `Restano ${daFare.length} scelte da fare`, testo: daFare[0].def.titolo }].filter(Boolean);
   return { righe, daFare, avvisi, puoSalire: !delMaster && puoSalire({ livello: L, concesso, libera, master: perMaster }),
     puoAnnullare: S.history.length > 0 && (perMaster || !!libera || !!concesso) };
 }
@@ -234,10 +234,10 @@ function disegnaScheda() {
   $("exhTxt").hidden = !cosaInd; $("exhTxt").textContent = cosaInd ? cosaInd.testo : "";
   $("attTxt").textContent = `Sintonia ${S.attuned.length} su ${maxSintonia(S)}`;
   $("caDa").hidden = !X.voci;
-  if (X.voci) $("caDa").innerHTML = `<p><b>CA ${X.ca}</b> da ciò che indossi: ${X.voci.map(([n, v]) => `${esc(n)} ${v}`).join(" · ")}${X.segni.ca ? " · più gli effetti in corso" : ""}</p>${caScritta(X.voci, S.ca) == null ? "" : `<button class="btn link" type="button" data-ca-mano>Torna alla CA scritta a mano (${S.ca})</button>`}`;
+  if (X.voci) $("caDa").innerHTML = `<p><b>CA ${X.ca}</b> da ciò che si indossa: ${X.voci.map(([n, v]) => `${esc(n)} ${v}`).join(" · ")}${X.segni.ca ? " · più gli effetti in corso" : ""}</p>${caScritta(X.voci, S.ca) == null ? "" : `<button class="btn link" type="button" data-ca-mano>Torna alla CA scritta a mano (${S.ca})</button>`}`;
   /* lo zaino: una riga per oggetto, che dice solo ciò che dal nome non si capisce. Toccandola si apre la sua pagina (js/cose/oggetto.js) */
   const z = gruppiZaino(S), legenda = z.addosso.some(r => r.sintonia) ? ` <span>${losanga(true)}in sintonia</span>` : "";
-  $("zaino").innerHTML = [["Addosso e in sintonia", z.addosso, legenda], [z.addosso.length ? "Nello zaino" : "Che cosa hai", z.zaino, ""]].filter(g => g[1].length)
+  $("zaino").innerHTML = [["Addosso e in sintonia", z.addosso, legenda], ["Nello zaino", z.zaino, ""]].filter(g => g[1].length)
     .map(([t, v, l]) => `<h2 class="sez">${t}${l}</h2><section class="lista">${v.map(rigaOggetto).join("")}</section>`).join("") || `<section class="lista"><p class="vuoto">Lo zaino è vuoto. Con «Aggiungi» cerchi un oggetto e ne leggi la descrizione, o lo scrivi tu.</p></section>`;
   /* ciò che adesso non ha con sé ma può tornare, con com'era quando se n'è andato */
   $("daParteSec").hidden = !(S.daParte || []).length;
@@ -284,7 +284,7 @@ function renderIncantesimi(L, X) {
   const quanti = magie.map(mm => {
     const c = conto(mm.scelti.length, mm.limite), t = mm.trucchetti && conto(mm.trucchetti.scelti.length, mm.trucchetti.limite), manca = daScegliere([mm]).length > 0;
     const testo = [t && `Trucchetti ${t.testo}`, `${mm.preparati ? "Preparati" : "Conosciuti"} ${c.testo}`].filter(Boolean).join(" · ");
-    const dentro = `<span class="riga-t"><b>${multi ? esc(mm.nome) : "I tuoi incantesimi"}</b><small>${testo}</small></span>`;
+    const dentro = `<span class="riga-t"><b>${multi ? esc(mm.nome) : perMaster ? "I suoi incantesimi" : "I tuoi incantesimi"}</b><small>${testo}</small></span>`;
     return canWrite ? `<button type="button" class="riga riga-scelta" data-inc="${mm.id}">${dentro}<span class="cosa${manca ? " ora" : ""}">${manca ? "Scegli" : "Cambia"}</span></button>` : `<div class="riga">${dentro}</div>`;
   }).join("");
   /* quelli che non vengono da una classe non spendono gli slot: hanno i loro usi, o le cariche dell'oggetto che li dà. Stanno sotto il suo nome */
@@ -708,8 +708,8 @@ const snap = () => ({ who: cur, era: { hp: S.hp, temp: S.temp, riduzione: S.ridu
 function remember(label, prima) { lastMove = prima; showFloat(label, true); }
 /* Danno, Cura, Temporanei: si apre un tastierino grande (niente tastiera del telefono, niente numeri al contrario) */
 let pfModo = null, pfVal = "";
-const PF_TESTI = { danno: ["Danno", "Quanti PF perdi? Prima si tolgono i temporanei."], cura: ["Cura", "Quanti PF recuperi? Non si supera il massimo."], temp: ["Punti ferita temporanei", "Quanti PF temporanei hai adesso? Zero li toglie."],
-  massimo: ["Massimo ridotto", "Di quanto è ridotto il tuo massimo dei PF (un morso, una maledizione)? Scegli se finisce al riposo lungo o resta finché non lo togli. Zero lo toglie."] };
+const PF_TESTI = { danno: ["Danno", "Quanti PF in meno? Prima si tolgono i temporanei."], cura: ["Cura", "Quanti PF in più? Non si supera il massimo."], temp: ["Punti ferita temporanei", "Quanti PF temporanei ci sono adesso? Zero li toglie."],
+  massimo: ["Massimo ridotto", "Di quanto è ridotto il massimo dei PF (un morso, una maledizione)? Scegli se finisce al riposo lungo o resta finché non lo togli. Zero lo toglie."] };
 let pfFino = "";
 const mostraFino = () => document.querySelectorAll("#pfFino [data-pf-fino]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pfFino === pfFino)));
 $("pfFino").addEventListener("click", e => { const b = e.target.closest("[data-pf-fino]"); if (!b) return; pfFino = b.dataset.pfFino; mostraFino(); });
@@ -851,12 +851,18 @@ function openLevel(primo) {
   riepilogoLivello(); renderChoice(); $("veil").hidden = false;
   $("veil").firstElementChild.scrollTop = $("lvChoice").scrollTop = 0; $("lvOk").focus({ preventScroll: true });   // si parte sempre dall'alto, anche se l'ultima volta era scorsa
 }
+/* che cosa darà il livello dopo questo, nella stessa classe: la scheda sale per finta, con la sottoclasse che si sta scegliendo */
+function prossimo(st) {
+  if (S.level + (pick.primo ? 0 : 1) >= 20) return null;
+  const sotto = sottoInCorso(), dopo = pick.primo ? { ...S, sottoclassi: { ...(S.sottoclassi || {}), ...(sotto ? { [st.id]: sotto } : {}) } } : sali(S, st, { sottoclasse: sotto }, C.livelliDopo(S, st.id)).stato;
+  return annuncio(C.passo(dopo, st.id));
+}
 function riepilogoLivello() {
   if (senzaClasse()) { $("lvChanges").innerHTML = ""; $("lvChanges").hidden = true; return; }
   const st = passo(), rows = [];
   /* ciò che porta la sottoclasse scelta in questa finestra si legge sotto il suo nome, non una seconda volta in cima */
   const senza = st.scelte.some(c => c.tipo === "sottoclasse") ? C.passo(daDove(), pick.classe) : st;
-  const nuove = pick.primo ? [] : st.novita.slice(0, senza.novita.length);
+  const nuove = pick.primo ? [] : st.novita.slice(0, senza.novita.length), poi = prossimo(st);
   if (pick.primo) {
     const pf = Math.max(0, st.pfExtra - senza.pfExtra);
     if (pf) rows.push(["Punti ferita massimi", `${S.maxhp} → ${S.maxhp + pf}`]);
@@ -867,8 +873,9 @@ function riepilogoLivello() {
     if (P2 !== X.P) rows.push(["Bonus di competenza", `${sg(X.P)} → ${sg(P2)}`]);
   }
   $("lvChanges").innerHTML = rows.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join("") +
-    nuove.map(([a, b]) => `<li class="new"><span>${esc(a)}</span><span class="nuovo-t">${esc(suComputer() ? b.replace("qui sotto", "qui accanto") : b)}</span></li>`).join("");   // lì le scelte sono a destra
-  $("lvChanges").hidden = !rows.length && !nuove.length;
+    nuove.map(([a, b]) => `<li class="new"><span>${esc(a)}</span><span class="nuovo-t">${esc(suComputer() ? b.replace("qui sotto", "qui accanto") : b)}</span></li>`).join("") +   // lì le scelte sono a destra
+    (poi ? `<li class="poi"><span>${esc(poi[0])}</span><span class="nuovo-t">${esc(poi[1])}</span></li>` : "");
+  $("lvChanges").hidden = !rows.length && !nuove.length && !poi;
 }
 /* una scelta della classe: lo stesso disegno della finestra «Le tue scelte» (scelteFinestra.js) */
 const sceltaHtml = (c, chi, st) => disegnaScelta(c, { opzioni: opzioniDi(c, chi), valore: pick.scelte[c.id], testo: pick.testi[c.id] || "", msg: pick.msg[c.id] || "",
@@ -935,14 +942,14 @@ function confirmLevel() {
   }
   versione(cur, clone(S), "prima di salire di livello", true);
   if (st.asi) fatto.asi = voceAsi(pick.asi);
-  const era = fotografia(), { stato } = sali(S, st, fatto, C.livelliDopo(S, st.id));
+  const era = { ...fotografia(), stile: st.stilePronto }, { stato } = sali(S, st, fatto, C.livelliDopo(S, st.id));
   Object.assign(S, stato);
   $("veil").hidden = true; change(); mostraLivello(era, st, C.multiclasse ? `${st.nome} al ${st.livello}° livello: ecco cosa è cambiato.` : "Ecco cosa è cambiato.", fatto.cambio);
 }
 /* la carta di fine salita: i numeri di prima a confronto con quelli di adesso, i privilegi nuovi e gli incantesimi da scegliere */
 function fotografia() { const X = D(); return { maxhp: S.maxhp, P: X.P, ca: X.ca, perAzione: X.perAzione, ini: X.ini, vel: X.vel, scores: { ...S.scores }, slot: slotDi(X.L, X), talenti: (S.asi || []).length }; }
 function mostraLivello(era, st, sopra, cambio) {
-  const cose = numeriCambiati(era, fotografia()), nuovi = cheArriva(st, { cambio,
+  const cose = numeriCambiati(era, fotografia()), nuovi = cheArriva(st, { cambio, gia: era.stile,
     talenti: S.asi.slice(era.talenti).filter(a => a.feat).map(a => (talento(a.feat) || { nome: a.feat }).nome),
     scelte: C.percorso(S).filter(r => r.classe === st.id && r.livello === st.livello && r.valore != null && r.valore !== r.def.predefinita).map(comeNovita) });
   const ancora = !perMaster && S.level < viaFino(opzioni().salite, cur, C.finoAl);

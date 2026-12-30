@@ -277,8 +277,12 @@ textarea{width:100%;min-height:130px;border:1px solid var(--line);border-radius:
 .choice .seg + .sel-talento,.choice .opz-righe + .sel-talento{margin-top:10px}
 .choice .opz-msg{margin-top:8px;color:#ffb3bf}
 /* un privilegio nuovo si legge come un testo: il nome sopra, che cosa fa sotto. I numeri restano una riga sola, a destra */
-#lvChanges li.new{display:block}
-#lvChanges li.new .nuovo-t{display:block;margin:2px 0 0 14px;font-family:var(--f-body);font-size:15px;text-align:left;line-height:1.45;color:var(--muted)}
+#lvChanges li.new,#lvChanges li.poi{display:block}
+#lvChanges .nuovo-t{display:block;margin:2px 0 0 14px;font-family:var(--f-body);font-size:15px;text-align:left;line-height:1.45;color:var(--muted)}
+/* in fondo, che cosa darà il livello dopo: senza losanga, perché adesso non arriva niente */
+#lvChanges li.poi{color:var(--muted)}
+#lvChanges li.poi span:first-child{font-weight:600}
+#lvChanges li.poi .nuovo-t{margin-left:0}
 .seg button:disabled{opacity:.4;cursor:not-allowed}
 
 /* durata delle condizioni e concentrazione */

@@ -1,8 +1,10 @@
 /* Salire di livello e completare il 1° livello (js/regole/salita.js): cosa cambia sulla scheda. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cheArriva, completaPrimo, numeriCambiati, pfDelLivello, sali } from "../js/regole/salita.js";
+import { annuncio, cheArriva, completaPrimo, numeriCambiati, pfDelLivello, sali } from "../js/regole/salita.js";
 import { livelloPrima } from "../js/regole/livelli.js";
+import { normalizza } from "../js/regole/base.js";
+import { PERSONAGGI } from "../js/personaggi/index.js";
 
 const scheda = (extra = {}) => ({ level: 3, maxhp: 28, hp: 20, dv: 0, scores: { for: 16, des: 12, cos: 14, int: 10, sag: 10, car: 8 },
   styles: ["Difesa"], asi: [], scelte: [{ livello: 1, classe: "guerriero", id: "x", valore: "y" }], history: [], ...extra });
@@ -119,4 +121,35 @@ test("ciò che arriva si dice per nome; di una domanda si dice la risposta", () 
   assert.deepEqual(cheArriva(st, { talenti: ["Robusto"], scelte: ["Campione"], cambio: { togli: "Difesa", metti: "Protezione" } }), ["Azione impetuosa", "Robusto", "Campione", "Protezione al posto di Difesa"]);
   assert.deepEqual(cheArriva(st, { cambio: { togli: "", metti: "" } }), ["Azione impetuosa"], "chi non cambia stile non ha niente di nuovo da quella domanda");
   assert.deepEqual(cheArriva(passo({ novita: [["Maestria", "…"]] }), { scelte: ["Maestria in Furtività e Storia"] }), ["Maestria in Furtività e Storia"]);
+  assert.deepEqual(cheArriva(passo({ novita: [["Incantesimi", "…"]] }), { scelte: ["Duellare"], gia: "Duellare" }), ["Incantesimi"], "lo stile già messo a mano non è una cosa nuova");
+});
+
+test("la finestra annuncia per nome che cosa dà il livello dopo, stile e sottoclasse compresi", () => {
+  const paladino = passo({ id: "paladino", nome: "Paladino", livello: 2, stile: true, novita: [["Incantesimi e Punizione divina", "…"]] });
+  assert.deepEqual(annuncio(paladino), ["Al 2° livello da paladino", "Stile di combattimento, Incantesimi e Punizione divina"]);
+  const giuramento = passo({ nome: "Paladino", livello: 3, novita: [["Salute divina", "…"]], scelte: [{ id: "sottoclasse", tipo: "sottoclasse", titolo: "Giuramento sacro" }] });
+  assert.deepEqual(annuncio(giuramento), ["Al 3° livello da paladino", "Giuramento sacro, Salute divina"]);
+});
+
+test("l'annuncio non ripete la stessa cosa e non dice ciò che ritocca soltanto una scelta già fatta", () => {
+  const collegio = passo({ nome: "Bardo", livello: 3, novita: [["Collegio bardico", "…"], ["Maestria", "…"]], scelte: [{ id: "sottoclasse", tipo: "sottoclasse", titolo: "Collegio bardico" }] });
+  assert.equal(annuncio(collegio)[1], "Collegio bardico, Maestria");
+  const campione = passo({ livello: 10, stile: true, novita: [["Stile di combattimento aggiuntivo", "…"]] });
+  assert.equal(annuncio(campione)[1], "Stile di combattimento aggiuntivo");
+  const quarto = passo({ livello: 4, asi: true, novita: [["Aumento dei punteggi di caratteristica", "…"], ["Versatilità marziale (Tasha)", "…"]] });
+  assert.equal(annuncio(quarto)[1], "Aumento dei punteggi o talento");
+  assert.equal(annuncio(passo({ nome: "Stregone", livello: 8, novita: [["Stregoneria versatile (Tasha)", "…"], ["Trucchetti versatili (Tasha)", "…"], ["Slot di 4° livello", "…"]] }))[1], "Slot di 4° livello");
+});
+
+test("l'annuncio si scrive bene: all'8° e all'11°, e tace quando non arriva niente", () => {
+  const un = livello => annuncio(passo({ livello, novita: [["Elusione", "…"]] }))[0];
+  assert.deepEqual([7, 8, 11, 18].map(un), ["Al 7° livello da guerriero", "All'8° livello da guerriero", "All'11° livello da guerriero", "Al 18° livello da guerriero"]);
+  assert.equal(annuncio(passo({ livello: 15 })), null);
+});
+
+test("chi prende il paladino legge che lo stile arriva al livello dopo", () => {
+  const C = PERSONAGGI.rombosogliola, S = normalizza(C.def, {}), primo = C.passo(S, "paladino");
+  assert.ok(!primo.stile, "al 1° livello il paladino non ha ancora lo stile");
+  const poi = C.passo(sali(S, primo, {}, C.livelliDopo(S, "paladino")).stato, "paladino");
+  assert.deepEqual(annuncio(poi), ["Al 2° livello da paladino", "Stile di combattimento, Incantesimi e Punizione divina"]);
 });

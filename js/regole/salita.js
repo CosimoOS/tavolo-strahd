@@ -32,11 +32,24 @@ export function numeriCambiati(a, b) {
   return v;
 }
 /** Ciò che è arrivato con il livello, per nome: i privilegi, i talenti, ciò che si è scelto. Una domanda («Circolo druidico»,
-    «Versatilità marziale») non si nomina: c'è già la sua risposta. */
-export function cheArriva(st, { talenti = [], scelte = [], cambio = {} } = {}) {
+    «Versatilità marziale») non si nomina: c'è già la sua risposta. gia: lo stile che c'era già, messo a mano prima del suo livello. */
+export function cheArriva(st, { talenti = [], scelte = [], cambio = {}, gia = null } = {}) {
   const domande = new Set((st.scelte || []).filter(c => c.tipo === "sottoclasse").map(c => c.titolo)); if (scelte.some(t => /^Maestria in /.test(t))) domande.add("Maestria");
   const privilegi = st.novita.map(n => n[0]).filter(n => !/^(Aumento dei punteggi|Versatilità marziale)/.test(n) && !domande.has(n));
-  return [...new Set([...privilegi, ...talenti, ...scelte, ...(cambio.togli && cambio.metti ? [`${cambio.metti} al posto di ${cambio.togli}`] : [])])];
+  return [...new Set([...privilegi, ...talenti, ...scelte.filter(x => x !== gia), ...(cambio.togli && cambio.metti ? [`${cambio.metti} al posto di ${cambio.togli}`] : [])])];
+}
+
+/* «Al 2° livello da paladino», «All'8° livello da mago» */
+const alLivello = st => `${[8, 11].includes(st.livello) ? "All'" : "Al "}${st.livello}° livello da ${st.nome.toLowerCase()}`;
+/** Che cosa darà il livello dopo, detto in fondo alla finestra: [quando, i nomi]; null se non arriva niente. Chi prende una classe per una
+    cosa sola (lo stile del paladino, che arriva al 2°) deve leggere quando ci arriva, invece di cercarla e non trovarla. Lo stile e la
+    sottoclasse sono domande e non sempre stanno tra i privilegi: qui si nominano. Ciò che ritocca una scelta già fatta non si annuncia.
+    st: C.passo della scheda com'è dopo il livello che si sta prendendo. */
+export function annuncio(st) {
+  const nomi = st.novita.map(n => n[0]).filter(n => !/^Versatilità |versatil[ei] \(Tasha\)$/.test(n)).map(n => /^Aumento dei punteggi/.test(n) ? "Aumento dei punteggi o talento" : n);
+  const stile = st.stile && !nomi.some(n => n.startsWith("Stile di combattimento")) ? ["Stile di combattimento"] : [];
+  const tutti = [...new Set([...stile, ...st.scelte.filter(c => c.tipo === "sottoclasse").map(c => c.titolo), ...nomi])];
+  return tutti.length ? [alLivello(st), tutti.join(", ")] : null;
 }
 
 /** La scheda dopo il passaggio di livello. livelli: i livelli per classe dopo la salita (C.livelliDopo), null per chi ha

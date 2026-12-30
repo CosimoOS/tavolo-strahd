@@ -121,11 +121,14 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
   (classe, punteggi o talento, stile, opzioni). Ogni scelta è una **riga con la sua spiegazione**: la sottoclasse
   (il dominio del chierico, il circolo del druido, il patrono del warlock…), le maestrie, le suppliche, le abilità in più.
   *Conferma* resta sempre in vista e si accende quando non manca niente. *Annulla l'ultimo livello* torna indietro di uno.
+  Sotto le cose che arrivano adesso, in grigio, c'è che cosa darà **il livello dopo** nella stessa classe: per esempio, a chi prende
+  il paladino l'app dice subito che lo *Stile di combattimento* arriva *al 2° livello da paladino*. Se il vostro master lo dà prima,
+  lo aggiungi a mano da *Le tue scelte*, e a quel livello lo trovi già scelto.
   Alla fine una pagina riassume che cosa è cambiato davvero: PF, CA, iniziativa, usi in più, e che cosa ha preso il posto di che cosa.
   - **I talenti** si leggono tutti con quello che fanno, e si cercano per nome o per effetto (*arco*, *iniziativa*, *armi pesanti*).
     Se il manuale chiederebbe qualcosa che non hai, c'è scritto, ma puoi prenderli lo stesso. *Scrivine uno tuo* per quello che manca.
   - **Se resta qualcosa da scegliere** (lo stile, il dominio, il circolo, un trucchetto…) l'app lo dice: in cima alla scheda
-    con la fascia *Ti resta una scelta da fare*, e nella finestra del livello con *Ti resta da scegliere: 1 trucchetto e 4 incantesimi*.
+    con la fascia *Resta una scelta da fare*, e nella finestra del livello con *Ti resta da scegliere: 1 trucchetto e 4 incantesimi*.
   - **Master:** *Tavolo → Livelli → Fai salire di livello*, spunta chi sale e *Dai il via*. Vedi chi deve ancora salire;
     toccando un nome gli togli il via. Se qualcuno è rimasto indietro, *Portalo al 7* gli dà il via fino al livello del gruppo.
     **Un errore?** *Nome: torna al N* (due tocchi) fa tornare indietro di un livello,

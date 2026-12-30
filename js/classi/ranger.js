@@ -103,7 +103,8 @@ export default {
     if (l === 2) f.push(["Incantesimi", `Slot di 1° livello e due incantesimi conosciuti.${opz.tasha ? " Puoi lanciarli con un focus druidico." : ""}`]);
     if (l === 3) f.push(["Consapevolezza primordiale", "Spendi uno slot per percepire certi tipi di creature entro 1,5 km."]);
     if (this.asi.includes(l)) f.push(["Aumento dei punteggi di caratteristica", "+2 a una caratteristica, +1 a due, oppure un talento."]);
-    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco. Slot di 2° livello."]);
+    if (l === 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco."]);
+    if (l % 4 === 1 && l >= 5 && l <= 17) f.push([`Slot di ${(l + 3) / 4}° livello`, "Puoi imparare incantesimi fino a questo livello."]);
     if (l === 6) f.push(["Nemico prescelto ed Esploratore nato migliorati", `Un nemico prescelto e un terreno prescelto in più.${opz.tasha ? " Con le alternative di Tasha: l'Avversario prescelto fa 1d6 danni, e l'Esploratore esperto si muove, si arrampica e nuota meglio." : ""}`]);
     if (l === 8) f.push(["Andatura sul territorio", "Il terreno difficile non magico non ti rallenta; vantaggio contro le piante magiche."]);
     if (l === 10) f.push(["Nascondersi in piena vista", "In un minuto ti mimetizzi con fango e foglie: +10 a Furtività finché resti fermo."],
