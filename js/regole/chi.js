@@ -8,7 +8,7 @@ import { calcola } from "./base.js";
 import { conClassi } from "./classiAMano.js";
 import { pulisciIdentita, pulisciNumeri } from "./identita.js";
 import { conNumero } from "./numeri.js";
-import { SINTONIA_MAX, maxSintonia } from "./zaino.js";
+import { maxSintonia } from "./zaino.js";
 
 /** I posti per le classi nel modulo: più di così non ne ha nessuno. */
 export const POSTI = [0, 1, 2, 3, 4];
@@ -21,7 +21,7 @@ const caFerma = (C, S) => { const { ca } = calcola(C, { ...S, effetti: (S.effett
 export function valoriChi(C, S) {
   const sue = C.classiPerLivello(S).filter(c => c.livello > 0);
   return { nome: C.name, tags: C.tags.join(", "), ...Object.fromEntries(POSTI.flatMap(i => [["c" + i, sue[i] ? sue[i].id : ""], ["l" + i, sue[i] ? sue[i].livello : 1]])), segue: true,
-    ...Object.fromEntries(AB.map(k => [k, S.scores[k]])), maxhp: S.maxhp, ca: caFerma(C, S), vel: metri(S), sintonia: maxSintonia(S), insp: maxIspirazione(C, S) };
+    ...Object.fromEntries(AB.map(k => [k, S.scores[k]])), maxhp: S.maxhp, ca: caFerma(C, S), vel: metri(S), sintonia: maxSintonia(S, C), insp: maxIspirazione(C, S) };
 }
 /* le classi scritte, nell'ordine; la stessa due volte si somma */
 function classiDi(v) {
@@ -44,7 +44,7 @@ export function conChi(C, S, v) {
   if (v.ca != null && v.ca !== "" && v.ca !== prima.ca) N = conNumero(C, N, "ca", +v.ca + calcola(C, N).ca - caFerma(C, N));
   const chi = pulisciIdentita({ ...(v.nome.trim() !== prima.nome ? { name: v.nome } : {}), ...(v.tags !== prima.tags ? { tags: v.tags } : {}) });
   if (Object.keys(chi).length) N = { ...N, chi: { ...(N.chi || {}), ...chi } };
-  if (v.sintonia !== prima.sintonia) N = conMano(N, "sintonia", "max", v.sintonia === SINTONIA_MAX ? null : v.sintonia);
+  if (v.sintonia !== prima.sintonia) N = conMano(N, "sintonia", "max", v.sintonia === maxSintonia({ ...N, mano: null }, C) ? null : v.sintonia);
   if (v.insp !== prima.insp) N = conLimite(N, "insp", v.insp === maxIspirazione(C, conLimite(N, "insp", null)) ? null : v.insp);
   if (C.vediStato) C.vediStato(S);                                // le regole tornano a guardare la scheda vera
   return N;

@@ -6,7 +6,7 @@
    (per chi ha una sola classe può mancare: vale tutto per la prima).
    opzioni() dà le regole del tavolo, per ora { tasha: true/false } (opzioni del Calderone di Tasha). */
 import { talento } from "../regole/talenti.js";
-import { slotMezzo, slotTerzo } from "./comune.js";
+import { slotArtefice, slotMezzo, slotTerzo } from "./comune.js";
 import { abilitaInPiu, armatureInPiu, classiPrendibili, competenzeInPiu } from "../regole/multiclasse.js";
 import { elencoNomi } from "../regole/gruppo.js";
 import { identita } from "../regole/identita.js";
@@ -17,7 +17,7 @@ import { STILI, STYLES, stileAdatto } from "../regole/stili.js";
 import { conCorrezione, manoDi, privilegiConMano, chiaveVoce } from "../regole/aMano.js";
 import { alLoroPosto, razzaOBackground, riconosci } from "../regole/privilegi.js";
 import { altriIncantesimi } from "../regole/magieScelte.js";
-import { risorseOggetti } from "../regole/oggetti.js";
+import { definizione, risorseOggetti } from "../regole/oggetti.js";
 
 /* slot di un incantatore "pieno" per livello da incantatore (serve anche per sommare i multiclasse) */
 const PIENO = [[], [2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2],
@@ -41,11 +41,11 @@ function diMagia(p, X) {
 
 /** Livello da incantatore per gli slot: le classi "piene" contano intere, le "mezze" (paladino, ranger) metà e chi lancia per un
     terzo un terzo, per difetto. Con una sola classe che lancia incantesimi si usa la sua tabella; con più di una, quella del multiclasse. */
-const TABELLE = { pieno: [slotPieno, 1], mezzo: [slotMezzo, 2], terzo: [slotTerzo, 3] };
+const TABELLE = { pieno: [slotPieno, 1], mezzo: [slotMezzo, 2], terzo: [slotTerzo, 3], artefice: [slotArtefice, 2, Math.ceil] };
 export function slotMulticlasse(parti) {
   const lancia = parti.filter(p => p.lv > 0).map(p => [p.lv, TABELLE[(chiLancia(p) || {}).incantatore]]).filter(([, t]) => t);
   if (lancia.length === 1) { const [lv, [tabella]] = lancia[0]; return tabella(lv); }
-  return slotPieno(lancia.reduce((n, [lv, [, parte]]) => n + Math.floor(lv / parte), 0));
+  return slotPieno(lancia.reduce((n, [lv, [, parte, conta = Math.floor]]) => n + conta(lv / parte), 0));
 }
 
 /* la sottoclasse con quel nome-chiave; se non è tra quelle scritte è un nome messo a mano: solo il nome */
@@ -162,7 +162,13 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     athlete: L => parti(St, L).some(p => p.sub.atleta && p.sub.atleta(p.lv)),
     ready: L => parti(St, L).some(p => p.cl.prontezza && p.cl.prontezza(p.lv)),
     caBonus: L => max(p => p.cl.bonusCa && p.cl.bonusCa(p.lv), 0, L),
-    saveBonus: (L, M) => max(p => p.cl.bonusTs && p.cl.bonusTs(p.lv, M), 0, L),
+    saveBonus: (L, M) => max(p => p.cl.bonusTs && p.cl.bonusTs(p.lv, M, St), 0, L),
+    nomeBonusTs: () => prima1(p => p.cl.bonusTs && p.cl.nomeBonusTs) || "Aura di protezione",
+    /* quanti oggetti in sintonia: tre, o di più per chi ha una classe che lo permette (artefice) */
+    sintonie: S => parti(S || St).reduce((m, p) => Math.max(m, p.cl.sintonie ? p.cl.sintonie(p.lv) : 0), 3),
+    /* le caratteristiche con cui si può usare quell'arma al posto della sua, e i danni in più che le danno classe e sottoclasse */
+    carArma: (a, L, S) => { const magica = +a.magic > 0 || !!(definizione(S || St, a.n || "") || {}).raro; return parti(S || St, L).map(p => p.sub.carArma && p.sub.carArma(p.lv, a, magica, S || St)).filter(Boolean); },
+    danniArma: (a, L, M, S) => parti(S || St, L).flatMap(p => p.sub.danniArma ? p.sub.danniArma(p.lv, a, M, S || St) : []),
     /* tiri salvezza in più dati da una classe salendo, metà competenza alle prove senza competenza (factotum),
        CA senza armatura (barbaro, monaco…), danni in più a un colpo (attacco furtivo…) */
     tsExtra: L => [...new Set(parti(St, L).flatMap(p => p.cl.tsExtra ? p.cl.tsExtra(p.lv) : []))],

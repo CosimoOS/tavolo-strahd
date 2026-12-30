@@ -7,7 +7,7 @@
    concentrazione, rituale e tempo vengono da lì; i riassunti sono scritti per l'app.
    Quelli dei manuali del gruppo che non sono tra le regole libere stanno in incantesimiManuali.js; ELENCO li unisce tutti.
    Provati da test/incantesimi.test.js. */
-import { MANUALI, AGGIUNTE_TASHA } from "./incantesimiManuali.js";
+import { MANUALI, AGGIUNTE_TASHA, DA_ARTEFICE } from "./incantesimiManuali.js";
 
 export const INCANTESIMI = [
   /* Trucchetti */
@@ -342,9 +342,10 @@ export const INCANTESIMI = [
 ];
 
 /** Tutti gli incantesimi che l'app conosce: regole libere, Manuale del Giocatore, Calderone di Tasha. */
-export const ELENCO = [...INCANTESIMI, ...MANUALI];
+const artefice = new Set(DA_ARTEFICE);
+export const ELENCO = [...INCANTESIMI, ...MANUALI].map(i => artefice.has(i.n) ? { ...i, classi: ["artefice", ...i.classi] } : i);
 /* è nell'elenco di quella classe? Le aggiunte di Tasha contano solo se il master le ha accese (opz.tasha) */
-const diClasse = (i, classe, tasha) => i.fonte === "Tasha" ? tasha && i.classi.includes(classe)
+const diClasse = (i, classe, tasha) => classe === "artefice" ? i.classi.includes(classe) : i.fonte === "Tasha" ? tasha && i.classi.includes(classe)
   : i.classi.includes(classe) || (tasha && (AGGIUNTE_TASHA[classe] || []).includes(i.n));
 
 /** Gli incantesimi (dal 1° livello in su) dell'elenco di una classe. */

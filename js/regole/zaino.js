@@ -9,7 +9,8 @@ import { CATEGORIE, aCariche, contiDi, daScrivere, definizione, difesaDi, radici
 
 /** Quanti oggetti magici si possono tenere in sintonia: tre, come dice il manuale, o quanti se ne scrivono a mano. */
 export const SINTONIA_MAX = 3;
-export const maxSintonia = S => (((S || {}).mano || {}).sintonia || {}).max ?? SINTONIA_MAX;
+/* C: le regole del personaggio, per le classi che ne permettono di più (l'artefice) */
+export const maxSintonia = (S, C) => (((S || {}).mano || {}).sintonia || {}).max ?? (C && C.sintonie ? C.sintonie(S) : SINTONIA_MAX);
 
 /** Mette o toglie la sintonia. esito: "messa", "tolta", oppure "piena" se non c'è più posto (e non cambia niente). */
 export function cambiaSintonia(inSintonia, oggetto, max = SINTONIA_MAX) {
@@ -124,9 +125,9 @@ export function mettiDaParte(S, { i = -1, arma = null }, dal = 0) {
     ...(Array.isArray(S.indossati) ? { indossati: altro ? S.indossati : S.indossati.filter(x => x !== k) } : {}), ...(S.addosso ? { addosso: altro ? S.addosso : S.addosso.filter(x => x !== k) } : {}), daParte: [...(S.daParte || []), voce], ...(m ? { munizioni: neRestano(S, m.id, 0).munizioni } : {}) } };
 }
 /** Lo riprende com'era: di nuovo nello zaino, addosso, in sintonia (se c'è posto), con il suo attacco. null se non c'è. */
-export function riprendi(S, id) {
+export function riprendi(S, id, C) {
   const v = (S.daParte || []).find(x => x.id === id); if (!v) return null;
-  const k = chiave(v.t), attuned = S.attuned || [], posto = attuned.length < maxSintonia(S), giaDentro = attuned.includes(v.t);
+  const k = chiave(v.t), attuned = S.attuned || [], posto = attuned.length < maxSintonia(S, C), giaDentro = attuned.includes(v.t);
   /* un'armatura o uno scudo tornano tra ciò che fa la CA, il resto (un mantello, degli occhiali) tra ciò che si ha addosso */
   const veste = !!difesaDi(S, v.t), sintonia = v.sintonia && (giaDentro || posto), indossato = v.indossato && (!veste || Array.isArray(S.indossati));
   return { nome: rigaZaino(v.t, []).nome, sintonia, indossato, sintoniaPiena: v.sintonia && !sintonia, campi: {

@@ -674,7 +674,7 @@ test("Le opzioni di Tasha per il warlock: il Patto del Talismano, otto suppliche
 /* i campi della scheda: una risorsa non può chiamarsi così, o ci scriverebbe sopra */
 const CAMPI = `level maxhp hp temp ca speed scores styles asi history scelte weapons coins res attuned inv conds indossati insp conc effetto effetti az reazione riduzione riduzioneFino exh deathS deathF
   morteTurno ai re ind notes chi livelli sottoclassi privilegi incantesimiMiei munizioni mancante mancanti daParte curato preparati conosciuti pozioni aspetto id nome`.split(/\s+/);
-const FONTI = ["Manuale del Giocatore", "Calderone di Tasha", "Guida di Xanathar"];
+const FONTI = ["Manuale del Giocatore", "Calderone di Tasha", "Guida di Xanathar", "Guida del Dungeon Master"];
 const TUTTE = Object.entries(CLASSI).filter(([, cl]) => !cl.seguace).flatMap(([classe, cl]) => Object.entries(cl.sottoclassi || {}).map(([sotto, s]) => ({ classe, cl, sotto, s, dal: cl.sottoclasseAl || 1 })));
 const ROTTO = /undefined|NaN|\bnull\b|\[object|  |\b1 volte|\b[Uu]na volte|\+[-−+]|\. \.|\.\.|:\s*:|: \.|\b0 (creature|dadi|volte)/;
 const sano = (t, dove, min = 2) => { assert.equal(typeof t, "string", dove); assert.ok(t.trim().length >= min && !ROTTO.test(t), `${dove}: «${t}»`); };

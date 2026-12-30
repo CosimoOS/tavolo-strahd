@@ -9,7 +9,7 @@ import { arma } from "../js/regole/armi.js";
 import { riconosci } from "../js/regole/armature.js";
 import { espandi } from "../js/regole/equipaggiamento.js";
 
-const TUTTE = ["barbaro", "bardo", "chierico", "druido", "guerriero", "ladro", "mago", "monaco", "paladino", "ranger", "stregone", "warlock"];
+const TUTTE = ["artefice", "barbaro", "bardo", "chierico", "druido", "guerriero", "ladro", "mago", "monaco", "paladino", "ranger", "stregone", "warlock"];
 const ABILITA = SK.map(s => s[0]);
 const TIPI = ["maestria", "abilita", "cambio-stile", "sottoclasse", "testo"];
 const carica = async id => (await import(`../js/classi/${id}.js`)).default;
@@ -85,7 +85,7 @@ for (const id of TUTTE) {
   });
 }
 
-test("l'elenco delle classi: le dodici delle regole libere, tutte da poter creare, più il seguace", () => {
+test("l'elenco delle classi: le dodici del manuale e l'artefice, tutte da poter creare, più il seguace", () => {
   assert.deepEqual(Object.keys(CLASSI).filter(k => CLASSI[k].creazione).sort(), [...TUTTE].sort());
   TUTTE.forEach(id => assert.equal(CLASSI[id].id, id));
   assert.ok(CLASSI["seguace-guerriero"], "il seguace resta, ma non si crea da qui");

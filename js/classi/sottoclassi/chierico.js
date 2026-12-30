@@ -2,9 +2,9 @@
    Crepuscolo, Ordine e Pace (Calderone di Tasha).
    Riassunti con parole nostre, non il testo dei manuali. Provati da test/sottoclassi.test.js. */
 import { compatta, conPronti, colpiBenedetti, scelta, scelteElenco, cdDi, perRiposo, almeno1 } from "../comune.js";
-import { trucchettiDi } from "../incantesimi.js";
+import { perNome, trucchettiDi } from "../incantesimi.js";
 
-const PHB = "Manuale del Giocatore", TASHA = "Calderone di Tasha";
+const PHB = "Manuale del Giocatore", TASHA = "Calderone di Tasha", DMG = "Guida del Dungeon Master";
 const conDominio = (pronti, per) => conPronti("Incantesimi di dominio", pronti, per);
 const sag = X => almeno1(X.M.sag), canale = nome => `Incanalare divinità: ${nome}`, PESANTI = "Competenza nelle armature pesanti.", GUERRA = "Competenza nelle armature pesanti e nelle armi da guerra.";
 
@@ -173,4 +173,21 @@ const pace = { fonte: TASHA, bonusIncantesimo: potenti, ...compatta({
   risorse: (L, X) => [{ k: "legamePace", nome: "Legame incoraggiante", testo: "Azione: 10 minuti, 1d4 in più a un tiro · riposo lungo", max: X.P, riposo: "lungo" }],
 }) };
 
-export const CHIERICO = { conoscenza, guerra, inganno, luce, natura, tempesta, crepuscolo, ordine, pace };
+/* ---------- Guida del Dungeon Master: per i chierici malvagi, se il master è d'accordo ---------- */
+const NECROMANZIA = ["Tocco gelido", "Salvare i morenti", "Rintocco funebre"], dMorte = colpoDivino("necrotici", "necrotici");
+const morte = { fonte: DMG, extraDanni: dMorte.extra, ...compatta({
+  nome: "Dominio della Morte", testo: "Al servizio di un dio della morte, della malattia o dei non morti: un tocco che toglie la vita. Serve l'accordo del master.",
+  ...conDominio({ 1: ["Raggio di infermità", "Vita falsata"], 3: ["Cecità/Sordità", "Raggio di affaticamento"], 5: ["Animare morti", "Tocco del vampiro"], 7: ["Inaridire", "Interdizione alla morte"], 9: ["Guscio anti-vita", "Nube mortale"] }, {
+    1: [["Competenza bonus", "Competenza nelle armi da guerra."],
+      ["Mietitore", "Un trucchetto di necromanzia in più, e i tuoi trucchetti di necromanzia colpiscono due creature vicine.",
+        (L, X, S) => `Trucchetto di necromanzia: ${scelta(S, "trucchetto-morte") || "ancora da scegliere"}. Un trucchetto di necromanzia che colpisce una creatura sola può colpirne due, se sono entro 1,5 m l'una dall'altra.`]],
+    2: [[canale("Tocco di morte"), "Quando colpisci in mischia: molti danni necrotici in più.", L => `Quando colpisci una creatura con un attacco in mischia: +${5 + 2 * L} danni necrotici.`]],
+    6: [["Distruzione ineluttabile", "I danni necrotici dei tuoi incantesimi da chierico e di Incanalare divinità ignorano la resistenza."]],
+    8: [dMorte.a8], 14: [dMorte.a14],
+    17: [["Mietitore migliorato", "Un incantesimo di necromanzia dal 1° al 5° livello che ha un solo bersaglio può averne due, se sono entro 1,5 m l'uno dall'altro. I componenti che si consumano servono per tutti e due."]],
+  }),
+  prontiScelti: (L, S) => [scelta(S, "trucchetto-morte")].filter(Boolean),
+  scelte: l => l === 1 ? [{ id: "trucchetto-morte", titolo: "Quale trucchetto di necromanzia impari?", opzioni: perNome(NECROMANZIA).map(i => ({ id: i.n, nome: i.n, testo: i.t })) }] : [],
+}) };
+
+export const CHIERICO = { conoscenza, guerra, inganno, luce, natura, tempesta, crepuscolo, ordine, pace, morte };

@@ -64,7 +64,7 @@ function diClasse(C, S, p, i, parti) {
   const base = { id: p.id, nome, livelli: livelliDi(C, p, p.cl, p.lv), riga: null };
   if (p.cl.seguace) return { ...base, che: `Seguace · ${p.lv}° livello`, fonte: TASHA, testo: "Un compagno che viaggia con il gruppo. Sale di livello con una classe tutta sua, più semplice di quelle dei personaggi.",
     note: [["Dado vita", `d${p.cl.dadoVita}`], ["Tiri salvezza", elencoNomi(p.cl.ts.map(k => ABL[k]))], ...(quale ? [["Ruolo marziale", quale]] : [])] };
-  return { ...base, che: `Classe · ${p.lv}° livello`, fonte: PHB, testo: inBreveClasse(p.id), note: [
+  return { ...base, che: `Classe · ${p.lv}° livello`, fonte: manuale(p.cl.fonte) || PHB, testo: inBreveClasse(p.id), note: [
     ["Si sceglie", dopo ? `salendo di livello, dopo ${conArticolo(parti[0].cl.nome)}` : "creando il personaggio"], ["Dado vita", `d${p.cl.dadoVita}`],
     ["Tiri salvezza", dopo ? "restano quelli della prima classe" : elencoNomi(p.cl.ts.map(k => ABL[k]))],
     ...(sa.length ? [["Competenze", sa.join(", ")]] : []),

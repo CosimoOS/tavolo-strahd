@@ -134,3 +134,13 @@ test("un attacco nuovo va da solo nello zaino solo se è un oggetto vero, e non 
   assert.equal(ancheNelloZaino(S, "Morso"), false);
   assert.equal(ancheNelloZaino(S, ""), false);
 });
+
+test("un «+1» scritto in fondo al nome vale anche per colpire e per i danni", () => {
+  const S = { weapons: [{ id: "w1", n: "Spada lunga", t: "Taglienti", note: "", ab: "for", dice: [1, 8], magic: 0 }], inv: [] };
+  const v = valoriArma(S.weapons[0]);
+  assert.equal(conArma(S, { ...v, nome: "Spada lunga +1" }, "w1").weapons[0].magic, 1);
+  assert.equal(conArma(S, { ...v, nome: "Spada lunga +1", magic: 2 }, "w1").weapons[0].magic, 2, "il numero scritto nel modulo vince");
+  const N = conArma(S, { ...v, nome: "Spada lunga +1" }, "w1");
+  assert.equal(conArma(N, { ...valoriArma(N.weapons[0]), magic: 0 }, "w1").weapons[0].magic, 0, "tolto a mano, resta tolto");
+  assert.equal(conArma(S, { ...v, nome: "Ascia +1d6" }, "w1").weapons[0].magic, 0);
+});

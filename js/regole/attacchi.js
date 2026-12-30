@@ -55,8 +55,10 @@ export function conArma(S, v, id = null) {
     if (s) N.munizioni = s.munizioni;
     mun = s ? s.id : "comuni";
   }
+  /* «Spada lunga +1»: il bonus scritto nel nome conta, se nel modulo non ce n'è un altro e il nome è appena cambiato */
+  const dalNome = era && era.n === nome ? 0 : +(nome.match(/ \+([1-5])$/) || [])[1] || 0;
   /* le mani si scrivono solo se la nota e il nome non lo dicono già */
-  const w = { ...resto, id: era ? era.id : nuovaChiave(armi), n: nome, t: v.t, note: riga(v.note, 80), ab: v.ab, dice: [Math.max(0, +v.quanti || 0), +v.facce || 6], magic: +v.magic || 0 };
+  const w = { ...resto, id: era ? era.id : nuovaChiave(armi), n: nome, t: v.t, note: riga(v.note, 80), ab: v.ab, dice: [Math.max(0, +v.quanti || 0), +v.facce || 6], magic: +v.magic || dalNome };
   if (String(v.mani) !== String(dueMani(w) ? 2 : 1)) w.mani = v.mani === "coppia" ? "coppia" : +v.mani;
   if (+v.adjHit) w.adjHit = +v.adjHit;
   if (+v.adjDmg) w.adjDmg = +v.adjDmg;

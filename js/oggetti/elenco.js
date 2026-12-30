@@ -1,6 +1,7 @@
 /* Il dizionario degli oggetti: tutto quello che l'app sa descrivere da sola. Le cose comuni e quelle magiche stanno nei loro elenchi;
    armi e armature si descrivono dai loro numeri (regole/armi.js, oggetti/armature.js), le dotazioni da quello che hanno dentro.
    Chi le cerca è regole/oggetti.js. Provato da test/oggetti.test.js. */
+import { INFUSI } from "./infusioni.js";
 import { ARMI } from "../regole/armi.js";
 import { ARMATURE, comeDifende } from "./armature.js";
 import { DOTAZIONI } from "../regole/equipaggiamento.js";
@@ -24,4 +25,4 @@ const armature = ARMATURE.map(([n, , base, des]) => ({ n, tipo: "armatura", cost
 const scudo = { n: "Scudo", tipo: "scudo", costo: "10 mo", di: ["Scudo di legno", "Shield"], t: comeDifende({ tipo: "scudo", base: 2 }) };
 const dotazioni = Object.entries(DOTAZIONI).map(([n, dentro]) => ({ n, tipo: "dotazione", t: `Dentro ci sono: ${dentro.map(x => x.charAt(0).toLowerCase() + x.slice(1)).join(", ")}.`, di: [n.replace("Dotazione", "Zaino")], dentro }));
 
-export const ELENCO_OGGETTI = [...DEL_GRUPPO, ...DOTAZIONE, ...FOCUS, ...MUNIZIONI, ...STRUMENTI, ...dotazioni, ...armi, ...armature, scudo, ...POZIONI, ...INDOSSATI, ...DA_PORTARE, ...BACCHETTE, ...ARMI_MAGICHE, ...DIFESE];
+export const ELENCO_OGGETTI = [...DEL_GRUPPO, ...DOTAZIONE, ...FOCUS, ...MUNIZIONI, ...STRUMENTI, ...dotazioni, ...armi, ...armature, scudo, ...POZIONI, ...INDOSSATI, ...DA_PORTARE, ...BACCHETTE, ...ARMI_MAGICHE, ...DIFESE, ...INFUSI];

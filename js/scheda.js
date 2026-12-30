@@ -235,7 +235,7 @@ function disegnaScheda() {
   $("condSpiega").hidden = !cosaFa.length;
   $("condSpiega").innerHTML = cosaFa.map(x => `<p><b>${esc(x.nome)}</b>${esc(x.testo)}</p>`).join("");
   $("exhTxt").hidden = !cosaInd; $("exhTxt").textContent = cosaInd ? cosaInd.testo : "";
-  $("attTxt").textContent = `Sintonia ${S.attuned.length} su ${maxSintonia(S)}`;
+  $("attTxt").textContent = `Sintonia ${S.attuned.length} su ${maxSintonia(S, C)}`;
   /* lo zaino: una riga per oggetto, che dice solo ciò che dal nome non si capisce. Toccandola si apre la sua pagina (js/cose/oggetto.js) */
   const z = gruppiZaino(S), legenda = z.addosso.some(r => r.sintonia) ? ` <span>${losanga(true)}in sintonia</span>` : "";
   /* sotto il primo gruppo, di che cosa è fatta la CA; e la via per tornare al numero scritto a mano, se ce n'era uno diverso */
@@ -1034,10 +1034,10 @@ function metti(quale) {
   ctx.ricorda(`${r.nome}: da parte.${cambiato(era)} ${pezzo && !Array.isArray(S.indossati) ? "La CA è scritta a mano: correggila da «Modifica»." : "Quando torna, «Riprendi» è in fondo allo zaino."}`, era);
 }
 function riprendiOggetto(id) {
-  const era = clone(S), r = riprendi(S, id); if (!r) return;
+  const era = clone(S), r = riprendi(S, id, C); if (!r) return;
   Object.assign(S, conMassimo(era, { ...S, ...r.campi })); change();
   const come = [r.indossato && "addosso", r.sintonia && "in sintonia"].filter(Boolean);
-  ctx.ricorda(`${r.nome}: di nuovo con te${come.length ? `, ${elencoNomi(come)}` : ""}.${cambiato(era)}${r.sintoniaPiena ? ` La sintonia no: hai già ${maxSintonia(S)} oggetti.` : ""}`, era);
+  ctx.ricorda(`${r.nome}: di nuovo con te${come.length ? `, ${elencoNomi(come)}` : ""}.${cambiato(era)}${r.sintoniaPiena ? ` La sintonia no: hai già ${maxSintonia(S, C)} oggetti.` : ""}`, era);
 }
 /* un comando che non si annulla: il primo tocco chiede, il secondo (entro pochi secondi) conferma */
 function dueTocchi(b) {

@@ -31,7 +31,7 @@ test("le classi che l'app non conosce ancora compaiono come segnaposto", () => {
   const l = classiPrendibili({ for: 13, des: 13, cos: 13, int: 13, sag: 13, car: 13 }, ["guerriero"], ["guerriero", "druido"]);
   assert.equal(voce(l, "ladro").inArrivo, true);
   assert.equal(voce(l, "ladro").ok, false);
-  assert.equal(l.length, 11, "le altre undici classi del manuale");
+  assert.equal(l.length, 12, "le altre undici del manuale, e l'artefice");
 });
 
 test("una classe sola: salire nella propria classe non crea livelli separati", () => {

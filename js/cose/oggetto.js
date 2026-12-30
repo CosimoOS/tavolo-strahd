@@ -181,7 +181,7 @@ export function apriOggetto(ctx, i, { indietro = null } = {}) {
     tocco(b, p) {
       const k = b.dataset, x = r(); if (!x) return false;
       if ("oSint" in k) {
-        const max = maxSintonia(ctx.S), q = cambiaSintonia(ctx.S.attuned || [], t, max);
+        const max = maxSintonia(ctx.S, ctx.C), q = cambiaSintonia(ctx.S.attuned || [], t, max);
         if (q.esito === "piena") ctx.avvisa(`${parla(ctx, "Hai", "Ha")} già ${max} ${max === 1 ? "oggetto" : "oggetti"} in sintonia: prima toglila a un altro.`, 4500);
         else fai({ attuned: q.inSintonia }, q.esito === "messa" ? `In sintonia: ${x.nome}` : `Sintonia tolta: ${x.nome}`, p);
       } else if ("oSu" in k) { const q = indossaOggetto(ctx.S, posto()); fai(q.campi, q.messo ? `Addosso: ${q.nome}` : `Tolto di dosso: ${q.nome}`, p); }

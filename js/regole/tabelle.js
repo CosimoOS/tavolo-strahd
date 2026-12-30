@@ -53,9 +53,9 @@ export function tabellaMagie(C, S, X) {
 
 /* ---------- zaino ---------- */
 /** { gruppi: [{ titolo, righe }], sintonia: { n, max } }. Una riga è quella di righeZaino con apri e puoSintonia. */
-export function tabellaZaino(S) {
+export function tabellaZaino(S, C) {
   const z = gruppiZaino(S), riga = r => ({ ...r, apri: `ogg:${r.i}`, puoSintonia: r.sintonia || !!(r.d && r.d.sint) });
-  return { sintonia: { n: (S.attuned || []).length, max: maxSintonia(S) },
+  return { sintonia: { n: (S.attuned || []).length, max: maxSintonia(S, C) },
     gruppi: [["Addosso e in sintonia", z.addosso], ["Nello zaino", z.zaino]].filter(g => g[1].length).map(([titolo, v]) => ({ titolo, righe: v.map(riga) })) };
 }
 

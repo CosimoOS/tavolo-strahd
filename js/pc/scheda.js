@@ -229,7 +229,7 @@ function incantesimi(D) {
 }
 
 function zaino(D) {
-  const { S, X } = D, z = tabellaZaino(S), puo = F.scrive();
+  const { S, X } = D, z = tabellaZaino(S, D.C), puo = F.scrive();
   const spunta = (che, i, su, si, no) => puo ? `<button type="button" class="tb-spunta" data-fa="${che}:${i}" aria-pressed="${su}" aria-label="${su ? si : no}" title="${su ? si : no}">${losanga(su)}</button>` : su ? losanga(true) : "";
   const oggetto = r => riga(r.apri, `${nome(r.apri, r.nome, r.accanto ? `<small>${esc(aiPunti(r.accanto))}</small>` : "")}
     <td class="tb-testo">${r.testo ? `<span class="tb-due">${esc(aiPunti(r.testo))}</span>` : `<span class="tb-poco">${F.tenuto(r) ? "Il gruppo non sa che cos'è" : "Ancora da descrivere"}</span>`}</td>
@@ -312,7 +312,7 @@ function clic(e) {
   else if (che === "scelte") F.primaScelta();
   else if (che === "annullaLiv") F.annullaLivello(b);
   else if (che === "sintonia") {
-    const t = ctx.S.inv[+i], max = tabellaZaino(ctx.S).sintonia.max, q = cambiaSintonia(ctx.S.attuned || [], t, max), n = rigaZaino(t, []).nome;
+    const t = ctx.S.inv[+i], max = tabellaZaino(ctx.S, ctx.C).sintonia.max, q = cambiaSintonia(ctx.S.attuned || [], t, max), n = rigaZaino(t, []).nome;
     if (q.esito === "piena") ctx.avvisa(`Hai già ${max} ${max === 1 ? "oggetto" : "oggetti"} in sintonia: prima toglila a un altro.`, 4500);
     else F.cambia({ attuned: q.inSintonia }, q.esito === "messa" ? `In sintonia: ${n}` : `Sintonia tolta: ${n}`);
   } else if (che === "addosso") { const q = indossaOggetto(ctx.S, +i); F.cambia(q.campi, q.messo ? `Addosso: ${q.nome}` : `Tolto di dosso: ${q.nome}`); }

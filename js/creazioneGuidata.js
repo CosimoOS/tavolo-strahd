@@ -40,7 +40,7 @@ const TITOLI = { chi: "Nome e stemma", razza: "Razza", classe: "Classe", puntegg
 
 /* le due caratteristiche che servono di più a ogni classe (i consigli delle regole libere) */
 const PRINCIPALI = { barbaro: ["for", "cos"], bardo: ["car", "des"], chierico: ["sag", "cos"], druido: ["sag", "cos"], guerriero: ["for", "cos"], ladro: ["des", "int"],
-  mago: ["int", "cos"], monaco: ["des", "sag"], paladino: ["for", "car"], ranger: ["des", "sag"], stregone: ["car", "cos"], warlock: ["car", "cos"] };
+  mago: ["int", "cos"], monaco: ["des", "sag"], paladino: ["for", "car"], ranger: ["des", "sag"], stregone: ["car", "cos"], artefice: ["int", "cos"], warlock: ["car", "cos"] };
 const principali = z => PRINCIPALI[z.classe] || [];
 const METODI = [
   ["serie", "Serie fissa", "Sei numeri già pronti (15, 14, 13, 12, 10, 8): decidi a quale caratteristica va ciascuno."],

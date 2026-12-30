@@ -13,10 +13,10 @@ import { elencoNomi } from "./gruppo.js";
 
 const STILE = { id: "stile", tipo: "stile", titolo: "Stile di combattimento" };
 /* come si chiama UNA di queste cose, per chi ne aggiunge una a mano (la domanda della classe ne chiede tre, o due) */
-const UNA = { totem: "Spirito totemico", "aspetto-bestia": "Aspetto della bestia", "sintonia-totem": "Sintonia totemica", "trucchetto-natura": "Trucchetto del Dominio della Natura",
+const UNA = { totem: "Spirito totemico", "aspetto-bestia": "Aspetto della bestia", "sintonia-totem": "Sintonia totemica", "trucchetto-natura": "Trucchetto del Dominio della Natura", "trucchetto-morte": "Trucchetto del Dominio della Morte",
   territorio: "Terra del circolo", manovre: "Manovra", rune: "Runa", disciplina: "Disciplina elementale", "nemico-prescelto": "Nemico prescelto", terreno: "Terreno prescelto",
   preda: "Preda del cacciatore", tattiche: "Tattica difensiva", multiattacco: "Multiattacco", difesa: "Difesa superiore", compagno: "Compagno animale", "dono-fatato": "Dono della Selva Fatata",
-  metamagia: "Metamagia", "antenato-draconico": "Antenato draconico", suppliche: "Supplica occulta", "dono-patto": "Dono del patto", "trucchetti-tomo": "Trucchetto del Libro delle ombre",
+  metamagia: "Metamagia", "antenato-draconico": "Antenato draconico", suppliche: "Supplica occulta", infusioni: "Infusione", "modello-armatura": "Modello di armatura", "dono-patto": "Dono del patto", "trucchetti-tomo": "Trucchetto del Libro delle ombre",
   "arcanum-6": "Arcanum mistico di 6°", "arcanum-7": "Arcanum mistico di 7°", "arcanum-8": "Arcanum mistico di 8°", "arcanum-9": "Arcanum mistico di 9°", "tipo-genio": "Genio patrono" };
 const nomiDi = (def, v) => [].concat(v ?? []).map(id => ((def.opzioni || []).find(o => o.id === id) || { nome: id }).nome).join(", ");
 

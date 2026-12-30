@@ -3,6 +3,7 @@
 const NOME = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
 /* nome · requisiti (almeno 13): una lista di gruppi, dentro un gruppo basta una caratteristica, i gruppi servono tutti · una riga per presentarla */
 export const CLASSI_MANUALE = {
+  artefice: ["Artefice", [["int"]], "Inventa e infonde: oggetti magici, costrutti e magia fatta con gli strumenti."],
   barbaro: ["Barbaro", [["for"]], "Furia in battaglia e pelle dura: picchia forte e incassa."],
   bardo: ["Bardo", [["car"]], "Musica, parole e magia: sa fare un po' di tutto."],
   chierico: ["Chierico", [["sag"]], "Magia divina: cura, protegge e punisce."],
@@ -34,8 +35,9 @@ export function classiPrendibili(scores, attuali, disponibili) {
 }
 
 /* Che cosa sa usare chi nasce in quella classe · che cosa ne prende chi la aggiunge dopo: meno, e mai i tiri salvezza · quante abilità */
-const LEG = "armature leggere", MED = "armature medie", PES = "armature pesanti", SCU = "scudi", SEM = "armi semplici", GUE = "armi da guerra", CORTE = "spade corte", ARN = "arnesi da scasso";
+const LEG = "armature leggere", MED = "armature medie", PES = "armature pesanti", SCU = "scudi", SEM = "armi semplici", GUE = "armi da guerra", CORTE = "spade corte", ARN = "arnesi da scasso", INV = "strumenti da inventore";
 const COMPETENZE = {
+  artefice: [[LEG, MED, SCU, SEM, ARN, INV], [LEG, MED, SCU, ARN, INV], 0],
   barbaro: [[LEG, MED, SCU, SEM, GUE], [SCU, SEM, GUE], 0],
   bardo: [[LEG, SEM, CORTE], [LEG, "uno strumento musicale a tua scelta"], 1],
   chierico: [[LEG, MED, SCU, SEM], [LEG, MED, SCU], 0],

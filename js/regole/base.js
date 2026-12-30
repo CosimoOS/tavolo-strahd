@@ -74,7 +74,7 @@ export function calcola(C, S) {
   const aura = C.saveBonus ? C.saveBonus(L, M) : 0;   // es. Aura di protezione del paladino
   AB.forEach(k => {
     tsComp[k] = manoTs[k] ?? (C.saves.includes(k) || tsExtra.includes(k) || tsClasse.includes(k));
-    saves[k] = conto("ts:" + k, [[ABL[k], M[k]], ["Competenza", tsComp[k] ? P : 0], ["Aura di protezione", aura], ...E.pezzi("ts")]);
+    saves[k] = conto("ts:" + k, [[ABL[k], M[k]], ["Competenza", tsComp[k] ? P : 0], [C.nomeBonusTs ? C.nomeBonusTs() : "Aura di protezione", aura], ...E.pezzi("ts")]);
   });
   const prove = C.bonusProve ? C.bonusProve(L, M) : {}, tutte = E.pezzi("prove");   // es. il Viandante Fatato: la Saggezza a tutte le prove di Carisma; una pietra fortunata: a tutte
   const skills = SK.map(([n, a]) => {
@@ -100,11 +100,13 @@ export function calcola(C, S) {
   const nomeArma = a => (a.n || "").trim().toLowerCase(), via = mano.atk || {};
   const proprie = (C.armiProprie ? C.armiProprie(L, S) : []).filter(a => !(via[a.n] || {}).via && !S.weapons.some(w => nomeArma(w) === nomeArma(a)));
   const atk = [...S.weapons, ...proprie.map(a => ({ ...a, propria: true }))].map(a0 => {
-    const a = pugno(a0), car = a.ab === "fin" ? (M.des > M.for ? "des" : "for") : a.ab, m = M[car] || 0, g = +a.magic || 0, stile = bonusStile(S.styles, a);
+    const a = pugno(a0), sua = a.ab === "fin" ? (M.des > M.for ? "des" : "for") : a.ab,
+      /* una classe può usare un'altra caratteristica, se conviene (l'Intelligenza del Fabbro da battaglia con le armi magiche) */
+      car = (C.carArma ? C.carArma(a, L, S) : []).reduce((m, k) => M[k] > (M[m] || 0) ? k : m, sua), m = M[car] || 0, g = +a.magic || 0, stile = bonusStile(S.styles, a);
     const daStile = dove => stile.da.filter(([n]) => dove === "colpire" ? n === "Tiro" : n !== "Tiro");
     const pieni = p => p.filter(x => x[1]);
     const colpire = pieni([[ABL[car], m], ["Competenza", a.comp === false ? 0 : P], ["Arma magica", g], [daChi("ruolo"), C.roleHit || 0], ["Scritto sull'arma", +a.adjHit || 0], ...daStile("colpire"), ...E.pezzi("colpire")]);
-    const danni = pieni([[ABL[car], m], ["Arma magica", g], ["Scritto sull'arma", +a.adjDmg || 0], ...daStile("danni"), ...E.pezzi("danni")]);
+    const danni = pieni([[ABL[car], m], ["Arma magica", g], ["Scritto sull'arma", +a.adjDmg || 0], ...(C.danniArma ? C.danniArma(a, L, M, S) : []), ...daStile("danni"), ...E.pezzi("danni")]);
     const mod = somma(danni), parti = danniDi({ ...a, mod }), altri = a.altri || [];
     return { ...a, d: [!parti.length ? "Nessun danno" : parti.length > altri.length ? a.t : "", ...altri.map(x => `+${x.n}d${x.f} ${String(x.t || "").toLowerCase()}`), a.note].filter(Boolean).join(" · "), hit: somma(colpire), mod, da: { colpire, danni } };
   });

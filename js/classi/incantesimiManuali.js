@@ -92,3 +92,11 @@ export const AGGIUNTE_TASHA = {
   stregone: ["Unto", "Arma magica", "Lama infuocata", "Sfera infuocata", "Tocco del vampiro", "Scudo di fuoco", "Mano arcana", "Carne in pietra", "Sfera congelante", "Semipiano"],
   warlock: ["Cerchio di teletrasporto", "Fuorviare", "Legame planare", "Fatale", "Portale"],
 };
+
+/** L'elenco dell'artefice, che nasce con il Calderone di Tasha: per nome, qualunque sia il manuale dell'incantesimo. */
+export const DA_ARTEFICE = ["Dardo di fuoco", "Fiotto acido", "Frusta di spine", "Guida", "Lama roboante", "Lama verdefiamma", "Lenza elettrizzante", "Luce", "Luci danzanti", "Mano magica", "Messaggio", "Prestidigitazione", "Raggio di gelo", "Resistenza", "Riparare", "Salvare i morenti", "Spruzzo velenoso", "Stretta folgorante", "Turbine di spade",
+  "Allarme", "Caduta morbida", "Camuffare se stesso", "Cura ferite", "Identificare", "Individuazione del magico", "Luminescenza", "Miscela caustica", "Passo veloce", "Purificare cibo e bevande", "Ritirata rapida", "Saltare", "Santuario", "Unto", "Vita falsata",
+  "Aiuto", "Alterare se stesso", "Arma magica", "Bocca magica", "Fiamma perenne", "Ingrandire/Ridurre", "Invisibilità", "Levitazione", "Movimenti del ragno", "Potenziare caratteristica", "Protezione dal veleno", "Ragnatela", "Riscaldare il metallo", "Ristorare inferiore", "Scurovisione", "Serratura arcana", "Sfocatura", "Trucco della corda", "Vedere invisibilità",
+  "Arma elementale", "Camminare sull'acqua", "Creare cibo e acqua", "Dissolvi magie", "Fortezza della mente", "Glifo di interdizione", "Intermittenza", "Protezione dall'energia", "Respirare sott'acqua", "Rinascita", "Velocità", "Volare",
+  "Evoca costrutto", "Fabbricare", "Libertà di movimento", "Occhio arcano", "Pelle di pietra", "Santuario privato", "Scolpire pietra", "Scrigno segreto", "Segugio fedele", "Sfera elastica",
+  "Animare oggetti", "Creazione", "Mano arcana", "Muro di pietra", "Ristorare superiore"];

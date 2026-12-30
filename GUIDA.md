@@ -145,10 +145,14 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
   - **Multiclasse:** nel passaggio di livello scegli *Nuova classe…* invece della tua. Si possono prendere tutte: se il manuale
     chiederebbe un punteggio che non hai (di solito 13) l'app te lo dice, e decide il master. Le competenze che una seconda classe
     porta con sé arrivano da sole.
-  - **Le classi:** ci sono tutte e dodici (Barbaro, Bardo, Chierico, Druido, Guerriero, Ladro, Mago, Monaco, Paladino,
+  - **Le classi:** ci sono le dodici del *Manuale del Giocatore* e l'Artefice di Tasha (Artefice, Barbaro, Bardo, Chierico, Druido, Guerriero, Ladro, Mago, Monaco, Paladino,
     Ranger, Stregone, Warlock). I privilegi con **usi contati**
     (Ira, Ki, Ispirazione bardica, Incanalare divinità, il Soffio del dragonide…) hanno la loro losanga tra le *Risorse*.
-  - **Le sottoclassi:** ci sono tutte quelle del *Manuale del Giocatore* e del *Calderone di Tasha*, più due circoli druidici della
+  - **L'artefice:** le infusioni che conosce si scelgono salendo di livello, come gli incantesimi. Quando ne metti una su un'arma, un'armatura o
+    uno scudo, scrivi *+1* in fondo al nome dell'oggetto (*Spada lunga +1*): i numeri si aggiornano. Gli oggetti replicati e quelli che esistono
+    solo come infusione (*Scudo della repulsione*, *Mente affilata*…) si mettono nello zaino con il loro nome, e l'app li riconosce.
+  - **Le sottoclassi:** ci sono tutte quelle del *Manuale del Giocatore* e del *Calderone di Tasha*, le due della *Guida del Dungeon Master*
+    (Dominio della Morte e Paladino spergiuro, da scegliere solo se il master è d'accordo), più due circoli druidici della
     *Guida di Xanathar* (Sogni e Pastore, da controllare con il master). Toccandone una leggi che cosa porta subito e, in *Più avanti*,
     che cosa arriva dopo e a che livello. Sono **riassunti** scritti per l'app: per la regola intera si apre il manuale.
     Se quella che vuoi non c'è, *Un'altra* la aggiunge con il suo nome, e i privilegi li scrivi tu con *+ Aggiungi*.
@@ -217,7 +221,7 @@ smettere di giocare per un po' senza che la persona sparisca.
   1. *Chi è*: nome, stemma, e se nei messaggi l'app ne parla al maschile o al femminile.
   2. *Razza*: tutte quelle del Manuale del Giocatore (con l'*Umano variante*, per il dragonide anche il drago da cui discende). Sotto *Da altri manuali*
      ce ne sono altre diciannove: la stirpe personalizzata di Tasha, i lignaggi di Ravenloft, aasimar, tabaxi, genasi… Oppure *Un'altra* scritta a mano.
-  3. *Classe*: una delle dodici.
+  3. *Classe*: una delle dodici del Manuale del Giocatore, oppure l'artefice.
   4. *Caratteristiche*: la serie fissa (15, 14, 13, 12, 10, 8), i 27 punti, oppure i numeri scritti a mano. I bonus della razza li aggiunge l'app.
   5. *Background*: i tredici del Manuale del Giocatore, il *Tormentato* di Curse of Strahd, oppure *Un altro* con il nome e due abilità a scelta.
      Se la razza dà un talento, dopo le abilità c'è un passo in più per sceglierlo.

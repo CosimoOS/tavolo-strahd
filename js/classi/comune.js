@@ -4,6 +4,8 @@
 const MEZZO = [[], [], [2], [3], [3], [4, 2], [4, 2], [4, 3], [4, 3], [4, 3, 2], [4, 3, 2], [4, 3, 3], [4, 3, 3],
   [4, 3, 3, 1], [4, 3, 3, 1], [4, 3, 3, 2], [4, 3, 3, 2], [4, 3, 3, 3, 1], [4, 3, 3, 3, 1], [4, 3, 3, 3, 2], [4, 3, 3, 3, 2]];
 export const slotMezzo = l => MEZZO[Math.max(0, Math.min(20, l))];
+/** L'artefice: come gli altri mezzi incantatori, ma con due slot già al 1° livello. */
+export const slotArtefice = l => l < 1 ? [] : slotMezzo(Math.max(2, l));
 /* slot di chi lancia per un terzo (Cavaliere Mistico, Mistificatore Arcano): dal 3° livello, mai oltre il 4° */
 const TERZO = [[], [], [], [2], [3], [3], [3], [4, 2], [4, 2], [4, 2], [4, 3], [4, 3], [4, 3], [4, 3, 2], [4, 3, 2], [4, 3, 2], [4, 3, 3], [4, 3, 3], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 1]];
 export const slotTerzo = l => TERZO[Math.max(0, Math.min(20, l))];

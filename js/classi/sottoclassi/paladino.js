@@ -1,9 +1,10 @@
 /* I giuramenti del paladino oltre a quello di Vendetta: Devozione e Antichi (Manuale del Giocatore), Sentinelle e Gloria
-   (Calderone di Tasha).
+   (Calderone di Tasha), e lo spergiuro della Guida del Dungeon Master.
    Riassunti con parole nostre, non il testo dei manuali. Provati da test/sottoclassi.test.js. */
-import { compatta, conPronti, cdDi, perRiposo, almeno1 } from "../comune.js";
+import { compatta, conMod, conPronti, cdDi, perRiposo, almeno1 } from "../comune.js";
+import { senzArmi } from "../../regole/stili.js";
 
-const PHB = "Manuale del Giocatore", TASHA = "Calderone di Tasha";
+const PHB = "Manuale del Giocatore", TASHA = "Calderone di Tasha", DMG = "Guida del Dungeon Master";
 const conGiuramento = (pronti, per) => conPronti("Incantesimi del giuramento", pronti, per);
 const canale = nome => `Incanalare divinità: ${nome}`, cd = X => cdDi(X, "car"), car = X => almeno1(X.M.car);
 const raggio = L => L >= 18 ? "9 m" : "3 m";                       // fin dove arrivano le aure
@@ -78,4 +79,24 @@ const gloria = { fonte: TASHA, ...compatta({
   risorse: (L, X) => [...(L >= 15 ? [{ k: "difesaGloriosa", nome: "Difesa gloriosa", testo: "Reazione: più CA contro un colpo · riposo lungo", max: car(X), riposo: "lungo" }] : []), ...(L >= 20 ? [unaVolta("leggendaVivente", "Leggenda vivente", "Azione bonus: 1 minuto da leggenda")] : [])],
 }) };
 
-export const PALADINO = { devozione, antichi, sentinelle, gloria };
+/* ---------- Guida del Dungeon Master: per chi ha tradito il giuramento, se il master è d'accordo ---------- */
+const spergiuro = { fonte: DMG,
+  /* Aura d'odio: il Carisma in più ai danni delle armi da mischia */
+  danniArma: (l, a, M) => l >= 7 && !a.ranged && !senzArmi(a) ? [["Aura d'odio", almeno1(M.car)]] : [],
+  ...compatta({
+    nome: "Paladino spergiuro", testo: "Ha tradito il giuramento per un'ambizione oscura o per servire il male, e comanda i non morti. Serve l'accordo del master.",
+    ...conGiuramento({ 3: ["Infliggi ferite", "Intimorire infernale"], 5: ["Corona di follia", "Oscurità"], 9: ["Animare morti", "Scagliare maledizione"], 13: ["Confusione", "Inaridire"], 17: ["Contagio", "Dominare persone"] }, {
+      3: [[canale("Controllare non morti"), "Azione: un non morto che non supera un tiro salvezza su Saggezza ti obbedisce per 24 ore.",
+          (L, X) => `Azione: un non morto che vedi entro 9 m fa un tiro salvezza su Saggezza CD ${cd(X)}, o ti obbedisce per 24 ore o finché non usi di nuovo questa opzione. Non funziona su quelli di grado di sfida ${L} o più.`],
+        [canale("Aspetto terrificante"), "Azione: chi vuoi tu entro 9 m, se non supera un tiro salvezza su Saggezza, ha paura di te per 1 minuto.",
+          (L, X) => `Azione: ogni creatura a tua scelta entro 9 m che ti vede fa un tiro salvezza su Saggezza CD ${cd(X)}, o è spaventata per 1 minuto. Chi finisce il turno a più di 9 m da te può ripetere il tiro.`]],
+      7: [["Aura d'odio", "Tu, e gli immondi e i non morti entro 3 m, fate più danni con le armi da mischia: il tuo Carisma. Dal 18° livello entro 9 m.",
+        (L, X) => `Tu, e gli immondi e i non morti entro ${raggio(L)} (anche nemici), fate +${car(X)} danni con le armi da mischia. Nei tuoi attacchi è già contato.`]],
+      15: [["Resistenza soprannaturale", "Resisti ai danni contundenti, perforanti e taglienti delle armi non magiche."]],
+      20: [["Signore del terrore", "Azione: per 1 minuto un'aura di ombre ti protegge e tormenta chi ha paura di te.",
+        (L, X) => `Azione: per 1 minuto entro 9 m la luce intensa diventa fioca. Un nemico spaventato da te che comincia il turno nell'aura subisce 4d10 danni psichici; chi si affida alla vista ha svantaggio ad attaccare te e chi vuoi tu nell'aura. Con l'azione bonus le ombre colpiscono una creatura nell'aura: attacco con incantesimo in mischia, ${conMod("3d10", X.M.car)} danni necrotici. Una volta per riposo lungo.`]],
+    }),
+    risorse: L => L >= 20 ? [unaVolta("signoreTerrore", "Signore del terrore", "Azione: aura di ombre per 1 minuto")] : [],
+  }) };
+
+export const PALADINO = { devozione, antichi, sentinelle, gloria, spergiuro };
