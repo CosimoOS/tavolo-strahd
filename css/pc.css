@@ -202,6 +202,7 @@
   .pc-tit h2 .pc-dato:not(:hover){text-decoration-color:transparent}
   .pc-vuoto{margin:0;font-size:15px;line-height:1.45;color:var(--pc-ink-3);max-width:62ch}
   .pc-nota{margin:10px 0 0;font-size:15px;line-height:1.45;color:var(--pc-ink-2);max-width:74ch}
+  .pc-nota b{color:var(--ink)}
   .pc-tolti{display:block;margin:10px 0 0;padding:0;border:0;background:none;color:var(--pc-ink-3);font:inherit;font-size:14.5px;text-align:left;text-decoration:underline;text-decoration-color:var(--pc-linea-2);text-underline-offset:4px}
   .pc-tolti:hover{color:var(--ink)}
   .pc-passo{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border:0;border-radius:7px;background:var(--pc-velo-2);color:var(--ink);font-family:var(--f-num);font-size:14px;font-weight:600;transition:background-color .15s}
@@ -859,7 +860,7 @@
   .mag-modulo textarea{min-height:104px}
   .m-num{grid-template-columns:var(--pc-tasto) minmax(0,1fr) var(--pc-tasto)}
   .m-num .btn.step{width:var(--pc-tasto);height:40px;min-height:40px}
-  .mag-modulo .m-num input{font-size:17px}
+  .mag-modulo .m-num input{padding-inline:2px;font-size:17px}      /* «10,5» deve starci intero anche in mezza colonna */
   .m-si .lbl{font-size:15.5px!important;color:var(--ink)!important}
   .mag-modulo .spunta.m-si{min-height:36px}
   .m-si > span{padding-top:0}

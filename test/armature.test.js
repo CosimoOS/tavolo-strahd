@@ -121,7 +121,7 @@ test("CA scritta a mano: se il numero torna con ciò che è nello zaino, si sa c
 
 test("alla CA scritta a mano si torna solo se è un altro numero", () => {
   const { voci } = caCalcolata({ indossati: ["corazza di scaglie", "scudo"], des: 1, stili: [] });
-  assert.equal(caScritta(voci, 18), 18);
-  assert.equal(caScritta(voci, 17), null, "è già quella: tornarci non cambia niente");
-  assert.equal(caScritta(null, 15), null, "la CA è già quella scritta a mano");
+  assert.equal(caScritta({ ca: 18 }, voci), 18);
+  assert.equal(caScritta({ ca: 17 }, voci), null, "è già quella: tornarci non cambia niente");
+  assert.equal(caScritta({ ca: 15 }, null), null, "la CA è già quella scritta a mano");
 });

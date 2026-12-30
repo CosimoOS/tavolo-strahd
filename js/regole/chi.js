@@ -4,20 +4,24 @@
         for…car, maxhp, ca, vel (metri), sintonia, insp (quante al massimo) } */
 import { AB } from "./abilita.js";
 import { conLimite, conMano, maxIspirazione } from "./aMano.js";
+import { calcola } from "./base.js";
 import { conClassi } from "./classiAMano.js";
 import { pulisciIdentita, pulisciNumeri } from "./identita.js";
+import { conNumero } from "./numeri.js";
 import { SINTONIA_MAX, maxSintonia } from "./zaino.js";
 
 /** I posti per le classi nel modulo: più di così non ne ha nessuno. */
 export const POSTI = [0, 1, 2, 3, 4];
 const metri = S => parseFloat(String(S.speed || "9").replace(",", ".")) || 0;
 const uguali = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/* la CA che si legge sulla scheda, senza i bonus che vanno e vengono: quella scritta, o quella che l'app conta da ciò che si indossa */
+const caFerma = (C, S) => { const { ca } = calcola(C, { ...S, effetti: (S.effetti || []).filter(e => e.mano) }); if (C.vediStato) C.vediStato(S); return ca; };
 
 /** Com'è la scheda adesso, da mettere nel modulo. */
 export function valoriChi(C, S) {
   const sue = C.classiPerLivello(S).filter(c => c.livello > 0);
   return { nome: C.name, tags: C.tags.join(", "), ...Object.fromEntries(POSTI.flatMap(i => [["c" + i, sue[i] ? sue[i].id : ""], ["l" + i, sue[i] ? sue[i].livello : 1]])), segue: true,
-    ...Object.fromEntries(AB.map(k => [k, S.scores[k]])), maxhp: S.maxhp, ca: S.ca, vel: metri(S), sintonia: maxSintonia(S), insp: maxIspirazione(C, S) };
+    ...Object.fromEntries(AB.map(k => [k, S.scores[k]])), maxhp: S.maxhp, ca: caFerma(C, S), vel: metri(S), sintonia: maxSintonia(S), insp: maxIspirazione(C, S) };
 }
 /* le classi scritte, nell'ordine; la stessa due volte si somma */
 function classiDi(v) {
@@ -34,11 +38,14 @@ export function mancaChi(C, S, v) {
 export function conChi(C, S, v) {
   const prima = valoriChi(C, S), righe = classiDi(v); if (mancaChi(C, S, v)) return null;
   let N = uguali(righe, classiDi(prima)) ? S : conClassi(C, S, righe, { pf: v.segue !== false });
-  const diversi = pulisciNumeri(N, { scores: Object.fromEntries(AB.map(k => [k, v[k]])), maxhp: v.maxhp !== prima.maxhp ? v.maxhp : N.maxhp, ca: v.ca, speed: v.vel !== prima.vel ? v.vel : null });
+  const diversi = pulisciNumeri(N, { scores: Object.fromEntries(AB.map(k => [k, v[k]])), maxhp: v.maxhp !== prima.maxhp ? v.maxhp : N.maxhp, speed: v.vel !== prima.vel ? v.vel : null });
   N = { ...N, ...diversi };
+  /* dopo le caratteristiche: se non la si è toccata le segue, se la si è scritta vale quel numero (più i bonus del momento) */
+  if (v.ca != null && v.ca !== "" && v.ca !== prima.ca) N = conNumero(C, N, "ca", +v.ca + calcola(C, N).ca - caFerma(C, N));
   const chi = pulisciIdentita({ ...(v.nome.trim() !== prima.nome ? { name: v.nome } : {}), ...(v.tags !== prima.tags ? { tags: v.tags } : {}) });
   if (Object.keys(chi).length) N = { ...N, chi: { ...(N.chi || {}), ...chi } };
   if (v.sintonia !== prima.sintonia) N = conMano(N, "sintonia", "max", v.sintonia === SINTONIA_MAX ? null : v.sintonia);
   if (v.insp !== prima.insp) N = conLimite(N, "insp", v.insp === maxIspirazione(C, conLimite(N, "insp", null)) ? null : v.insp);
+  if (C.vediStato) C.vediStato(S);                                // le regole tornano a guardare la scheda vera
   return N;
 }

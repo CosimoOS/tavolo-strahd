@@ -5,6 +5,7 @@ import { PERSONAGGI } from "../js/personaggi/index.js";
 import { calcola, normalizza } from "../js/regole/base.js";
 import { conChi, mancaChi, valoriChi } from "../js/regole/chi.js";
 import { maxIspirazione } from "../js/regole/aMano.js";
+import { correzione } from "../js/regole/modifiche.js";
 import { maxSintonia } from "../js/regole/zaino.js";
 
 const { rombosogliola, petrus, ireena } = PERSONAGGI;
@@ -50,6 +51,25 @@ test("punteggi, CA, velocità, PF massimi", () => {
   assert.equal(N.scores.for, 18); assert.equal(N.ca, 15); assert.equal(N.speed, "10,5 m"); assert.equal(N.maxhp, 40); assert.ok(N.hp <= 40);
 });
 
+test("la CA si scrive anche quando la conta l'app: vale il numero scritto, e la differenza resta come correzione", () => {
+  const S = gelo(di(rombosogliola, { inv: ["Cotta di maglia", "Scudo"], attuned: [], styles: [], indossati: ["cotta di maglia", "scudo"], ca: 21 })), v = valoriChi(rombosogliola, S), ca = X => calcola(rombosogliola, X).ca;
+  assert.equal(v.ca, 18, "quella che si legge sulla scheda");
+  const N = conChi(rombosogliola, S, { ...v, ca: 20 }); assert.deepEqual([ca(N), N.ca, correzione(N, "ca").n], [20, 21, 2]); assert.equal(valoriChi(rombosogliola, N).ca, 20);
+  assert.equal(ca({ ...N, indossati: ["cotta di maglia"] }), 18, "tolto lo scudo ne perde due, come sempre");
+  const T = conChi(rombosogliola, N, { ...valoriChi(rombosogliola, N), ca: 18 }); assert.equal(correzione(T, "ca"), null, "tornata com'era non resta traccia"); calcola(rombosogliola, S);
+});
+test("la CA del modulo è senza i bonus che vanno e vengono, e quelli continuano a sommarsi", () => {
+  const fede = { id: "e1", nome: "Scudo della fede", cosa: "ca", come: "piu", n: 2, dura: "conc" };
+  for (const altro of [{}, { inv: ["Cotta di maglia"], attuned: [], styles: [], indossati: ["cotta di maglia"] }]) {
+    const S = gelo(di(rombosogliola, { ...altro, effetti: [fede] })), v = valoriChi(rombosogliola, S), prima = calcola(rombosogliola, S).ca;
+    assert.equal(v.ca, prima - 2); assert.equal(calcola(rombosogliola, conChi(rombosogliola, S, { ...v, ca: v.ca + 1 })).ca, prima + 1); calcola(rombosogliola, S);
+  }
+});
+test("Destrezza e CA nello stesso modulo: la CA che non si tocca segue la Destrezza, quella scritta vale com'è", () => {
+  const S = gelo(di(petrus, { indossati: ["armatura di cuoio borchiato"] })), v = valoriChi(petrus, S), des = v.des + 2, ca = X => calcola(petrus, X).ca;
+  assert.equal(ca(conChi(petrus, S, { ...v, des })), v.ca + 1); assert.equal(ca(conChi(petrus, S, { ...v, des, ca: v.ca + 2 })), v.ca + 2);
+  assert.equal(ca(conChi(petrus, S, { ...v, ca: "" })), v.ca, "un campo svuotato non cambia niente"); calcola(petrus, S);
+});
 test("quanti oggetti in sintonia e quante ispirazioni al massimo", () => {
   const S = gelo(di(rombosogliola)), v = valoriChi(rombosogliola, S); assert.deepEqual([v.sintonia, v.insp], [3, 4]);
   const N = conChi(rombosogliola, S, { ...v, sintonia: 4, insp: 1 });

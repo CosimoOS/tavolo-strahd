@@ -18,7 +18,7 @@ import { aiPunti, cariche } from "../regole/testo.js";
 import { descrivi } from "../regole/modifiche.js";
 import { datiTurno } from "../regole/datiTurno.js";
 import { possibilita } from "../regole/possibilita.js";
-import { nelTurno, tabellaAttacchi, tabellaMagie, tabellaRisorse, tabellaZaino } from "../regole/tabelle.js";
+import { nelTurno, pezziCa, tabellaAttacchi, tabellaMagie, tabellaRisorse, tabellaZaino } from "../regole/tabelle.js";
 import { cambiaQuanti, cambiaSintonia, indossaOggetto, rigaZaino } from "../regole/zaino.js";
 import { elencoNomi } from "../regole/gruppo.js";
 import { paroleChi } from "../regole/identita.js";
@@ -240,7 +240,7 @@ function zaino(D) {
     const dal = v.dal ? `dal ${new Date(v.dal).toLocaleDateString("it-IT", { day: "numeric", month: "long" })}` : "";
     return `<tr><th scope="row">${esc(n)}<small>${esc(aiPunti([dal, era.length ? `era ${elencoNomi(era)}` : ""].filter(Boolean).join(" · ")))}</small></th><td class="tb-fa"><button type="button" class="btn" data-riprendi="${v.id}">Riprendi</button><button type="button" class="tb-x" data-scorda="${v.id}" aria-label="Togli per sempre ${attr(n)}">${icona("chiudi")}</button></td></tr>`;
   }).join("");
-  const ca = X.voci ? `<p class="pc-nota">${dato("num:ca", `CA ${X.ca}`)} da ciò che si indossa: ${X.voci.map(([n, v]) => `${esc(n)} ${v}`).join(", ")}${X.segni.ca ? ", più gli effetti in corso" : ""}.${puo && caScritta(X.voci, S.ca) != null ? ` <button type="button" class="pc-dato" data-ca-mano>Torna alla CA scritta a mano (${S.ca})</button>` : ""}</p>` : "";
+  const pezzi = pezziCa(X), ca = pezzi ? `<p class="pc-nota">${dato("num:ca", `CA ${X.ca}`)}: ${pezzi.map(([n, v]) => `${esc(n)} <b>${v}</b>`).join(", ")}.${puo && caScritta(S, X.voci) != null ? ` <button type="button" class="pc-dato" data-ca-mano>Torna alla CA scritta a mano (${S.ca})</button>` : ""}</p>` : "";
   return `${z.gruppi.length ? z.gruppi.map((g, i) => `<div class="pc-blocco">${titolo(g.titolo, i ? "" : `Sintonia ${z.sintonia.n} su ${z.sintonia.max}`, i ? "" : aggiungi("ogg", "un oggetto"))}
     ${tabella("tb-zaino", i ? null : ["Oggetto", "Che cos'è", "Sintonia", "Addosso", "Quanti"], g.righe.map(oggetto).join(""))}${i ? "" : ca}</div>`).join("")
     : `<div class="pc-blocco">${titolo("Nello zaino", "", aggiungi("ogg", "un oggetto"))}${vuoto("Lo zaino è vuoto. Con «Aggiungi» cerchi un oggetto e ne leggi la descrizione, o lo scrivi tu.")}</div>`}

@@ -10,7 +10,7 @@ import { possibilita } from "../js/regole/possibilita.js";
 import { nuovaRisorsa } from "../js/regole/aMano.js";
 import { mio, riscrivi } from "../js/regole/magieScelte.js";
 import { cerca } from "../js/regole/cerca.js";
-import { nelTurno, tabellaAttacchi, tabellaMagie, tabellaRisorse, tabellaZaino, vociScheda } from "../js/regole/tabelle.js";
+import { nelTurno, pezziCa, tabellaAttacchi, tabellaMagie, tabellaRisorse, tabellaZaino, vociScheda } from "../js/regole/tabelle.js";
 
 const { rombosogliola, petrus, rex } = PERSONAGGI;
 const di = (P, extra = {}) => normalizza(P.def, extra);
@@ -18,6 +18,16 @@ const X = (P, S) => calcola(P, S);
 const crea = (classe, L, extra = {}) => { const P = { id: "x", name: "Ada", classe, stemma: "P", tags: [], kv: [], skills: [], def: { level: L, maxhp: 30, hp: 30, ca: 13, speed: "9 m",
   scores: { for: 16, des: 14, cos: 14, int: 12, sag: 15, car: 17 }, styles: [], asi: [], history: [], scelte: [], weapons: [], coins: {}, res: [], attuned: [], inv: [], conds: [], ...extra } };
   return componi(P, CLASSI, () => ({ tasha: true })); };
+
+/* ---------- di che cosa è fatta la CA ---------- */
+test("la CA contata dice tutti i suoi pezzi, e tornano sempre: armatura, scudo, stile, oggetti, incantesimi e correzioni a mano", () => {
+  const vestito = { inv: ["Cotta di maglia", "Scudo", "Anello di protezione"], attuned: [], indossati: ["cotta di maglia", "scudo"], styles: ["Difesa"] }, pezzi = extra => pezziCa(X(rombosogliola, di(rombosogliola, { ...vestito, ...extra })));
+  assert.deepEqual(pezzi({}), [["Cotta di maglia", "16"], ["Scudo", "2"], ["Stile Difesa", "1"]]);
+  const fede = { id: "e1", nome: "Scudo della fede", cosa: "ca", come: "piu", n: 2, dura: "conc" }, mano = { id: "e2", nome: "Corretto a mano", cosa: "ca", come: "piu", n: -1, dura: "sempre", mano: true };
+  assert.deepEqual(pezzi({ attuned: ["Anello di protezione"], effetti: [fede, mano] }).slice(3).map(p => p.join(" ")).sort(), ["Anello di protezione +1", "Corretto a mano −1", "Scudo della fede +2"]);
+  assert.deepEqual(pezzi({ indossati: [], scores: { ...rombosogliola.def.scores, des: 8 } }), [["Senza armatura", "10"], ["Destrezza", "−1"]], "il meno è quello vero");
+});
+test("una CA scritta a mano non ha pezzi da dire", () => { assert.equal(pezziCa(X(rombosogliola, di(rombosogliola, { indossati: undefined }))), null); });
 
 /* ---------- attacchi ---------- */
 test("gli attacchi: per colpire, danni, tipo e note ognuno nella sua colonna, dal più forte", () => {

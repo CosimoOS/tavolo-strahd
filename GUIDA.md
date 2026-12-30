@@ -181,8 +181,11 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
   - **Metti da parte** è per ciò che adesso non hai ma può tornare: rubato, sequestrato, prestato. L'oggetto esce dai conti
     (CA, sintonia, attacco) e finisce in fondo allo zaino, in *Da parte*, con la data. **Riprendi** lo rimette com'era: addosso,
     in sintonia, tra gli attacchi. Se non tornerà più, la **×** (due tocchi) lo toglie per sempre.
-  - **Armature e scudi:** *Indossa* e la **CA la calcola l'app** da ciò che porti. Sotto c'è scritto da che cosa viene, e
-    *Torna alla CA scritta a mano* se preferisci il tuo numero.
+  - **Armature e scudi:** *Indossa* e la **CA la calcola l'app** da ciò che porti: sotto *Addosso e in sintonia* c'è scritto di che
+    cosa è fatta. Se la CA era scritta a mano ed è proprio quella dell'armatura e dello scudo che hai nello zaino, l'app lo capisce
+    da sola: il numero non cambia, ma da lì in poi segue la scheda (togli lo scudo, cambi stile, sale la Destrezza). Per un altro
+    numero tocca la CA, o scrivila in *Modifica*: la differenza resta come correzione a mano. Se invece il tuo numero non torna con
+    lo zaino, l'app non tocca niente finché non indossi qualcosa, e *Torna alla CA scritta a mano* lo rimette.
   - Il nome dorato con la losanga vuol dire **in sintonia** (di solito al massimo tre oggetti: il numero si cambia in *Modifica*).
   - **Le monete** (oro, argento, rame, electrum, platino) sono cinque tessere con il numero. Toccane una: sotto compaiono
     i pulsanti − e + e il campo per scrivere il numero a mano; ritoccala per chiudere.

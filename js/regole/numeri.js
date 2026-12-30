@@ -2,8 +2,11 @@
    I numeri di partenza (punteggi, PF massimi, velocità, CA scritta) si cambiano loro. Gli altri li calcola l'app: lì la differenza
    diventa una correzione a mano (modifiche.js), che continua a valere salendo di livello. Funzioni pure, provate da test/numeroAMano.test.js. */
 import { ABL, SK } from "./abilita.js";
-import { calcola, clone, sg } from "./base.js";
+import { caScritta, dedotti } from "./armature.js";
+import { calcola, clone, mod, sg } from "./base.js";
+import { confronta } from "./confronta.js";
 import { coseDi, correggi, correzione, effettiSu, pezziPf } from "./modifiche.js";
+import { difesaDi } from "./oggetti.js";
 import { massimo, massimoPieno } from "./pf.js";
 
 const tondo = n => Math.round(n * 10) / 10;
@@ -56,3 +59,16 @@ export function conNumero(C, S, cosa, n, classe) {
 }
 /** La scheda con quel numero di nuovo com'è di suo, senza correzioni a mano. */
 export const senzaCorrezione = (S, cosa) => ({ ...clone(S), effetti: correggi(S, cosa, 0) });
+
+/* ---------- la CA scritta a mano ----------
+   Un numero scritto resta fermo: si toglie lo stile Difesa, si alza la Destrezza, e la CA non se ne accorge. */
+/** Se la CA scritta è proprio quella dell'armatura e dello scudo che ha nello zaino (o di chi non ne porta), è ciò che ha addosso: da qui in
+    poi la conta l'app, e segue la scheda. Prende il conto solo se non cambia nessun numero; se no la scheda resta com'è.
+    S.caContata: la CA scritta l'app l'ha già contata uguale, quindi non è un numero a cui tornare. */
+export function conAddosso(C, S) {
+  if (!S.scores || S.ca == null) return S;
+  if (Array.isArray(S.indossati)) return S.caContata || caScritta(S, calcola(C, S).voci) != null ? S : { ...S, caContata: true };
+  if (S.caContata) S = { ...S, caContata: false };   // tornata a mano da un telefono rimasto alla versione di prima, che il segno non lo conosce
+  const indossati = dedotti({ inv: S.inv, ca: S.ca, des: mod(S.scores.des), stili: S.styles, leggi: t => difesaDi(S, t) }) || [], N = { ...S, indossati, caContata: true };
+  return confronta(C, S, N).length ? S : N;
+}

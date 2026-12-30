@@ -1,6 +1,6 @@
 /* La scheda del personaggio. È la logica della scheda originale, quasi riga per riga:
    cambia solo da dove arrivano i dati (archivio.js) e quali personaggi mostra (dipende dal profilo). */
-import { AB, ABN, CONDS, COINS, SK, mod, prof, sg, clone, calcola, attacchiOrdinati, danniDi, normalizza, quantita, conQuantita } from "./regole/base.js";
+import { AB, ABN, CONDS, COINS, SK, prof, sg, clone, calcola, attacchiOrdinati, danniDi, normalizza, quantita, conQuantita } from "./regole/base.js";
 import { talento } from "./regole/talenti.js";
 import { stiliPer } from "./regole/stili.js";
 import { etichettaIncantesimo, vantaggioConcentrazione } from "./regole/magia.js";
@@ -13,7 +13,9 @@ import { colpo, statoMorte, avvisoMorte, notaDanno, anteprimaPf } from "./regole
 import { descrivi } from "./regole/modifiche.js";
 import { riposo } from "./regole/riposo.js";
 import { aiPunti, neRestaAncora } from "./regole/testo.js";
-import { caScritta, chiave, dedotti } from "./regole/armature.js";
+import { caScritta } from "./regole/armature.js";
+import { conAddosso } from "./regole/numeri.js";
+import { pezziCa } from "./regole/tabelle.js";
 import { confronta, inBreve } from "./regole/confronta.js";
 import { difesaDi, perOggetto, quantoCosta, spendiCariche } from "./regole/oggetti.js";
 import { gruppiZaino, rigaZaino, mettiDaParte, riprendi, scorda, maxSintonia } from "./regole/zaino.js";
@@ -233,12 +235,12 @@ function disegnaScheda() {
   $("condSpiega").innerHTML = cosaFa.map(x => `<p><b>${esc(x.nome)}</b>${esc(x.testo)}</p>`).join("");
   $("exhTxt").hidden = !cosaInd; $("exhTxt").textContent = cosaInd ? cosaInd.testo : "";
   $("attTxt").textContent = `Sintonia ${S.attuned.length} su ${maxSintonia(S)}`;
-  $("caDa").hidden = !X.voci;
-  if (X.voci) $("caDa").innerHTML = `<p><b>CA ${X.ca}</b> da ciò che si indossa: ${X.voci.map(([n, v]) => `${esc(n)} ${v}`).join(" · ")}${X.segni.ca ? " · più gli effetti in corso" : ""}</p>${caScritta(X.voci, S.ca) == null ? "" : `<button class="btn link" type="button" data-ca-mano>Torna alla CA scritta a mano (${S.ca})</button>`}`;
   /* lo zaino: una riga per oggetto, che dice solo ciò che dal nome non si capisce. Toccandola si apre la sua pagina (js/cose/oggetto.js) */
   const z = gruppiZaino(S), legenda = z.addosso.some(r => r.sintonia) ? ` <span>${losanga(true)}in sintonia</span>` : "";
+  /* sotto il primo gruppo, di che cosa è fatta la CA; e la via per tornare al numero scritto a mano, se ce n'era uno diverso */
+  const pezzi = pezziCa(X), ca = pezzi ? `<div class="ca-da"><p>CA <b>${X.ca}</b>: ${pezzi.map(([n, v]) => `${esc(n)} <b>${v}</b>`).join(", ")}</p>${caScritta(S, X.voci) == null ? "" : `<button class="btn link" type="button" data-ca-mano>Torna alla CA scritta a mano (${S.ca})</button>`}</div>` : "";
   $("zaino").innerHTML = [["Addosso e in sintonia", z.addosso, legenda], ["Nello zaino", z.zaino, ""]].filter(g => g[1].length)
-    .map(([t, v, l]) => `<h2 class="sez">${t}${l}</h2><section class="lista">${v.map(rigaOggetto).join("")}</section>`).join("") || `<section class="lista"><p class="vuoto">Lo zaino è vuoto. Con «Aggiungi» cerchi un oggetto e ne leggi la descrizione, o lo scrivi tu.</p></section>`;
+    .map(([t, v, l], i) => `<h2 class="sez">${t}${l}</h2><section class="lista">${v.map(rigaOggetto).join("")}</section>${i ? "" : ca}`).join("") || `<section class="lista"><p class="vuoto">Lo zaino è vuoto. Con «Aggiungi» cerchi un oggetto e ne leggi la descrizione, o lo scrivi tu.</p></section>`;
   /* ciò che adesso non ha con sé ma può tornare, con com'era quando se n'è andato */
   $("daParteSec").hidden = !(S.daParte || []).length;
   $("daParte").innerHTML = (S.daParte || []).map(v => {
@@ -306,10 +308,18 @@ function renderIncantesimi(L, X) {
 /* ---------- salvataggio ----------
    Ogni modifica ridisegna subito la scheda; il salvataggio parte mezzo secondo dopo l'ultimo tocco,
    così dieci tocchi veloci diventano una sola scrittura. */
+/* una CA scritta che è proprio quella di ciò che si indossa la conta l'app, così segue la scheda (regole/numeri.js). Non mentre la si sta
+   cambiando un passo alla volta: tra un numero e l'altro se ne può incontrare uno che torna per caso */
+const CA_VISTA = {};
+function contaCa(k, subito = false) {
+  const St = STATE[k]; if (!St) return;
+  if (subito || CA_VISTA[k] === St.ca) Object.assign(St, conAddosso(PERSONAGGI[k], St));
+  CA_VISTA[k] = St.ca;
+}
 function change() {
   /* gli effetti legati alla concentrazione finiscono con lei (o quando ci si concentra su altro) */
   if (S && (S.effetti || []).some(e => e.dura === "conc" && e.perConc !== (S.conc || ""))) S.effetti = S.effetti.filter(e => e.dura !== "conc" || e.perConc === (S.conc || ""));
-  render(); rinfresca();
+  contaCa(cur); render(); rinfresca();
   const k = cur;
   if (!LOADED[k] || !canWrite) return;
   clearTimeout(timers[k]); timers[k] = setTimeout(() => flush(k), 500);
@@ -388,6 +398,7 @@ export function apriScheda({ archivio, personaggi, scontro, altro, tavolo, besti
     PERSONAGGI[k].vediStato(STATE[k]);                     // nome e tratti cambiati con "Modifica scheda" valgono subito, ovunque
     /* correzioni ai dati vecchi (es. un'arma sistemata): se cambiano qualcosa, la scheda si risalva da sola */
     if (PERSONAGGI[k].correggi && PERSONAGGI[k].correggi(STATE[k]) && canWrite) { clearTimeout(timers[k]); timers[k] = setTimeout(() => flush(k), 800); }
+    contaCa(k, true);
     /* curato da un compagno (pozione data da un altro giocatore) */
     const cu = STATE[k].curato;
     if (!primaVolta && cu && cu.t !== (prima2 || 0) && Date.now() - cu.t < 60000) toast(`${PERSONAGGI[k].name}: +${cu.n} PF${cu.da ? ` da ${cu.da}` : ", segnati dal master"}`, 6000);
@@ -443,7 +454,7 @@ export const statoScheda = k => STATE[k] || null;
 export function ricaricaScheda(k, dati) {
   if (!STATE[k] || !PERSONAGGI[k] || !dati) return;
   clearTimeout(timers[k]); delete timers[k];
-  STATE[k] = normalizza(PERSONAGGI[k].def, clone(dati));
+  STATE[k] = normalizza(PERSONAGGI[k].def, clone(dati)); contaCa(k, true);
   if (k === cur) { S = STATE[k]; render(); }
 }
 /** Una copia nello storico di tutte le schede di questo telefono (a fine scontro, per esempio). */
@@ -1016,10 +1027,7 @@ $("lvChoice").addEventListener("input", e => {
 /* che cosa è cambiato nei numeri rispetto a com'era la scheda, come frase a sé («CA da 21 a 12.») */
 const cambiato = era => { const v = inBreve(confronta(C, era, S)); return v ? ` ${v}.` : ""; };
 function metti(quale) {
-  const arma = quale.arma && S.weapons.find(w => w.id === quale.arma), t = arma ? arma.n : S.inv[quale.i], leggi = x => difesaDi(S, x), pezzo = leggi(t), era = clone(S);
-  /* la CA scritta a mano è proprio quella di ciò che portava: da qui in poi la conta l'app, così cambia quando l'armatura non c'è */
-  if (pezzo && !Array.isArray(S.indossati)) { const d = dedotti({ inv: S.inv, ca: S.ca, des: mod(S.scores.des), stili: S.styles, leggi }); if (d && d.includes(chiave(t))) S.indossati = d; }
-  const r = mettiDaParte(S, quale, Date.now());
+  const arma = quale.arma && S.weapons.find(w => w.id === quale.arma), t = arma ? arma.n : S.inv[quale.i], pezzo = difesaDi(S, t), era = clone(S), r = mettiDaParte(S, quale, Date.now());
   Object.assign(S, conMassimo(era, { ...S, ...r.campi })); change();
   ctx.ricorda(`${r.nome}: da parte.${cambiato(era)} ${pezzo && !Array.isArray(S.indossati) ? "La CA è scritta a mano: correggila da «Modifica»." : "Quando torna, «Riprendi» è in fondo allo zaino."}`, era);
 }
@@ -1117,7 +1125,7 @@ $("vistaScheda").addEventListener("click", e => {
   if (ca) { monetaAperta = apriMoneta(monetaAperta, ca.dataset.coinApri); segnaMonete($("purse"), S.coins, monetaAperta); return; }
   const co = e.target.closest("[data-coin]");
   if (co) { const k = co.dataset.coin; S.coins[k] = Math.max(0, (S.coins[k] || 0) + +co.dataset.step); change(); return; }
-  if (e.target.closest("[data-ca-mano]")) { delete S.indossati; change(); toast(`La CA torna quella scritta a mano: ${D().ca}`, 3600); return; }
+  if (e.target.closest("[data-ca-mano]")) { delete S.indossati; delete S.caContata; change(); toast(`La CA torna quella scritta a mano: ${D().ca}`, 3600); return; }
   const ri = e.target.closest("[data-riprendi]");
   if (ri) { riprendiOggetto(ri.dataset.riprendi); return; }
   const sco = e.target.closest("[data-scorda]");

@@ -59,6 +59,10 @@ export function tabellaZaino(S) {
     gruppi: [["Addosso e in sintonia", z.addosso], ["Nello zaino", z.zaino]].filter(g => g[1].length).map(([titolo, v]) => ({ titolo, righe: v.map(riga) })) };
 }
 
+/** Di che cosa è fatta la CA che conta l'app: [[che cosa, quanto]]; la somma è il numero. Ciò che si indossa dà un valore, il resto lo
+    aumenta o lo toglie: «Cotta di maglia 16», «Anello di protezione +1». null se la CA è scritta a mano. */
+export const pezziCa = X => X.voci ? X.da.ca.map(([n, v], i) => [n, i < X.voci.length && v >= 0 ? String(v) : sg(v)]) : null;
+
 /* ---------- nel tuo turno ---------- */
 /* dove sta la pagina di una cosa, dal suo nome. I privilegi per nome pulito («Talento: Fortunato» → «Fortunato») */
 function pagine(C, S, X) {

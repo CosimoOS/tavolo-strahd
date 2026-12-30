@@ -27,7 +27,7 @@ export function apriChi(ctx, { indietro = null } = {}) {
         { id: "tNum", tipo: "titolo", etichetta: "Numeri", aiuto: "Un bonus che va e viene (un incantesimo, una pozione) si segna invece in Effetti in corso." },
         { id: "maxhp", tipo: "numero", etichetta: "PF massimi", mezza: true, min: 1, max: 999 },
         { id: "vel", tipo: "numero", etichetta: "Velocità, in metri", mezza: true, min: 0, max: 60, passo: 1.5 },
-        { id: "ca", tipo: "numero", etichetta: Array.isArray(S.indossati) ? "CA scritta a mano" : "CA", mezza: true, min: 1, max: 40, aiuto: Array.isArray(S.indossati) ? "Da parte: adesso la conta l'app da ciò che indossi." : "" },
+        { id: "ca", tipo: "numero", etichetta: "CA", mezza: true, min: 1, max: 40, aiuto: Array.isArray(S.indossati) ? "Contata da ciò che si indossa: un numero diverso resta come correzione a mano." : "" },
         { id: "sintonia", tipo: "numero", etichetta: "Oggetti in sintonia", mezza: true, min: 0, max: 20 },
         { id: "insp", tipo: "numero", etichetta: "Ispirazioni, al massimo", mezza: true, min: 0, max: 20 },
       ],

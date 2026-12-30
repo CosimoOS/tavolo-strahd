@@ -1001,7 +1001,8 @@ body.scontro-leggero [data-at="m-nuovo"]{display:none}
 .dp-riga .x{min-width:44px;height:44px;border:0;border-radius:22px;background:none;color:var(--muted)}
 /* «Togli?»: dopo il primo tocco la croce lascia il posto alla parola, e il tasto si allarga quanto serve */
 .dp-riga .x.armed{width:auto;padding:0 12px;border-radius:999px;background:var(--crimson-soft);color:#ffb3bf;font-size:14px}
-.ca-da{margin:14px 0 6px;padding:0 4px}
+/* di che cosa è fatta la CA: la nota sotto ciò che si ha addosso, in riga con i titoli */
+.ca-da{margin:10px 8px 0}
 .ca-da p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
 .ca-da p b{color:var(--ink)}
 .ca-da .btn.link{min-height:40px;padding:0;font-size:14px}
