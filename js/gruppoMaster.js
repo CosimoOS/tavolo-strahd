@@ -4,7 +4,7 @@
    il salvataggio e la finestra del congedo in js/gruppo.js; qui ci sono le righe e le finestre del master. */
 import { gruppoAttuale, nomeDi, suGruppo, PERSONAGGI } from "./personaggi/index.js";
 import { conNome, conInizio, conChiusa, conGiocatore, senzaGiocatore, assegna, senzaPersonaggio, elencoNomi, persona, persone, pulisciAccesso, schedeDi } from "./regole/gruppo.js";
-import { dataEstesa } from "./regole/campagne.js";
+import { iniziata } from "./regole/campagne.js";
 import { apriCongedo, apriPersona, lo, motivoCongedo, oa, richiamaPg, salvaGruppo } from "./gruppo.js";
 import { finestra } from "./passi.js";
 import { invito, suComputer } from "./schermo.js";
@@ -36,7 +36,7 @@ export function htmlGruppo() {
   const inGioco = ids.filter(k => !g.personaggi[k].congedo), via = ids.filter(k => g.personaggi[k].congedo);
   const gioca = a => { const v = schedeDi(g, a).filter(k => PERSONAGGI[k]).map(nomePg); return v.length ? `gioca ${elencoNomi(v)}` : "nessun personaggio in gioco"; };
   return `<section class="al-sez gr"><h2>Gruppo</h2>
-    <div class="gr-righe">${riga(`data-gr="campagna"`, "", g.nome, [g.chiusa ? "conclusa" : "", g.inizio ? `iniziata il ${dataEstesa(g.inizio)}` : "scrivi quando è iniziata"].filter(Boolean).join(" · "))}
+    <div class="gr-righe">${riga(`data-gr="campagna"`, "", g.nome, [g.chiusa ? "conclusa" : "", iniziata(g.inizio) || "scrivi quando è iniziata"].filter(Boolean).join(" · "))}
       ${riga(`data-gr="persona"`, "", persona(g, g.master) || "Il tuo nome", persona(g, g.master) ? "Master: sei tu" : "Scrivilo: i giocatori lo leggono all'ingresso")}</div>
     <p class="lbl-sez">Personaggi</p>
     ${inGioco.length ? `<div class="gr-righe">${inGioco.map(k => riga(`data-gr="pg" data-k="${esc(k)}"`, avatar(PERSONAGGI[k].stemma, { classe: "av" }), nomePg(k), sottoPg(g, k))).join("")}</div>` : `<p class="hint">Nessun personaggio in gioco. Li crei tu, oppure ognuno crea il suo dal proprio telefono.</p>`}

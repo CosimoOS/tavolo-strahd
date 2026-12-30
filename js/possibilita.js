@@ -7,7 +7,7 @@
 
    Quando non è il proprio turno la stessa pagina si apre in una finestra: si usano le reazioni e si prepara il turno dopo.
    Sul computer non serve la finestra: sta già nella pagina, accanto all'ordine dei turni. */
-import { possibilita, usa, conAttacco, senzaAttacco, differenze, annulla, daAprire, restaDaFare, tettoPunti, prezzo, spendeAnche } from "./regole/possibilita.js";
+import { possibilita, usa, conAttacco, toccaAttacco, differenze, annulla, daAprire, restaDaFare, tettoPunti, prezzo, spendeAnche } from "./regole/possibilita.js";
 import { chiaveTurno, reazioneLibera, segnoReazione, giraAzione, giraBonus, conImpetuosa } from "./regole/turno.js";
 import { htmlATerra, bersagliGiocatore } from "./attacco.js";
 import { finestra, tastierino, vibra } from "./passi.js";
@@ -139,10 +139,10 @@ const inCorso = p => p.attivo ? `<div class="conc-banner vetro"><span class="ico
    Torna due pezzi: la sequenza dell'attacco, e il resto del turno. Sul telefono uno sotto l'altro, sul computer due colonne (se c'è posto). */
 function sezioni(p, v, puo, mio) {
   const adesso = lista => lista.filter(x => !spenta(x) || v.fatti.some(f => f.id === x.id));
-  const l = lista => adesso(lista).map(x => voce(x, v, puo)).join(""), { fatti, tot } = p.attacchi, finiti = !p.stato.azione;
+  const l = lista => adesso(lista).map(x => voce(x, v, puo)).join(""), { fatti, tot, segnati } = p.attacchi, finiti = !p.stato.azione;
   const no = [p.prima, p.incantesimi, p.manovre, p.colpisci, p.bonus, p.altri, p.azioni, ...(mio ? [p.reazioni, p.sempre] : [])].flat().filter(x => !adesso([x]).length), motivi = [...new Set(no.map(x => x.perche))];
   const notaPrima = finiti ? "vale dal prossimo turno" : p.prima.some(x => x.costo === "bonus" && x.disponibile) ? "azione bonus" : "";
-  const conto = mio && tot ? `<span class="pips" aria-label="${fatti} attacchi fatti su ${tot}">${Array.from({ length: tot }, (_, i) => `<button class="pip${i < tot - fatti ? "" : " on"}" type="button" data-tt="conto" data-n="${i < tot - fatti ? 1 : -1}" aria-label="${i < tot - fatti ? "Attacco da fare: tocca per segnarlo" : "Attacco fatto: tocca per riaverlo"}"></button>`).join("")}</span>` : "";
+  const conto = mio && tot ? `<span class="pips" aria-label="${fatti} attacchi fatti su ${tot}">${Array.from({ length: tot }, (_, i) => `<button class="pip${segnati.includes(i) ? " on" : ""}" type="button" data-tt="conto" data-i="${i}" data-n="${segnati.includes(i) ? -1 : 1}" aria-label="${segnati.includes(i) ? "Attacco fatto: tocca per riaverlo" : "Attacco da fare: tocca per segnarlo"}"></button>`).join("")}</span>` : "";
   const notaAtt = !mio ? (tot > 1 ? `${tot} attacchi` : "") : finiti ? `${conto} finiti` : `${conto} ${fatti} di ${tot}`;
   const proprie = adesso(p.azioni).filter(x => x.tipo !== "comune"), comuni = adesso(p.azioni).filter(x => x.tipo === "comune");
   const impetuosa = mio && p.impetuosa ? `<button class="btn impetuosa pronta" type="button" data-tt="impetuosa">Azione impetuosa<small>un'altra azione in questo turno · ${p.impetuosa.restano === 1 ? "1 uso" : `${p.impetuosa.restano} usi`}</small></button>` : "";
@@ -254,7 +254,7 @@ function clic(b, v) {
     case "azione": return esegui(v, "Azione", k => modifica(k, St => { St.az = giraAzione(St.az, ch); }));
     case "bonus": return esegui(v, "Azione bonus", k => modifica(k, St => { St.az = giraBonus(St.az, ch); }));
     case "reazione": return esegui(v, "Reazione", k => modifica(k, St => { St.reazione = reazioneLibera(St.reazione, SC, id) ? ora : null; }));
-    case "conto": return esegui(v, +ds.n > 0 ? "Un attacco fatto" : "Un attacco di nuovo da fare", k => modifica(k, St => { St.az = (+ds.n > 0 ? conAttacco : senzaAttacco)(St.az, ch, per); }));
+    case "conto": return esegui(v, +ds.n > 0 ? "Un attacco fatto" : "Un attacco di nuovo da fare", k => modifica(k, St => { St.az = toccaAttacco(St.az, ch, per, +ds.i); }));
     case "colpo": { const a = conta(v.pg).armi.find(x => x.wid === ds.id); if (!a) return;
       return esegui(v, `Attacco: ${a.nome}`, k => { munizione(k, a.wid); modifica(k, St => { St.az = conAttacco(St.az, ch, per); }); }); }
     case "impetuosa": return esegui(v, "Azione impetuosa: un'altra azione", k => modifica(k, St => { St.ai = (St.ai || 0) + 1; St.az = conImpetuosa(St.az, ch); }));

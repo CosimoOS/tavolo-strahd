@@ -23,6 +23,7 @@ import { comeSiLancia } from "./magia.js";
 import { statoTurno, contoTurno, impetuosaPronta, dopoAttacco, dopoAzione, dopoBonus, puoIncantesimo } from "./turno.js";
 import { EFFETTI, attiva } from "./effetti.js";
 import { dado, quantita } from "./base.js";
+import { posti, tocca } from "./losanghe.js";
 
 /* ---------- in che momento serve una cosa ---------- */
 /** Il nome senza «Talento: », «Stile di combattimento: », «Supplica: »… e senza gli usi tra parentesi in fondo. */
@@ -114,6 +115,17 @@ export function senzaAttacco(az, chiave, perAzione = 1) {
 export function attacchiDelTurno(az, chiave, perAzione = 1) {
   const s = statoTurno(az, chiave, perAzione), fatti = s.attacchi || 0;
   return { fatti, tot: fatti + (s.raggi ? 0 : s.restano) + s.azioniLibere * s.perAzione };
+}
+
+/** Quali losanghe degli attacchi sono piene: quelle toccate, e per gli attacchi fatti col loro pulsante le ultime a destra. */
+export function attacchiSegnati(az, chiave, perAzione = 1) {
+  const { fatti, tot } = attacchiDelTurno(az, chiave, perAzione);
+  return posti(contoTurno(az, chiave).segni, fatti, tot);
+}
+/** Toccata la losanga i: un attacco fatto in più o in meno, e cambia solo quella. */
+export function toccaAttacco(az, chiave, perAzione, i) {
+  const { fatti, tot } = attacchiDelTurno(az, chiave, perAzione), segni = tocca(contoTurno(az, chiave).segni, fatti, tot, i);
+  return { ...(segni.length > fatti ? conAttacco : senzaAttacco)(az, chiave, perAzione), segni };
 }
 
 /* ---------- le voci ---------- */
@@ -280,7 +292,7 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
     : { metri: d.exh >= 2 ? `${String(metri / 2).replace(".", ",")} m` : d.vel, nota: [d.exh >= 2 ? "dimezzato dall'indebolimento" : "", d.conds.includes("Prono") ? "rialzarti ne costa la metà" : ""].filter(Boolean).join(" · ") };
 
   const incorso = d.incantesimi.find(i => i.n === d.conc) || null;
-  return { ...S, armi, manovre, movimento, fermo, avvisi: d.condizioni.filter(c => !SENZA_PESO.includes(c.nome)), attacchi: attacchiDelTurno(d.az, chiave, d.perAzione), magia: d.magia,
+  return { ...S, armi, manovre, movimento, fermo, avvisi: d.condizioni.filter(c => !SENZA_PESO.includes(c.nome)), attacchi: { ...attacchiDelTurno(d.az, chiave, d.perAzione), segnati: attacchiSegnati(d.az, chiave, d.perAzione) }, magia: d.magia,
     stato: { azione: st.puoAttaccare, inAttacco: st.inAttacco, restano: st.raggi ? 0 : st.restano, azioni: st.azioniLibere, bonus: !st.bonus, reazione },
     attivo: d.conc ? { nome: d.conc, su: (d.effetto && d.effetto.nome) || "", testo: incorso ? senzaCosto(incorso.t) : "", caduto } : null,
     impetuosa: !fermo && impetuosaPronta(d.az, chiave, d.perAzione, d.impetuose) ? { restano: d.impetuose.max - d.impetuose.usate } : null };

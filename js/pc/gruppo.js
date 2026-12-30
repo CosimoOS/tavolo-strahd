@@ -12,6 +12,7 @@ import { anteprimaPf } from "../regole/morte.js";
 import { differenze, rimetti } from "../regole/annulla.js";
 import { maxIspirazione } from "../regole/aMano.js";
 import { senzaConcentrazione } from "../regole/modifiche.js";
+import { posti, toccaScheda } from "../regole/losanghe.js";
 import { comeSta, dettoPf, numeriGruppo, salvezze } from "../regole/tavolo.js";
 import { htmlBarraPf } from "../barrapf.js";
 import { stemma } from "../stemmi.js";
@@ -106,7 +107,7 @@ function segnaPf(el, S) {
   pezzo(el.querySelector('[data-p="dice"]'), a ? `<span class="${a.tono === "male" ? "male" : ""}">${esc(a.testo)}</span>` : sta ? `<b class="male">${esc(sta.testo)}</b>` : S.riduzione ? `Massimo ridotto di ${S.riduzione}` : " ");
 }
 function stato(el, k, r, S, testa) {
-  const { elenco, durata } = di(k), dur = S.durate || {}, dice = spiega({ conds: S.conds }), max = PERSONAGGI[k] ? maxIspirazione(PERSONAGGI[k], S) : 0;
+  const { elenco, durata } = di(k), dur = S.durate || {}, dice = spiega({ conds: S.conds }), max = PERSONAGGI[k] ? maxIspirazione(PERSONAGGI[k], S) : 0, isp = posti((S.segni || {}).insp, S.insp, max, true);
   const chip = c => `<button type="button" class="chip${S.conds.includes(c) ? " on" : ""}" data-gp="cond:${c}" aria-pressed="${S.conds.includes(c)}">${c}</button>`;
   const attive = S.conds.map(c => `<div class="ad-cond"><b>${c}${dur[c] ? `<small>${dur[c]} round</small>` : ""}</b><button type="button" class="tb-x" data-gp="via:${c}" aria-label="Togli ${c}">${icona("chiudi")}</button><p>${esc((dice.find(x => x.nome === c) || {}).testo || "")}</p></div>`).join("");
   const quanto = durata ? `<div class="ad-durata"><span>${esc(durata)}: per quanto?</span>${[[0, "Senza durata"], [1, "Fino al suo prossimo turno"], [10, "1 minuto (10 round)"]].map(([n, t]) => `<button type="button" class="btn" data-gp="dura:${n}">${t}</button>`).join("")}</div>` : "";
@@ -116,7 +117,7 @@ function stato(el, k, r, S, testa) {
     <div class="ad gp-righe">
       ${S.conc ? `<div class="ad-riga"><span>Concentrazione</span><span><b class="oro">${esc(S.conc)}</b><button type="button" class="pc-dato" data-gp="conc">Termina</button></span></div>` : ""}
       ${r.effetti.length ? `<div class="ad-riga alta"><span>Effetti</span><span>${r.effetti.map(esc).join("<br>")}</span></div>` : ""}
-      ${max ? `<div class="ad-riga"><span>Ispirazione</span><span class="pips">${Array.from({ length: max }, (_, i) => `<button type="button" class="pip${i < (S.insp || 0) ? " on" : ""}" data-gp="insp:${i}" aria-label="${i < (S.insp || 0) ? "Ce l'ha: clicca per toglierla" : "Clicca per dargliela"}"></button>`).join("")}</span></div>` : ""}
+      ${max ? `<div class="ad-riga"><span>Ispirazione</span><span class="pips">${Array.from({ length: max }, (_, i) => `<button type="button" class="pip${isp.includes(i) ? " on" : ""}" data-gp="insp:${i}:${max}" aria-label="${isp.includes(i) ? "Ce l'ha: clicca per toglierla" : "Clicca per dargliela"}"></button>`).join("")}</span></div>` : ""}
       <div class="ad-riga"><span>Indebolimento</span><span class="tb-passi"><button type="button" class="pc-passo" data-gp="exh:-1" aria-label="Riduci indebolimento"${S.exh ? "" : " disabled"}>−</button><b class="num">${S.exh || 0}</b><button type="button" class="pc-passo" data-gp="exh:1" aria-label="Aumenta indebolimento"${S.exh < 6 ? "" : " disabled"}>+</button></span></div>
       ${testa ? "" : `<div class="ad-riga"><button type="button" class="pc-dato" data-gp="scheda">Apri la scheda</button></div>`}</div>`);
 }
@@ -169,7 +170,7 @@ document.addEventListener("click", e => {
   const g = e.target.closest("[data-gc-apri]"); if (g) return apriAccanto(g.dataset.gcApri);
   const m = e.target.closest("[data-gp-modo]"); if (m) { const n = pannelloDi(m).querySelector("[data-gp-n]"); return n.value ? manda(n, m.dataset.gpModo) : armaPannello(m.dataset.gpModo); }
   const b = e.target.closest(".gp [data-gp]"); if (!b || b.disabled) return;
-  const k = pannelloDi(b).dataset.di, v = di(k), S = F.stato(k), nome = F.riepilogo(k).nome, [che, a] = b.dataset.gp.split(":");
+  const k = pannelloDi(b).dataset.di, v = di(k), S = F.stato(k), nome = F.riepilogo(k).nome, [che, a, max] = b.dataset.gp.split(":");
   const senza = c => { const d = { ...(S.durate || {}) }; delete d[c]; return { conds: S.conds.filter(x => x !== c), durate: d }; };
   const metti = (campi, detto) => cambia(k, () => F.modifica(k, St => { Object.assign(St, campi); }), detto);
   if (che === "scheda") F.apriScheda(k);
@@ -178,6 +179,6 @@ document.addEventListener("click", e => {
   else if (che === "cond" || che === "via") { if (v.durata === a) v.durata = ""; metti(senza(a), `${nome}: tolta la condizione ${a}`); }
   else if (che === "dura") { const c = v.durata; v.durata = ""; v.elenco = false; if (+a && S.conds.includes(c)) metti({ durate: { ...(S.durate || {}), [c]: +a } }, `${nome}: ${c}, ${+a === 1 ? "fino al suo prossimo turno" : `per ${a} round`}`); else avvisaTutti(); }
   else if (che === "conc") metti({ conc: "", effetti: senzaConcentrazione(S) }, `${nome}: non si concentra più su ${S.conc}`);
-  else if (che === "insp") { const n = +a < (S.insp || 0) ? +a : +a + 1; metti({ insp: n }, n > (S.insp || 0) ? `${nome} ha un'ispirazione in più` : `${nome} ha un'ispirazione in meno`); }
+  else if (che === "insp") { const N = toccaScheda(S, "insp", +max, +a, true); metti(N, N.insp > Math.min(+max, S.insp || 0) ? `${nome} ha un'ispirazione in più` : `${nome} ha un'ispirazione in meno`); }
   else if (che === "exh") { const n = Math.max(0, Math.min(6, (S.exh || 0) + +a)); metti({ exh: n }, `${nome}: indebolimento ${n}`); }
 });

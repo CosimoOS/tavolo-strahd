@@ -3,7 +3,7 @@
      al centro    i personaggi, i giocatori con l'ultimo accesso, chi adesso non gioca; accanto, se c'è posto, le regole del tavolo
      a destra     le copie di sicurezza: il file con tutto, e le versioni salvate di ogni scheda
    L'aspetto: css/pc-tavolo.css, «la campagna». */
-import { dataEstesa } from "../regole/campagne.js";
+import { iniziata } from "../regole/campagne.js";
 import { elencoNomi } from "../regole/gruppo.js";
 import { avatar } from "../stemmi.js";
 import { attr, esc, piu, testaMaster, titolo, vuoto } from "./disegno.js";
@@ -19,7 +19,7 @@ export const htmlCampagna = ({ gruppo, regole, copie }) => `<div class="pag pag-
 
 const testata = g => testaMaster({
   titolo: "Campagna",
-  sotto: [esc(g.nome), g.chiusa && "conclusa", g.inizio ? `iniziata il ${dataEstesa(g.inizio)}` : `<button type="button" class="cp-inizio" data-gr="campagna">scrivi quando è iniziata</button>`].filter(Boolean).join(" · "),
+  sotto: [esc(g.nome), g.chiusa && "conclusa", iniziata(g.inizio) || `<button type="button" class="cp-inizio" data-gr="campagna">scrivi quando è iniziata</button>`].filter(Boolean).join(" · "),
   comandi: `<button type="button" class="btn" data-gr="campagna">Modifica la campagna</button>`,
 });
 

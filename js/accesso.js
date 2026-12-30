@@ -5,7 +5,7 @@
    Finché la schermata è aperta si resta in ascolto: chi viene aggiunto compare da solo.
    Chi non si trova entra scrivendo il nome d'accesso che gli ha dato il master. */
 import { campagnaRicordata, carte, suCarte } from "./campagne.js";
-import { accantoDa, chiGioca, daScegliere, dataEstesa, largaCome, ordina, tessere } from "./regole/campagne.js";
+import { accantoDa, chiGioca, daScegliere, iniziata, largaCome, ordina, tessere } from "./regole/campagne.js";
 import { stemma, stemmaDi } from "./stemmi.js";
 import { pulisciAccesso } from "./regole/gruppo.js";
 import { colori, pezzo } from "./pc/disegno.js";
@@ -34,7 +34,7 @@ function disegna() {
   const c = lista.find(x => x.id === campagna) || lista[0];
   campagna = c.id; scegliendo = false; persone = tessere(c);
   $("pTitolo").textContent = c.nome;
-  $("pSotto").textContent = c.inizio ? `iniziata il ${dataEstesa(c.inizio)}` : ""; $("pSotto").hidden = !c.inizio;
+  $("pSotto").textContent = iniziata(c.inizio); $("pSotto").hidden = !c.inizio;
   $("pDomanda").textContent = "Chi sei?";
   griglia(false, () => persone.map((t, i) =>
     `<button class="pcard${t.master ? " luna" : ""}" data-carta="${i}" type="button" style="--i:${i};--l:${largaCome(t.titolo)};${colori(t.stemma)}">${stemma(t.stemma, { piena: true })}<b>${esc(t.titolo)}</b><small>${esc(t.sotto)}</small></button>`).join(""), JSON.stringify(persone));
@@ -44,7 +44,7 @@ function disegnaCampagne(lista) {
   $("pTitolo").textContent = "Il tavolo"; $("pSotto").hidden = true; $("pDomanda").textContent = "A quale campagna giochi?";
   griglia(true, lista.map(c => {
     const g = chiGioca(c);
-    return `<button class="ccard" data-campagna="${esc(c.id)}" type="button"><b>${esc(c.nome)}</b>${c.inizio ? `<small>iniziata il ${dataEstesa(c.inizio)}</small>` : ""}
+    return `<button class="ccard" data-campagna="${esc(c.id)}" type="button"><b>${esc(c.nome)}</b>${c.inizio ? `<small>${iniziata(c.inizio)}</small>` : ""}
       ${g.master ? `<span><i>Master</i>${esc(g.master)}</span>` : ""}${g.giocatori ? `<span><i>Giocano</i>${esc(g.giocatori)}</span>` : ""}</button>`;
   }).join(""));
   $("pCampagne").hidden = $("pAltro").hidden = true;

@@ -67,6 +67,12 @@ export function chiGioca(c) {
 const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
 /** "2026-03-14" → "14 marzo 2026". */
 export function dataEstesa(t) { const d = pulisciData(t); return d ? `${+d.slice(8)} ${MESI[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : ""; }
+/* «l'8» e «l'11», gli altri giorni «il» */
+const conArticolo = (t, il, l) => { const d = dataEstesa(t); return d && (/^(8|11) /.test(d) ? l + d : `${il} ${d}`); };
+/** «iniziata il 14 marzo 2026», «iniziata l'11 luglio 2026»; vuoto se la data non c'è. */
+export const iniziata = t => conArticolo(t, "iniziata il", "iniziata l'");
+/** «dal 14 marzo 2026», «dall'11 luglio 2026». */
+export const dalGiorno = t => conArticolo(t, "dal", "dall'");
 
 /** Le carte in ordine: prima la più recente, quelle finite in fondo. chiuse: false = senza quelle finite; di = solo quelle di una persona. */
 export function ordina(carte, { chiuse = true, di = null } = {}) {

@@ -47,7 +47,7 @@ export function portaHtml(C, S, classe, chiave, lv) {
 /** Ciò che si dice a chi tocca un'opzione in più quando le ha già scelte tutte. */
 export const giaTutte = n => invito(`Ne hai già scelte ${NUMERI[n] || n}: toccane una per toglierla.`);
 
-/** Le righe di «Le tue scelte» per la pagina Abilità. Le alternative facoltative mai prese stanno in fondo, chiuse. */
+/** Le righe di «Le tue scelte» per la pagina Privilegi. Le alternative facoltative mai prese stanno in fondo, chiuse. */
 export function elencoScelte(righe, modifica) {
   const riga = r => {
     const manca = mancanti([r]).length > 0, dove = esc(aiPunti([r.def.titolo, daDove(r)].filter(Boolean).join(" · ")));

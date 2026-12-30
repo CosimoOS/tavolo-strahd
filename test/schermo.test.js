@@ -39,7 +39,7 @@ test("la pagina è contata più corta solo in parte (meno di una fascia intera):
 });
 
 /* Il titolo della finestra (la linguetta del browser, il nome nell'elenco delle app aperte). */
-const TITOLI = { scheda: "", magia: "Incantesimi", abilita: "Abilità", zaino: "Zaino", scontro: "Scontro", tavolo: "Tavolo", bestiario: "Bestiario", altro: "Campagna" };
+const TITOLI = { scheda: "", magia: "Incantesimi", abilita: "Privilegi", zaino: "Zaino", scontro: "Scontro", tavolo: "Tavolo", bestiario: "Bestiario", altro: "Campagna" };
 
 test("giocatore: il titolo è sempre il nome del suo personaggio, in qualunque pagina", () => {
   assert.equal(titoloFinestra({ master: false, sezione: "zaino", nome: "Rombosogliola", titoli: TITOLI }), "Rombosogliola");

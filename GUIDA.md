@@ -35,7 +35,7 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
 
 - **In basso** ci sono le icone delle sezioni, senza scritte e senza cornice: quella in cui sei ha dietro una
   pastiglia chiara.
-  - **Giocatori:** *Scheda · Incantesimi · Abilità · Zaino*, cioè la scheda divisa in pagine
+  - **Giocatori:** *Scheda · Incantesimi · Privilegi · Zaino*, cioè la scheda divisa in pagine
     con *Scontro* in testa. Le voci sono **sempre le stesse e sempre allo stesso posto**: quelle che non servono
     (Scontro senza uno scontro in corso, Incantesimi per chi non ne lancia) restano spente.
   - **Master:** *Tavolo · Scontro · Bestiario · Campagna*. Il **Tavolo** è la casa del master: lo scontro in corso,
@@ -112,7 +112,7 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
 - **Resistenze:** tocca *Resiste a…* (o *+ Aggiungi → Resistenza a un danno*) e accendi i tipi di danno. Si dimezzano da soli,
   anche quando il master ti colpisce dall'app.
 - **Losanghe:** le losanghe **vuote sono gli usi che hai ancora**, quelle **piene li hai già spesi**; toccane una per spenderla
-  (o riaverla). Vale per tutto: slot, risorse, **dadi vita**, usi degli oggetti (il Dardo caotico…), azione, bonus e reazione
+  (o riaverla). Cambia **solo quella che tocchi**, in qualunque ordine. Vale per tutto: slot, risorse, **dadi vita**, usi degli oggetti (il Dardo caotico…), azione, bonus e reazione
   nello scontro. *Riposo breve* e *Riposo lungo* le ricaricano, e se hai toccato per sbaglio c'è *Annulla*.
 - **Ispirazione:** fino a 4 losanghe sotto le statistiche. È l'unica al contrario: piena = ce l'hai e la puoi spendere.
 - **Privilegi:** sono raccolti per classe, poi i talenti e i tratti di razza.
@@ -144,7 +144,7 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
     *Guida di Xanathar* (Sogni e Pastore, da controllare con il master). Toccandone una leggi che cosa porta subito e, in *Più avanti*,
     che cosa arriva dopo e a che livello. Sono **riassunti** scritti per l'app: per la regola intera si apre il manuale.
     Se quella che vuoi non c'è, *Un'altra* la aggiunge con il suo nome, e i privilegi li scrivi tu con *+ Aggiungi*.
-  - **Le tue scelte** (pagina *Abilità*, sotto l'elenco delle abilità; sul computer in cima a *Privilegi*): tutto quello che hai
+  - **Le tue scelte** (pagina *Privilegi*: sul telefono sotto l'elenco delle abilità, sul computer in cima): tutto quello che hai
     scelto salendo, livello per livello.
     *Cambia* corregge una scelta senza dover tornare indietro di livello; ***+ Aggiungi*** ne mette una **in più** rispetto a quelle che
     ti danno i livelli (compare con scritto *a mano*, e *Togli* la leva). In fondo, *Alternative facoltative* raccoglie le opzioni di
@@ -476,6 +476,8 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 43 non c'è niente da preparare**: ogni losanga si segna da sola, e la pagina che sul telefono si chiamava
+  *Abilità* adesso è *Privilegi*, come sul computer.
 - **Con la versione 42 non c'è niente da preparare**: si apre l'app e basta (se vedi ancora quella vecchia, chiudila e riaprila).
   Il master, quando vuole, carica gli oggetti della campagna (qui sotto) e decide quali far conoscere.
 - **Con la versione 41 entra prima il master**, una volta sola: il suo telefono prepara il gruppo (persone, personaggi, chi gioca

@@ -10,6 +10,7 @@ import { chiaveTurno, reazioneLibera, segnoReazione } from "./regole/turno.js";
 import { versione } from "./copie.js";
 import { icona } from "./icone.js";
 import { sg } from "./regole/base.js";
+import { posti, tocca } from "./regole/losanghe.js";
 import { conMouse, invito, suComputer } from "./schermo.js";
 import { righeTesto } from "./regole/schermo.js";
 import { testaMaster, piu, titolo } from "./pc/disegno.js";
@@ -115,11 +116,11 @@ export function htmlPreparazione({ largo = false } = {}) {
 const persiste = (c, tutte) => (c.tipo === "alleato" || (perId()[c.creatura] || {}).slot) && tutte.filter(x => x.creatura === c.creatura).length === 1;
 const conMemoria = creature => creature.map(c => {
   const m = persiste(c, creature) && R[c.creatura]; if (!m) return c;
-  return { ...c, ...(m.slotUsati ? { slotUsati: m.slotUsati } : {}), ...(c.tipo === "alleato" && m.pf != null ? { pf: Math.min(c.max, m.pf) } : {}) };
+  return { ...c, ...(m.slotUsati ? { slotUsati: m.slotUsati, slotSegni: m.slotSegni || {} } : {}), ...(c.tipo === "alleato" && m.pf != null ? { pf: Math.min(c.max, m.pf) } : {}) };
 });
 async function ricorda(creature, id) {
   const c = creature.find(x => x.id === id); if (!c || !persiste(c, creature)) return;
-  R = { ...R, [c.creatura]: { slotUsati: c.slotUsati || {}, ...(c.tipo === "alleato" ? { pf: c.pf } : {}) } };
+  R = { ...R, [c.creatura]: { slotUsati: c.slotUsati || {}, slotSegni: c.slotSegni || {}, ...(c.tipo === "alleato" ? { pf: c.pf } : {}) } };
   await arch.scrivi(PNG, R);
 }
 export async function schieraScelte(idScontro) {
@@ -325,9 +326,9 @@ function schedaModello(m, c, gruppo) {
     const { intro, livelli } = incantesimi(trInc.testo), usati = (c && c.slotUsati) || {};
     inc = `<h3 class="sez-m">${esc(trInc.nome)}</h3>${intro ? `<p class="testo">${T(intro)}</p>` : ""}
       <ul class="inc">${livelli.map(l => {
-        const n = (m.slot || {})[l.livello] || 0, u = usati[l.livello] || 0;
+        const n = (m.slot || {})[l.livello] || 0, u = c ? posti((c.slotSegni || {})[l.livello], usati[l.livello], n, true) : [];
         const pips = n ? `<span class="pips">${Array.from({ length: n }, (_, i) =>
-          c ? `<button class="pip${i < u ? " on" : ""}" data-nz="slot" data-id="${c.id}" data-l="${l.livello}" data-i="${i}" aria-label="Slot di ${l.livello}° livello ${i + 1}${i < u ? ", usato" : ""}"></button>`
+          c ? `<button class="pip${u.includes(i) ? " on" : ""}" data-nz="slot" data-id="${c.id}" data-l="${l.livello}" data-i="${i}" data-max="${n}" aria-label="Slot di ${l.livello}° livello ${i + 1}${u.includes(i) ? ", usato" : ""}"></button>`
             : `<span class="pip"></span>`).join("")}</span>` : "";
         return `<li><span class="liv">${l.livello ? `${l.livello}° livello` : "Trucchetti"}</span>${pips}<span class="elenco">${esc(l.elenco)}</span></li>`;
       }).join("")}</ul>`;
@@ -678,12 +679,12 @@ export async function clic(b, SC, scrivi) {
     case "vedi": visto = b.dataset.id; break;
     case "modifica": apriEditor(b.dataset.id); return true;
     case "slot": {
-      /* tocco su una losanga: piena = slot usato. Toccare l'ultima piena la libera, una vuota la riempie fin lì */
+      /* tocco su una losanga: piena = slot usato. Cambia solo quella (regole/losanghe.js) */
       const id = b.dataset.id, l = b.dataset.l, i = +b.dataset.i;
       const creature = C.creature.map(c => {
         if (c.id !== id) return c;
-        const u = (c.slotUsati || {})[l] || 0;
-        return { ...c, slotUsati: { ...(c.slotUsati || {}), [l]: i < u ? i : i + 1 } };
+        const v = tocca((c.slotSegni || {})[l], (c.slotUsati || {})[l], +b.dataset.max, i, true);
+        return { ...c, slotUsati: { ...(c.slotUsati || {}), [l]: v.length }, slotSegni: { ...(c.slotSegni || {}), [l]: v } };
       });
       await arch.aggiorna(CAMPO, { creature });
       await ricorda(creature, id);
@@ -691,7 +692,7 @@ export async function clic(b, SC, scrivi) {
     }
     case "riposo": {
       /* riposo lungo di un compagno del master: PF pieni e slot liberi, anche per gli scontri futuri */
-      const creature = C.creature.map(c => c.id !== b.dataset.id ? c : { ...c, pf: c.max, slotUsati: {} });
+      const creature = C.creature.map(c => c.id !== b.dataset.id ? c : { ...c, pf: c.max, slotUsati: {}, slotSegni: {} });
       await arch.aggiorna(CAMPO, { creature });
       await ricorda(creature, b.dataset.id);
       await scrivi({ campo: pubblico(creature, C.gruppi) });

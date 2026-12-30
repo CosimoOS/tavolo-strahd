@@ -3,7 +3,7 @@
    in fondo «Cambia profilo». Il pannello sa solo disegnare e chiamare: che cosa succede lo decide chi lo apre (js/scheda.js, js/app.js). */
 import { PERSONAGGI, gruppoAttuale, profilo, suGruppo } from "./personaggi/index.js";
 import { carte, suCarte } from "./campagne.js";
-import { dataEstesa, ordina } from "./regole/campagne.js";
+import { dalGiorno, ordina } from "./regole/campagne.js";
 import { apriCongedo, apriPersona, motivoCongedo, richiamaPg } from "./gruppo.js";
 import { avatar } from "./stemmi.js";
 import { icona } from "./icone.js";
@@ -33,7 +33,7 @@ function htmlPersonaggi(p) {
 }
 function htmlCampagne(accesso) {
   const g = gruppoAttuale(), altre = ordina(carte(), { di: accesso }).filter(c => c.id !== D.campagna);
-  const sotto = c => [c.chiusa ? "conclusa" : "", c.inizio ? `dal ${dataEstesa(c.inizio)}` : "", c.master === accesso ? "sei il master" : ""].filter(Boolean).join(" · ");
+  const sotto = c => [c.chiusa ? "conclusa" : "", dalGiorno(c.inizio), c.master === accesso ? "sei il master" : ""].filter(Boolean).join(" · ");
   return `<h3 class="fc-tit">Campagna</h3>
     <div class="fc-lista"><span class="fc-riga ferma"><span class="riga-t"><b>${esc(g.nome)}</b><small>${esc(sotto(g)) || "quella di adesso"}</small></span>${altre.length ? SPUNTA : ""}</span>
       ${altre.map(c => riga(`data-fc-campagna="${esc(c.id)}"`, "", c.nome, sotto(c))).join("")}

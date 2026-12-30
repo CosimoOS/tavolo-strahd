@@ -1,7 +1,7 @@
 /* Test delle campagne: la carta che si legge all'ingresso (nome, inizio, persone, personaggi), la scelta e una campagna nuova. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { accantoDa, largaCome, CAMPAGNA_BASE, percorso, cartaCampagna, cartaValida, tessere, chiGioca, dataEstesa, ordina, daScegliere, nuovaCampagna, nuovoIdCampagna, conPersonaDi, chiaveRicordo } from "../js/regole/campagne.js";
+import { accantoDa, largaCome, CAMPAGNA_BASE, percorso, cartaCampagna, cartaValida, tessere, chiGioca, dataEstesa, iniziata, dalGiorno, ordina, daScegliere, nuovaCampagna, nuovoIdCampagna, conPersonaDi, chiaveRicordo } from "../js/regole/campagne.js";
 import { normalizzaGruppo, conPersona, conPersonaggio, congeda, conInizio, conChiusa, accessi, schedeDi, eMaster } from "../js/regole/gruppo.js";
 
 const BASE = { nome: "La maledizione di Strahd", master: "dm",
@@ -51,6 +51,9 @@ test("chi gioca, in una riga", () => {
 test("la data come si dice", () => {
   assert.equal(dataEstesa("2026-03-14"), "14 marzo 2026");
   assert.equal(dataEstesa("2026-08-01"), "1 agosto 2026");
+  assert.equal(iniziata("2026-03-14"), "iniziata il 14 marzo 2026"); assert.equal(dalGiorno("2026-03-14"), "dal 14 marzo 2026");
+  ["08", "11"].forEach(g => { assert.equal(iniziata(`2026-07-${g}`), `iniziata l'${+g} luglio 2026`); assert.equal(dalGiorno(`2026-07-${g}`), `dall'${+g} luglio 2026`); });
+  assert.equal(iniziata(""), ""); assert.equal(dalGiorno(""), "");
   assert.equal(dataEstesa(""), ""); assert.equal(dataEstesa("boh"), "");
 });
 

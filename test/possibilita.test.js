@@ -12,7 +12,7 @@ import { normalizza } from "../js/regole/base.js";
 import { comeSiLancia } from "../js/regole/magia.js";
 import { statoTurno, conImpetuosa } from "../js/regole/turno.js";
 import { datiTurno } from "../js/regole/datiTurno.js";
-import { momento, possibilita, usa, conAttacco, senzaAttacco, attacchiDelTurno, senzaCosto, differenze, annulla, daAprire, restaDaFare, tettoPunti, prezzo, spendeAnche } from "../js/regole/possibilita.js";
+import { momento, possibilita, usa, conAttacco, senzaAttacco, toccaAttacco, attacchiDelTurno, attacchiSegnati, senzaCosto, differenze, annulla, daAprire, restaDaFare, tettoPunti, prezzo, spendeAnche } from "../js/regole/possibilita.js";
 
 const TASHA = { tasha: true, munizioniInfinite: true };
 const X20 = { L: 20, P: 6, M: { for: 4, des: 3, cos: 2, int: 1, sag: 2, car: 3 }, scores: { for: 18, des: 16, cos: 14, int: 12, sag: 14, car: 16 }, bonus: { colpire: 0 } };
@@ -348,4 +348,15 @@ test("Un incantesimo di un oggetto si lancia con i suoi usi, senza slot e con i 
   assert.equal(usa(scheda("rombosogliola", { incantesimiMiei: miei, inc2: 1 }), passo, { chiave: "s:1:0" }).inc2, 2, "spende il suo uso");
   assert.equal(voce(di("rombosogliola", { incantesimiMiei: miei, inc2: 2 }).p, "Passo velato").disponibile, false, "finiti");
   assert.deepEqual(["incantesimi", "altri"].flatMap(k => p[k]).filter(v => v.nome === "Palla di fuoco").length, 1, "una volta sola");
+});
+
+test("le losanghe degli attacchi: si segna quella toccata, non la prima libera", () => {
+  const k = "s:1:0", quali = az => attacchiSegnati(az, k, 3);
+  let az = toccaAttacco(null, k, 3, 0);
+  assert.deepEqual(attacchiDelTurno(az, k, 3), { fatti: 1, tot: 3 }); assert.deepEqual(quali(az), [0]);
+  az = toccaAttacco(az, k, 3, 2); assert.deepEqual(quali(az), [0, 2]);
+  az = toccaAttacco(az, k, 3, 0); assert.deepEqual(quali(az), [2], "ritoccarla la libera, l'altra resta");
+  assert.deepEqual(attacchiDelTurno(az, k, 3), { fatti: 1, tot: 3 });
+  assert.deepEqual(quali(conAttacco(az, k, 3)), [1, 2], "un attacco fatto col suo pulsante ne riempie un'altra");
+  assert.deepEqual(attacchiSegnati(az, "s:2:0", 3), [], "nel turno dopo si riparte");
 });

@@ -15,6 +15,7 @@ import { riposo } from "./regole/riposo.js";
 import { aiPunti, neRestaAncora } from "./regole/testo.js";
 import { caScritta } from "./regole/armature.js";
 import { conAddosso } from "./regole/numeri.js";
+import { posti, segniPuliti, toccaScheda } from "./regole/losanghe.js";
 import { pezziCa } from "./regole/tabelle.js";
 import { confronta, inBreve } from "./regole/confronta.js";
 import { difesaDi, perOggetto, quantoCosta, spendiCariche } from "./regole/oggetti.js";
@@ -122,13 +123,13 @@ const disegnate = new WeakMap(), losanghe = (el, h) => { if (disegnate.get(el) !
 function segnaLosanghe() {
   document.querySelectorAll("#vistaScheda .pips[data-res]").forEach(el => {
     const k = el.dataset.res, max = +el.dataset.max, avere = el.hasAttribute("data-avere");
-    const usati = Math.min(max, S[k] || 0), pieni = avere ? usati : max - usati; let h = "";
-    for (let i = 0; i < max; i++) { const on = i < pieni, piena = avere ? on : !on; h += `<button class="pip${piena ? " on" : ""}" type="button" data-k="${k}" data-i="${i}"${avere ? " data-avere" : ""} aria-label="${on ? (avere ? "Ce l'hai: tocca per usarla" : "Disponibile: tocca per spenderla") : (avere ? "Non ce l'hai" : "Già usata: tocca per riaverla")}"></button>`; }
+    const pieni = posti((S.segni || {})[k], S[k], max, avere); let h = "";
+    for (let i = 0; i < max; i++) { const piena = pieni.includes(i), on = avere ? piena : !piena; h += `<button class="pip${piena ? " on" : ""}" type="button" data-k="${k}" data-i="${i}"${avere ? " data-avere" : ""} aria-label="${on ? (avere ? "Ce l'hai: tocca per usarla" : "Disponibile: tocca per spenderla") : (avere ? "Non ce l'hai" : "Già usata: tocca per riaverla")}"></button>`; }
     losanghe(el, h);
   });
   document.querySelectorAll("#vistaScheda .pips[data-death]").forEach(el => {
-    const k = el.dataset.death === "s" ? "deathS" : "deathF"; let h = "";
-    for (let i = 0; i < 3; i++) h += `<button class="pip${i < S[k] ? " mark" : ""}" type="button" data-dk="${k}" data-i="${i}" aria-label="Tiro contro morte ${i + 1}"></button>`;
+    const k = el.dataset.death === "s" ? "deathS" : "deathF", pieni = posti((S.segni || {})[k], S[k], 3, true); let h = "";
+    for (let i = 0; i < 3; i++) h += `<button class="pip${pieni.includes(i) ? " mark" : ""}" type="button" data-dk="${k}" data-i="${i}" aria-label="Tiro contro morte ${i + 1}"></button>`;
     losanghe(el, h);
   });
 }
@@ -319,6 +320,7 @@ function contaCa(k, subito = false) {
 function change() {
   /* gli effetti legati alla concentrazione finiscono con lei (o quando ci si concentra su altro) */
   if (S && (S.effetti || []).some(e => e.dura === "conc" && e.perConc !== (S.conc || ""))) S.effetti = S.effetti.filter(e => e.dura !== "conc" || e.perConc === (S.conc || ""));
+  const segni = S && segniPuliti(S); if (segni) S.segni = segni;   // dopo un riposo le losanghe ripartono
   contaCa(cur); render(); rinfresca();
   const k = cur;
   if (!LOADED[k] || !canWrite) return;
@@ -522,7 +524,7 @@ export function spendiSlot(k, liv) {
 
 /* ---------- navigazione ----------
    In basso la barra delle sezioni, una capsula di vetro con le parole scritte.
-   Giocatori: Scheda · Incantesimi · Abilità · Zaino (e Scontro quando il master chiama l'iniziativa).
+   Giocatori: Scheda · Incantesimi · Privilegi · Zaino (e Scontro quando il master chiama l'iniziativa).
    Master: Tavolo · Scontro · Bestiario · Campagna; le schede dei giocatori si aprono dal Tavolo.
    In alto a destra l'avatar di chi sei: si tocca per aprire il pannello «Chi sei» (js/chiSei.js).
    Sul computer queste due barre non si vedono: c'è quella in alto (js/pc/barra.js), e le parti della scheda stanno sopra la colonna
@@ -530,8 +532,8 @@ export function spendiSlot(k, liv) {
 let perMaster = false, profiloAtt = null, onTavolo = () => {}, onBestiario = () => {}, onOggetti = () => {}, scontroAdesso = () => null;
 /* le icone della barra: tutte dalla stessa raccolta a linea unica (js/icone.js) */
 const ICONA = Object.fromEntries(["scheda", "magia", "abilita", "zaino", "scontro", "tavolo", "bestiario", "campagna"].map(k => [k, icona(k)]));
-const PAGINE = [["scheda", "Scheda"], ["magia", "Incantesimi"], ["abilita", "Abilità"], ["zaino", "Zaino"]];
-const TITOLI = { scheda: "", magia: "Incantesimi", abilita: "Abilità", zaino: "Zaino", scontro: "Scontro", tavolo: "Tavolo", bestiario: "Bestiario", oggetti: "Oggetti", altro: "Campagna" };
+const PAGINE = [["scheda", "Scheda"], ["magia", "Incantesimi"], ["abilita", "Privilegi"], ["zaino", "Zaino"]];
+const TITOLI = { scheda: "", magia: "Incantesimi", abilita: "Privilegi", zaino: "Zaino", scontro: "Scontro", tavolo: "Tavolo", bestiario: "Bestiario", oggetti: "Oggetti", altro: "Campagna" };
 /* la pagina Incantesimi serve a chi ne lancia: per la classe, per un oggetto o per un dono */
 const haMagia = () => !!(C && (altriIncantesimi(S).length || (C.magie && C.magie(S.level, D(), S).length)));
 let magiaInBarra = null;   // che cosa dice adesso la barra: la voce Incantesimi è accesa o spenta
@@ -1062,12 +1064,10 @@ export function segnaCondizione(c) {
 /* ---------- tocchi sulla scheda ---------- */
 $("vistaScheda").addEventListener("click", e => {
   if (!S) return;
-  /* losanghe: si tocca una disponibile per spenderla (con quelle dopo), una usata per riaverla */
+  /* losanghe: si tocca una disponibile per spenderla, una usata per riaverla; le altre restano come sono (regole/losanghe.js) */
   const p = e.target.closest(".pip[data-k]");
   if (p) {
-    const k = p.dataset.k, i = +p.dataset.i, max = +p.closest(".pips").dataset.max, avere = p.hasAttribute("data-avere");
-    const pieni = avere ? (S[k] || 0) : max - (S[k] || 0), nuovi = i < pieni ? i : i + 1;
-    S[k] = avere ? nuovi : max - nuovi; change(); return;
+    Object.assign(S, toccaScheda(S, p.dataset.k, +p.closest(".pips").dataset.max, +p.dataset.i, p.hasAttribute("data-avere"))); change(); return;
   }
   /* "Lancia": lo slot si spende da solo (il più basso libero, dal livello dell'incantesimo in su) e la concentrazione si segna */
   const la = e.target.closest("[data-lancia]");
@@ -1091,7 +1091,7 @@ $("vistaScheda").addEventListener("click", e => {
     return;
   }
   const dp = e.target.closest(".pip[data-dk]");
-  if (dp) { const k = dp.dataset.dk, i = +dp.dataset.i; S[k] = (i < S[k]) ? i : i + 1; change(); return; }
+  if (dp) { Object.assign(S, toccaScheda(S, dp.dataset.dk, 3, +dp.dataset.i, true)); change(); return; }
   if (e.target.closest("[data-cond-apri]")) { condAperte = !condAperte; render(); return; }
   const c = e.target.closest(".chip[data-c]");
   if (c) {
