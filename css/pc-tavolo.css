@@ -532,6 +532,7 @@
   .best-lista > .campo-cerca{flex:none;margin:0 16px 0 0}
   .best-lista > .best-parti{display:flex;gap:6px;margin:12px 16px 0 0}
   .best-lista > .best-parti button{flex:1}
+  .best-lista > .best-specie{width:auto;margin:10px 16px 0 0}
   .best-quanti{margin:12px 0 0;min-height:36px;padding:8px 12px 0;font-size:14.5px;color:var(--pc-ink-3)}
   .best-scorri{flex:1;min-height:0;margin-top:12px;padding:0 16px 28px 12px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--pc-linea-2) transparent}
   .best-scheda{padding:20px calc(var(--pc-lato) + 32px) 56px 36px}

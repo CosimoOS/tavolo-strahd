@@ -8,9 +8,12 @@ const sw = readFileSync(radice + "sw.js", "utf8");
 const elenco = [...sw.slice(sw.indexOf("const FILE"), sw.indexOf("];")).matchAll(/"([^"]+)"/g)].map(m => m[1]);
 const cartella = d => readdirSync(radice + d, { withFileTypes: true }).flatMap(f => f.isDirectory() ? cartella(d + "/" + f.name) : [d + "/" + f.name]);
 
+/* pesanti e utili solo al master: non si scaricano su ogni telefono, ma restano in copia dalla prima volta che il master li apre (sw.js, fetch) */
+const SOLO_MASTER = ["js/mostri/srd.js"];
+
 test("Tutti i file di codice e di stile dell'app sono nell'elenco della copia", () => {
   const servono = [...cartella("js").filter(f => f.endsWith(".js")), ...cartella("css").filter(f => f.endsWith(".css"))];
-  assert.deepEqual(servono.filter(f => !elenco.includes(f)), []);
+  assert.deepEqual(servono.filter(f => !elenco.includes(f) && !SOLO_MASTER.includes(f)), []);
 });
 
 test("L'elenco non nomina file che non esistono e non ne ripete nessuno", () => {

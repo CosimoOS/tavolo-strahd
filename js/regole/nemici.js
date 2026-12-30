@@ -138,10 +138,11 @@ export function chiaro(testo) {
     .replace(/\b(For|Des|Cos|Int|Sag|Car)(?= CD\b)/g, k => CAR[k]);
 }
 const LIBRI = { CoS: "Maledizione di Strahd", MM: "Manuale dei Mostri", PHB: "Manuale del Giocatore" };
+const LIBERE = "Regole libere di D&D (SRD 5.1)";
 /** "CoS p.231" → "Maledizione di Strahd, pagina 231"; "PHB app. D" → "Manuale del Giocatore, appendice D". */
 export function fonteChiara(f) {
   return String(f || "").split("/").map(x => x.trim()).filter(Boolean).map(x => x
-    .replace(/^(CoS|MM|PHB)\b/, k => LIBRI[k] + ",")
+    .replace(/^SRD$/, LIBERE).replace(/^(CoS|MM|PHB)\b/, k => LIBRI[k] + ",")
     .replace(/\bp\.\s*(\d+)/, "pagina $1").replace(/\bapp\.\s*/, "appendice ")).join(" · ");
 }
 /** Separa il testo degli incantesimi in righe: { intro, livelli:[{ livello: 0 per i trucchetti o 1..9, elenco }] }.
@@ -237,9 +238,21 @@ const INGLESE = /\s*\((?:tree blight|twig blight|needle blight|vine blight|mongr
 /** "Albero avvizzito (tree blight)" → "Albero avvizzito". Le parentesi in italiano restano. */
 export const soloItaliano = nome => typeof nome === "string" ? nome.replace(INGLESE, "") : nome;
 
-/** In che parte del bestiario sta una creatura: "alleati" (combattono con il gruppo), "persone" (abitanti e PNG:
+/** In che parte del bestiario sta una creatura: "manuale" (regole libere, js/mostri/srd.js: uguali per tutti), "alleati" (combattono con il gruppo), "persone" (abitanti e PNG:
     la parte si sceglie quando entrano in campo), "mostri" (partono contro il gruppo). */
-export const sezioneBestiario = c => c.tipo === "alleato" ? "alleati" : c.categoria === "persona" ? "persone" : "mostri";
+export const sezioneBestiario = c => c.libera ? "manuale" : c.tipo === "alleato" ? "alleati" : c.categoria === "persona" ? "persone" : "mostri";
+
+/** Le creature delle regole libere da mostrare accanto a quelle della campagna. Se la campagna ne ha una con lo stesso nome
+    (o ne ha salvata una sua versione), vale quella e la copia libera non si mostra. */
+export function daManuale(libere, mie) {
+  const piano = t => (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const id = new Set(mie.map(c => c.id)), nomi = new Set(mie.map(c => piano(c.nome)));
+  return libere.filter(c => !id.has(c.id) && !nomi.has(piano(c.nome))).map(c => ({ ...c, libera: true }));
+}
+/** Le specie dei mostri, al plurale: la prima parola del genere ("Non morto Medio, legale malvagio" → "Non morti"). */
+export const SPECIE = [["Aberrazione", "Aberrazioni"], ["Bestia", "Bestie"], ["Celestiale", "Celestiali"], ["Costrutto", "Costrutti"], ["Drago", "Draghi"], ["Elementale", "Elementali"],
+  ["Folletto", "Folletti"], ["Gigante", "Giganti"], ["Immondo", "Immondi"], ["Melma", "Melme"], ["Mostruosità", "Mostruosità"], ["Non morto", "Non morti"], ["Sciame", "Sciami"], ["Umanoide", "Umanoidi"], ["Vegetale", "Vegetali"]];
+export const specieDi = c => (SPECIE.find(([k]) => String((c && c.genere) || "").startsWith(k)) || [])[1] || "";
 
 /** Tutti i partecipanti hanno il loro tiro d'iniziativa? Allora lo scontro parte da solo. */
 export const tuttiHannoTirato = (partecipanti, haTirato) => partecipanti.length > 0 && partecipanti.every(p => haTirato(p.id));

@@ -623,7 +623,7 @@ select{-webkit-appearance:none;appearance:none;padding-right:44px!important;back
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9ad9c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}
 
 /* da che parte sta una creatura: una losanga colorata accanto al nome, uguale ovunque */
-i.lato-mostri,i.lato-persone,i.lato-alleati{flex:none;display:inline-block;width:9px;height:9px;margin-right:10px;transform:rotate(45deg);border-radius:1px;background:var(--crimson)}
+i.lato-mostri,i.lato-persone,i.lato-alleati,i.lato-manuale{flex:none;display:inline-block;width:9px;height:9px;margin-right:10px;transform:rotate(45deg);border-radius:1px;background:var(--crimson)}
 i.lato-persone{background:var(--oro-gruppo,#e2bd70)}
 i.lato-alleati{background:var(--ok)}
 
@@ -646,6 +646,9 @@ i.lato-alleati{background:var(--ok)}
 .best-cima #nzCerca{flex:1 1 14em;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--ink);font:inherit}
 .best-parti{display:flex;margin:14px 0 8px}
 .best-parti button{flex:1}
+/* nel Manuale, con più di trecento creature: una specie alla volta */
+.best-specie{width:100%;min-height:46px;margin:12px 0 0;padding-left:18px;font-size:16px}
+.modello .genere{margin:0 0 12px;color:var(--muted)}
 .best-parti small{font-family:var(--f-num);font-size:12px;opacity:.7;margin-left:4px}
 .best-spiega{margin:0 2px 6px}
 .bestiario .nome{display:flex;align-items:center;font-weight:700}

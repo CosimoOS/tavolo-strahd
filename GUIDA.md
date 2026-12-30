@@ -54,7 +54,7 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
   con una finestra aperta salgono in alto, così non coprono i pulsanti.
 - **I comandi che tolgono qualcosa chiedono due tocchi:** il primo cambia la scritta (*Chiudere davvero?*, *Togli?*), il
   secondo, entro pochi secondi, lo fa.
-- **Sul telefono il Bestiario** ha in cima solo la ricerca, le tre parti e l'ordine (*Per nome* / *Per grado di sfida*:
+- **Sul telefono il Bestiario** ha in cima solo la ricerca, le quattro parti e l'ordine (*Per nome* / *Per grado di sfida*:
   si cambia toccandolo). *Nuovo* sta accanto al titolo, *Importa dal file* in fondo alla lista.
 - **Giocatori, durante uno scontro:** il telefono mostra solo lo scontro. La barra in basso sparisce e resta il pulsante
   per guardare la scheda; da lì si torna con *‹ Scontro* in alto a sinistra. Quando comincia il tuo turno il telefono
@@ -315,6 +315,11 @@ da usare. Se il master concede un'eccezione, tocca il gettone usato e torna libe
   successi e fallimenti (20 ti rialza con 1 PF, 1 vale due fallimenti). Una volta per turno, poi passi il turno.
 
 ### Il bestiario
+
+- **«Manuale»**, accanto a *Mostri, Persone, Alleati*: più di trecento creature delle regole libere (SRD), già in italiano e pronte per lo
+  scontro, con attacchi, incantesimi, azioni leggendarie e difese. Si cercano per nome o si sfogliano per specie. Le vede solo il master.
+- Se la campagna ha già una creatura con lo stesso nome, vale quella della campagna. *Modifica* su una creatura del manuale ne crea la
+  **vostra versione**; se poi la elimini, torna quella del manuale.
 - Diviso in tre parti: **Mostri** (partono contro il gruppo), **Persone** (abitanti e PNG: la parte si sceglie quando entrano
   in campo) e **Alleati** (combattono con il gruppo e ricordano ferite e slot). La losanga accanto al nome dice la parte:
   rossa contro, dorata persona, verde alleato. I nomi sono solo in italiano.
