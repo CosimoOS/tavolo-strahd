@@ -12,9 +12,9 @@ const quando = t => new Date(t).toLocaleString("it-IT", { day: "numeric", month:
 const MOTIVI = { uso: "durante il gioco" };
 
 /** gruppo: datiGruppo() di js/gruppoMaster.js · regole: [{ k, nome, spiega, si }] · copie: { voci: [[id, nome]], scheda, lista, conferma, daFile, occupato, nomeDi } */
-export const htmlCampagna = ({ gruppo, regole, copie }) => `<div class="pag pag-campagna">${testata(gruppo.g)}
+export const htmlCampagna = ({ gruppo, regole, copie, consegne = [] }) => `<div class="pag pag-campagna">${testata(gruppo.g)}
   <div class="pag-corpo"><div class="pag-centro" data-scorre="campagna"><div class="pag-largo cp-due">
-      <div class="cp-gente">${htmlPersonaggi(gruppo)}${htmlPersone(gruppo)}${htmlCongedati(gruppo)}</div>${htmlRegole(regole)}</div></div>
+      <div class="cp-gente">${htmlConsegne(consegne)}${htmlPersonaggi(gruppo)}${htmlPersone(gruppo)}${htmlCongedati(gruppo)}</div>${htmlRegole(regole)}</div></div>
     <aside class="pag-des cp-copie" data-scorre="copie" aria-label="Copie di sicurezza">${htmlCopie(copie)}</aside></div></div>`;
 
 const testata = g => testaMaster({
@@ -41,6 +41,9 @@ const htmlPersone = ({ persone, nota }) => `<section>${titolo("Giocatori", "", p
       <td class="tb-testo">${p.master ? "fa il master" : p.gioca.length ? esc(elencoNomi(p.gioca)) : poco("nessun personaggio")}</td><td>${entrata(p.entrate)}</td></tr>`).join(""))}
     ${persone.length > 1 ? "" : `<p class="pc-nota">Ancora nessun giocatore: aggiungi chi gioca, poi ognuno crea il suo personaggio (o lo crei tu).</p>`}
     <p class="pc-nota">All'ingresso ognuno sceglie il suo nome e scrive il suo PIN. ${esc(nota)} Se vedi un accesso che non torna, il PIN di quel profilo si cambia dalla console di Firebase.</p></section>`;
+
+/* quello che un giocatore ha mandato e il master non ha ancora aperto */
+const htmlConsegne = v => v.length ? `<section class="cp-consegne">${titolo("Dai giocatori")}${v.map(c => `<button type="button" class="cp-consegna" data-al="consegna" data-k="${attr(c.k)}"><span><b>${c.titolo}</b><small>${esc(c.quando)}</small></span><span class="btn">Apri</span></button>`).join("")}</section>` : "";
 
 /* ---------- le regole del tavolo ---------- */
 const htmlRegole = regole => `<section class="cp-regole">${titolo("Regole del tavolo")}<div>${regole.map(r =>

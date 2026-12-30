@@ -6,7 +6,7 @@
    Strategia: per i file dell'app prima la rete (così un aggiornamento arriva subito) e, se la rete manca,
    la copia salvata. Le librerie di Firebase e i caratteri di Google hanno l'indirizzo con la versione,
    quindi non cambiano mai: per quelli prima la copia. I dati (Firestore) non passano mai di qui. */
-const VERSIONE = "tavolo-v52";
+const VERSIONE = "tavolo-v53";
 const FILE = [
   "./", "index.html", "manifest.webmanifest",
   "css/tema.css", "css/scheda.css", "css/profili.css", "css/scontro.css", "css/nemici.css", "css/attacco.css", "css/passi.css", "css/altro.css", "css/vetro.css", "css/monete.css", "css/finestre.css", "css/cosa.css", "css/oggetti.css", "css/turno.css", "css/pc.css", "css/pc-tavolo.css",
@@ -17,7 +17,7 @@ const FILE = [
   "js/personaggi/rex.js", "js/regole/base.js", "js/regole/combattimento.js", "js/regole/nemici.js", "js/regole/attacco.js", "js/regole/condizioni.js",
   "js/gruppo.js", "js/gruppoMaster.js", "js/chiSei.js", "js/campagne.js", "js/creazioneGuidata.js", "js/regole/gruppo.js", "js/regole/campagne.js", "js/regole/campi.js", "js/regole/creazione.js", "js/regole/razze.js", "js/regole/background.js", "js/regole/scelte.js", "js/regole/salita.js",
   "js/regole/armi.js", "js/regole/equipaggiamento.js", "js/classi/incantesimi.js", "js/classi/incantesimiManuali.js", "js/classi/incantesimiXanathar.js", "js/classi/terzi.js",
-  "js/regole/magieScelte.js", "js/regole/percorso.js", "js/regole/abilita.js", "js/regole/aMano.js", "js/regole/aumenti.js", "js/regole/classiAMano.js", "js/regole/annulla.js", "js/regole/attesa.js", "js/regole/attacchi.js", "js/regole/chi.js", "js/regole/confronta.js", "js/regole/numeri.js", "js/regole/nomiVecchi.js", "js/regole/oggetti.js", "js/regole/oggettoMio.js", "js/regole/riposo.js", "js/regole/testo.js", "js/oggetti/armature.js", "js/oggetti/comuni.js", "js/oggetti/elenco.js", "js/oggetti/magici.js", "js/modulo.js", "js/aumento.js",
+  "js/regole/magieScelte.js", "js/regole/percorso.js", "js/regole/abilita.js", "js/regole/aMano.js", "js/regole/aumenti.js", "js/regole/classiAMano.js", "js/regole/annulla.js", "js/regole/attesa.js", "js/regole/attacchi.js", "js/regole/chi.js", "js/regole/confronta.js", "js/regole/numeri.js", "js/regole/consegne.js", "js/consegne.js", "js/regole/nomiVecchi.js", "js/regole/oggetti.js", "js/regole/oggettoMio.js", "js/regole/riposo.js", "js/regole/testo.js", "js/oggetti/armature.js", "js/oggetti/comuni.js", "js/oggetti/elenco.js", "js/oggetti/magici.js", "js/modulo.js", "js/aumento.js",
   "js/cose/pagina.js", "js/cose/apri.js", "js/cose/numero.js", "js/cose/origine.js", "js/cose/effetto.js", "js/cose/attacco.js", "js/cose/risorsa.js", "js/cose/privilegio.js", "js/cose/competenza.js", "js/cose/incantesimo.js", "js/cose/chi.js", "js/cose/aggiungi.js", "js/cose/oggetto.js",
   "js/sceltaIncantesimi.js", "js/sceltaOggetti.js", "js/scelteFinestra.js",
   "js/classi/artefice.js", "js/classi/sottoclassi/artefice.js", "js/oggetti/infusioni.js", "js/oggetti/voci.js", "js/oggetti/magiciAltri.js", "js/oggetti/magiciManuali.js",

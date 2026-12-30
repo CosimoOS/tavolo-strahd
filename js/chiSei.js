@@ -7,6 +7,7 @@ import { dalGiorno, ordina } from "./regole/campagne.js";
 import { apriCongedo, apriPersona, motivoCongedo, richiamaPg } from "./gruppo.js";
 import { avatar } from "./stemmi.js";
 import { icona } from "./icone.js";
+import { apriManda, puoMandare } from "./consegne.js";
 import { misure } from "./schermo.js";
 
 const $ = id => document.getElementById(id);
@@ -21,7 +22,7 @@ export function avviaChiSei(d) { D = d; }
 export const chiSeiAperto = () => $("contoFoglio").classList.contains("aperto");
 
 const riga = (attr, testa, titolo, sotto, coda = "") => `<button class="fc-riga" ${attr} type="button">${testa}<span class="riga-t"><b>${esc(titolo)}</b>${sotto ? `<small>${esc(sotto)}</small>` : ""}</span>${coda}</button>`;
-const piu = (attr, testo) => `<button class="fc-piu" ${attr} type="button">${icona("piu")}<span>${testo}</span></button>`;
+const piu = (attr, testo, segno = "piu") => `<button class="fc-piu" ${attr} type="button">${icona(segno)}<span>${testo}</span></button>`;
 
 function htmlPersonaggi(p) {
   if (p.master) return "";
@@ -37,6 +38,7 @@ function htmlCampagne(accesso) {
   return `<h3 class="fc-tit">Campagna</h3>
     <div class="fc-lista"><span class="fc-riga ferma"><span class="riga-t"><b>${esc(g.nome)}</b><small>${esc(sotto(g)) || "quella di adesso"}</small></span>${altre.length ? SPUNTA : ""}</span>
       ${altre.map(c => riga(`data-fc-campagna="${esc(c.id)}"`, "", c.nome, sotto(c))).join("")}
+      ${puoMandare() ? piu("data-fc-manda", "Manda un file al master", "file") : ""}
       ${piu("data-fc-nuova-campagna", "Nuova campagna")}</div>`;
 }
 function disegna() {
@@ -73,6 +75,7 @@ $("contoFoglio").addEventListener("click", e => {
   if (ha("fcNome")) { chiudiChiSei(); return apriPersona(); }
   if (ha("fcNuovo")) { chiudiChiSei(); return D.nuovoPersonaggio(); }
   if (ha("fcCampagna")) { chiudiChiSei(); return D.cambiaCampagna(d.fcCampagna); }
+  if (ha("fcManda")) { chiudiChiSei(); return apriManda(); }
   if (ha("fcNuovaCampagna")) { chiudiChiSei(); return D.nuovaCampagna(); }
   if (ha("fcChiudi")) return chiudiChiSei();
   /* un tocco solo: il pannello dice già che servirà di nuovo il PIN, niente seconda conferma */

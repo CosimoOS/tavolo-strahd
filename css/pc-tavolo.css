@@ -606,6 +606,10 @@
   .cp-due{display:grid;gap:34px 48px;align-items:start}
   .cp-gente{display:grid;gap:34px;min-width:0}
   .cp-due section{min-width:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+  .cp-consegna{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--pc-linea);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .cp-consegna b{display:block;font-size:15.5px;line-height:1.35;color:var(--ink)}
+  .cp-consegna small{display:block;margin-top:3px;font-size:14.5px;color:var(--pc-ink-3)}
+  .cp-consegna:hover b{color:var(--gold)}
   .cp-inizio{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:rgba(255,250,242,.45);text-underline-offset:3px}
   .cp-inizio:hover{text-decoration-color:currentColor}
   .cp-tab{table-layout:fixed}

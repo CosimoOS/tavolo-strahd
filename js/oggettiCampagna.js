@@ -33,7 +33,7 @@ function arrivato(elenco) { E = elenco; S = schedaFinta(E); ascoltatori.forEach(
 export function avviaCatalogo(d) {
   /* uno zaino cambiato da qui non torna da solo: chi elenca chi ha che cosa (la tabella, il Tavolo) va avvisato */
   fermaCatalogo(); D = { ...d, modifica(k, fn) { d.modifica(k, fn); document.dispatchEvent(new Event("schede:cambiate")); } };
-  smetti = d.archivio.ascolta(TUTTI, x => arrivato((x || {}).elenco || {}), null, { anchePropri: true });
+  smetti = d.archivio.ascolta(TUTTI, (x, info) => { if (x !== null || !(info && info.daCache)) arrivato((x || {}).elenco || {}); }, null, { anchePropri: true });
 }
 export function fermaCatalogo() { if (smetti) smetti(); smetti = null; D = null; E = null; S = schedaFinta({}); }
 
@@ -123,8 +123,14 @@ export function apriAggiungi({ indietro = null, nome = "" } = {}) {
 }
 async function importa(file, dopo) {
   let dati; try { dati = JSON.parse(await file.text()); } catch (_) { return D.avvisa("Questo file non si legge: serve quello degli oggetti, che finisce in .json.", 5000); }
-  const q = importaOggetti(E, dati); if (!q) return D.avvisa("In questo file non ci sono oggetti.", 5000);
-  cambia(q.elenco, [q.nuovi && (q.nuovi === 1 ? "Un oggetto nuovo" : `${q.nuovi} oggetti nuovi`), q.cambiati && (q.cambiati === 1 ? "uno aggiornato" : `${q.cambiati} aggiornati`)].filter(Boolean).join(", ") || "Nel file non c'era niente di nuovo"); dopo();
+  if (!aggiungiOggetti(dati)) return D.avvisa("In questo file non ci sono oggetti.", 5000);
+  dopo();
+}
+/** Gli oggetti di un file entrano nel catalogo, con «Annulla». Falso se non ce ne sono, o se il catalogo non è ancora arrivato. */
+export function aggiungiOggetti(dati) {
+  const q = E && importaOggetti(E, dati); if (!q) return false;
+  cambia(q.elenco, [q.nuovi && (q.nuovi === 1 ? "Un oggetto nuovo" : `${q.nuovi} oggetti nuovi`), q.cambiati && (q.cambiati === 1 ? "uno aggiornato" : `${q.cambiati} aggiornati`)].filter(Boolean).join(", ") || "Nel file non c'era niente di nuovo");
+  return true;
 }
 
 /* ---------- un oggetto ---------- */

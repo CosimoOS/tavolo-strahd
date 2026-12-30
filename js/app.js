@@ -13,14 +13,16 @@ import { apriCreazione } from "./creazioneGuidata.js";
 import { apriScheda, chiudiScheda, passaA, passaDaSolo, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast, toastConAnnulla } from "./scheda.js";
 import { avviaTavolo, mostraTavolo } from "./tavolo.js";
 import { avviaCopie, registraAccesso } from "./copie.js";
-import { avviaAltro, mostraAltro } from "./altro.js";
+import { avviaAltro, mostraAltro, ridisegnaAltro } from "./altro.js";
+import { avviaConsegne, fermaConsegne } from "./consegne.js";
+import { aggiungiMostri, mostriGiaPresenti } from "./nemici.js";
 import { avviaScontro, fermaScontro, mostraVista, scontroPerMe, statoScontroBreve, mostraBestiario } from "./scontro.js";
 import { PERSONAGGI, profilo, impostaGruppo, gruppoAttuale, scegliCampagna } from "./personaggi/index.js";
 import { CAMPAGNA_BASE, ordina } from "./regole/campagne.js";
 import { eMaster, perArchivio } from "./regole/gruppo.js";
 import { stemma, stemmaDi } from "./stemmi.js";
 import { impostaOggetti, impostaOpzioni, opzioni } from "./campagna.js";
-import { avviaCatalogo, fermaCatalogo } from "./oggettiCampagna.js";
+import { aggiungiOggetti, avviaCatalogo, fermaCatalogo } from "./oggettiCampagna.js";
 import { avviaSchermo, avviaTocchi, tieniSveglio } from "./schermo.js";
 import { occupata } from "./passi.js";
 import { avviaComputer } from "./computer.js";
@@ -170,6 +172,7 @@ function apri(id, dove = {}) {
   /* si apre sul personaggio che si stava guardando (o su quello appena creato) */
   if (dove.scheda && p.personaggi.includes(dove.scheda)) { try { history.replaceState(null, "", "#" + dove.scheda); } catch (_) {} }
   if (p.master) avviaCatalogo({ archivio: A, avvisa: toast, conAnnulla: toastConAnnulla, modifica: modificaScheda, personaggi: () => p.personaggi.filter(k => PERSONAGGI[k] && statoScheda(k)).map(k => ({ k, nome: PERSONAGGI[k].name, S: statoScheda(k) })) });
+  avviaConsegne({ archivio: A, profilo: p, avvisa: toast, cambiata: ridisegnaAltro, inScontro: () => !!statoScontroBreve(), mostri: aggiungiMostri, quantiCiSono: mostriGiaPresenti, oggetti: aggiungiOggetti });
   avviaAltro({ archivio: A, profilo: p, avvisa: toast, nuovoPersonaggio });
   avviaTavolo({ riepilogo: riepilogoPg, schede: () => p.personaggi, apriScheda: apriSchedaMaster, apriPg, nuovoPersonaggio, vai: vaiSezione, scontro: statoScontroBreve,
     stato: statoScheda, colpisci: colpisciPg, cura: curaPg, modifica: modificaScheda, avvisa: toast, conAnnulla: toastConAnnulla, tornaIndietro: k => { const l = tornaIndietroPg(k); if (l != null) toast(`Tornato al livello ${l}`); },
@@ -196,7 +199,7 @@ async function lascia() {
   clearInterval(tRientro); tRientro = null; clearTimeout(tCarta); clearTimeout(tApro);
   if (stopGruppo) { stopGruppo(); stopGruppo = null; }
   if (stopRegole) { stopRegole(); stopRegole = null; }
-  fermaCatalogo();
+  fermaCatalogo(); fermaConsegne();
   if (aperta) { aperta = false; fermaScontro(); await chiudiScheda(); }
   $("vistaAttesa").hidden = true;
 }

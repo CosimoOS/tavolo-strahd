@@ -22,6 +22,7 @@ const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 
 let arch = null, ridisegna = () => {}, toast = () => {}, annullabile = null, ascolti = [];
+let bestPronto = false;   // vero quando il bestiario salvato è arrivato: prima non ci si aggiunge niente
 let B = { creature: [], gruppi: [] }, C = { scontro: null, creature: [], gruppi: [] }, R = {};
 let scelte = [], pannello = null, cerca = "", aperte = new Set(), daEliminare = null;
 let qta = {}, schedeAperte = new Set();   // il numero scritto per ogni creatura (tastierino o campo); le schede aperte nel pannello
@@ -42,8 +43,10 @@ async function caricaLibere() {
 
 export function avviaNemici({ archivio, aggiorna, avvisa, conAnnulla }) {
   arch = archivio; ridisegna = aggiorna; toast = avvisa; annullabile = conAnnulla; scelte = []; pannello = null; aperte = new Set(); caricaLibere();
+  bestPronto = false;
   ascolti = [
-    arch.ascolta(BEST, d => {
+    arch.ascolta(BEST, (d, info) => {
+      bestPronto = d !== null || !(info && info.daCache);
       B = { creature: [], gruppi: [], ...(d || {}) };
       /* solo i nomi italiani: le traduzioni inglesi tra parentesi dei manuali si tolgono, e il bestiario si risalva pulito */
       const puliti = B.creature.map(c => ({ ...c, nome: soloItaliano(c.nome), ...(c.giocatori ? { giocatori: soloItaliano(c.giocatori) } : {}) }));
@@ -631,6 +634,13 @@ async function importa(file) {
   let dati;
   try { dati = JSON.parse(await file.text()); } catch (_) { toast("Il file non è leggibile", 5000); return; }
   if (!dati || !Array.isArray(dati.creature)) { toast("Questo file non è un bestiario", 5000); return; }
+  await aggiungiMostri(dati);
+}
+/** Quante di queste creature il bestiario le ha già. */
+export const mostriGiaPresenti = dati => dati.creature.filter(c => B.creature.some(x => x.id === c.id)).length;
+/** Le creature di un bestiario entrano in quello della campagna. Falso se quello salvato non è ancora arrivato. */
+export async function aggiungiMostri(dati) {
+  if (!bestPronto) return false;
   if (B.creature.length) await versione("dm-bestiario", { versione: 1, creature: B.creature, gruppi: B.gruppi }, "prima dell'importazione", true);
   const nuove = new Map(B.creature.map(c => [c.id, c])), gruppi = new Map(B.gruppi.map(g => [g.id, g]));
   dati.creature.forEach(c => c && c.id && c.nome && nuove.set(c.id, c));
@@ -638,6 +648,7 @@ async function importa(file) {
   await salvaBestiario([...nuove.values()], [...gruppi.values()]);
   const n = dati.creature.length, g = (dati.gruppi || []).length;
   toast(`${n === 1 ? "Importato un modello" : `Importati ${n} modelli`}${g ? ` e ${g === 1 ? "un gruppo" : `${g} gruppi`}` : ""}`, 5000);
+  return true;
 }
 
 /* rimette a una creatura i PF che aveva (un errore, «Annulla»); se il suo gruppo era uscito dall'ordine dei turni, rientra al suo posto */

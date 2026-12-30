@@ -232,3 +232,8 @@ body.master .lv-stemma{background:linear-gradient(135deg,#eef1ff,var(--gold) 60%
   .mag-gruppo .mag-riga:nth-child(2){border-top:0}
   .mag-scrivi,.mag-scrivi + .mag-scrivi{width:auto;margin:16px 10px 0 0;vertical-align:top}
 }
+/* un pulsante che sceglie un file: il campo vero c'è, ma si vede e si tocca il pulsante */
+.passo .fondo label.btn{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+.passo .fondo input[type=file]{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+.passo .fondo label.btn:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.passo .aiuto + .lbl-sez{margin-top:22px}

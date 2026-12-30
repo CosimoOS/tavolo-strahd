@@ -155,6 +155,12 @@ perOgnuna("tiri d'iniziativa e attacchi: ognuno i suoi, gli esiti il master", c 
   a.db[dove] = { pg: c.mia, stato: "colpire" }; assert.equal(a.aggiorna(c.io, att, { stato: "colpito" }), false); assert.equal(a.aggiorna(c.master, att, { stato: "colpito" }), true); assert.equal(a.cancella(c.io, att), false);
   a.db[dove] = { pg: c.mia, stato: "colpito" }; assert.equal(a.aggiorna(c.io, att, { stato: "danni", danni: { tot: 5 } }), true); assert.equal(a.aggiorna(c.altro, att, { stato: "danni", danni: { tot: 5 } }), false); assert.equal(a.aggiorna(c.io, att, { stato: "danni", danni: { tot: 5 }, bersaglio: "x" }), false);
 });
+perOgnuna("un file mandato al master (js/consegne.js) lo leggono solo chi lo manda e il master; nessuno lo cambia dopo", (c, a) => {
+  const mio = `storico/${c.mia}/versioni/consegna-1`, suo = `storico/${c.sua}/versioni/consegna-1`, file = { quando: 1, tipo: "oggetti", quanti: 1, file: {} };
+  assert.equal(a.legge(c.io, mio), true, "si può chiedere se il numero è libero"); assert.equal(a.scrive(c.io, mio, file), true); assert.equal(a.scrive(c.io, suo, file), false); assert.equal(a.legge(c.io, suo), false);
+  assert.equal(a.legge(c.master, mio), true); assert.equal(a.scrive(c.io, "dm/consegne", { viste: {} }), false); assert.equal(a.scrive(c.master, "dm/consegne", { viste: {} }), true);
+});
+
 perOgnuna("allo storico si aggiunge e basta: nemmeno il master lo cambia", (c, a) => {
   const mio = `storico/${c.mia}/versioni`, suo = `storico/${c.sua}/versioni`;
   for (const x of [c.io, c.master]) { assert.equal(a.scrive(x, `${mio}/2`, { t: 2 }), true); assert.equal(a.elenca(x, mio), true); assert.equal(a.scrive(x, `${mio}/1`, { t: 9 }), false); assert.equal(a.cancella(x, `${mio}/1`), false); }

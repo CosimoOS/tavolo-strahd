@@ -3,6 +3,7 @@
    le copie di sicurezza, le regole del tavolo e gli ultimi accessi (solo il master). */
 import { PERSONAGGI, nomeDi, profilo as profiloDi, suGruppo } from "./personaggi/index.js";
 import { opzioni, suOpzioni } from "./campagna.js";
+import { apriConsegna, daVedere } from "./consegne.js";
 import { versioni, rimetti, scaricaCopia, leggiCopia, ripristinaCopia, elencoAccessi } from "./copie.js";
 import { ricaricaScheda, riepilogoPg, apriSchedaMaster } from "./scheda.js";
 import { avviaGruppoMaster, datiGruppo, htmlGruppo, clicGruppo } from "./gruppoMaster.js";
@@ -29,6 +30,7 @@ export function avviaAltro({ archivio, profilo, avvisa, nuovoPersonaggio }) {
     accessi: id => ((accessi || []).find(a => a.id === id) || {}).lista || [] });
 }
 /* le regole del tavolo o il gruppo cambiano (anche dal telefono di un altro): la pagina si ridisegna */
+export const ridisegnaAltro = () => seAperta();
 const seAperta = () => { if (P && !$("vistaAltro").hidden) disegna(); };
 suOpzioni(seAperta); suGruppo(seAperta); suCatalogo(seAperta);
 alCambioSchermo(seAperta);
@@ -53,11 +55,16 @@ function htmlGiocatore() {
 
 /* sul telefono una sezione sotto l'altra; sul computer la pagina è un'altra (js/pc/campagna.js), con gli stessi comandi */
 const htmlMaster = () => `<header class="testa-pagina"><h1>Campagna</h1><p>Il gruppo, gli oggetti, le regole del tavolo, le copie di sicurezza</p></header>
-  ${htmlGruppo()}${htmlOggetti()}${htmlCopie()}${htmlRegole()}${htmlAccessi()}`;
+  ${htmlConsegne()}${htmlGruppo()}${htmlOggetti()}${htmlCopie()}${htmlRegole()}${htmlAccessi()}`;
 const perComputer = () => ({ gruppo: datiGruppo(accessi), regole: REGOLE.map(([k, nome, spiega]) => ({ k, nome, spiega, si: !!opzioni()[k] })),
-  copie: { voci: vociCopie(), scheda, lista, conferma, daFile: copia, occupato, nomeDi } });
+  consegne: daVedere(), copie: { voci: vociCopie(), scheda, lista, conferma, daFile: copia, occupato, nomeDi } });
 /* di che cosa si tengono le versioni: ogni scheda, il bestiario e il gruppo */
 const vociCopie = () => [...Object.keys(PERSONAGGI).map(k => [k, PERSONAGGI[k].name]), ["dm-bestiario", "Bestiario"], [STORICO_GRUPPO, "Gruppo"]];
+/* quello che un giocatore ha mandato e il master non ha ancora aperto (js/consegne.js) */
+function htmlConsegne() {
+  const v = daVedere();
+  return v.length ? `<section class="al-sez gr"><h2>Dai giocatori</h2><div class="gr-righe">${v.map(c => `<button class="riga" data-al="consegna" data-k="${esc(c.k)}" type="button"><span class="riga-t"><b>${c.titolo}</b><small>${esc(c.quando)}</small></span>${icona("destra", "freccia")}</button>`).join("")}</div></section>` : "";
+}
 function htmlOggetti() {
   const n = contaCatalogo(), quanti = n ? dettoCatalogo({ ...n, mancano: 0 }) : "Carico…";
   return `<section class="al-sez gr"><h2>Oggetti della campagna</h2>
@@ -117,6 +124,7 @@ document.addEventListener("click", async e => {
   if (dm && clicGruppo(e)) return;
   const b = e.target.closest("#vistaAltro [data-al]"); if (!b || b.disabled) return;
   const az = b.dataset.al; if (az === "oggetti") return apriCatalogo();
+  if (az === "consegna") return apriConsegna(b.dataset.k);
   try {
     if (az === "scheda") return await apriVersioni(b.dataset.k);
     if (az === "rimetti") {

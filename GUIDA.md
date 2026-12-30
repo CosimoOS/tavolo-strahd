@@ -497,6 +497,10 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 53** un giocatore può mandare al master un file di creature o di oggetti senza passarglielo a mano: avatar in alto a destra →
+  *Manda un file al master* → *Scegli il file*. Chi manda legge solo **quante** cose ci sono, mai quali. Al master compare una finestra
+  (*Aggiungi*, *Più tardi*, *Scarta*); quello che lascia per dopo sta in *Campagna → Dai giocatori*. Durante uno scontro la finestra aspetta.
+  Gli oggetti arrivano nascosti: li fa conoscere al gruppo il master, uno per uno.
 - **Con la versione 52** tutto quello che viene dalla *Guida di Xanathar* ha i nomi del manuale italiano: *Colpo di zefiro* adesso è
   *Colpo dello zefiro*, e tre punizioni del paladino si chiamano *incandescente*, *collerica* e *demoralizzante*. Le schede già salvate si
   aggiornano da sole. Il warlock ha quattordici suppliche in più da scegliere.
@@ -517,7 +521,7 @@ che tu la chiuda prima di cambiare pagina.
   chi). Fino a quel momento chi gioca usa la sua scheda come sempre, ma se prova a creare o congedare un personaggio legge
   *Prima deve entrare il master*. Poi ognuno scrive il suo nome (avatar → *Scrivi il tuo nome*) e il master il giorno d'inizio della campagna.
 - Il master **reimporta il bestiario** quando ci sono mostri o PNG nuovi: *Bestiario* (barra in basso) → *Importa dal file*
-  (`privato/bestiario.json`, che resta solo sul computer).
+  (`privato/bestiario.json`, che resta solo sul computer). Oppure glielo manda dall'app chi ha il file (qui sopra, versione 53).
 - **Gli oggetti della campagna** si leggono da un file allo stesso modo: *Oggetti → Aggiungi un oggetto → Leggili da un file* sul
   computer, *Campagna → Oggetti della campagna → Aggiungi un oggetto → Leggili da un file* sul telefono (`privato/oggetti.json`). Arrivano tutti nascosti: il master fa conoscere quelli che vuole.
 - Se l'aggiornamento cambia le **regole di sicurezza** (`firestore.rules`), vanno pubblicate nella console di Firebase:
