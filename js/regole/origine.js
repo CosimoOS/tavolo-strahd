@@ -205,6 +205,7 @@ export function origineResistenze(C, S, X) {
   const uguale = (a, b) => minuscolo(a) === minuscolo(b), eff = effettiSu(S).eff.filter(e => e.cosa === "res");
   return X.res.map(r => {
     const e = eff.find(e => uguale(e.testo, r)), z = razzaDi(C), p = C.partiDi(S).find(p => p.sub.resiste && p.sub.resiste(p.lv, S).some(x => uguale(x, r)));
-    return [r, e ? e.nome || "Un effetto in corso" : p ? p.sub.nome : z && (z.res || []).some(x => uguale(x, r)) ? z.nome : "Scritta sulla scheda"];
+    const t = (S.asi || []).map(a => a.feat && talento(a.feat)).find(t => t && ((t.effetti || {}).res || []).some(x => uguale(x, r)));
+    return [r, e ? e.nome || "Un effetto in corso" : p ? p.sub.nome : t ? t.nome : z && (z.res || []).some(x => uguale(x, r)) ? z.nome : "Scritta sulla scheda"];
   });
 }

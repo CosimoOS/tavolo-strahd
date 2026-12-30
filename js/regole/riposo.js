@@ -14,10 +14,14 @@ function risorse(C, S, quale, X) {
   const slot = spese.some(k => /^slot\d$/.test(k)), nomi = spese.filter(k => !/^slot\d$/.test(k)).map(k => (tutte.find(r => r.k === k) || {}).nome).filter(Boolean);
   return { campi: Object.fromEntries(spese.map(k => [k, 0])), nomi: [...(slot ? ["gli slot incantesimo"] : []), ...nomi] };
 }
+/* una risorsa che non torna tutta (alLungo: quante se ne hanno dopo un riposo lungo; finite, un riposo breve ne ridà una): { k: quante risultano spese } */
+function aMeta(C, S, quale, X) {
+  return Object.fromEntries((C.risorse ? C.risorse(S.level, X, S) : []).filter(r => r.alLungo && (quale === "lungo" || (S[r.k] || 0) >= r.max)).map(r => [r.k, Math.max(0, r.max - (quale === "lungo" ? r.alLungo : 1))]));
+}
 const chi = nomi => nomi.length <= MASSIMO_NOMI ? elencoNomi(nomi) : `${nomi.slice(0, MASSIMO_NOMI - 1).join(", ")} e altre ${nomi.length - MASSIMO_NOMI + 1} cose`;
 
 export function riposo(C, S, quale, tira) {
-  const X = calcola(C, S), r = risorse(C, S, quale, X), o = tira ? ricarica(S, quale, tira) : ricarica(S, quale), campi = { ...r.campi, ...o.campi };
+  const X = calcola(C, S), r = risorse(C, S, quale, X), o = tira ? ricarica(S, quale, tira) : ricarica(S, quale), campi = { ...r.campi, ...aMeta(C, S, quale, X), ...o.campi };
   const coda = o.detti.map(t => `. ${t}`).join("");
   if (quale === "breve") {
     const nomi = r.nomi.length || !Object.keys(campi).length ? r.nomi : ["ciò che avevi speso"], uno = nomi.length === 1 && !/^gli /.test(nomi[0]);

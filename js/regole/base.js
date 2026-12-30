@@ -61,7 +61,9 @@ export function calcola(C, S) {
   const daTalenti = k => tal.map(x => [x.t.nome, (x.t.effetti || {})[k] || 0]);
   /* gli effetti in corso (bonus temporanei, valori messi a mano) si applicano sopra i numeri veri della scheda */
   const passo = (C.velocita ? C.velocita(L, S) : []).filter(v => liberoDi(S, v.senza)).map(v => [v.nome, v.metri]);
-  const E = conModifiche(S, C.caBonus ? C.caBonus(L) : 0, C.caSenza ? C.caSenza(L) : null, C.resistenze ? C.resistenze(L, S) : [], [...daTalenti("vel"), ...passo]);
+  const resTal = tal.flatMap(x => (x.t.effetti || {}).res || []), pelle = tal.map(x => (x.t.effetti || {}).caSenza).filter(Boolean);
+  const caPiu = (C.caInPiu ? C.caInPiu(L) : []).filter(v => v.con !== "pesante" || !liberoDi(S, "pesante")).map(v => [v.nome, v.n]);
+  const E = conModifiche(S, C.caBonus ? C.caBonus(L) : 0, [...[].concat((C.caSenza && C.caSenza(L)) || []), ...pelle], [...(C.resistenze ? C.resistenze(L, S) : []), ...resTal], [...daTalenti("vel"), ...passo], caPiu);
   const da = E.da;
   /* un numero fatto di pezzi: quelli a zero si buttano, quelli degli effetti si aggiungono in fondo */
   const conto = (chiave, pezzi) => { const p = pezzi.filter(x => x[1]); da[chiave] = [...p, ...E.pezzi(chiave, somma(p))]; return somma(da[chiave]); };
@@ -77,11 +79,12 @@ export function calcola(C, S) {
     saves[k] = conto("ts:" + k, [[ABL[k], M[k]], ["Competenza", tsComp[k] ? P : 0], [C.nomeBonusTs ? C.nomeBonusTs() : "Aura di protezione", aura], ...E.pezzi("ts")]);
   });
   const prove = C.bonusProve ? C.bonusProve(L, M) : {}, tutte = E.pezzi("prove");   // es. il Viandante Fatato: la Saggezza a tutte le prove di Carisma; una pietra fortunata: a tutte
+  const perAbilita = C.abilitaPiu ? C.abilitaPiu(L, M) : [];   // es. il Samurai: la Saggezza a Persuasione
   const skills = SK.map(([n, a]) => {
     const sua = C.skills.includes(n) || abExtra.includes(n), auto = sua ? (maestrie.includes(n) ? 2 : 1) : (ath && ["for", "des", "cos"].includes(a)) || fact ? 0.5 : 0;
     const grado = manoAb[n] ?? auto, fisico = ath && ["for", "des", "cos"].includes(a);
     const comp = grado === 2 ? ["Competenza doppia", 2 * P] : grado === 1 ? ["Competenza", P] : grado === 0 ? ["", 0] : fisico ? ["Atleta straordinario", half] : ["Metà competenza", Math.floor(P / 2)];
-    return { n, a, p: grado >= 1, m: grado === 2, grado, auto, v: conto("ab:" + n, [[ABL[a], M[a]], comp, [daChi("prove"), prove[a] || 0], ...tutte]) };
+    return { n, a, p: grado >= 1, m: grado === 2, grado, auto, v: conto("ab:" + n, [[ABL[a], M[a]], comp, [daChi("prove"), prove[a] || 0], ...perAbilita.filter(x => x[0] === n).map(x => [x[1], x[2]]), ...tutte]) };
   });
   const ini = conto("ini", [["Destrezza", M.des], ath ? ["Atleta straordinario", half] : ["Metà competenza", fact], [daChi("prove"), (prove.des || 0) + (C.bonusIni ? C.bonusIni(L, P, M) : 0)], ...daTalenti("ini"), ...tutte]);
   /* prove passive: 10 più il bonus dell'abilità. Il +5 di Osservatore vale per Percezione e Indagare */

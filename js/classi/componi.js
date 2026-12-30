@@ -110,9 +110,10 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
   };
   /* i trucchetti di una classe; paladino e ranger li hanno solo con uno stile di Tasha (Guerriero benedetto, Guerriero druidico) */
   const DA_STILE = { paladino: ["Guerriero benedetto", "chierico"], ranger: ["Guerriero druidico", "druido"] };
+  const conAltri = (lista, classe) => classe ? [...lista, ...trucchettiDi(classe, opz()).filter(t => !lista.some(x => x.n === t.n))] : lista;
   const trucchettiDelle = (p, S) => {
     const chiave = `trucchetti_${p.id}`, da = chiLancia(p);
-    if (da.trucchettiClasse) return { chiave, limite: da.quantiTrucchetti(p.lv) + (p.sub.trucchettiInPiu ? p.sub.trucchettiInPiu(p.lv) : 0), lista: da.trucchettiClasse(opz()) };
+    if (da.trucchettiClasse) return { chiave, limite: da.quantiTrucchetti(p.lv) + (p.sub.trucchettiInPiu ? p.sub.trucchettiInPiu(p.lv) : 0), lista: conAltri(da.trucchettiClasse(opz()), p.sub.trucchettiDalla) };
     const [stile, di] = DA_STILE[p.id] || [];
     return stile && (S.styles || []).includes(stile) ? { chiave, limite: 2, lista: trucchettiDi(di, opz()) } : null;
   };
@@ -128,7 +129,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     abilitaDate: (S = St) => [...new Set([...elenco(S, /^abilita/), ...parti(S).flatMap(p => [p.cl, p.sub].flatMap(da => da.abilita ? da.abilita(p.lv, S) : []))])],
     get skills() { return [...new Set([...C.abilitaScritte(), ...C.abilitaDate()])]; },
     /* maestria: abilità in cui la competenza vale doppio (scelte salendo di livello, o messe a mano da Modifica) */
-    maestrie: (S = St) => [...new Set([...(((S && S.chi) || {}).maestrie || []), ...elenco(S, /^(maestria|abilita-doppia)/)])], correggi: P.correggi && unaVolta(P.correggi), png: !!P.png, insp: P.insp !== false,
+    maestrie: (S = St) => [...new Set([...(((S && S.chi) || {}).maestrie || []), ...elenco(S, /^(maestria|abilita-doppia)/), ...parti(S).flatMap(p => p.sub.maestrie ? p.sub.maestrie(p.lv) : [])])], correggi: P.correggi && unaVolta(P.correggi), png: !!P.png, insp: P.insp !== false,
     /* fin dove può salire da sola una scheda nata nell'app (js/regole/livelli.js: viaFino) */
     finoAl: P.finoAl || 0,
     get classeId() { return (parti()[0] || { id: base[0].classe }).id; }, /* la classe con cui è nato, se era una sola: per lei S.livelli può mancare */ classeDiPartenza: base.length === 1 ? base[0].classe : null, get multiclasse() { return vociDi().length > 1; },
@@ -171,7 +172,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     danniArma: (a, L, M, S) => parti(S || St, L).flatMap(p => p.sub.danniArma ? p.sub.danniArma(p.lv, a, M, S || St) : []),
     /* tiri salvezza in più dati da una classe salendo, metà competenza alle prove senza competenza (factotum),
        CA senza armatura (barbaro, monaco…), danni in più a un colpo (attacco furtivo…) */
-    tsExtra: L => [...new Set(parti(St, L).flatMap(p => p.cl.tsExtra ? p.cl.tsExtra(p.lv) : []))],
+    tsExtra: L => [...new Set(parti(St, L).flatMap(p => [p.cl, p.sub].flatMap(da => da.tsExtra ? da.tsExtra(p.lv) : [])))],
     factotum: L => parti(St, L).some(p => p.cl.factotum && p.cl.factotum(p.lv)),
     caSenza: L => { const sua = prima1(p => { const v = p.sub.caSenzaArmatura || p.cl.caSenzaArmatura; return typeof v === "function" ? v(p.lv) : v; }, L); return P.caSenza ? [...(sua ? [sua] : []), P.caSenza] : sua; },
     /* arti marziali: il dado (e la caratteristica) del colpo senz'armi, per chi ce l'ha */
@@ -188,6 +189,9 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     resistenze: (L, S) => [...new Set(parti(S || St, L).flatMap(p => p.sub.resiste ? p.sub.resiste(p.lv, S || St) : []))],
     bonusProve: (L, M) => parti(St, L).reduce((t, p) => { Object.entries(p.sub.bonusProve ? p.sub.bonusProve(p.lv, M) : {}).forEach(([k, n]) => { t[k] = (t[k] || 0) + n; }); return t; }, {}),
     bonusIni: (L, P, M) => parti(St, L).reduce((n, p) => n + (p.sub.bonusIni ? p.sub.bonusIni(p.lv, P, M) : 0), 0),
+    /* un tanto a una sola abilità ({ Persuasione: 2 }): [[abilità, chi lo dà, quanto]]; e la CA in più con una certa armatura addosso */
+    abilitaPiu: (L, M) => parti(St, L).flatMap(p => Object.entries(p.sub.abilitaPiu ? p.sub.abilitaPiu(p.lv, M) || {} : {}).map(([n, v]) => [n, p.sub.nome, v])),
+    caInPiu: L => parti(St, L).map(p => p.sub.caInPiu && p.sub.caInPiu(p.lv)).filter(Boolean),
     magiaDa: L => parti(St, L).some(p => { const da = chiLancia(p); return !!da && !!(da.incantesimiClasse || da.trucchettiClasse); }),
     get punizione() { return parti().some(p => p.cl.punizione && p.lv >= 2); },
 

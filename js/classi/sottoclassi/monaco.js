@@ -1,5 +1,5 @@
 /* Le vie del monaco oltre a quella della Mano Aperta: Ombra e Quattro Elementi (Manuale del Giocatore), Misericordia e Sé Astrale
-   (Calderone di Tasha). Il prezzo in ki sta in testa a ogni testo: la pagina «Tocca a te» lo legge da lì.
+   (Calderone di Tasha), Maestro Ubriaco, Kensei e Anima Solare (Guida di Xanathar). Il prezzo in ki sta in testa a ogni testo: la pagina «Tocca a te» lo legge da lì.
    Riassunti con parole nostre, non il testo dei manuali. Provati da test/sottoclassi.test.js. */
 import { compatta, cdDi, scelteElenco, conMod, dadoArti as dado } from "../comune.js";
 
@@ -88,4 +88,53 @@ const seAstrale = { fonte: TASHA, armi: l => [{ id: "braccia-astrali", n: "Bracc
   extraDanni: l => l >= 11 ? [{ id: "braccia-potenziate", nome: "Braccia potenziate", parti: [{ n: 1, f: dado(l), t: "forza" }], volte: "turno", mischia: true, nota: "una volta per turno, con le braccia astrali e il corpo evocato" }] : [],
 }) };
 
-export const MONACO = { ombra, "quattro-elementi": quattroElementi, misericordia, "se-astrale": seAstrale };
+/* ---------- Guida di Xanathar ---------- */
+const XANATHAR = "Guida di Xanathar";
+const ubriaco = { fonte: XANATHAR, abilita: () => ["Intrattenere"], ...compatta({
+  nome: "Via del Maestro Ubriaco", testo: "Barcolli, inciampi, e nessuno riesce a colpirti: ogni passo falso è calcolato. In inglese: Drunken Master.",
+  per: {
+    3: [["Competenze bonus", "Competenza in Intrattenere e nelle scorte da birraio."],
+      ["Tecnica dell'ubriaco", "Quando usi la Raffica di colpi, per quel turno hai anche i benefici del Disimpegno e 3 m di velocità in più."]],
+    6: [["Ondeggiare barcollante", "Rialzarti da terra ti costa solo 1,5 m di movimento. E con il ki fai colpire un altro al posto tuo."],
+      ["Reindirizzare l'attacco", "1 ki, reazione, quando una creatura ti manca con un attacco in mischia: quell'attacco colpisce un'altra creatura che vedi entro 1,5 m da te, a tua scelta ma non chi ha attaccato."]],
+    11: [["Fortuna dell'ubriaco", "2 ki, quando fai una prova, un tiro per colpire o un tiro salvezza con svantaggio: lo svantaggio non c'è più."]],
+    17: [["Frenesia inebriata", "Quando usi la Raffica di colpi puoi fare fino a tre attacchi in più, cinque in tutto, se ognuno va contro una creatura diversa."]],
+  },
+}) };
+
+const metaKi = l => Math.floor(l / 2);
+const kensei = { fonte: XANATHAR, ...compatta({
+  nome: "Via del Kensei", testo: "L'arma è un'estensione del corpo, e usarla è un'arte come la calligrafia. In inglese: Kensei.",
+  per: {
+    3: [["Via della lama", "Scegli due armi, una da mischia e una a distanza, né pesanti né speciali (l'arco lungo va bene): impari a usarle e per te sono armi da monaco. Un'altra arriva al 6°, 11° e 17° livello.",
+        (L, X, S) => { const a = scelteElenco(S, "armi-kensei").filter(Boolean); return `Armi del kensei: ${a.length ? a.join("; ") : "ancora da scegliere"}. Per te sono armi da monaco: puoi usare la Destrezza e il dado delle arti marziali, 1d${dado(L)}.${L >= 6 ? " Contano come magiche." : ""}`; }],
+      ["Parata agile", "Se nel turno attacchi con l'azione e fai almeno un colpo senz'armi mentre impugni un'arma del kensei da mischia, hai +2 alla CA fino all'inizio del tuo prossimo turno."],
+      ["Tiro del kensei", "Azione bonus: i tuoi colpi con le armi del kensei a distanza fanno +1d4 danni fino alla fine del turno."],
+      ["Via del pennello", "Competenza nelle scorte da calligrafo o in quelle da pittore."]],
+    6: [["Tutt'uno con la lama", "Le armi del kensei contano come magiche, e il ki rende più forti i loro colpi."],
+      ["Colpo abile", "Quando colpisci con un'arma del kensei, 1 ki: il bersaglio subisce in più un dado delle arti marziali. Una volta per turno.", L => `Quando colpisci con un'arma del kensei, 1 ki: +1d${dado(L)} danni. Una volta per turno.`],
+      ["Un'altra arma del kensei", "La scegli qui sotto.", null]],
+    11: [["Affilare la lama", "Azione bonus, da 1 a 3 ki: per 1 minuto un'arma del kensei che tocchi ha un bonus ai tiri per colpire e ai danni pari ai ki spesi. Non vale se l'arma ha già un bonus magico."],
+      ["Un'altra arma del kensei", "La scegli qui sotto.", null]],
+    17: [["Precisione infallibile", "Una volta per turno, se manchi un attacco con un'arma da monaco puoi ritirarlo."], ["Un'altra arma del kensei", "La scegli qui sotto.", null]],
+  },
+  scelte: l => l === 3 || [6, 11, 17].includes(l) ? [{ id: "armi-kensei", tipo: "testo", titolo: l === 3 ? "Quali sono le tue due armi del kensei?" : "Quale altra arma del kensei impari?", segnaposto: l === 3 ? "Per esempio: spada lunga e arco lungo" : "Per esempio: frusta" }] : [],
+  extraDanni: l => [{ id: "tiro-kensei", nome: "Tiro del kensei", parti: [{ n: 1, f: 4, t: "arma" }], nota: "dopo l'azione bonus, con le armi del kensei a distanza" },
+    ...(l >= 6 ? [{ id: "colpo-abile", nome: "Colpo abile", parti: [{ n: 1, f: dado(l), t: "arma" }], volte: "turno", nota: "1 ki, una volta per turno, con un'arma del kensei" }] : [])],
+}) };
+
+const solare = { fonte: XANATHAR, armi: l => [{ id: "dardo-solare", n: "Dardo solare", t: "Radiosi", ab: "des", dice: [1, dado(l)], magic: 0, ranged: true, note: "gittata 9 m; con l'azione di attacco" }], ...compatta({
+  nome: "Via dell'Anima Solare", testo: "Il ki diventa luce: lo scagli, lo fai esplodere, te ne vesti. In inglese: Sun Soul.",
+  per: {
+    3: [["Dardo di luce radiante", "Un attacco a distanza fatto di luce, che usi con l'azione di attacco: gittata 9 m, Destrezza, il dado delle arti marziali in danni radianti.", "È già tra i tuoi attacchi, e puoi farlo ogni volta che attacchi con l'azione. Non è un'arma: è un attacco con incantesimo a distanza."],
+      ["Altri due dardi", "1 ki, azione bonus, dopo aver usato l'azione per attaccare: altri due attacchi con il Dardo solare."]],
+    6: [["Colpo dell'arco ardente", "2 ki, azione bonus, dopo aver usato l'azione per attaccare: lanci Mani brucianti. Ogni ki in più lo rende più forte.",
+      (L, X) => `Da 2 a ${Math.max(2, metaKi(L))} ki, azione bonus, dopo aver usato l'azione per attaccare: lanci Mani brucianti, CD ${cd(X)}, con 3d6 danni da fuoco e 1d6 in più per ogni ki oltre il secondo.`]],
+    11: [["Esplosione solare", "Azione: una sfera di luce che scoppia lontano, gratis; con il ki fa più danni.",
+      (L, X) => `Azione: una sfera di luce scoppia in un punto entro 45 m. Chi è entro 6 m, se non è dietro una copertura totale che ferma la luce, fa un tiro salvezza su Costituzione CD ${cd(X)}, o subisce 2d6 danni radianti; niente se riesce. Puoi aggiungere fino a 3 ki, e ognuno vale 2d6 in più.`]],
+    17: [["Scudo solare", "Emani luce, e chi ti colpisce in mischia si brucia.",
+      (L, X) => `Reazione, quando una creatura ti colpisce in mischia e la tua luce è accesa: subisce ${5 + X.M.sag} danni radianti. La luce è intensa per 9 m e fioca per altri 9; la accendi e la spegni con l'azione bonus.`]],
+  },
+}) };
+
+export const MONACO = { ombra, "quattro-elementi": quattroElementi, misericordia, "se-astrale": seAstrale, "maestro-ubriaco": ubriaco, kensei, "anima-solare": solare };

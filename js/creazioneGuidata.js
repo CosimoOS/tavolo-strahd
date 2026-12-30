@@ -255,7 +255,7 @@ function passoAbilita(z) {
 function passoTalento(z) {
   const s = scelte(z), P = creaPersonaggio({ ...s, talento: null, id: "anteprima" }, CLASSI); const X = { skills: SK.map(([n]) => ({ n, p: P.skills.includes(n) })) };
   return `<p class="domanda">Che talento ha?</p><p class="aiuto">Lo dà la razza: uno solo, dal 1° livello.</p>
-    <div class="choice cg-talento">${asiHtml(z.talento, { S: P.def, X, magia: !!CLASSI[z.classe].magia(1), armature: CLASSI[z.classe].armature || [], tasha: (opzioni() || {}).tasha, solo: "feat" })}</div>
+    <div class="choice cg-talento">${asiHtml(z.talento, { S: P.def, X, magia: !!CLASSI[z.classe].magia(1), armature: CLASSI[z.classe].armature || [], etichette: P.tags, tasha: (opzioni() || {}).tasha, solo: "feat" })}</div>
     ${fondo("Avanti")}`;
 }
 

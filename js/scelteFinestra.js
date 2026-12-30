@@ -70,7 +70,7 @@ const perDisegno = d => d.tipo === "stile" ? { ...d, tipo: undefined } : d;
 /* di che cosa ha bisogno la finestra dei talenti: la scheda come sarebbe senza la voce che si sta correggendo */
 function perAsi(ctx, r = null, solo = "") {
   const S = r ? cambiaAsi(ctx.S, r.indice, null) : ctx.S, X = calcola(ctx.C, S); ctx.C.vediStato(ctx.S);
-  return { S, X, magia: ctx.C.magiaDa(ctx.S.level), armature: ctx.C.armature || [], tasha: ctx.C.opzioni().tasha, aMano: !r || !!r.mano, solo };
+  return { S, X, magia: ctx.C.magiaDa(ctx.S.level), armature: ctx.C.armature || [], etichette: ctx.C.tags, tasha: ctx.C.opzioni().tasha, aMano: !r || !!r.mano, solo };
 }
 /* ridisegnando dopo un tocco l'elenco non si muove sotto il dito */
 function fermo(disegna) { const corpo = document.querySelector("#passi .passi-corpo"), y = corpo.scrollTop; tieniPosto(corpo, disegna); corpo.scrollTop = y; }

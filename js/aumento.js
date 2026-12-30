@@ -1,6 +1,6 @@
 /* Aumento dei punteggi o talento: le stesse domande per chi sale di livello e per chi lo aggiunge o lo corregge a mano.
    Lo stato (a) e le regole stanno in regole/aumenti.js; qui il disegno e i tocchi.
-   o: { S: la scheda senza la voce che si sta correggendo, X: i suoi numeri, magia, armature, tasha,
+   o: { S: la scheda senza la voce che si sta correggendo, X: i suoi numeri, magia, armature, etichette (dove sta la razza), tasha,
         aMano: anche «+1 a una», e i talenti di Tasha se il master non li usa · solo: "feat" (talento) o "punti" (aumento) } */
 import { TALENTI, requisiti, talento, talentiDisponibili } from "./regole/talenti.js";
 import { MODI_ASI } from "./regole/aumenti.js";
@@ -29,7 +29,7 @@ function talenti(a, o) {
   const { S, X } = o, presi = (S.asi || []).filter(x => x.feat).map(x => x.feat);
   const liberi = TALENTI.filter(t => (t.id === "resiliente" || !presi.includes(t.id)) && (t.fonte !== "Tasha" || o.tasha || o.aMano || t.id === a.feat));
   /* tutti si possono prendere: accanto a quelli che il manuale non darebbe c'è scritto che cosa servirebbe */
-  const possibili = new Set(talentiDisponibili({ scores: S.scores, magia: o.magia, armature: o.armature, tasha: true }).map(t => t.id));
+  const possibili = new Set(talentiDisponibili({ scores: S.scores, magia: o.magia, armature: o.armature, etichette: o.etichette, tasha: true }).map(t => t.id));
   const largo = suComputer();
   const carta = t => {
     const preso = t.id === a.feat, domande = preso ? chiede(t, a, o) : "";
@@ -42,7 +42,7 @@ function talenti(a, o) {
   return `<div class="tal-cerca"><label class="${largo ? "campo-cerca" : "mag-cerca"}">${icona("cerca")}<input type="search" data-asi="cerca" value="${esc(a.cerca || "")}" placeholder="Cerca per nome o ${largo ? "per quello che fa" : "effetto"}" aria-label="Cerca un talento" autocomplete="off"></label>
       <button type="button" class="btn" data-tal="+" aria-pressed="${a.feat === "+"}">Scrivine uno tuo</button></div>
     ${a.feat === "+" ? `<div class="porta">${suo(a)}</div>` : ""}
-    ${gruppo("PHB", "Manuale del Giocatore")}${gruppo("Tasha", "Calderone di Tasha")}
+    ${gruppo("PHB", "Manuale del Giocatore")}${gruppo("Tasha", "Calderone di Tasha")}${gruppo("Xanathar", "Guida di Xanathar: talenti di razza")}
     <p class="hint tal-niente">Nessun talento con queste parole: cancella la ricerca, o scrivine uno tuo.</p>`;
 }
 /* I talenti sono tutti in vista con quello che fanno, si cercano per nome o per effetto, e si prende quello che si vuole. Ciò che chiede compare
@@ -60,8 +60,8 @@ const suo = a => `<div class="mag-modulo"><div class="campo-m"><label class="lbl
 function chiede(t, a, { S, X }) {
   let h = "";
   if (t.piu1 && t.piu1.length > 1) h += `<div class="lbl">+1 a quale caratteristica?</div><div class="seg">${t.piu1.map(k => `<button type="button" data-fab="${k}" aria-pressed="${a.featAb === k}"${S.scores[k] >= 20 && t.id !== "resiliente" ? " disabled" : ""}>${ABL[k]} ${S.scores[k]}</button>`).join("")}</div>`;
-  const quante = (t.effetti || {}).abilita; if (!quante) return h;
-  const libere = X.skills.filter(s => !s.p || a.abilita.includes(s.n)).map(s => s.n);
+  const { abilita: quante, tra } = t.effetti || {}; if (!quante) return h;
+  const libere = tra || X.skills.filter(s => !s.p || a.abilita.includes(s.n)).map(s => s.n);
   return h + `<div class="lbl">Competenza in ${quante === 1 ? "un'abilità" : `${quante} abilità`} (${a.abilita.length}/${quante})</div><div class="seg">${libere.map(n =>
     `<button type="button" data-fsk="${esc(n)}" aria-pressed="${a.abilita.includes(n)}"${!a.abilita.includes(n) && a.abilita.length >= quante ? " disabled" : ""}>${esc(n)}</button>`).join("")}</div>`;
 }

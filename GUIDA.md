@@ -152,8 +152,8 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
     uno scudo, scrivi *+1* in fondo al nome dell'oggetto (*Spada lunga +1*): i numeri si aggiornano. Gli oggetti replicati e quelli che esistono
     solo come infusione (*Scudo della repulsione*, *Mente affilata*…) si mettono nello zaino con il loro nome, e l'app li riconosce.
   - **Le sottoclassi:** ci sono tutte quelle del *Manuale del Giocatore* e del *Calderone di Tasha*, le due della *Guida del Dungeon Master*
-    (Dominio della Morte e Paladino spergiuro, da scegliere solo se il master è d'accordo), più due circoli druidici della
-    *Guida di Xanathar* (Sogni e Pastore, da controllare con il master). Toccandone una leggi che cosa porta subito e, in *Più avanti*,
+    (Dominio della Morte e Paladino spergiuro, da scegliere solo se il master è d'accordo), e tutte quelle della
+    *Guida di Xanathar*. Di queste ultime i nomi italiani li abbiamo scelti noi: nella descrizione c'è quello inglese. Toccandone una leggi che cosa porta subito e, in *Più avanti*,
     che cosa arriva dopo e a che livello. Sono **riassunti** scritti per l'app: per la regola intera si apre il manuale.
     Se quella che vuoi non c'è, *Un'altra* la aggiunge con il suo nome, e i privilegi li scrivi tu con *+ Aggiungi*.
   - **Le scelte fatte:** se ne manca una, in cima alla pagina *Privilegi* compare *Da scegliere*, che sparisce appena hai scelto.
@@ -497,6 +497,8 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 51** ci sono anche le sottoclassi della *Guida di Xanathar* e i suoi quindici talenti di razza: li trovi in fondo ai
+  talenti, e quelli di un'altra razza dicono che cosa servirebbe. Chi gioca con il barbaro non consuma più un'Ira usando i suoi poteri *mentre è in ira*.
 - **Con la versione 50** ci sono anche i 95 incantesimi della *Guida di Xanathar*. I nomi italiani li abbiamo scelti noi, quindi possono
   essere diversi da quelli del manuale tradotto: cercandoli si trovano anche con il nome inglese (*toll the dead*, *shadow blade*…).
 - **Con la versione 49**: le pozioni di guarigione *maggiore* e *superiore* erano scambiate rispetto al testo italiano. Adesso la

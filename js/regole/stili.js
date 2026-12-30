@@ -1,4 +1,4 @@
-/* Stili di combattimento. classi: chi può sceglierli. fonte "Tasha": opzionali, solo se il master li usa.
+/* Stili di combattimento. classi: chi può sceglierli; sotto: chi li ha solo da una sottoclasse (il Collegio delle Spade). fonte "Tasha": opzionali, solo se il master li usa.
    conta: il suo bonus è già nei numeri della scheda (la CA in armature.js, gli attacchi qui sotto, in bonusStile).
    Funzioni pure, provate da test/stili.test.js. */
 import { arma } from "./armi.js";
@@ -6,10 +6,10 @@ import { arma } from "./armi.js";
 export const STILI = [
   { nome: "Difesa", testo: "+1 alla CA quando indossi un'armatura.", classi: ["guerriero", "paladino", "ranger"], fonte: "PHB", conta: true },
   { nome: "Tiro", testo: "+2 ai tiri per colpire con armi a distanza.", classi: ["guerriero", "ranger"], fonte: "PHB", conta: true },
-  { nome: "Duellare", testo: "+2 ai danni con un'arma da mischia in una mano e nessun'altra arma.", classi: ["guerriero", "paladino", "ranger"], fonte: "PHB", conta: true },
+  { nome: "Duellare", testo: "+2 ai danni con un'arma da mischia in una mano e nessun'altra arma.", classi: ["guerriero", "paladino", "ranger"], sotto: ["bardo"], fonte: "PHB", conta: true },
   { nome: "Combattere con armi grandi", testo: "Ritira 1 e 2 sui dadi del danno con armi a due mani o versatili impugnate a due mani.", classi: ["guerriero", "paladino"], fonte: "PHB" },
   { nome: "Protezione", testo: "Con uno scudo, reazione per dare svantaggio a un attacco contro un alleato entro 1,5 m.", classi: ["guerriero", "paladino"], fonte: "PHB" },
-  { nome: "Combattere con due armi", testo: "Sommi il modificatore anche ai danni del secondo attacco, quello con l'azione bonus.", classi: ["guerriero", "ranger"], fonte: "PHB" },
+  { nome: "Combattere con due armi", testo: "Sommi il modificatore anche ai danni del secondo attacco, quello con l'azione bonus.", classi: ["guerriero", "ranger"], sotto: ["bardo"], fonte: "PHB" },
   { nome: "Combattere alla cieca", testo: "Vista cieca entro 3 m: vedi ciò che è invisibile o nascosto nel buio, se non si nasconde da te.", classi: ["guerriero", "paladino", "ranger"], fonte: "Tasha" },
   { nome: "Intercettare", testo: "Reazione: riduci di 1d10 + bonus di competenza i danni a una creatura entro 1,5 m (serve scudo o arma).", classi: ["guerriero", "paladino"], fonte: "Tasha" },
   { nome: "Tecnica superiore", testo: "Una manovra del Maestro di battaglia e un dado di superiorità d6 per riposo.", classi: ["guerriero"], fonte: "Tasha" },
@@ -19,11 +19,12 @@ export const STILI = [
   { nome: "Guerriero druidico", testo: "Due trucchetti da druido, che contano come incantesimi da ranger.", classi: ["ranger"], fonte: "Tasha" },
 ];
 export const STYLES = Object.fromEntries(STILI.map(s => [s.nome, s.testo]));
+const diClasse = (s, classe) => s.classi.includes(classe) || (s.sotto || []).includes(classe);
 /** Gli stili tra cui può scegliere una classe, esclusi quelli che ha già. */
 export const stiliPer = (classe, gia = [], tasha = false) =>
-  STILI.filter(s => s.classi.includes(classe) && !gia.includes(s.nome) && (tasha || s.fonte !== "Tasha"));
+  STILI.filter(s => diClasse(s, classe) && !gia.includes(s.nome) && (tasha || s.fonte !== "Tasha"));
 /** Quella classe può avere quello stile? Uno scritto a mano, che non è nell'elenco, va bene per tutte. */
-export const stileAdatto = (nome, classe) => { const s = STILI.find(x => x.nome === nome); return !s || s.classi.includes(classe); };
+export const stileAdatto = (nome, classe) => { const s = STILI.find(x => x.nome === nome); return !s || diClasse(s, classe); };
 
 /** Il pugno: non è un'arma, e ha regole sue (arti marziali, Combattere senz'armi). */
 export const senzArmi = a => /^colpo senz.armi$/i.test(String((a && a.n) || "").trim());

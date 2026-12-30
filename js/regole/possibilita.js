@@ -156,6 +156,8 @@ const COMUNI = [
 const LEGGERA = /^(pugnale|spada corta|scimitarra|ascia|martello leggero|randello|falcetto)\b(?!.*(da battaglia|bipenne|pesante))/i;
 
 /* a quale risorsa contata è legato un privilegio, e quanti usi o punti costa: per nome, o perché il testo la nomina */
+/* «mentre sei in ira» dice quando si può fare, non quanto costa: queste risorse si riconoscono solo dal nome del privilegio */
+const STATI = ["ira"];
 const SENZA_CONTO = ["Fonte di magia"];   // crea o consuma slot: quanto costa lo decide chi la usa
 function risorsaDi(nome, testo, risorse) {
   const n = nomePulito(nome); if (SENZA_CONTO.includes(n)) return null;
@@ -170,6 +172,7 @@ function risorsaDi(nome, testo, risorse) {
     /* «2 punti stregoneria» è il prezzo; «da 1 a 5 punti stregoneria»: quanti spenderne lo sceglie chi gioca, entro il massimo */
     if (punti) { const m = inTesta.match(new RegExp(`(?:da (\\d+) a )?(\\d+) ${punti}\\b`)); if (m) return m[1] ? { ...r, costo: +m[1], punti: true, tetto: +m[2] } : { ...r, costo: +m[2], punti: false }; continue; }
     const suo = nomePulito(r.nome).toLowerCase();
+    if (STATI.includes(suo)) { if (min === suo) return oppure(r); continue; }
     if (min.startsWith(suo) || inTesta.includes(suo) || (r.una && inTesta.includes(r.una)) || tutto.includes(`uso di ${suo}`)) return oppure(r);
   }
   return null;

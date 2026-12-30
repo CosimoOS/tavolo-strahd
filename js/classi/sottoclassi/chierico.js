@@ -1,5 +1,5 @@
 /* I domini del chierico oltre a quello della Vita: Conoscenza, Guerra, Inganno, Luce, Natura e Tempesta (Manuale del Giocatore),
-   Crepuscolo, Ordine e Pace (Calderone di Tasha).
+   Crepuscolo, Ordine e Pace (Calderone di Tasha), Forgia e Tomba (Guida di Xanathar).
    Riassunti con parole nostre, non il testo dei manuali. Provati da test/sottoclassi.test.js. */
 import { compatta, conPronti, colpiBenedetti, scelta, scelteElenco, cdDi, perRiposo, almeno1 } from "../comune.js";
 import { perNome, trucchettiDi } from "../incantesimi.js";
@@ -190,4 +190,37 @@ const morte = { fonte: DMG, extraDanni: dMorte.extra, ...compatta({
   scelte: l => l === 1 ? [{ id: "trucchetto-morte", titolo: "Quale trucchetto di necromanzia impari?", opzioni: perNome(NECROMANZIA).map(i => ({ id: i.n, nome: i.n, testo: i.t })) }] : [],
 }) };
 
-export const CHIERICO = { conoscenza, guerra, inganno, luce, natura, tempesta, crepuscolo, ordine, pace, morte };
+/* ---------- Guida di Xanathar ---------- */
+const XANATHAR = "Guida di Xanathar", dForgia = colpoDivino("fuoco", "da fuoco");
+const forgia = { fonte: XANATHAR, armature: ["pesante"], extraDanni: dForgia.extra, resiste: l => l >= 6 ? ["Fuoco"] : [],
+  /* Anima della forgia: +1 alla CA con addosso un'armatura pesante */
+  caInPiu: l => l >= 6 ? { nome: "Anima della forgia", n: 1, con: "pesante" } : null,
+  ...compatta({
+    nome: "Dominio della Forgia", testo: "Il dio del fuoco e del martello: benedici armi e armature, e il calore non ti tocca. In inglese: Forge.",
+    ...conDominio({ 1: ["Identificare", "Punizione ardente"], 3: ["Arma magica", "Riscaldare il metallo"], 5: ["Arma elementale", "Protezione dall'energia"], 7: ["Fabbricare", "Muro di fuoco"], 9: ["Animare oggetti", "Creazione"] }, {
+      1: [["Competenze bonus", "Competenza nelle armature pesanti e negli strumenti da fabbro."],
+        ["Benedizione della forgia", "Dopo un riposo lungo tocchi un'arma o un'armatura non magica: fino al prossimo riposo lungo diventa magica, con +1 alla CA se è un'armatura, o a colpire e ai danni se è un'arma. Per vederlo nei numeri scrivi +1 in fondo al suo nome."]],
+      2: [[canale("Benedizione dell'artigiano"), "Un rituale di 1 ora: crei un oggetto non magico, fatto almeno in parte di metallo, che valga al massimo 100 mo. Consuma altro metallo dello stesso valore. Può essere la copia di un oggetto che hai con te."]],
+      6: [["Anima della forgia", "Resisti ai danni da fuoco, e con l'armatura pesante hai +1 alla CA.", "Resisti ai danni da fuoco e, con addosso un'armatura pesante, hai +1 alla CA: sono già nei numeri."]],
+      8: [dForgia.a8], 14: [dForgia.a14],
+      17: [["Santo della forgia e del fuoco", "Sei immune ai danni da fuoco. Con addosso un'armatura pesante resisti ai danni contundenti, perforanti e taglienti degli attacchi non magici."]],
+    }),
+  }) };
+
+const tomba = { fonte: XANATHAR, bonusIncantesimo: potenti, ...compatta({
+  nome: "Dominio della Tomba", testo: "Vegli sul confine tra la vita e la morte: tieni di qua chi non deve passare, e rimandi di là chi è tornato. In inglese: Grave.",
+  ...conDominio({ 1: ["Anatema", "Vita falsata"], 3: ["Raggio di affaticamento", "Riposo inviolato"], 5: ["Rinascita", "Tocco del vampiro"], 7: ["Inaridire", "Interdizione alla morte"], 9: ["Guscio anti-vita", "Rianimare morti"] }, {
+    1: [["Cerchio della mortalità", "Quando curi una creatura che è a 0 PF, i dadi della cura fanno il massimo. Conosci anche il trucchetto Salvare i morenti: per te arriva a 9 m e lo lanci anche con l'azione bonus."],
+      ["Occhi della tomba", "Azione: senti dove sono i non morti intorno a te.", (L, X) => `Azione: fino alla fine del tuo prossimo turno senti dove si trova ogni non morto entro 18 m che non sia dietro una copertura totale o protetto dalla divinazione. ${perRiposo(sag(X))}`]],
+    2: [[canale("Via per la tomba"), "Azione: una creatura che vedi entro 9 m è segnata fino alla fine del tuo prossimo turno. Il primo attacco che la colpisce, tuo o di un alleato, le fa il doppio dei danni, come se fosse vulnerabile."]],
+    6: [["Sentinella alla porta della morte", "Reazione: un colpo critico contro te o un compagno diventa un colpo normale.",
+      (L, X) => `Reazione, quando tu o una creatura che vedi entro 9 m subite un colpo critico: diventa un colpo normale, e finiscono gli effetti legati al critico. ${perRiposo(sag(X))}`]],
+    8: [POTENTI],
+    17: [["Custode delle anime", "Una volta per round, quando un nemico che vedi muore entro 9 m da te: tu o una creatura entro 9 m recuperate tanti PF quanti erano i suoi dadi vita. Non vale se sei incapacitato."]],
+  }),
+  prontiScelti: () => ["Salvare i morenti"],
+  risorse: (L, X) => [{ k: "occhiTomba", nome: "Occhi della tomba", testo: "Azione: senti i non morti entro 18 m · riposo lungo", max: sag(X), riposo: "lungo" },
+    ...(L >= 6 ? [{ k: "sentinellaMorte", nome: "Sentinella alla porta della morte", testo: "Reazione: un critico diventa un colpo normale · riposo lungo", max: sag(X), riposo: "lungo" }] : [])],
+}) };
+
+export const CHIERICO = { conoscenza, guerra, inganno, luce, natura, tempesta, crepuscolo, ordine, pace, morte, forgia, tomba };

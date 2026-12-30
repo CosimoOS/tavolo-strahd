@@ -1,4 +1,5 @@
-/* I cammini del barbaro oltre al Berserker: Combattente Totemico (Manuale del Giocatore), Bestia e Magia Selvaggia (Calderone di Tasha).
+/* I cammini del barbaro oltre al Berserker: Combattente Totemico (Manuale del Giocatore), Bestia e Magia Selvaggia (Calderone di Tasha),
+   Guardiano Ancestrale, Araldo della Tempesta e Zelota (Guida di Xanathar).
    Riassunti con parole nostre, non il testo dei manuali. Provati da test/sottoclassi.test.js. */
 import { compatta, scelta, cdDi, perRiposo, almeno1 } from "../comune.js";
 
@@ -84,4 +85,62 @@ const selvaggia = { fonte: "Calderone di Tasha", ...compatta({
     ...(L >= 6 ? [{ k: "magiaCorroborante", nome: "Magia corroborante", testo: "Azione: 1d3 ai tiri di una creatura, o uno slot · riposo lungo", max: X.P, riposo: "lungo" }] : [])],
 }) };
 
-export const BARBARO = { totem, bestia, "magia-selvaggia": selvaggia };
+/* ---------- Guida di Xanathar ---------- */
+const XANATHAR = "Guida di Xanathar";
+const guardiano = { fonte: XANATHAR, ...compatta({
+  nome: "Cammino del Guardiano Ancestrale", testo: "Gli spiriti degli antenati combattono al tuo fianco e proteggono i compagni. In inglese: Ancestral Guardian.",
+  per: {
+    3: [["Protettori ancestrali", "Mentre sei in ira, la prima creatura che colpisci nel tuo turno è circondata dagli spiriti: fatica a colpire i tuoi compagni, e fa loro metà danni.",
+      "Quando colpisci in ira la prima creatura del tuo turno: fino all'inizio del tuo prossimo turno ha svantaggio ad attaccare chiunque non sia tu, e se colpisce un altro quello resiste ai danni. Finisce prima se finisce l'ira."]],
+    6: [["Scudo degli spiriti", "Reazione, mentre sei in ira: riduci i danni a una creatura entro 9 m. Di 2d6, che diventano 3d6 al 10° livello e 4d6 al 14°.",
+      L => `Reazione, in ira, quando un'altra creatura che vedi entro 9 m subisce danni: li riduci di ${L >= 14 ? 4 : L >= 10 ? 3 : 2}d6.${L >= 14 ? " Chi ha attaccato subisce altrettanti danni da forza." : ""}`]],
+    10: [["Consultare gli spiriti", "Lanci Presagio o Chiaroveggenza senza slot né componenti materiali, chiedendo agli antenati: la caratteristica è la Saggezza, e con Chiaroveggenza a guardare è uno spirito invisibile. Una volta per riposo breve."]],
+    14: [["Antenati vendicativi", "Quando lo Scudo degli spiriti riduce i danni di un attacco, chi ha attaccato subisce altrettanti danni da forza.", null]],
+  },
+  risorse: L => L >= 10 ? [{ k: "consultareSpiriti", nome: "Consultare gli spiriti", testo: "Presagio o Chiaroveggenza senza slot · riposo breve", max: 1, riposo: "breve" }] : [],
+}) };
+
+/* L'Araldo della Tempesta: l'ambiente si sceglie al 3° livello e si può cambiare ogni volta che si sale (da «Rivedi le scelte») */
+const cresce = l => l >= 20 ? 6 : l >= 15 ? 5 : l >= 10 ? 4 : l >= 5 ? 3 : 2, fulmini = l => l >= 20 ? 4 : l >= 15 ? 3 : l >= 10 ? 2 : 1;
+const AMBIENTI = {
+  deserto: { nome: "Deserto", res: "Fuoco", breve: "Il calore ferisce tutti quelli che ti stanno vicino.", aura: l => `ogni altra creatura nell'aura subisce ${cresce(l)} danni da fuoco`,
+    anima: "Resisti ai danni da fuoco e il caldo estremo non ti dà fastidio. Con l'azione dai fuoco a un oggetto che tocchi, se nessuno lo porta addosso.",
+    furia: (L, X) => `Reazione, quando una creatura nell'aura ti colpisce: tiro salvezza su Destrezza CD ${cdDi(X, "cos")}, o subisce ${Math.floor(L / 2)} danni da fuoco.` },
+  mare: { nome: "Mare", res: "Fulmine", breve: "Un fulmine colpisce una creatura a tua scelta.", aura: (l, X) => `un'altra creatura che vedi nell'aura fa un tiro salvezza su Destrezza${X ? ` CD ${cdDi(X, "cos")}` : ""}, o subisce ${fulmini(l)}d6 danni da fulmine; la metà se riesce`,
+    anima: "Resisti ai danni da fulmine, respiri sott'acqua e nuoti a 9 m.",
+    furia: (L, X) => `Reazione, quando colpisci una creatura nell'aura: tiro salvezza su Forza CD ${cdDi(X, "cos")}, o cade prona come travolta da un'onda.` },
+  tundra: { nome: "Tundra", res: "Freddo", breve: "Il gelo protegge i tuoi compagni.", aura: l => `ogni creatura a tua scelta nell'aura riceve ${cresce(l)} PF temporanei`,
+    anima: "Resisti ai danni da freddo e il gelo estremo non ti dà fastidio. Con l'azione ghiacci un cubo d'acqua di 1,5 m che tocchi: si scioglie dopo 1 minuto, e non funziona se c'è dentro qualcuno.",
+    furia: (L, X) => `Quando l'aura si attiva: una creatura che vedi nell'aura fa un tiro salvezza su Forza CD ${cdDi(X, "cos")}, o la sua velocità scende a 0 fino all'inizio del tuo prossimo turno.` },
+};
+const ambienteDi = S => AMBIENTI[scelta(S || {}, "ambiente-tempesta")] || null, DA_SCEGLIERE = "L'ambiente è ancora da scegliere.";
+const tempesta = { fonte: XANATHAR, resiste: (l, S) => l >= 6 && ambienteDi(S) ? [ambienteDi(S).res] : [], ...compatta({
+  nome: "Cammino dell'Araldo della Tempesta", testo: "La tua ira diventa una tempesta: il deserto che brucia, il mare che fulmina, la tundra che ripara. In inglese: Storm Herald.",
+  per: {
+    3: [["Aura della tempesta", "Mentre sei in ira un'aura di 3 m ti circonda. Fa effetto quando entri in ira, e poi con l'azione bonus: che cosa fa dipende dall'ambiente che scegli.",
+      (L, X, S) => { const a = ambienteDi(S); return `Azione bonus, in ira (e subito, quando ci entri): entro 3 m da te ${a ? a.aura(L, X) : "l'aura fa effetto"}. ${a ? `${a.nome}: salendo di livello puoi cambiare ambiente, da «Rivedi le scelte».` : DA_SCEGLIERE}`; }]],
+    6: [["Anima della tempesta", "Il tuo ambiente ti protegge sempre, anche fuori dall'ira: una resistenza ai danni e un piccolo potere.", (L, X, S) => (ambienteDi(S) || { anima: DA_SCEGLIERE }).anima]],
+    10: [["Tempesta protettrice", "Finché sono nella tua aura, le creature che scegli hanno la stessa resistenza che ti dà l'Anima della tempesta."]],
+    14: [["Tempesta furente", "La tempesta si scaglia contro i nemici nell'aura, in un modo diverso per ogni ambiente.", (L, X, S) => ambienteDi(S) ? ambienteDi(S).furia(L, X) : DA_SCEGLIERE]],
+  },
+  scelte: l => l === 3 ? [{ id: "ambiente-tempesta", titolo: "Aura della tempesta: quale ambiente?", opzioni: Object.entries(AMBIENTI).map(([id, a]) => ({ id, nome: a.nome, testo: `${a.breve} Mentre la usi, ${a.aura(3)}.` })) }] : [],
+}) };
+
+const furore = S => scelta(S || {}, "furia-divina") === "necrotici" ? "necrotici" : "radianti";
+const zelota = { fonte: XANATHAR, ...compatta({
+  nome: "Cammino dello Zelota", testo: "Un dio ti ha scelto per combattere, e non ha intenzione di lasciarti morire. In inglese: Zealot.",
+  per: {
+    3: [["Furia divina", "Mentre sei in ira, il primo colpo a segno di ogni tuo turno fa più danni: 1d6 più metà del livello da barbaro.",
+        (L, X, S) => `Quando colpisci in ira la prima creatura del tuo turno con un'arma: +1d6+${Math.floor(L / 2)} danni ${furore(S)}.`],
+      ["Guerriero degli dèi", "Un incantesimo che ti riporta in vita, ma non ti trasforma in un non morto, non ha bisogno di componenti materiali."]],
+    6: [["Fervore fanatico", "Una volta per ogni ira, se fallisci un tiro salvezza lo ritiri e tieni il nuovo risultato."]],
+    10: [["Presenza zelante", "Azione bonus: il tuo grido dà vantaggio ai compagni, agli attacchi e ai tiri salvezza. Una volta per riposo lungo.",
+      "Azione bonus: fino a dieci altre creature entro 18 m che ti sentono hanno vantaggio ai tiri per colpire e ai tiri salvezza fino all'inizio del tuo prossimo turno. Una volta per riposo lungo."]],
+    14: [["Ira oltre la morte", "Mentre sei in ira, a 0 PF non perdi i sensi. I tiri salvezza contro la morte li fai lo stesso, e i danni contano come sempre; ma se dovresti morire, muori solo quando l'ira finisce, e soltanto se in quel momento sei ancora a 0 PF."]],
+  },
+  scelte: l => l === 3 ? [{ id: "furia-divina", titolo: "Furia divina: che danni fa?", opzioni: [{ id: "radianti", nome: "Radianti", testo: "La luce del tuo dio." }, { id: "necrotici", nome: "Necrotici", testo: "La sua ombra." }] }] : [],
+  extraDanni: (l, X, S) => [{ id: "furia-divina", nome: "Furia divina", parti: [{ n: 1, f: 6, mod: Math.floor(l / 2), t: furore(S) }], volte: "turno", nota: "in ira, il primo colpo a segno del turno" }],
+  risorse: L => L >= 10 ? [{ k: "presenzaZelante", nome: "Presenza zelante", testo: "Azione bonus: vantaggio ai compagni · riposo lungo", max: 1, riposo: "lungo" }] : [],
+}) };
+
+export const BARBARO = { totem, bestia, "magia-selvaggia": selvaggia, guardiano, tempesta, zelota };

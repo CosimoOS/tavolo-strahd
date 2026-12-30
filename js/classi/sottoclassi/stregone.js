@@ -1,8 +1,8 @@
 /* Le origini dello stregone oltre alla Discendenza Draconica: Magia Selvaggia (Manuale del Giocatore), Anima Meccanica e Mente
-   Aberrante (Calderone di Tasha). Il prezzo in punti stregoneria sta in testa a ogni testo: la pagina «Tocca a te» lo legge da lì.
+   Aberrante (Calderone di Tasha), Anima Divina, Ombre e Tempesta (Guida di Xanathar). Il prezzo in punti stregoneria sta in testa a ogni testo: la pagina «Tocca a te» lo legge da lì.
    Riassunti con parole nostre, non il testo dei manuali. Provati da test/sottoclassi.test.js. */
 import { compatta, cdDi, perRiposo, almeno1, scelta } from "../comune.js";
-import { perNome } from "../incantesimi.js";
+import { incantesimiDi, perNome } from "../incantesimi.js";
 
 const PHB = "Manuale del Giocatore", TASHA = "Calderone di Tasha";
 const unaVolta = (k, nome, testo, costo) => ({ k, nome, testo: `${testo} · riposo lungo`, max: 1, riposo: "lungo", ...(costo ? { poi: { k: "stregoneria", costo } } : {}) });
@@ -91,4 +91,58 @@ const menteAberrante = { fonte: TASHA, resiste: l => l >= 6 ? ["Psichico"] : [],
   risorse: L => L >= 18 ? [unaVolta("implosione", "Implosione distorcente", "Azione; poi 5 punti stregoneria", 5)] : [],
 }) };
 
-export const STREGONE = { "magia-selvaggia": magiaSelvaggia, "anima-meccanica": animaMeccanica, "mente-aberrante": menteAberrante };
+/* ---------- Guida di Xanathar ---------- */
+const XANATHAR = "Guida di Xanathar", ogni = (k, nome, testo, riposo = "breve") => ({ k, nome, testo: `${testo} · riposo ${riposo}`, max: 1, riposo });
+const AFFINITA = { bene: ["Bene", "Cura ferite"], male: ["Male", "Infliggi ferite"], legge: ["Legge", "Benedizione"], caos: ["Caos", "Anatema"], neutralita: ["Neutralità", "Protezione dal bene e dal male"] };
+const affine = S => AFFINITA[scelta(S || {}, "affinita-divina")] || null;
+const divina = { fonte: XANATHAR,
+  /* impara anche dall'elenco del chierico, trucchetti compresi */
+  elencoInPiu: () => incantesimiDi("chierico").map(i => i.n), trucchettiDalla: "chierico",
+  ...compatta({
+    nome: "Anima Divina", testo: "Il tuo potere viene dal cielo: lanci gli incantesimi dei chierici, e la fortuna ti dà una mano. In inglese: Divine Soul.",
+    per: {
+      1: [["Magia divina", "Quando impari un trucchetto o un incantesimo puoi prenderlo anche dall'elenco del chierico: per te è da stregone. In più ne conosci sempre uno, che dipende dalla tua affinità.",
+          (L, X, S) => `Trucchetti e incantesimi li scegli anche dall'elenco del chierico: per te sono da stregone. ${affine(S) ? `${affine(S)[1]} lo conosci sempre, senza contarlo tra gli altri (affinità: ${affine(S)[0].toLowerCase()}).` : "L'affinità è ancora da scegliere."}`],
+        ["Favorito degli dèi", "Se fallisci un tiro salvezza o manchi un attacco, aggiungi 2d4 al tiro: può cambiare il risultato. Una volta per riposo breve."]],
+      6: [["Guarigione potenziata", "1 punto stregoneria, una volta per turno, quando tu o un alleato entro 1,5 m da te tirate i dadi per curare con un incantesimo: ritiri quanti di quei dadi vuoi."]],
+      14: [["Ali ultraterrene", "Azione bonus: ti spuntano ali spettrali e voli a 9 m, finché non le congedi, resti incapacitato o muori."]],
+      18: [["Recupero ultraterreno", "Azione bonus, se hai meno di metà dei PF: ne recuperi metà del tuo massimo. Una volta per riposo lungo."]],
+    },
+    prontiScelti: (L, S) => affine(S) ? [affine(S)[1]] : [],
+    scelte: l => l === 1 ? [{ id: "affinita-divina", titolo: "Magia divina: qual è la tua affinità?", opzioni: Object.entries(AFFINITA).map(([id, [nome, inc]]) => ({ id, nome, testo: `Conosci sempre ${inc}.` })) }] : [],
+    risorse: L => [ogni("favoritoDei", "Favorito degli dèi", "+2d4 a un tiro andato male"), ...(L >= 18 ? [unaVolta("recuperoUltraterreno", "Recupero ultraterreno", "Azione bonus: metà dei PF")] : [])],
+  }) };
+
+const ombra = { fonte: XANATHAR, ...compatta({
+  nome: "Magia delle Ombre", testo: "Qualcosa della Coltre Oscura ti è rimasto dentro: il buio ti ubbidisce, e la morte fatica a prenderti. In inglese: Shadow Magic.",
+  pronti: { 3: ["Oscurità"] },
+  per: {
+    1: [["Occhi del buio", "Vedi al buio entro 36 m. Dal 3° livello conosci anche Oscurità.", L => `Vedi al buio entro 36 m.${L >= 3 ? " Conosci sempre Oscurità, senza contarla tra gli altri incantesimi." : ""}`],
+      ["Forza della tomba", "Quando i danni ti portano a 0 PF, un tiro salvezza su Carisma può lasciarti a 1. Una volta per riposo lungo.",
+        "Quando i danni ti portano a 0 PF: tiro salvezza su Carisma con CD 5 + i danni subiti, e se riesce resti a 1 PF. Non vale con i danni radianti né con un colpo critico. Una volta per riposo lungo, ma si consuma solo se riesce."]],
+    3: [["Oscurità personale", "2 punti stregoneria, azione (concentrazione): lanci Oscurità senza slot, e così ci vedi attraverso."]],
+    6: [["Segugio della sventura", "3 punti stregoneria, azione bonus: un segugio d'ombra insegue una creatura e la rende più debole contro la tua magia.",
+      L => `3 punti stregoneria, azione bonus: vicino a una creatura che vedi entro 36 m compare un segugio d'ombra, e la insegue per 5 minuti. Ha i numeri di un lupo crudele, ma è Medio, ha ${Math.floor(L / 2)} PF temporanei e attraversa creature e oggetti. Attacca solo lei; finché le è entro 1,5 m, lei ha svantaggio ai tiri salvezza contro i tuoi incantesimi.`]],
+    14: [["Cammino nelle ombre", "Azione bonus, se sei nella penombra o al buio: ti teletrasporti fino a 36 m in un altro posto in ombra, libero e che vedi."]],
+    18: [["Forma d'ombra", "6 punti stregoneria, azione bonus: per 1 minuto diventi un'ombra. Resisti a tutti i danni tranne quelli da forza e radianti, e attraversi creature e oggetti come fossero terreno difficile; se finisci il turno dentro un oggetto subisci 5 danni da forza."]],
+  },
+  risorse: () => [unaVolta("forzaTomba", "Forza della tomba", "A 0 PF resti a 1")],
+}) };
+
+const tempesta = { fonte: XANATHAR, resiste: l => l >= 6 ? ["Fulmine", "Tuono"] : [], ...compatta({
+  nome: "Stregoneria della Tempesta", testo: "Vento, tuono e fulmine nel sangue: ogni incantesimo ti solleva da terra. In inglese: Storm Sorcery.",
+  per: {
+    1: [["Parlare con il vento", "Parli, leggi e scrivi il Primordiale, e così capisci e ti fai capire da chi parla i suoi dialetti: Acquan, Auran, Ignan e Terran."],
+      ["Magia della tempesta", "Azione bonus, subito prima o dopo aver lanciato un incantesimo dal 1° livello in su: voli fino a 3 m, senza attacchi di opportunità."]],
+    6: [["Cuore della tempesta", "Resisti ai danni da fulmine e da tuono. E quando lanci un incantesimo che li fa, la tempesta colpisce chi ti sta vicino.",
+        L => `Resisti ai danni da fulmine e da tuono, già segnato sulla scheda. Quando cominci a lanciare un incantesimo dal 1° livello in su che fa danni da fulmine o da tuono, le creature che scegli tra quelle che vedi entro 3 m subiscono ${Math.floor(L / 2)} danni dello stesso tipo.`],
+      ["Guida della tempesta", "Azione: se piove, fai smettere la pioggia in una sfera di 6 m intorno a te. Azione bonus, se c'è vento: scegli in che direzione soffia entro 30 m da te, fino alla fine del tuo prossimo turno."]],
+    14: [["Furia della tempesta", "Reazione, quando ti colpiscono in mischia: chi ti ha colpito prende la scossa e può volare via.",
+      (L, X) => `Reazione, quando una creatura ti colpisce in mischia: subisce ${L} danni da fulmine, e fa un tiro salvezza su Forza CD ${cdDi(X, "car")}, o è spinta in linea retta fino a 6 m da te.`]],
+    18: [["Anima del vento", "Sei immune ai danni da fulmine e da tuono, e voli a 18 m. Con l'azione puoi dare il volo ai compagni.",
+      (L, X) => `Azione: abbassi il tuo volo a 9 m per 1 ora, e fino a ${Math.max(1, 3 + X.M.car)} creature entro 9 m volano a 9 m per 1 ora. Una volta per riposo breve. In più sei sempre immune ai danni da fulmine e da tuono, e voli a 18 m.`]],
+  },
+  risorse: L => L >= 18 ? [ogni("animaVento", "Anima del vento", "Azione: fai volare i compagni per 1 ora")] : [],
+}) };
+
+export const STREGONE = { "magia-selvaggia": magiaSelvaggia, "anima-meccanica": animaMeccanica, "mente-aberrante": menteAberrante, "anima-divina": divina, ombra, tempesta };

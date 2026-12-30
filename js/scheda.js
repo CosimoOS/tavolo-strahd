@@ -917,7 +917,7 @@ function renderChoice() {
       opzioni: nuove.filter(x => x.ok).map(x => ({ id: x.id, nome: x.nome, testo: x.testo, nota: x.manca ? `Servirebbe ${x.manca}` : "" })) });
   }
   if (senzaClasse()) { tieniPosto($("veil"), () => { $("lvChoice").innerHTML = h; }); $("lvOk").disabled = true; return; }
-  if (st.asi) h += `<div class="choice"><div class="lbl">Aumento dei punteggi o talento</div>${asiHtml(pick.asi, { S, X: D(), magia: C.magiaDa(S.level + 1), armature: C.armature || [], tasha: opz.tasha })}</div>`;
+  if (st.asi) h += `<div class="choice"><div class="lbl">Aumento dei punteggi o talento</div>${asiHtml(pick.asi, { S, X: D(), magia: C.magiaDa(S.level + 1), armature: C.armature || [], etichette: C.tags, tasha: opz.tasha })}</div>`;
   if (st.stile) h += disegnaScelta(stileDef(st), { opzioni: stiliDa(st), valore: pick.style });
   const chi = chiSceglie();
   attive(st.scelte, pick.scelte).forEach(c => {

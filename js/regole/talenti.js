@@ -1,9 +1,12 @@
-/* Talenti del Manuale del Giocatore (2014) e del Calderone omnicomprensivo di Tasha, riassunti.
+/* Talenti del Manuale del Giocatore (2014) e del Calderone omnicomprensivo di Tasha, e i talenti di razza della Guida di
+   Xanathar (i nomi italiani di questi sono nostri: accanto c'è l'inglese), riassunti.
    req: requisiti — car: { for: 13 } (basta uno dei punteggi elencati), magia: serve saper lanciare incantesimi,
-        armatura: "leggera" | "media" | "pesante" (competenza già posseduta).
+        armatura: "leggera" | "media" | "pesante" (competenza già posseduta),
+        popolo: le razze a cui spetta (ne basta una).
    piu1: le caratteristiche tra cui scegliere il +1 (una sola), se il talento lo dà.
    effetti che l'app applica da sola: ts (competenza nel tiro salvezza della caratteristica scelta),
-        pfLivello (PF in più per livello), ini (iniziativa), pp (Percezione passiva), vel (metri di velocità), abilita (quante competenze sceglie). */
+        pfLivello (PF in più per livello), ini (iniziativa), pp (Percezione passiva), vel (metri di velocità), abilita (quante competenze sceglie, tra: solo tra queste),
+        res (resistenze), caSenza (la difesa senza armatura: { nome, base }). */
 
 export const TALENTI = [
   /* ---------- Manuale del Giocatore ---------- */
@@ -65,11 +68,30 @@ export const TALENTI = [
   { id: "squartatore", nome: "Squartatore", fonte: "Tasha", piu1: ["for", "des"], testo: "+1 a Forza o Destrezza. Con danni taglienti rallenti il bersaglio di 3 m; col critico ha svantaggio agli attacchi fino al tuo prossimo turno." },
   { id: "telecinetico", nome: "Telecinetico", fonte: "Tasha", piu1: ["int", "sag", "car"], testo: "+1 a Int, Sag o Car. Mano magica invisibile; azione bonus per spingere una creatura di 1,5 m (tiro salvezza su Forza)." },
   { id: "telepatico", nome: "Telepatico", fonte: "Tasha", piu1: ["int", "sag", "car"], testo: "+1 a Int, Sag o Car. Parli mentalmente entro 18 m; Individuazione dei pensieri una volta gratis per riposo lungo." },
+  /* ---------- Guida di Xanathar: uno o due per ogni razza ---------- */
+  { id: "agilita-tozza", nome: "Agilità tozza", fonte: "Xanathar", req: { popolo: ["Nano", "Halfling", "Gnomo"] }, piu1: ["for", "des"], effetti: { vel: 1.5, abilita: 1, tra: ["Acrobazia", "Atletica"] }, testo: "+1 a Forza o Destrezza, +1,5 m di velocità e competenza in Acrobazia o Atletica, a scelta. Vantaggio alle prove per sfuggire a una presa. In inglese: Squat Nimbleness." },
+  { id: "tempra-nanica", nome: "Tempra nanica", fonte: "Xanathar", req: { popolo: ["Nano"] }, piu1: ["cos"], testo: "+1 a Costituzione. Quando usi l'azione Schivata in uno scontro puoi spendere un dado vita: recuperi il risultato più la Costituzione, almeno 1 PF. In inglese: Dwarven Fortitude." },
+  { id: "precisione-elfica", nome: "Precisione elfica", fonte: "Xanathar", req: { popolo: ["Elfo", "Mezzelfo"] }, piu1: ["des", "int", "sag", "car"], testo: "+1 a Des, Int, Sag o Car. Quando attacchi con vantaggio usando una di queste caratteristiche, puoi ritirare uno dei due dadi. In inglese: Elven Accuracy." },
+  { id: "teletrasporto-fatato", nome: "Teletrasporto fatato", fonte: "Xanathar", req: { popolo: ["Elfo alto"] }, piu1: ["int", "car"], testo: "+1 a Intelligenza o Carisma. Parli, leggi e scrivi il Silvano. Passo velato senza slot, una volta per riposo breve; la sua caratteristica è l'Intelligenza. In inglese: Fey Teleportation." },
+  { id: "magia-drow", nome: "Alta magia drow", fonte: "Xanathar", req: { popolo: ["Elfo oscuro"] }, testo: "Individuazione del magico quando vuoi, senza slot; Levitazione e Dissolvi magie una volta ciascuno per riposo lungo. La caratteristica è il Carisma. In inglese: Drow High Magic." },
+  { id: "magia-boschi", nome: "Magia degli elfi dei boschi", fonte: "Xanathar", req: { popolo: ["Elfo dei boschi"] }, testo: "Un trucchetto da druido; Passo veloce e Passare senza tracce una volta ciascuno per riposo lungo, senza slot. La caratteristica è la Saggezza. In inglese: Wood Elf Magic." },
+  { id: "fortuna-generosa", nome: "Fortuna generosa", fonte: "Xanathar", req: { popolo: ["Halfling"] }, testo: "Reazione, quando un alleato che vedi entro 9 m fa 1 con il d20 in un attacco, una prova o un tiro salvezza: ritira il dado e usa il nuovo. Poi non puoi usare la tua Fortuna fino alla fine del tuo prossimo turno. In inglese: Bountiful Luck." },
+  { id: "seconda-occasione", nome: "Seconda occasione", fonte: "Xanathar", req: { popolo: ["Halfling"] }, piu1: ["des", "cos", "car"], testo: "Reazione, quando una creatura che vedi ti colpisce con un attacco: deve ritirare. Torna quando tiri l'iniziativa o finisci un riposo. In più +1 a Des, Cos o Car. In inglese: Second Chance." },
+  { id: "paura-drago", nome: "Paura del drago", fonte: "Xanathar", req: { popolo: ["Dragonide"] }, piu1: ["for", "cos", "car"], testo: "Azione, usando il tuo soffio: ruggisci, e chi scegli entro 9 m fa un tiro salvezza su Saggezza (CD 8 + competenza + Carisma) o è spaventato per 1 minuto. Ripete il tiro ogni volta che subisce danni. In più +1 a For, Cos o Car. In inglese: Dragon Fear." },
+  { id: "pelle-drago", nome: "Pelle di drago", fonte: "Xanathar", req: { popolo: ["Dragonide"] }, piu1: ["for", "cos", "car"], effetti: { caSenza: { nome: "Pelle di drago", base: 13 } }, testo: "+1 a For, Cos o Car. Senza armatura la tua CA è 13 + Destrezza, e lo scudo si somma. Artigli: il colpo senz'armi fa 1d4 + Forza danni taglienti. In inglese: Dragon Hide." },
+  { id: "dissolvenza", nome: "Svanire", fonte: "Xanathar", req: { popolo: ["Gnomo"] }, piu1: ["des", "int"], testo: "Reazione, quando subisci danni: sei invisibile fino alla fine del tuo prossimo turno, o finché non attacchi, fai danni o costringi qualcuno a un tiro salvezza. Una volta per riposo breve. In più +1 a Destrezza o Intelligenza. In inglese: Fade Away." },
+  { id: "prodigio", nome: "Prodigio", fonte: "Xanathar", req: { popolo: ["Mezzelfo", "Mezzorco", "Umano"] }, effetti: { abilita: 1 }, testo: "Competenza in un'abilità e in uno strumento, e una lingua nuova. In più la maestria (bonus doppio) in un'abilità in cui sei competente: la metti tu, toccando l'abilità. In inglese: Prodigy." },
+  { id: "furia-orchesca", nome: "Furia orchesca", fonte: "Xanathar", req: { popolo: ["Mezzorco"] }, piu1: ["for", "cos"], testo: "+1 a Forza o Costituzione. Quando colpisci con un'arma tiri un suo dado di danno in più, una volta per riposo breve. Dopo aver usato la Resistenza implacabile puoi attaccare subito, con la reazione. In inglese: Orcish Fury." },
+  { id: "fiamme-infernali", nome: "Fiamme infernali", fonte: "Xanathar", req: { popolo: ["Tiefling"] }, piu1: ["int", "car"], testo: "+1 a Intelligenza o Carisma. Ritiri gli 1 sui danni da fuoco dei tuoi incantesimi. Quando ne lanci uno che fa danni da fuoco puoi avvolgerti di fiamme fino alla fine del tuo prossimo turno: fanno luce, e chi ti colpisce in mischia da vicino subisce 1d4 danni da fuoco. In inglese: Flames of Phlegethos." },
+  { id: "costituzione-infernale", nome: "Costituzione infernale", fonte: "Xanathar", req: { popolo: ["Tiefling"] }, piu1: ["cos"], effetti: { res: ["Freddo", "Veleno"] }, testo: "+1 a Costituzione. Resisti ai danni da freddo e da veleno, e hai vantaggio ai tiri salvezza per non essere avvelenato. In inglese: Infernal Constitution." },
 ];
 
+/* «Elfo dei boschi», «Mezzelfa», «Umana variante»: un'etichetta della scheda è di quella razza se comincia con il suo nome, al maschile o al femminile */
+const diRazza = (etichetta, nome) => new RegExp(`^${nome.replace(/o\b/g, "[oa]")}(\\s|$)`, "i").test(String(etichetta || "").trim());
+
 /** Talenti che il personaggio può prendere: requisiti rispettati, già presi esclusi (tranne Resiliente, che si ripete
-    su caratteristiche diverse). tasha: se il master usa i talenti del Calderone di Tasha. */
-export function talentiDisponibili({ scores, presi = [], magia = false, armature = [], tasha = true }) {
+    su caratteristiche diverse). etichette: quelle della scheda, dove c'è la razza; se mancano, i talenti di razza passano tutti. tasha: se il master usa i talenti del Calderone di Tasha. */
+export function talentiDisponibili({ scores, presi = [], magia = false, armature = [], tasha = true, etichette = null }) {
   return TALENTI.filter(t => {
     if (t.fonte === "Tasha" && !tasha) return false;
     if (presi.includes(t.id) && t.id !== "resiliente") return false;
@@ -77,6 +99,7 @@ export function talentiDisponibili({ scores, presi = [], magia = false, armature
     if (r.magia && !magia) return false;
     if (r.car && !Object.entries(r.car).some(([k, v]) => (scores[k] || 0) >= v)) return false;
     if (r.armatura && !armature.includes(r.armatura)) return false;
+    if (r.popolo && etichette && !r.popolo.some(p => etichette.some(e => diRazza(e, p)))) return false;
     return true;
   });
 }
@@ -89,5 +112,6 @@ export function requisiti(t) {
   if (r.car) p.push(Object.entries(r.car).map(([k, v]) => `${N[k]} ${v}`).join(" o "));
   if (r.magia) p.push("saper lanciare incantesimi");
   if (r.armatura) p.push(`competenza con armature ${r.armatura === "leggera" ? "leggere" : r.armatura === "media" ? "medie" : "pesanti"}`);
+  if (r.popolo) { const v = r.popolo.map(n => `${/^gn/i.test(n) ? "uno" : "un"} ${n.toLowerCase()}`); p.push(`essere ${v.length > 1 ? `${v.slice(0, -1).join(", ")} o ${v[v.length - 1]}` : v[0]}`); }
   return p.join(", ");
 }

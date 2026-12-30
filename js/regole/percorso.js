@@ -7,7 +7,7 @@
    oltre a quello che danno le classi (mano: true). */
 import { calcola, clone, SK } from "./base.js";
 import { opzioniDi, daSalvare, siChiede, aElenco } from "./scelte.js";
-import { STILI, stiliPer } from "./stili.js";
+import { STILI, stileAdatto, stiliPer } from "./stili.js";
 import { cambiaAsi, etichettaAsi } from "./aumenti.js";
 import { elencoNomi } from "./gruppo.js";
 
@@ -48,8 +48,7 @@ export function righe(parti, S, opz = {}) {
   };
   /* gli stili sono salvati solo per nome: il primo libero che quella classe può avere */
   const stileDi = classe => {
-    const puo = n => { const s = STILI.find(x => x.nome === n); return !s || s.classi.includes(classe); };
-    const i = (S.styles || []).findIndex((n, k) => !stili.has(k) && puo(n));
+    const i = (S.styles || []).findIndex((n, k) => !stili.has(k) && stileAdatto(n, classe));
     if (i >= 0) stili.add(i);
     return i;
   };
