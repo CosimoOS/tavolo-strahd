@@ -32,18 +32,15 @@
 <link rel="stylesheet" href="css/turno.css">
 <link rel="stylesheet" href="css/pc.css">
 <link rel="stylesheet" href="css/pc-tavolo.css">
+<link rel="stylesheet" href="css/pezzi.css">
+<link rel="stylesheet" href="css/disposizione.css">
+<link rel="stylesheet" href="css/telaio.css">
+<link rel="stylesheet" href="css/lotta.css">
 </head>
 <body>
 
 <!-- ============ Schermata dei profili ============ -->
-<main id="vistaProfili" class="profili" hidden>
-  <h1 class="ptitolo" id="pTitolo">La maledizione di Strahd</h1>
-  <p class="psotto" id="pSotto" hidden></p>
-  <p class="pdomanda" id="pDomanda">Chi sei?</p>
-  <div class="pgriglia" id="pGriglia"></div>
-  <div class="plink"><button class="btn link paltro" id="pCampagne" type="button" hidden>Cambia campagna</button><button class="btn link paltro" id="pAltro" type="button">Non trovi il tuo nome?</button></div>
-  <p class="pmodo" id="pModo"></p>
-</main>
+<main id="vistaProfili" class="disp" hidden><div class="app" id="ingresso"></div></main>
 
 <!-- ============ Entrati, ma senza un personaggio in gioco (o in attesa del gruppo) ============ -->
 <main id="vistaAttesa" class="profili" hidden>
@@ -54,150 +51,15 @@
   <button class="btn link" id="aEsci" type="button">Cambia profilo</button>
 </main>
 
-<!-- ============ Scheda ============ -->
-<div id="vistaScheda" hidden data-pagina="scheda">
-<!-- comandi di vetro: in alto chi sei (e il titolo che compare scorrendo), in basso le sezioni -->
-<div class="bordo-alto" aria-hidden="true"></div>
-<nav class="navalto" id="navAlto" aria-label="Chi sei">
-  <span class="nav-tit" id="navTit"></span>
-  <span class="capsula vetro" id="navPf" hidden><span class="num"><b id="miniHp">50</b><span id="miniMax">/50</span></span><small>PF</small></span>
-  <span class="nav-conto" id="navConto"></span>
-</nav>
-<div class="bordo-basso" aria-hidden="true"></div>
-<nav class="tabbar" id="barra" aria-label="Sezioni"></nav>
-
-<div class="wrap pagine">
-  <!-- il master che apre una scheda dal Tavolo: si vede subito che è la sua vista -->
-  <div class="vista-master" id="vistaMaster" hidden><button class="bv piccolo" id="tornaTavolo" type="button"><svg class="ico-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Tavolo</button><span>Scheda di <b id="vmNome"></b> · vista del master</span></div>
-  <nav class="segmenti vetro" id="segScheda" hidden aria-label="Pagine della scheda"></nav>
-
-  <!-- 1 · SCHEDA: quello che serve al tavolo.
-       Queste pagine sono quelle del telefono: sul computer la scheda ha un'altra impaginazione, disegnata da js/pc/scheda.js -->
-  <div class="pagina" data-pagina="scheda">
-   <div class="pz pz-vitali">
-    <header class="eroe">
-      <div id="crest" class="eroe-stemma"></div>
-      <h1 id="charName">Rombosogliola</h1>
-      <p class="eroe-classe"><span id="klassName">Guerriero</span> · <span id="subclass">Campione</span> · <b>Livello <span id="lvV">6</span></b></p>
-      <p class="eroe-chi" id="eroeChi" hidden></p>
-      <div class="tags" id="tags"></div>
-      <button class="salita-fascia" id="salitaFascia" type="button" hidden><span><small id="salitaFasciaSu">Il master ti ha concesso un livello</small><b id="salitaFasciaTxt">Sali al livello 7</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-      <button class="salita-fascia" id="primoFascia" type="button" hidden><span><small>Il 1° livello non è completo</small><b>Fai le scelte</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-      <button class="salita-fascia scelte-fascia" id="scelteFascia" type="button" hidden></button>
-      <div class="eroe-az"><button class="bv oro piccolo" id="lvUp" type="button">Sali di livello</button><button class="btn link" id="undoLv" type="button" hidden>Annulla l'ultimo livello</button></div>
-    </header>
-
-    <section class="pf ring" aria-label="Punti ferita">
-      <div class="pf-testa"><span class="lbl">Punti ferita</span><span class="pf-stato" id="pfStato" hidden></span><span class="dot busy" id="sync" title="Caricamento della scheda" role="status"><i></i><em id="syncTxt">Caricamento</em></span></div>
-      <div class="pf-num"><b id="hpNow">52</b><em class="pf-piu" id="hpTemp" hidden></em><small>/ <button class="pf-mx" id="hpMax" type="button" data-apri="num:pf" title="PF massimi">52</button></small></div>
-      <div class="hpbar" role="meter" aria-label="Punti ferita" id="hpBar"><i id="gFill"></i><i class="pf-temp" id="gTemp" hidden></i><i class="pf-perso" id="gPerso" hidden></i></div>
-      <!-- a 0 PF: i tiri contro la morte stanno qui, sotto la barra, con due righe che dicono che cosa fare -->
-      <div class="pf-morte" id="pfMorte" hidden>
-        <div class="morte-r"><span class="lbl">Successi contro la morte</span><div class="pips" data-death="s"></div></div>
-        <div class="morte-r"><span class="lbl">Fallimenti</span><div class="pips" data-death="f"></div></div>
-        <p class="pf-morte-nota" id="pfMorteNota"></p>
-      </div>
-      <div class="resist" id="resist" hidden></div>
-      <div class="pf-azioni"><button class="bv cremisi" id="bDmg" type="button">Danno</button><button class="bv verde" id="bHeal" type="button">Cura</button><button class="bv" id="bTemp" type="button">Temporanei</button></div>
-      <button class="bv piccolo pf-max" id="bMax" type="button" hidden>Massimo ridotto</button>
-    </section>
-    <div class="stats">
-      <button class="stat" type="button" data-apri="num:ca"><b id="caV">21</b><span>CA</span></button>
-      <button class="stat" type="button" data-apri="num:ini"><b id="iniV">+2</b><span id="iniL">Iniziativa</span></button>
-      <button class="stat" type="button" data-apri="num:vel"><b id="spdV">9 m</b><span>Velocità</span></button>
-      <button class="stat" type="button" data-apri="num:pp"><b id="ppNum">10</b><span>Percezione</span></button>
-    </div>
-    <section class="ispira" id="inspRow">
-      <div><b>Ispirazione</b><small id="inspTxt">vantaggio a un tiro</small></div>
-      <div class="pips grandi" data-res="insp" data-max="4" data-avere="1"></div>
-    </section>
-
-    <h2 class="sez">Condizioni</h2>
-    <section>
-      <div class="chips" id="conds"></div>
-      <div class="durata" id="durata" hidden></div>
-      <div class="cond-spiega" id="condSpiega" hidden></div>
-      <div class="conc-riga" id="concRiga"></div>
-    </section>
-    <section class="morte" id="morteSec">
-      <div class="morte-r"><span class="lbl">Indebolimento</span><div class="exh"><button class="btn step" data-exh="-1" aria-label="Riduci indebolimento">−</button><b class="num" id="exh">0</b><button class="btn step" data-exh="1" aria-label="Aumenta indebolimento">+</button></div></div>
-      <p class="exh-spiega" id="exhTxt" hidden></p>
-    </section>
-   </div>
-
-   <div class="pz pz-azioni">
-    <div>
-    <div class="sez-riga"><h2 class="sez">Effetti in corso <span id="effTxt"></span></h2><button class="piu-sez" type="button" data-apri="agg:eff" aria-label="Aggiungi un effetto">Aggiungi</button></div>
-    <section id="effSec"><div id="effLista"></div></section>
-    </div>
-
-    <div>
-    <div class="sez-riga"><h2 class="sez">Risorse <span>vuote = disponibili</span></h2><button class="piu-sez" type="button" data-apri="agg:ris" aria-label="Aggiungi una risorsa">Aggiungi</button></div>
-    <section class="lista" id="risorse"></section>
-    </div>
-
-    <div>
-    <div class="sez-riga"><h2 class="sez">Attacchi <span id="atkTxt"></span></h2><button class="piu-sez" type="button" data-apri="agg:atk" aria-label="Aggiungi un attacco">Aggiungi</button></div>
-    <section class="lista attacchi">
-      <div id="atkBody"></div>
-      <p class="hint" id="atkNota" hidden></p>
-      <div id="munRow"></div>
-    </section>
-    </div>
-    <div class="riposi"><button class="bv" id="shortRest" type="button">Riposo breve</button><button class="bv" id="longRest" type="button">Riposo lungo</button></div>
-   </div>
-  </div>
-
-  <!-- 2 · INCANTESIMI: divisi per livello, con gli slot accanto -->
-  <div class="pagina" data-pagina="magia">
-    <header class="testa-pagina con-piu"><div><h1>Incantesimi</h1><p id="spellTxt"></p></div><button class="piu-sez" type="button" data-apri="agg:inc" aria-label="Aggiungi un incantesimo">Aggiungi</button></header>
-    <div id="concBanner"></div>
-    <section id="spellSec" class="nudo" hidden><div id="spellList"></div></section>
-  </div>
-
-  <!-- 3 · PRIVILEGI: le caratteristiche, le abilità, poi le scelte, i privilegi e le competenze -->
-  <div class="pagina" data-pagina="abilita">
-   <div class="pz pz-numeri">
-    <header class="testa-pagina"><h1>Privilegi</h1><p><button class="in-riga" type="button" data-apri="num:comp">Bonus di competenza <b id="bcV">+3</b></button> · <button class="in-riga" type="button" data-apri="num:pp" id="ppV">Percezione passiva 10</button></p></header>
-    <section><div class="abil" id="abil"></div></section>
-    <h2 class="sez">Abilità <span><i class="losanga piena" aria-hidden="true"></i>con competenza</span></h2>
-    <section class="lista"><div class="skills" id="skills"></div></section>
-   </div>
-   <div class="pz pz-tratti">
-    <div id="scelteSec" hidden>
-      <div class="sez-riga"><h2 class="sez">Da scegliere</h2></div>
-      <section class="lista"><div id="scelteLista"></div></section>
-    </div>
-    <div class="sez-riga"><h2 class="sez">Privilegi e tratti</h2><button class="piu-sez" type="button" data-apri="agg:priv" aria-label="Aggiungi un privilegio">Aggiungi</button></div>
-    <section class="lista"><div id="feats"></div></section>
-    <div class="sez-riga"><h2 class="sez">Competenze</h2><button class="piu-sez" type="button" data-apri="agg:kv" aria-label="Aggiungi una competenza o una lingua">Aggiungi</button></div>
-    <section class="lista" id="kv"></section>
-   </div>
-  </div>
-
-  <!-- 4 · ZAINO -->
-  <div class="pagina" data-pagina="zaino">
-    <header class="testa-pagina con-piu"><div><h1>Zaino</h1><p id="attTxt"></p></div><button class="piu-sez" type="button" data-apri="agg:ogg" aria-label="Aggiungi un oggetto">Aggiungi</button></header>
-    <div class="purse" id="purse"></div>
-    <div id="zaino"></div>
-    <div id="daParteSec" hidden>
-      <h2 class="sez">Da parte <span>adesso non li hai con te</span></h2>
-      <section class="lista" id="daParte"></section>
-    </div>
-    <h2 class="sez">Note di sessione</h2>
-    <section><textarea id="notes" placeholder="Appunti, nomi, cose da ricordare…"></textarea></section>
-  </div>
-</div>
-
-<!-- le altre sezioni: scontro; del master il Tavolo, il Bestiario e, sul computer, gli Oggetti; Profilo o Campagna -->
-<main id="vistaScontro" class="wrap vista-scontro" hidden aria-live="polite"></main>
-<main id="vistaTavolo" class="wrap vista-tavolo" hidden></main>
-<main id="vistaBestiario" class="wrap vista-bestiario" hidden></main>
-<main id="vistaOggetti" class="wrap vista-oggetti" hidden></main>
-<main id="vistaAltro" class="wrap vista-altro" hidden></main>
-
-<div class="toast vetro" id="float" hidden aria-live="polite"><span id="floatTxt"></span><button class="btn link" id="undoHp" type="button" hidden>Annulla</button></div>
-</div>
+<!-- ============ L'app: la cornice e le pagine le disegna js/telaio.js ============ -->
+<div id="vistaScheda" class="disp" hidden data-pagina="scheda"><div class="app" id="app">
+  <main class="corpo" id="vistaScontro" data-mk="vistaScontro" data-fermo hidden></main>
+  <main class="corpo" id="vistaTavolo" data-mk="vistaTavolo" data-fermo hidden></main>
+  <main class="corpo" id="vistaBestiario" data-mk="vistaBestiario" data-fermo hidden></main>
+  <main class="corpo" id="vistaOggetti" data-mk="vistaOggetti" data-fermo hidden></main>
+  <main class="corpo" id="vistaAltro" data-mk="vistaAltro" data-fermo hidden></main>
+</div></div>
+<div class="avviso-f" id="float" aria-live="polite" hidden><span id="floatTxt"></span><button id="undoHp" type="button" hidden>Annulla</button></div>
 
 <!-- chi sei: si apre al centro, dall'avatar in alto a destra (js/chiSei.js) -->
 <div class="veil-conto" id="contoVeil"></div>

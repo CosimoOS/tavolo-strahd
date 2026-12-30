@@ -10,7 +10,7 @@ import { apriChiSei, avviaChiSei, chiSeiAperto, chiudiChiSei } from "./chiSei.js
 import { avviaGruppo, motivoCongedo, PERCORSO_GRUPPO, richiamaPg } from "./gruppo.js";
 import { apriPg } from "./gruppoMaster.js";
 import { apriCreazione } from "./creazioneGuidata.js";
-import { apriScheda, chiudiScheda, passaA, passaDaSolo, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast, toastConAnnulla } from "./scheda.js";
+import { apriScheda, chiudiScheda, passaA, passaDaSolo, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, numeriPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast, toastConAnnulla } from "./scheda.js";
 import { avviaTavolo, mostraTavolo } from "./tavolo.js";
 import { avviaCopie, registraAccesso } from "./copie.js";
 import { avviaAltro, mostraAltro, ridisegnaAltro } from "./altro.js";
@@ -26,7 +26,8 @@ import { aggiungiOggetti, avviaCatalogo, fermaCatalogo } from "./oggettiCampagna
 import { avviaSchermo, avviaTocchi, tieniSveglio } from "./schermo.js";
 import { occupata } from "./passi.js";
 import { avviaComputer } from "./computer.js";
-import { mostraOggetti } from "./pc/oggetti.js";
+import { pagina } from "./telaio.js";
+import { mostraOggetti } from "./pagine/oggetti.js";
 import { impostaRicerca } from "./ricerca.js";
 
 const $ = id => document.getElementById(id);
@@ -92,7 +93,7 @@ async function rientra() {
   const id = attivo.id, mia = visita, nuova = prossima; prossima = null;
   try {
     const dove = nuova ? { rientro: true, scheda: nuova, sezione: "scheda" }
-      : { rientro: true, scheda: aperta ? schedaAttuale() : null, sezione: aperta ? sezioneAttuale() : null, scorri: aperta ? scrollY : 0 };
+      : { rientro: true, scheda: aperta ? schedaAttuale() : null, sezione: aperta ? sezioneAttuale() : null, scorri: aperta ? (pagina() || {}).scrollTop || 0 : 0 };
     if (aperta) { fermaScontro(); await chiudiScheda(); aperta = false; }
     $("vistaAttesa").hidden = true;
     if (mia === visita) apri(id, dove);   // nel frattempo potrebbe essere uscito, o passato a un'altra campagna
@@ -152,7 +153,7 @@ function entraCome(id, dove = {}) {
 function apri(id, dove = {}) {
   clearTimeout(tApro); $("vistaAttesa").hidden = true;
   const p = profilo(id);
-  attivo = p || { id, persona: "", nome: id, sotto: "", stemma: stemmaDi(id, "grigio", "scudo"), master: false, personaggi: [], congedati: [], fuori: true };
+  attivo = p || { id, persona: "", nome: id, sotto: "", stemma: stemmaDi(id, "grigio"), master: false, personaggi: [], congedati: [], fuori: true };
   firma = firmaDi(p);
   /* copie di sicurezza e registro degli accessi (il master li vede nella pagina Campagna) */
   avviaCopie({ archivio: A, profilo: attivo });
@@ -169,13 +170,14 @@ function apri(id, dove = {}) {
   if (!p) return mostraAttesa({ stemma: attivo.stemma, titolo: attivo.nome, testo: `«${gruppoAttuale().nome}»: questo accesso non è nel gruppo. Chiedi al master di aggiungerti: appena lo fa, questa pagina si apre da sola.`,
     azioni: altreCampagne().map(c => `<button class="btn" type="button" data-attesa-vai="${esc(c.id)}">Vai a «${esc(c.nome)}»</button>`).join("") });
   if (!p.master && !p.personaggi.length) return attesaGiocatore(p);
-  /* si apre sul personaggio che si stava guardando (o su quello appena creato) */
+  /* si apre sul personaggio che si stava guardando (su quello toccato all'ingresso, o appena creato) */
+  if (dove.personaggio) dove.scheda = p.personaggi.find(k => PERSONAGGI[k] && PERSONAGGI[k].name === dove.personaggio);
   if (dove.scheda && p.personaggi.includes(dove.scheda)) { try { history.replaceState(null, "", "#" + dove.scheda); } catch (_) {} }
   if (p.master) avviaCatalogo({ archivio: A, avvisa: toast, conAnnulla: toastConAnnulla, modifica: modificaScheda, personaggi: () => p.personaggi.filter(k => PERSONAGGI[k] && statoScheda(k)).map(k => ({ k, nome: PERSONAGGI[k].name, S: statoScheda(k) })) });
   avviaConsegne({ archivio: A, profilo: p, avvisa: toast, cambiata: ridisegnaAltro, inScontro: () => !!statoScontroBreve(), mostri: aggiungiMostri, quantiCiSono: mostriGiaPresenti, oggetti: aggiungiOggetti });
   avviaAltro({ archivio: A, profilo: p, avvisa: toast, nuovoPersonaggio });
   avviaTavolo({ riepilogo: riepilogoPg, schede: () => p.personaggi, apriScheda: apriSchedaMaster, apriPg, nuovoPersonaggio, vai: vaiSezione, scontro: statoScontroBreve,
-    stato: statoScheda, colpisci: colpisciPg, cura: curaPg, modifica: modificaScheda, avvisa: toast, conAnnulla: toastConAnnulla, tornaIndietro: k => { const l = tornaIndietroPg(k); if (l != null) toast(`Tornato al livello ${l}`); },
+    stato: statoScheda, colpisci: colpisciPg, cura: curaPg, modifica: modificaScheda, numeri: numeriPg, avvisa: toast, conAnnulla: toastConAnnulla, tornaIndietro: k => { const l = tornaIndietroPg(k); if (l != null) toast(`Tornato al livello ${l}`); },
     salvaSalite: (salite, detto) => A.scrivi("campagna/impostazioni", { ...opzioni(), salite }).then(() => toast(detto || "Fatto: i giocatori vedono il passaggio di livello")).catch(() => toast("Non salvato: controlla la connessione", 4000)) });
   apriScheda({ archivio: A, personaggi: p.personaggi, master: p.master, profilo: p, sezione: dove.sezione === "scontro" ? null : dove.sezione,
     scontro: { apri: () => mostraVista(true), chiudi: () => mostraVista(false), adesso: scontroPerMe }, altro: { apri: mostraAltro },
@@ -184,7 +186,7 @@ function apri(id, dove = {}) {
     passa: passaDaSolo, aperta: schedaAttuale, alTavolo: () => vaiSezione("tavolo"), copia: () => salvaVersioni("fine scontro"), avvisa: toast, conAnnulla: toastConAnnulla });
   aperta = true;
   if (dove.sezione === "scontro") vaiSezione("scontro");
-  if (dove.scorri) requestAnimationFrame(() => scrollTo(0, dove.scorri));
+  if (dove.scorri) requestAnimationFrame(() => { const p = pagina(); if (p) p.scrollTop = dove.scorri; });
 }
 /* un giocatore crea un personaggio suo, e gli si apre la scheda; il master sceglie di chi è e resta dov'era */
 function nuovoPersonaggio() {

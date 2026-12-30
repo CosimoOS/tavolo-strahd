@@ -11,6 +11,7 @@
      scelte                        le scelte fatte salendo di livello
      chi                           «Modifica scheda»: nome, classi, numeri di base
      agg · agg:ris                 il menu «Aggiungi», o direttamente una cosa nuova
+     io · pf · cond · conc · temp · indeb · stemma · sezioni · riposo:lungo    chi è e come sta (js/cose/stato.js)
      via:ris                       ciò che si è tolto da un elenco, da rimettere */
 import { apriAggiungi, apriTolti } from "./aggiungi.js";
 import { apriArma, apriScorta } from "./attacco.js";
@@ -23,6 +24,7 @@ import { apriIncantesimoOggetto, apriOggetto } from "./oggetto.js";
 import { apriOrigine, apriScelte } from "./origine.js";
 import { apriPrivilegio } from "./privilegio.js";
 import { apriRisorsa, apriSlot } from "./risorsa.js";
+import { apriStato, eStato } from "./stato.js";
 
 export function apriCosa(ctx, che) {
   const p = che.indexOf(":"), tipo = p < 0 ? che : che.slice(0, p), id = p < 0 ? "" : che.slice(p + 1);
@@ -44,5 +46,6 @@ export function apriCosa(ctx, che) {
   if (tipo === "chi") return apriChi(ctx);
   if (tipo === "agg") return apriAggiungi(ctx, { quale: id });
   if (tipo === "via") return apriTolti(ctx, id);
+  if (eStato(tipo)) return apriStato(ctx, tipo, id);
   return null;
 }

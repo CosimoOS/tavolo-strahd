@@ -1,7 +1,7 @@
 /* Test delle campagne: la carta che si legge all'ingresso (nome, inizio, persone, personaggi), la scelta e una campagna nuova. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { accantoDa, largaCome, CAMPAGNA_BASE, percorso, cartaCampagna, cartaValida, tessere, chiGioca, dataEstesa, iniziata, dalGiorno, ordina, daScegliere, nuovaCampagna, nuovoIdCampagna, conPersonaDi, chiaveRicordo } from "../js/regole/campagne.js";
+import { stendardiIngresso, CAMPAGNA_BASE, percorso, cartaCampagna, cartaValida, tessere, chiGioca, dataEstesa, iniziata, dalGiorno, ordina, daScegliere, nuovaCampagna, nuovoIdCampagna, conPersonaDi, chiaveRicordo } from "../js/regole/campagne.js";
 import { normalizzaGruppo, conPersona, conPersonaggio, congeda, conInizio, conChiusa, accessi, schedeDi, eMaster } from "../js/regole/gruppo.js";
 
 const BASE = { nome: "La maledizione di Strahd", master: "dm",
@@ -110,21 +110,17 @@ test("ricordo dell'ingresso: la modalità di prova ha il suo", () => {
   assert.equal(chiaveRicordo(), chiaveRicordo("firebase"));
 });
 
-test("sul computer gli stendardi di chi gioca stanno accanto al nome della campagna finché ci stanno: più sono, più larga dev'essere la finestra", () => {
-  assert.ok(accantoDa(1) < 1000 && accantoDa(4) <= 1000, "un master e tre giocatori ci stanno già nella finestra più piccola del computer");
-  assert.ok(accantoDa(5) > 1024 && accantoDa(5) <= 1210, `cinque: ${accantoDa(5)}`);
-  assert.ok(accantoDa(6) > 1210 && accantoDa(6) <= 1440, `sei: ${accantoDa(6)}`);
-  assert.ok(accantoDa(8) > 1440 && accantoDa(8) <= 1920, `otto: ${accantoDa(8)}`);
-});
 
-test("quanto è larga la parola più lunga di un nome: basta a farla stare nella sua tessera senza spezzarla (le M sono larghe, le I strette)", () => {
-  /* larghezze vere del carattere dei nomi (Cinzel), in volte l'altezza: misurate nel browser */
-  const vere = { Marco: 3.71, Paolo: 3.3, Ines: 2.23, Giulia: 3.41, Alessandro: 6.42, Rombosogliola: 8.64, Massimiliano: 7.28, Mamma: 3.97, Moomon: 4.92 };
-  for (const [nome, vera] of Object.entries(vere)) {
-    const stima = largaCome(nome);
-    assert.ok(stima >= vera, `${nome}: ${stima} non basta, ne servono ${vera}`);
-    assert.ok(stima <= vera * 1.2, `${nome}: ${stima} è troppo, ne bastano ${vera}: il nome verrebbe piccolo senza motivo`);
-  }
-  assert.equal(largaCome("Alessandro Maria"), largaCome("Alessandro"), "conta la parola più lunga: le altre vanno a capo");
-  assert.ok(largaCome("") > 0);
+test("gli stendardi dell'ingresso: uno per ogni personaggio in gioco, il master in fondo", () => {
+  let g = conPersona(conPersona(base(), "rombosogliola", "Ada"), "dm", "Bruno");
+  assert.deepEqual(stendardiIngresso(cartaCampagna(g, info)).map(t => [t.accesso, t.titolo, t.sotto, t.stemma, t.master]), [
+    ["rombosogliola", "Rombosogliola", "gioca Ada", "pesce", false],
+    ["rombosogliola", "Ireena", "gioca Ada", info("ireena").stemma, false],
+    ["petrus", "Petrus", "Ranger 5 · Druido 1", "P", false],
+    ["rex", "Rex", "Paladino", "R", false],
+    ["dm", "Master", "Bruno", "dm", true]]);
+});
+test("all'ingresso chi non ha ancora un personaggio ha lo stendardo con il suo nome", () => {
+  const g = nuovaCampagna({ nome: "Le cripte", master: "rex", giocatori: ["petrus"], nomi: { petrus: "Eva" } });
+  assert.deepEqual(stendardiIngresso(cartaCampagna(g, info)).map(t => [t.titolo, t.sotto, t.personaggio]), [["Eva", "ancora senza personaggio", ""], ["Master", "", ""]]);
 });

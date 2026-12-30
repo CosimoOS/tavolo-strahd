@@ -7,8 +7,7 @@
    campagna/oggetti → { elenco }  solo quello che il gruppo conosce: lo leggono tutti (js/campagna.js) */
 import { impostaOggetti } from "./campagna.js";
 import { icona } from "./icone.js";
-import { chiudiPannello, finestra } from "./passi.js";
-import { conMouse } from "./schermo.js";
+import { chiudiCosa } from "./passi.js";
 import { apriOggettoNuovo, cheDa, moduloOggetto, tornano } from "./cose/oggetto.js";
 import { apriPagina, esc, parte, rinfresca, testa, testo } from "./cose/pagina.js";
 import { apriOggetti } from "./sceltaOggetti.js";
@@ -20,15 +19,14 @@ import { elencoNomi } from "./regole/gruppo.js";
 import { cercaOggetti, sottoOggetto } from "./regole/oggetti.js";
 import { scriviOggetto, valoriOggetto } from "./regole/oggettoMio.js";
 import { conMassimo } from "./regole/pf.js";
-import { aiPunti } from "./regole/testo.js";
 
 const TUTTI = "dm/oggetti", NOTI = "campagna/oggetti", FRECCIA = icona("destra", "freccia");
 /* D: ciò che dà l'app. E: il catalogo, null finché non è arrivato (e allora non si scrive niente). S: la scheda finta che ne viene */
-let D = null, E = null, S = schedaFinta({}), smetti = null, aperto = null;
+let D = null, E = null, S = schedaFinta({}), smetti = null;
 const ascoltatori = new Set();
 export const suCatalogo = f => { ascoltatori.add(f); return () => ascoltatori.delete(f); };
 
-function arrivato(elenco) { E = elenco; S = schedaFinta(E); ascoltatori.forEach(f => f()); if (aperto) aperto(); rinfresca(); }
+function arrivato(elenco) { E = elenco; S = schedaFinta(E); ascoltatori.forEach(f => f()); rinfresca(); }
 /** Quando entra un master. D: { archivio, avvisa(testo, ms), conAnnulla(testo, fai), personaggi(): [{ k, nome, S }], modifica(k, fn) } */
 export function avviaCatalogo(d) {
   /* uno zaino cambiato da qui non torna da solo: chi elenca chi ha che cosa (la tabella, il Tavolo) va avvisato */
@@ -63,44 +61,22 @@ export const segretoDi = t => E ? segreto(E, t) : null;
 /** Da adesso il gruppo sa che cos'è. */
 export const svela = k => cambia(conNoto(E, k, true), `Adesso il gruppo sa che cos'è: ${E[k].n}`);
 
-/* ---------- per la pagina del computer (js/pc/oggetti.js): l'elenco sta lì, e le pagine si aprono di fianco, senza un «indietro» ---------- */
+/* ---------- per la pagina Oggetti (js/pagine/oggetti.js): l'elenco sta lì ---------- */
 /** Le righe da mostrare e le cose che qualcuno ha e nessuno ha descritto; null finché il catalogo non è arrivato. */
 export const elencoCatalogo = parola => E && { righe: righeCatalogo(E, D.personaggi(), parola), mancano: cercaOggetti(parola, daDescrivere(E, D.personaggi())) };
 /** Quale oggetto è aperto lo decide la pagina, ma cambia anche da qui: un nome corretto, un oggetto appena scritto. */
 let aperta = () => {};
 export const suAperta = f => { aperta = f; };
+/** Un oggetto del catalogo, per la pagina che lo mostra accanto all'elenco: { d, chi: i nomi, righe: che cosa dà, tocco(b) }. */
+export function voceCatalogo(k) {
+  const d = E && E[k]; if (!d) return null;
+  const da = cheDa(ctx, () => S.inv.findIndex(t => chiave(t) === k), null);
+  return { d, sotto: sottoOggetto(d), chi: righeCatalogo(E, D.personaggi()).find(r => r.k === k).chi, righe: da.righe(), torna: d.usi && d.usi.max ? tornano(d, d.usi.max) : "", tocco: b => da.tocco(b, { disegna() {} }) };
+}
+export const faiSapere = (k, sa) => sa ? svela(k) : cambia(conNoto(E, k, false), `Il gruppo non legge più che cos'è: ${E[k].n}`);
+export const elimina = k => cambia(senzaVoce(E, k), `Tolto dal catalogo: ${E[k].n}`);
 /** Il modulo per descrivere una cosa che qualcuno ha già nello zaino. poi: dove si va quando è scritta; se no alla sua pagina nel catalogo. */
 export const descrivi = (nome, { indietro = null, poi = null } = {}) => apriOggettoNuovo(ctx, { nome, indietro, finito: v => { if (poi) return poi(); apriVoce(chiave(v.nome), { indietro: null }); aperta(chiave(v.nome)); } });
-
-/* ---------- l'elenco ---------- */
-export function apriCatalogo({ prima = null } = {}) {
-  const z = prima || { cerca: "", y: 0 }, corpo = () => document.querySelector("#passi .passi-corpo"), torna = () => apriCatalogo({ prima: z });
-  const riga = (dati, nome, sotto, segno = FRECCIA) => `<button type="button" class="riga riga-scelta" ${dati}><span class="riga-t"><b>${esc(nome)}</b>${sotto ? `<small>${esc(aiPunti(sotto))}</small>` : ""}</span>${segno}</button>`;
-  const gruppo = (titolo, nota, v) => v.length ? `<h2 class="sez">${titolo}<span>${v.length}</span></h2>${nota ? `<p class="mag-nota">${nota}</p>` : ""}<div class="mag-gruppo">${v.join("")}</div>` : "";
-  function lista() {
-    if (!E) return `<p class="mag-niente" role="status">Carico il catalogo…</p>`;
-    const chi = D.personaggi(), parola = z.cerca.trim(), righe = righeCatalogo(E, chi, parola), v = noto => righe.filter(r => r.noto === noto).map(r => riga(`data-cat="${esc(r.k)}"`, r.n, [r.sotto, chiCe(r.chi)].filter(Boolean).join(" · ")));
-    const manca = cercaOggetti(parola, daDescrivere(E, chi)).map(o => riga(`data-cat-nuovo="${esc(o.n)}"`, o.n, chiCe(o.chi), `<span class="cosa-q si">Descrivi</span>`));
-    const vuoto = !Object.keys(E).length && !manca.length ? `<p class="mag-niente">Qui stanno gli oggetti della vostra storia: una spada con un nome, una reliquia, una lettera. Scrivi che cosa fanno; il gruppo lo legge solo quando decidi tu.</p>`
-      : parola && !righe.length && !manca.length ? `<p class="mag-niente">Nessun oggetto con «${esc(parola)}» nel catalogo.</p>` : "";
-    return `${vuoto}${gruppo("Da descrivere", "Qualcuno li ha nello zaino, e nessuno sa ancora che cosa sono.", manca)}${gruppo("Li conosci solo tu", "Chi li ha nello zaino ne legge solo il nome.", v(false))}${gruppo("Li conosce il gruppo", "", v(true))}
-      <button type="button" class="bv mag-scrivi" data-cat-piu>${icona("piu")}Aggiungi un oggetto</button>`;
-  }
-  const d = finestra({
-    chiave: "catalogo", titolo: ctx.C.name, onChiudi: () => { aperto = null; },
-    onInput: e => { if (e.target.matches("[data-cat-cerca]")) { z.cerca = e.target.value; d.pezzo(".mag-lista", lista()); } },
-    onClick: e => {
-      const b = e.target.closest("button"); if (!b || !E) return; const k = b.dataset; z.y = corpo().scrollTop;
-      if (k.cat) apriVoce(k.cat, { indietro: torna });
-      else if ("catNuovo" in k) apriOggettoNuovo(ctx, { nome: k.catNuovo, indietro: torna, finito: v => apriVoce(chiave(v.nome), { indietro: torna }) });
-      else if ("catPiu" in k) apriAggiungi({ indietro: torna, nome: z.cerca.trim() });
-    },
-  });
-  d.mostra(`<div class="mag mag-cat"><div class="mag-testa"><label class="mag-cerca">${icona("cerca")}<input type="search" data-cat-cerca value="${esc(z.cerca)}" placeholder="Cerca nel catalogo" aria-label="Cerca nel catalogo" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label></div>
-    <div class="mag-lista">${lista()}</div></div>`);
-  aperto = () => { if (d.aperta && document.querySelector("#passi .mag-cat")) d.pezzo(".mag-lista", lista()); };
-  if (prima) corpo().scrollTop = z.y; else if (conMouse()) document.querySelector("#passi [data-cat-cerca]").focus();
-}
 
 /* da dove si parte per un oggetto nuovo */
 export function apriAggiungi({ indietro = null, nome = "" } = {}) {
@@ -118,7 +94,7 @@ export function apriAggiungi({ indietro = null, nome = "" } = {}) {
       else return false;
       return true;
     },
-    cambio(el) { if (el.type === "file" && el.files[0]) importa(el.files[0], indietro || chiudiPannello); },
+    cambio(el) { if (el.type === "file" && el.files[0]) importa(el.files[0], indietro || chiudiCosa); },
   });
 }
 async function importa(file, dopo) {
@@ -134,12 +110,12 @@ export function aggiungiOggetti(dati) {
 }
 
 /* ---------- un oggetto ---------- */
-export function apriVoce(k, { indietro = apriCatalogo } = {}) {
-  const via = indietro || chiudiPannello, d = () => E[k], posto = () => S.inv.findIndex(t => chiave(t) === k), qui = () => apriVoce(k, { indietro }), da = cheDa(ctx, posto, qui), m = moduloOggetto(ctx, k);
+export function apriVoce(k, { indietro = null, subito = false } = {}) {
+  const via = indietro || chiudiCosa, d = () => E[k], posto = () => S.inv.findIndex(t => chiave(t) === k), qui = () => apriVoce(k, { indietro }), da = cheDa(ctx, posto, qui), m = moduloOggetto(ctx, k);
   const chi = () => righeCatalogo(E, D.personaggi()).find(r => r.k === k).chi;
   if (!d()) return via();
   return apriPagina(ctx, {
-    indietro, finito: v => { if (!v) return via(); apriVoce(chiave(v.nome), { indietro }); aperta(chiave(v.nome)); },
+    indietro, subito, finito: v => { if (!v) return via(); aperta(chiave(v.nome)); if (subito) via(); else apriVoce(chiave(v.nome), { indietro }); },
     vedi() {
       const o = d(); if (!o) return `${testa("Non c'è più")}<p class="cosa-nota">Questo oggetto non è più nel catalogo.</p>`;
       const v = chi(), usi = o.usi && o.usi.max;
@@ -168,14 +144,14 @@ export function apriVoce(k, { indietro = apriCatalogo } = {}) {
 }
 
 /* nello zaino di qualcuno. Se il gruppo non sa che cos'è gli si può dare con il nome di quello che si vede */
-function apriDai(k, { indietro }) {
+export function apriDai(k, { indietro = null } = {}) {
   const d = E[k], pg = D.personaggi(), hanno = righeCatalogo(E, pg).find(r => r.k === k).chi;
   if (!pg.length) return D.avvisa("In questa campagna non c'è ancora un personaggio in gioco.", 4000);
   return apriPagina(ctx, { indietro, finito: v => {
     const p = pg.find(x => x.k === v.chi), nome = v.come.replace(/\s+/g, " ").trim(), era = E, sa = !!d.noto || v.noto, prima = clone(p.S); let com = null;
     const N = conNoto(conAltroNome(E, k, nome), k, sa); if (JSON.stringify(N) !== JSON.stringify(E)) scrivi(N);
     D.modifica(v.chi, St => { Object.assign(St, conMassimo(St, daiA(St, nome, sa ? d : null))); com = differenze(prima, St); });
-    indietro(); D.conAnnulla(`Nello zaino di ${p.nome}: ${nome}`, () => { D.modifica(v.chi, St => rimetti(St, com)); if (E !== era) scrivi(era); });
+    (indietro || chiudiCosa)(); D.conAnnulla(`Nello zaino di ${p.nome}: ${nome}`, () => { D.modifica(v.chi, St => rimetti(St, com)); if (E !== era) scrivi(era); });
   }, modulo: {
     titolo: `A chi va ${d.n}?`, si: "Mettilo nel suo zaino",
     campi: [

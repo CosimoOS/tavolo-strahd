@@ -1,118 +1,112 @@
-/* La terza sezione della barra in basso: "Profilo" per i giocatori, "Campagna" per il master.
-   Qui stanno le cose che non servono durante il gioco: il gruppo (personaggi e giocatori, js/gruppoMaster.js),
-   le copie di sicurezza, le regole del tavolo e gli ultimi accessi (solo il master). */
-import { PERSONAGGI, nomeDi, profilo as profiloDi, suGruppo } from "./personaggi/index.js";
+/* La pagina Campagna, solo per il master: le cose che non servono durante il gioco. A sinistra l'indice (chi c'è, le regole del tavolo, le
+   copie di sicurezza, gli accessi), accanto la parte scelta; sul telefono l'indice è la pagina e la parte scelta ne prende il posto.
+   Le finestre dei personaggi e dei giocatori stanno in js/gruppoMaster.js (data-gr), le copie in js/copie.js. */
+import { PERSONAGGI, nomeDi, suGruppo } from "./personaggi/index.js";
 import { opzioni, suOpzioni } from "./campagna.js";
 import { apriConsegna, daVedere } from "./consegne.js";
 import { versioni, rimetti, scaricaCopia, leggiCopia, ripristinaCopia, elencoAccessi } from "./copie.js";
 import { ricaricaScheda, riepilogoPg, apriSchedaMaster } from "./scheda.js";
-import { avviaGruppoMaster, datiGruppo, htmlGruppo, clicGruppo } from "./gruppoMaster.js";
-import { htmlCampagna } from "./pc/campagna.js";
-import { apriCatalogo, contaCatalogo, suCatalogo } from "./oggettiCampagna.js";
-import { icona } from "./icone.js";
+import { avviaGruppoMaster, datiGruppo, clicGruppo } from "./gruppoMaster.js";
+import { metti } from "./disegno/morph.js";
+import { aggiungi, esc, FR, ico, interr, lista as elenco, riga, stemma, testa } from "./disegno/pezzi.js";
 import { CONFIG } from "./config.js";
-import { alCambioSchermo, invito, suComputer, tieniPosto } from "./schermo.js";
-import { STORICO_GRUPPO } from "./regole/gruppo.js";
-import { dettoCatalogo } from "./regole/catalogo.js";
+import { alCambioSchermo, suComputer } from "./schermo.js";
+import { iniziata } from "./regole/campagne.js";
+import { elencoNomi, STORICO_GRUPPO } from "./regole/gruppo.js";
 
 const $ = id => document.getElementById(id);
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 const quando = t => new Date(t).toLocaleString("it-IT", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 const MOTIVI = { uso: "durante il gioco" };
 
 let arch = null, P = null, dm = false, toast = () => {};
 let scheda = null, lista = null, conferma = null, copia = null, accessi = null, occupato = false;
+let parte = "personaggi", dentro = false;   // la parte aperta; dentro: sul telefono si è entrati in una parte
 
 export function avviaAltro({ archivio, profilo, avvisa, nuovoPersonaggio }) {
   arch = archivio; P = profilo; dm = !!profilo.master; toast = avvisa;
-  scheda = null; lista = null; conferma = null; copia = null; accessi = null;
+  scheda = null; lista = null; conferma = null; copia = null; accessi = null; parte = "personaggi"; dentro = false;
   avviaGruppoMaster({ archivio, avvisa, riepilogo: riepilogoPg, apriScheda: apriSchedaMaster, dominio: CONFIG.dominioEmail, pinProva: CONFIG.pinProva, nuovoPersonaggio,
     accessi: id => ((accessi || []).find(a => a.id === id) || {}).lista || [] });
 }
 /* le regole del tavolo o il gruppo cambiano (anche dal telefono di un altro): la pagina si ridisegna */
 export const ridisegnaAltro = () => seAperta();
 const seAperta = () => { if (P && !$("vistaAltro").hidden) disegna(); };
-suOpzioni(seAperta); suGruppo(seAperta); suCatalogo(seAperta);
+suOpzioni(seAperta); suGruppo(seAperta);
 alCambioSchermo(seAperta);
 document.addEventListener("schede:cambiate", () => { if (dm && !document.body.classList.contains("passi-aperta")) seAperta(); });
-/** Si apre dalla barra in basso. */
+/** Si apre dal menu: sul telefono dall'indice. */
 export function mostraAltro() {
+  dentro = false;
   disegna();
   if (dm) elencoAccessi().then(a => { accessi = a; disegna(); }).catch(() => {});
 }
 
 function disegna() {
-  const el = $("vistaAltro"); if (!el || !P) return;
-  tieniPosto(el, () => { el.innerHTML = !dm ? htmlGiocatore() : suComputer() ? htmlCampagna(perComputer()) : htmlMaster(); });
+  const el = $("vistaAltro"); if (!el || !P || !dm) return;
+  const D = datiGruppo(accessi), voci = indice(D), io = D.persone.find(p => p.master);
+  metti(el, `<div class="pag"><div class="doppia indice${dentro ? " dentro" : ""}"><div class="elenco"><h1>Campagna</h1>
+      ${consegne()}
+      <ul><li>${riga({ apre: `data-gr="campagna"`, n: esc(D.g.nome), s: [D.g.chiusa ? "conclusa" : "", iniziata(D.g.inizio) || "scrivi quando è iniziata"].filter(Boolean).join(", ") })}</li>
+        <li>${riga({ apre: `data-gr="persona"`, cl: "con-ste", prima: stemma("dm", { piatto: true }), n: esc(io.nome), s: io.scritto ? "Master" : "scrivi il tuo nome" })}</li></ul>
+      <ul>${voci.map(([k, n, sotto]) => `<li><button type="button" class="riga" data-al="parte" data-k="${k}"${k === parte ? ` aria-current="true"` : ""}><span><b>${n}</b><small>${sotto}</small></span>${FR}</button></li>`).join("")}</ul>
+      ${suComputer() ? "" : `<ul><li>${riga({ apre: "data-conto", n: "Cambia profilo o campagna", s: "per uscire, o passare a un'altra campagna" })}</li></ul>`}</div>
+    <div class="foglio" data-mk="${parte}"><div><button type="button" class="indietro" data-al="su">${ico("sinistra")}Campagna</button>${PARTI[parte](D)}</div></div></div></div>`);
 }
-function htmlGiocatore() {
-  const p = profiloDi(P.id) || P;
-  return `<header class="testa-pagina"><h1>${esc(p.nome)}</h1>${p.sotto ? `<p>${esc(p.sotto)}</p>` : ""}</header>
-    <section class="al-sez"><h2>Copie di sicurezza</h2>
-      <p>La tua scheda si copia da sola mentre giochi: ogni mezz'ora, prima di salire di livello e a fine scontro.
-        Le copie non si possono cancellare, nemmeno con il tuo PIN. Se qualcosa va storto, il master rimette una versione precedente.</p></section>`;
+/* quello che un giocatore ha mandato e il master non ha ancora aperto (js/consegne.js) */
+function consegne() {
+  const v = daVedere();
+  return v.length ? `<ul data-mk="consegne">${v.map(c => `<li>${riga({ apre: `data-al="consegna" data-k="${esc(c.k)}"`, n: c.titolo, s: esc(c.quando) })}</li>`).join("")}</ul>` : "";
 }
-
-/* sul telefono una sezione sotto l'altra; sul computer la pagina è un'altra (js/pc/campagna.js), con gli stessi comandi */
-const htmlMaster = () => `<header class="testa-pagina"><h1>Campagna</h1><p>Il gruppo, gli oggetti, le regole del tavolo, le copie di sicurezza</p></header>
-  ${htmlConsegne()}${htmlGruppo()}${htmlOggetti()}${htmlCopie()}${htmlRegole()}${htmlAccessi()}`;
-const perComputer = () => ({ gruppo: datiGruppo(accessi), regole: REGOLE.map(([k, nome, spiega]) => ({ k, nome, spiega, si: !!opzioni()[k] })),
-  consegne: daVedere(), copie: { voci: vociCopie(), scheda, lista, conferma, daFile: copia, occupato, nomeDi } });
+const ultima = p => p.entrate && p.entrate[0];
+function indice(D) {
+  const accese = REGOLE.filter(([k]) => opzioni()[k]).length, gente = D.persone.filter(p => !p.master), u = accessi && D.persone.filter(ultima).sort((a, b) => ultima(b).t - ultima(a).t)[0];
+  return [["personaggi", "Personaggi", `${D.inGioco.length} in gioco${D.via.length ? `, ${D.via.length} in congedo` : ""}`],
+    ["persone", "Giocatori", !gente.length ? "ancora nessuno" : gente.every(p => p.scritto) ? esc(gente.map(p => p.nome).join(", ")) : `${gente.length}, scrivi come si chiamano`],
+    ["regole", "Regole del tavolo", `${accese} ${accese === 1 ? "accesa" : "accese"} su ${REGOLE.length}`],
+    ["copie", "Copie di sicurezza", "un file con tutto, e le versioni di prima"],
+    ["accessi", "Ultimi accessi", !accessi ? "carico…" : u ? `${esc(u.nome)}, ${esc(quando(ultima(u).t))}` : "ancora nessuno"]];
+}
+const rigaPg = (p, s) => riga({ apre: `data-gr="pg" data-k="${esc(p.k)}"`, cl: "con-ste", prima: stemma(p.stemma, { piatto: true }), n: esc(p.nome), s: esc(s) });
+/* lo stemma di una persona è quello del primo personaggio che gioca; chi non ne ha non ne mostra uno a caso */
+const stemmaDi = (D, p) => { if (p.master) return stemma("dm", { piatto: true }); const v = D.inGioco.find(x => D.g.personaggi[x.k].di === p.id); return v ? stemma(v.stemma, { piatto: true }) : `<span></span>`; };
+const rigaPersona = (D, p, s) => riga({ apre: p.master ? `data-gr="persona"` : `data-gr="giocatore" data-k="${esc(p.id)}"`, cl: "con-ste", prima: stemmaDi(D, p), n: esc(p.nome), s });
+const regola = (n, t, dopo = "") => `<div class="regola"><div><h3>${n}</h3><p>${t}</p></div>${dopo}</div>`;
+const PARTI = {
+  personaggi: D => `${testa("Personaggi", aggiungi(`data-gr="nuovo-pg"`, "Nuovo"))}
+    ${D.inGioco.length ? elenco(D.inGioco.map(p => rigaPg(p, `${p.classe}, ${p.giocatore ? `gioca ${p.giocatore}` : p.senzaNome ? "manca il nome di chi gioca" : "senza giocatore"}`))) : `<p class="poco">Nessun personaggio in gioco. Li crei tu, oppure ognuno crea il suo la prima volta che entra.</p>`}
+    ${D.via.length ? `<section><h2>In congedo</h2><p class="poco">Adesso non giocano: la loro scheda resta com'era.</p>${elenco(D.via.map(p => rigaPg(p, p.motivo)))}</section>` : ""}`,
+  persone: D => `${testa("Giocatori", aggiungi(`data-gr="nuovo-giocatore"`, "Nuovo"))}
+    ${elenco(D.persone.map(p => rigaPersona(D, p, `${p.master ? "fa il master" : p.gioca.length ? `gioca ${esc(elencoNomi(p.gioca))}` : "nessun personaggio in gioco"}${p.scritto ? "" : `, ${p.master ? "scrivi il tuo nome" : "scrivi come si chiama"}`}`)))}
+    <p class="poco nota-f">All'ingresso ognuno tocca il suo personaggio e scrive il suo PIN. ${esc(D.nota)}</p>`,
+  regole: () => `${testa("Regole del tavolo")}<div class="regole">${REGOLE.map(([k, n, t]) => regola(n, t, interr(`data-al="regola" data-k="${k}"`, opzioni()[k], n))).join("")}</div>`,
+  copie: () => htmlCopie(),
+  accessi: D => `${testa("Ultimi accessi")}${!accessi ? `<p class="poco">Carico…</p>` : `${elenco(D.persone.map(p => rigaPersona(D, p, ultima(p) ? `${esc(quando(ultima(p).t))}, ${esc(ultima(p).da)}` : "mai, finora")))}
+    <p class="poco nota-f">Se vedi un accesso che non torna, il PIN di quella persona si cambia dalla console di Firebase.</p>`}`,
+};
 /* di che cosa si tengono le versioni: ogni scheda, il bestiario e il gruppo */
 const vociCopie = () => [...Object.keys(PERSONAGGI).map(k => [k, PERSONAGGI[k].name]), ["dm-bestiario", "Bestiario"], [STORICO_GRUPPO, "Gruppo"]];
-/* quello che un giocatore ha mandato e il master non ha ancora aperto (js/consegne.js) */
-function htmlConsegne() {
-  const v = daVedere();
-  return v.length ? `<section class="al-sez gr"><h2>Dai giocatori</h2><div class="gr-righe">${v.map(c => `<button class="riga" data-al="consegna" data-k="${esc(c.k)}" type="button"><span class="riga-t"><b>${c.titolo}</b><small>${esc(c.quando)}</small></span>${icona("destra", "freccia")}</button>`).join("")}</div></section>` : "";
-}
-function htmlOggetti() {
-  const n = contaCatalogo(), quanti = n ? dettoCatalogo({ ...n, mancano: 0 }) : "Carico…";
-  return `<section class="al-sez gr"><h2>Oggetti della campagna</h2>
-      <p>Le cose della vostra storia, con quello che fanno. Il gruppo le legge solo quando decidi tu; dargliele da qui le mette nello zaino.</p>
-      <div class="gr-righe"><button class="riga" data-al="oggetti" type="button"><span class="riga-t"><b>Apri il catalogo</b><small>${quanti}</small></span>${icona("destra", "freccia")}</button></div>
-      ${n && n.mancano ? `<p class="hint">${n.mancano === 1 ? "Una cosa nello zaino di qualcuno non ha ancora una descrizione" : `${n.mancano} cose negli zaini non hanno ancora una descrizione`}.</p>` : ""}</section>`;
-}
 function htmlCopie() {
-  const voci = vociCopie();
-  return `<section class="al-sez"><h2>Copie di sicurezza</h2>
-      <p>Ogni scheda si copia da sola: ogni mezz'ora mentre si gioca, prima di salire di livello e a fine scontro. Nessuno può cancellare le copie, nemmeno con il PIN giusto.</p>
-      <div class="al-azioni">
-        <button class="btn up" data-al="scarica"${occupato ? " disabled" : ""}>Scarica una copia su file</button>
-        <label class="btn">Ripristina da un file<input type="file" accept=".json,application/json" data-al-file hidden></label>
-      </div>
-      <p class="hint">Il file tienilo sul computer o su iCloud: contiene schede, bestiario, oggetti e regole del tavolo. Fallo ogni tanto, per esempio a fine sessione.</p>
-      ${copia ? `<div class="al-conferma" role="alert"><p><b>Ripristinare la copia del ${esc(quando(copia.creata))}?</b><br>
-        Rimette ${copia.percorsi.length} documenti (schede, bestiario, oggetti, regole). Lo scontro in corso non cambia. Prima di sovrascrivere, ogni scheda di adesso finisce nello storico.</p>
-        <div class="al-azioni"><button class="btn" data-al="annulla-copia">Annulla</button><button class="btn up" data-al="ripristina"${occupato ? " disabled" : ""}>Ripristina</button></div></div>` : ""}
-      <p class="lbl-sez">Versioni salvate</p>
-      <div class="al-chips">${voci.map(([k, n]) => `<button class="chip${scheda === k ? " on" : ""}" data-al="scheda" data-k="${k}" aria-pressed="${scheda === k}">${esc(n)}</button>`).join("")}</div>
-      ${scheda == null ? `<p class="hint">${invito("Tocca una scheda per vedere le sue copie.")}</p>`
-        : lista == null ? `<p class="hint">Carico le copie…</p>`
-        : !lista.length ? `<p class="hint">Ancora nessuna copia: si creano da sole mentre si gioca.</p>`
-        : `<ul class="al-versioni">${lista.slice(0, 25).map((v, i) => `<li><span><b>${esc(quando(v.t))}</b><small>${esc(MOTIVI[v.motivo] || v.motivo)}${v.da ? ` · dal telefono di ${esc(nomeDi(v.da))}` : ""}${v.dati && v.dati.level ? ` · livello ${v.dati.level}` : ""}${v.dati && v.dati.hp != null ? ` · ${v.dati.hp} PF` : ""}</small></span>
-            <button class="btn${conferma === i ? " rosso" : ""}" data-al="rimetti" data-i="${i}"${occupato ? " disabled" : ""}>${conferma === i ? invito("Tocca di nuovo per rimetterla") : "Rimetti"}</button></li>`).join("")}</ul>`}
-    </section>`;
+  const spento = occupato ? " disabled" : "";
+  return `${testa("Copie di sicurezza")}
+    <p class="sotto">Ogni scheda si copia da sola: ogni mezz'ora mentre si gioca, prima di salire di livello e a fine scontro. Nessuno può cancellare le copie.</p>
+    ${copia ? `<div class="regola" role="alert"><div><h3>Ripristinare la copia del ${esc(quando(copia.creata))}?</h3><p>Rimette quello che c'è nel file: schede, bestiario, oggetti e regole. Lo scontro in corso non cambia, e ogni scheda di adesso finisce prima tra le versioni salvate.</p></div></div>
+      <div class="azioni"><button type="button" class="b" data-al="annulla-copia">Annulla</button><button type="button" class="b pieno" data-al="ripristina"${spento}>Ripristina</button></div>`
+      : `<div class="azioni"><button type="button" class="b pieno" data-al="scarica"${spento}>Scarica una copia</button><label class="b">Ripristina da un file<input type="file" class="sr" accept=".json,application/json" data-al-file></label></div>
+      <p class="poco nota-f">Tieni il file sul computer o su iCloud, e scaricane uno ogni tanto, per esempio a fine sessione.</p>`}
+    <section><h2>Le versioni di prima</h2><label class="quale"><span class="sr">Di chi</span><select data-al-scheda><option value="">Scegli una scheda</option>${vociCopie().map(([k, n]) => `<option value="${esc(k)}"${scheda === k ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>${ico("giu")}</label>
+    ${!scheda ? "" : !lista ? `<p class="poco" role="status">Carico le versioni…</p>` : !lista.length ? `<p class="poco">Ancora nessuna: si creano da sole mentre si gioca.</p>`
+      : `<div class="regole">${lista.slice(0, 25).map((v, i) => { const d = v.dati || {}, si = conferma === i;
+        return regola(esc(quando(v.t)), si ? "Prende il posto di quella di adesso, che resta tra le versioni salvate." : [MOTIVI[v.motivo] || v.motivo, v.da && `da ${nomeDi(v.da)}`, d.level && `livello ${d.level}`, d.hp != null && `${d.hp} PF`].filter(Boolean).map(esc).join(", "),
+          `<button type="button" class="b piccolo${si ? " pieno" : ""}" data-al="rimetti" data-i="${i}"${spento}>${si ? "Rimettila" : "Rimetti"}</button>`); }).join("")}</div>`}</section>`;
 }
 /* le regole del tavolo: [la voce in campagna/impostazioni, come si chiama, che cosa cambia] */
 const REGOLE = [
-  ["salitaLibera", "I giocatori salgono di livello da soli", `Spenta (la regola del vostro tavolo): il livello lo concedi tu dal Tavolo, e a loro si apre il passaggio di livello. Accesa: il pulsante «Sali di livello» è sempre sulle loro schede.`],
+  ["salitaLibera", "I giocatori salgono di livello da soli", "Spenta: il livello lo concedi tu dal Tavolo. Accesa: «Sali di livello» è sempre sulle loro schede."],
   ["tasha", "Privilegi opzionali e talenti del Calderone di Tasha", "Valgono per tutti: nel passaggio di livello compaiono anche le opzioni di Tasha."],
   ["scontroLeggero", "Scontro leggero: i dadi si tirano al tavolo", "Accesa: l'app tiene l'iniziativa, dice a chi tocca e gli mostra tutto quello che può fare; ognuno segna i propri punti ferita sulla scheda e tu tieni quelli dei nemici. Spenta: scontro completo, con attacchi, danni e tiri contro la morte fatti dall'app."],
   ["pozioniBonus", "Bere una pozione da soli costa l'azione bonus", "Regola della casa molto usata. Spenta: bere una pozione costa un'azione, come nel Manuale del giocatore. Darla a un compagno costa sempre un'azione."],
   ["munizioniInfinite", "Munizioni comuni infinite", "La regola del vostro tavolo: frecce e quadrelli normali non si contano, si contano solo le munizioni speciali (d'argento, magiche…), ognuna con il suo nome. Spenta: si conta ogni munizione, come nel Manuale del giocatore."],
 ];
-const htmlRegole = () => `<section class="al-sez"><h2>Regole del tavolo</h2>
-      ${REGOLE.map(([k, nome, spiega]) => `<label class="spunta"><input type="checkbox" data-al-reg="${k}"${opzioni()[k] ? " checked" : ""}> ${nome}</label>
-      <p class="hint">${spiega}</p>`).join("")}
-    </section>`;
-function htmlAccessi() {
-  return `<section class="al-sez"><h2>Ultimi accessi</h2>
-      ${!accessi ? `<p class="hint">Carico…</p>` : `<ul class="al-accessi">${accessi.map(a => `<li><b>${esc(a.nome)}</b>${a.lista.length
-        ? `<span>${esc(quando(a.lista[0].t))} · ${esc(a.lista[0].da)}</span>${a.lista.length > 1 ? `<small>prima: ${a.lista.slice(1, 4).map(x => esc(quando(x.t))).join(", ")}</small>` : ""}`
-        : `<span>mai entrato con questa versione dell'app</span>`}</li>`).join("")}</ul>
-        <p class="hint">Se vedi un accesso che non torna, cambia il PIN di quel profilo dalla console di Firebase.</p>`}
-    </section>`;
-}
 
 /* ---------- tocchi ---------- */
 async function apriVersioni(k) {
@@ -120,13 +114,20 @@ async function apriVersioni(k) {
   if (!scheda) return;
   const v = await versioni(k); if (scheda === k) { lista = v; disegna(); }
 }
+async function cambiaRegola(k) {
+  try { await arch.scrivi("campagna/impostazioni", { ...opzioni(), [k]: !opzioni()[k] }); toast("Regola del tavolo salvata"); }
+  catch (_) { toast("Non salvato: controlla la connessione", 4000); }
+  disegna();
+}
 document.addEventListener("click", async e => {
   if (dm && clicGruppo(e)) return;
   const b = e.target.closest("#vistaAltro [data-al]"); if (!b || b.disabled) return;
-  const az = b.dataset.al; if (az === "oggetti") return apriCatalogo();
+  const az = b.dataset.al; 
+  if (az === "parte") { parte = b.dataset.k; dentro = true; disegna(); return $("vistaAltro").scrollTo(0, 0); }
+  if (az === "su") { dentro = false; return disegna(); }
+  if (az === "regola") return cambiaRegola(b.dataset.k);
   if (az === "consegna") return apriConsegna(b.dataset.k);
   try {
-    if (az === "scheda") return await apriVersioni(b.dataset.k);
     if (az === "rimetti") {
       const i = +b.dataset.i;
       if (!lista || !lista[i]) return;
@@ -168,9 +169,4 @@ document.addEventListener("change", async e => {
   }
   const di = e.target.closest("#vistaAltro [data-al-scheda]");
   if (di) return apriVersioni(di.value).catch(() => { toast("Le versioni non arrivano: controlla la connessione", 4000); });
-  const r = e.target.closest("#vistaAltro [data-al-reg]");
-  if (r) {
-    try { await arch.scrivi("campagna/impostazioni", { ...opzioni(), [r.dataset.alReg]: r.checked }); toast("Regola del tavolo salvata"); }
-    catch (_) { toast("Non salvato: controlla la connessione", 4000); r.checked = !r.checked; }
-  }
 });

@@ -5,12 +5,13 @@
    nella scheda: qui c'è solo il controllo di ciò che si scrive. */
 import { SK } from "./base.js";
 import { semplice } from "./cerca.js";
+import { vociStemma } from "../stemmi.js";
 
-const VOCI = ["name", "tags", "kv", "skills"];
+const VOCI = ["name", "tags", "kv", "skills", "stemma"];
 /** L'identità che vale adesso: ciò che è salvato in S.chi, e per il resto quello di partenza. */
 export function identita(P, S) {
   const chi = (S && S.chi) || {};
-  return Object.fromEntries(VOCI.map(k => [k, chi[k] != null ? chi[k] : P[k]]));
+  return Object.fromEntries(VOCI.map(k => [k, chi[k] != null ? chi[k] : P[k]]).filter(([k, v]) => k !== "stemma" || v !== undefined));
 }
 
 /** Ripulisce ciò che arriva dalla finestra "Modifica scheda"; restituisce solo le voci valide.
@@ -24,6 +25,7 @@ export function pulisciIdentita(v, { date = [], prima = [] } = {}) {
   if (v.kv != null) out.kv = v.kv.map(([a, b]) => [String(a || "").trim(), String(b || "").trim()]).filter(([a, b]) => a && b);
   /* maestria messa a mano (la competenza vale doppio): solo abilità vere, e solo dove la competenza c'è, da qualunque parte venga */
   if (v.maestrie != null) { const note = SK.map(s => s[0]); out.maestrie = [...new Set(v.maestrie)].filter(n => note.includes(n) && (!out.skills || out.skills.includes(n) || date.includes(n))); }
+  if (v.stemma != null && vociStemma(v.stemma).figura) out.stemma = v.stemma;
   return out;
 }
 

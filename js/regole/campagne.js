@@ -53,12 +53,16 @@ export function tessere(c) {
     return { accesso: a, titolo, sotto, stemma: master ? "dm" : primo ? primo.stemma : stemmaDi(titolo, "grigio", "scudo"), master };
   });
 }
-/** Sul computer le tessere sono stendardi appesi accanto al nome della campagna: da quanti punti di finestra in su ce ne stanno n.
-    Uno stendardo non scende sotto i 112 punti, con 16 in mezzo; margini, vuoti e titolo crescono con la finestra e se ne prendono poco meno di metà. */
-export const accantoDa = n => Math.round((128 * n - 16) / .554);
-/** Quanto è larga la parola più lunga di un nome, in volte l'altezza del carattere: serve a scriverla più grande che si può senza spezzarla. */
-const LARGA = { m: 1, w: 1, o: .76, i: .43, j: .43 };
-export const largaCome = nome => Math.max(.71, ...String(nome || "").toLowerCase().split(/\s+/).map(p => +[...p].reduce((t, c) => t + (LARGA[c] || .71), 0).toFixed(2)));
+/** Gli stendardi dell'ingresso: uno per ogni personaggio in gioco, il master in fondo. Si entra come la persona che lo gioca (accesso) e si
+    apre lui (personaggio: il suo nome). Chi non ha ancora un personaggio trova il suo nome. */
+export function stendardiIngresso(c) {
+  return tessere(c).flatMap(t => {
+    if (t.master) return [];
+    const { nome, personaggi = [] } = c.persone[t.accesso];
+    if (!personaggi.length) return [{ ...t, sotto: "ancora senza personaggio", personaggio: "" }];
+    return personaggi.map(p => ({ accesso: t.accesso, titolo: p.nome, sotto: nome ? `gioca ${nome}` : p.sotto || "", stemma: p.stemma, master: false, personaggio: p.nome, persona: nome || "" }));
+  }).concat(tessere(c).filter(t => t.master).map(t => { const nome = c.persone[t.accesso].nome || ""; return { ...t, titolo: "Master", sotto: nome, personaggio: "", persona: nome }; }));
+}
 /** Chi gioca, in parole: { master: "Ada", giocatori: "Ugo, Petrus e Rex" }. master "" se non ha scritto il suo nome. */
 export function chiGioca(c) {
   const t = tessere(c);

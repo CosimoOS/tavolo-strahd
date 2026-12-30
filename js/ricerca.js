@@ -11,9 +11,8 @@ import { vociScheda } from "./regole/tabelle.js";
 import { opzioni } from "./campagna.js";
 import { ELENCO } from "./classi/incantesimi.js";
 import { gruppoAttuale, PERSONAGGI } from "./personaggi/index.js";
-import { apriDallaScheda, apriSchedaMaster, passaA, riepilogoPg, riposa, schedaAttuale, schedaDavanti, segnaCondizione, sezioneAttuale, vaiSezione } from "./scheda.js";
-import { apriStato, armaPf } from "./pc/scheda.js";
-import { apriOggetto, nuovoOggetto } from "./pc/oggetti.js";
+import { apriDallaScheda, apriSchedaMaster, passaA, riepilogoPg, riposa, schedaAttuale, schedaDavanti, segnaCondizione, segnaPf, sezioneAttuale, vaiSezione } from "./scheda.js";
+import { apriOggetto, nuovoOggetto } from "./pagine/oggetti.js";
 import { elencoCatalogo } from "./oggettiCampagna.js";
 import { aiPunti } from "./regole/testo.js";
 import { creatureBestiario, nuovoMostro, vediCreatura } from "./nemici.js";
@@ -45,20 +44,20 @@ function mostra(sez, trova, { fuoco = false } = {}) {
     if (fuoco) el.focus({ preventScroll: true });
   });
 }
-const PAGINE_SCHEDA = ["scheda", "magia", "abilita", "zaino"];
+const PAGINE_SCHEDA = ["scheda", "magia", "abilita", "privilegi", "zaino", "note"];
 
 /* ---------- le voci ---------- */
 /* ciò che non ha una pagina sua (le monete, una cosa messa da parte, le note) porta nel punto dove sta */
-const VERSO = { zaino: () => mostra("zaino", () => $("pcMonete")), note: () => { apriStato(); mostra("", () => $("notes"), { fuoco: true }); } };
+const VERSO = { zaino: () => mostra("zaino", () => $("purse")), note: () => mostra("note", () => $("notes"), { fuoco: true }) };
 const dallaScheda = ({ C, S, X }) => vociScheda(C, S, X, { munizioniInfinite: opzioni().munizioniInfinite }).map(v => ({ ...v, fai: v.apri ? () => apriDallaScheda(v.apri) : VERSO[v.sez] }));
 /* che cosa si può fare da qui: compaiono anche appena si apre, prima di scrivere */
 function comandi({ master, conScheda, sez }) {
-  const v = visibili(master ? "#pcbVoci [data-sez]" : "#pcTab [data-sez], #pcTab [data-stato]").map((b, i) => ({ nome: testo(b), tipo: "Vai a", tasto: String(i + 1), fai: () => b.dataset.sez ? vaiSezione(b.dataset.sez) : apriStato() }));
+  const v = visibili("#barra [data-vai]").map((b, i) => ({ nome: testo(b), tipo: "Vai a", tasto: String(i + 1), fai: () => vaiSezione(b.dataset.vai) }));
   if (conScheda) v.push(
-    { nome: "Segna un danno", tipo: "Punti ferita", tasto: "D", anche: ["PF ferita colpo"], fai: () => armaPf("danno") },
-    { nome: "Segna una cura", tipo: "Punti ferita", tasto: "C", anche: ["PF guarigione"], fai: () => armaPf("cura") },
-    { nome: "Punti ferita temporanei", tipo: "Punti ferita", tasto: "T", anche: ["PF"], fai: () => armaPf("temp") });
-  if (conScheda && visibili('#pcTab [data-fa="breve"]').length) v.push(   // durante uno scontro non ci si riposa
+    { nome: "Segna un danno", tipo: "Punti ferita", tasto: "D", anche: ["PF ferita colpo"], fai: () => segnaPf("danno") },
+    { nome: "Segna una cura", tipo: "Punti ferita", tasto: "C", anche: ["PF guarigione"], fai: () => segnaPf("cura") },
+    { nome: "Punti ferita temporanei", tipo: "Punti ferita", tasto: "T", anche: ["PF"], fai: () => segnaPf("temp") });
+  if (conScheda && !statoScontroBreve()) v.push(   // durante uno scontro non ci si riposa
     { nome: "Riposo breve", tipo: "Riposi", anche: ["dormire"], fai: () => riposa("breve") },
     { nome: "Riposo lungo", tipo: "Riposi", anche: ["dormire notte"], fai: () => riposa("lungo") });
   const inCorso = !!statoScontroBreve();

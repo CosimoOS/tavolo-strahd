@@ -1,33 +1,34 @@
 /* La versione per computer, la parte che ascolta: i tasti rapidi (quali sono lo dice js/regole/tastiera.js, qui si preme il comando giusto),
-   l'elenco che li spiega e i pulsanti «Cerca» e «Tasti» della barra in alto. Che cosa si vede sta in js/pc/, l'aspetto in css/pc.css. */
+   l'elenco che li spiega (tasto «?») e «Cerca», in fondo al menu. */
 import { suComputer } from "./schermo.js";
 import { elencoTasti, tasto } from "./regole/tastiera.js";
 import { apriRicerca } from "./ricerca.js";
 import { finestra } from "./passi.js";
 import { chiSeiAperto } from "./chiSei.js";
-import { armaPf } from "./pc/scheda.js";
-import { armaPannello, campoPannello } from "./pc/gruppo.js";
-import { armaCreatura, campoCreatura } from "./nemici.js";
-import { MAC } from "./pc/barra.js";
+import { segnaPf } from "./scheda.js";
+import { armaCampo, campoVisibile } from "./pagine/gruppo.js";
 
+/** Come si chiama il tasto dei comandi su questo computer. */
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const $ = id => document.getElementById(id);
 const siVede = el => !!el && !el.disabled && el.getClientRects().length > 0;
 const premi = el => { if (siVede(el)) el.click(); };
 const ha = classe => document.body.classList.contains(classe);
 
-/* i numeri: per chi gioca le parti della scheda, per il master le sue sezioni (anche mentre guarda la scheda di qualcuno) */
-const voci = () => [...document.querySelectorAll(ha("master") ? "#pcbVoci [data-sez]" : "#pcTab [data-sez], #pcTab [data-stato]")].filter(siVede);
+/* i numeri: le voci del menu, quelle che si vedono adesso */
+const voci = () => [...document.querySelectorAll("#barra [data-vai]")].filter(siVede);
+const stendardo = () => document.querySelector("#app .grande [data-segna-form]");   // c'è solo se quella scheda si può segnare
 const scrive = el => !!el && (el.isContentEditable || el.matches("textarea, select, input:not([type=checkbox], [type=radio], [type=file], [type=button])"));
 const cePopup = () => ha("passi-aperta") || chiSeiAperto() || !!document.querySelector("dialog[open]") || [...document.querySelectorAll(".veil")].some(v => !v.hidden);
-const turni = az => document.querySelector(`#vistaScontro .sc-comandi ${az}`);
-const dove = () => ({ scrive: scrive(document.activeElement), finestra: cePopup(), pannello: ha("pannello-aperto"), sezioni: voci().length, scheda: siVede($("pcPfN")) || !!campoPannello() || !!campoCreatura(),
+const turni = az => document.querySelector(`#vistaScontro .turno-t ${az}`);
+const dove = () => ({ scrive: scrive(document.activeElement), finestra: cePopup(), pannello: ha("pannello-aperto"), sezioni: voci().length, scheda: siVede(stendardo()) || !!campoVisibile(),
   turni: siVede(turni("[data-az=indietro]")) || siVede(turni("[data-az=fine]")), annullabile: siVede($("undoHp")) });
 /* D, C e T: i punti ferita della scheda aperta o, per il master, del personaggio o della creatura che ha davanti nel Tavolo e nello scontro */
-const arma = modo => siVede($("pcPfN")) ? armaPf(modo) : campoPannello() ? armaPannello(modo) : armaCreatura(modo);
+const arma = modo => siVede(stendardo()) ? segnaPf(modo) : modo === "temp" ? premi(document.querySelector("#app .corpo:not([hidden]) [data-apri^=\"temp@\"]")) : armaCampo();
 const FAI = {
   sezione: ({ n }) => voci()[n - 1].click(),
   danno: () => arma("danno"), cura: () => arma("cura"), temp: () => arma("temp"), annulla: () => premi($("undoHp")),
-  avanti: () => premi(turni(".btn.up")), indietro: () => premi(turni("[data-az=indietro]")),
+  avanti: () => premi(turni("[data-az=fine]")), indietro: () => premi(turni("[data-az=indietro]")),
   cerca: apriRicerca, aiuto: apriTasti,
   /* le finestre a passi e la pagina di fianco non rispondono da sole a Esc: è come premere la loro × (che, se c'è qualcosa da salvare, chiede;
      un secondo Esc vuol dire «continua a modificare»). Le altre finestre ci pensano da sé */
@@ -56,5 +57,5 @@ function apriTasti() {
   document.querySelector("#passi .passi-x").focus();
 }
 export function avviaComputer() {
-  $("pcBarra").addEventListener("click", e => { if (e.target.closest("[data-cerca]")) apriRicerca(); else if (e.target.closest("[data-tasti]")) apriTasti(); });
+  $("vistaScheda").addEventListener("click", e => { if (e.target.closest("[data-cerca]")) apriRicerca(); });
 }

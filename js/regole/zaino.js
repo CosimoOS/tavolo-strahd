@@ -150,7 +150,9 @@ export function rinominaOggetto(S, i, nome) {
   const testo = conQuantita(nuovo, quantita(t).n), k = chiave(t), k2 = chiave(testo); if (testo === t) return S;
   const cambia = v => v && v.map(x => x === k ? k2 : x), d = definizione(S, t), oggetti = { ...(S.oggetti || {}) }, mio = oggetti[k];
   const m = scortaAlPosto(S, i), N = { ...S, ...(m ? { munizioni: S.munizioni.map(x => x === m ? { ...x, nome: nuovo.slice(0, 40) } : x) } : {}), inv: S.inv.map((x, n) => n === i ? testo : x), attuned: (S.attuned || []).map(x => x === t ? testo : x), weapons: (S.weapons || []).map(a => chiave(a.n) === k ? { ...a, n: nuovo } : a),
-    ...(S.indossati ? { indossati: cambia(S.indossati) } : {}), ...(S.addosso ? { addosso: cambia(S.addosso) } : {}), effetti: (S.effetti || []).map(e => e.oggetto === k ? { ...e, oggetto: k2 } : e) };
+    ...(S.indossati ? { indossati: cambia(S.indossati) } : {}), ...(S.addosso ? { addosso: cambia(S.addosso) } : {}), effetti: (S.effetti || []).map(e => e.oggetto === k ? { ...e, oggetto: k2 } : e),
+    /* e resta nella sezione in cui era stato messo (regole/sezioni.js) */
+    ...(S.dove && S.dove[k] ? { dove: Object.fromEntries(Object.entries(S.dove).map(([x, v]) => [x === k ? k2 : x, v])) } : {}) };
   if (k === k2) return N;
   if (mio) { delete oggetti[k]; oggetti[k2] = { ...mio, n: nuovo }; }
   else if (d && !stessaCosa(definizione(N, testo), d)) oggetti[k2] = { ...daScrivere(S, t), n: nuovo };

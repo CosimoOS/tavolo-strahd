@@ -23,7 +23,7 @@ export function numeriGruppo(gruppo) {
 }
 
 /** I sei tiri salvezza di uno solo, nell'ordine della scheda: [{ sigla, nome, testo }]. */
-export const salvezze = r => COLONNE.filter(c => c.insieme === "Tiri salvezza").map(({ sigla, nome, v, come }) => ({ sigla, nome, testo: come(v(r)) }));
+export const salvezze = r => COLONNE.filter(c => c.insieme === "Tiri salvezza").map(({ k, sigla, nome, v, come }) => ({ sigla, nome, testo: come(v(r)), forte: !!(r.tsComp || {})[k.slice(3)] }));
 
 const MORTE = { "a-terra": "a terra", stabile: "stabile, a 0 PF", morto: "morto" };
 const quanto = n => n ? `, ${n === 1 ? "un round" : `${n} round`}` : "";

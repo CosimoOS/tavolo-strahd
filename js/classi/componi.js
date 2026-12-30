@@ -121,7 +121,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
   const C = {
     /* chi è */
     /* nome, tratti, competenze e abilità: vale ciò che è salvato sulla scheda (Modifica scheda), se no quello di partenza */
-    id: P.id, get name() { return identita(P, St).name; }, stemma: P.stemma, femminile: !!P.femminile, get tags() { return identita(P, St).tags; }, get kv() { return identita(P, St).kv; }, magic: P.magic || /^$/,
+    id: P.id, get name() { return identita(P, St).name; }, get stemma() { return identita(P, St).stemma; }, femminile: !!P.femminile, get tags() { return identita(P, St).tags; }, get kv() { return identita(P, St).kv; }, magic: P.magic || /^$/,
     def: P.def,
     /* le abilità con competenza: quelle scritte sulla scheda (le sceglie chi crea il personaggio, si cambiano da Modifica) e quelle
        date da una scelta di livello, dalla classe o dalla sottoclasse, che ci sono finché c'è ciò che le dà */

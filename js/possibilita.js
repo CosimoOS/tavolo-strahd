@@ -13,11 +13,13 @@ import { htmlATerra, bersagliGiocatore } from "./attacco.js";
 import { finestra, tastierino, vibra } from "./passi.js";
 import { opzioni } from "./campagna.js";
 import { icona } from "./icone.js";
+import { PERSONAGGI } from "./personaggi/index.js";
 import { sg } from "./regole/base.js";
 import { livelloDi } from "./regole/magia.js";
 import { nelloScontro } from "./regole/effetti.js";
 import { cariche } from "./regole/testo.js";
-import { suComputer } from "./schermo.js";
+import { invito, suComputer } from "./schermo.js";
+import { tinte } from "./disegno/pezzi.js";
 
 const CAR = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
 /* i punti che si spendono, detti in breve: «3 punti», «2 ki» */
@@ -46,7 +48,7 @@ const trova = (p, id) => [p.prima, p.colpisci, p.incantesimi, p.altri, p.bonus, 
 
 /* ---------- una voce ---------- */
 /* losanghe piccole, solo da guardare. Come sulla scheda: vuote = disponibili, piene = usate */
-const pips = (restano, max, detto) => `<span class="pips-slot" role="img" aria-label="${detto}">${Array.from({ length: max }, (_, i) => `<i${i < restano ? "" : ' class="pieno"'}></i>`).join("")}</span>`;
+const pips = (restano, max, detto) => `<span class="los ferme" role="img" aria-label="${detto}">${Array.from({ length: max }, (_, i) => `<span class="pip${i < restano ? "" : " on"}"><i></i></span>`).join("")}</span>`;
 /* quanto ne resta, accanto al nome: gli slot del livello con cui si lancerebbe, gli usi, i punti */
 function quanto(x) {
   if (x.slot) { const s = x.slot.find(s => s.liberi > 0) || x.slot[0]; return s ? `<span class="tt-dx"><small>${s.liv}°</small>${pips(s.liberi, s.max, `${s.liberi} slot liberi su ${s.max} di ${s.liv}° livello`)}</span>` : ""; }
@@ -90,32 +92,32 @@ function scelte(x, v) {
   return "";
 }
 function comandi(x, v) {
-  if (x.apre) return `<div class="tt-comandi"><button class="btn up" type="button" data-at="oggetto">Scegli l'oggetto</button></div>`;
+  if (x.apre) return `<div class="tt-comandi"><button class="b pieno" type="button" data-at="oggetto">Scegli l'oggetto</button></div>`;
   const manca = x.vuole === "bersaglio" && bersagliGiocatore().length && !suChi(v) ? "Scegli prima su chi" : x.vuole === "arma" && armiDi(v).length && !qualeArma(v) ? "Scegli prima l'arma" : "";
   const spento = manca ? ` disabled data-perche="${manca}"` : "";
   if (x.cura) {   /* si tira il dado al tavolo e si tocca il numero uscito */
     const tot = v.dado ? v.dado + x.piu : 0;
     return `<p class="tt-chiedi">Che cosa è uscito sul d${x.dado}? Poi si aggiunge ${x.piu}.</p>${tastierino(x.dado, v.dado, `data-tt="dado" data-n`)}
-      <div class="tt-comandi"><button class="btn up" type="button" data-tt="cura"${tot ? "" : ` disabled data-perche="Scegli prima il numero uscito sul dado"`}>${tot ? `Recupera ${tot} PF` : "Recupera"}</button></div>`;
+      <div class="tt-comandi"><button class="b pieno" type="button" data-tt="cura"${tot ? "" : ` disabled data-perche="Scegli prima il numero uscito sul dado"`}>${tot ? `Recupera ${tot} PF` : "Recupera"}</button></div>`;
   }
   if (x.slot || x.rende) {
     const lista = x.slot || x.rende, liberi = x.rende ? lista : lista.filter(s => s.liberi > 0), [primo, ...altri] = liberi;
     const fa = x.rende ? "Recupera uno slot" : x.tipo === "incantesimo" ? "Lancia" : "Usa", scritta = s => s.danni ? `${s.danni} <small>slot di ${s.liv}°</small>` : `${fa} <small>${x.rende ? "" : "slot "}di ${s.liv}°</small>`;
-    return `<div class="tt-comandi"><button class="btn up" type="button" data-tt="usa" data-liv="${primo.liv}"${spento}>${scritta(primo)}</button></div>
-      ${altri.length ? `<div class="tt-altri"><span>${x.rende ? "Oppure" : "Con uno slot più alto"}</span>${altri.map(s => `<button class="btn gold" type="button" data-tt="usa" data-liv="${s.liv}"${spento} aria-label="${fa} con uno slot di ${s.liv}° livello">${s.liv}°${s.danni ? ` <small>${s.danni}</small>` : ""}</button>`).join("")}</div>` : ""}`;
+    return `<div class="tt-comandi"><button class="b pieno" type="button" data-tt="usa" data-liv="${primo.liv}"${spento}>${scritta(primo)}</button></div>
+      ${altri.length ? `<div class="tt-altri"><span>${x.rende ? "Oppure" : "Con uno slot più alto"}</span>${altri.map(s => `<button class="b" type="button" data-tt="usa" data-liv="${s.liv}"${spento} aria-label="${fa} con uno slot di ${s.liv}° livello">${s.liv}°${s.danni ? ` <small>${s.danni}</small>` : ""}</button>`).join("")}</div>` : ""}`;
   }
   if (x.uso && x.uso.punti) {   /* una riserva a punti (Imposizione delle mani), o un privilegio «da 1 a 5 punti»: quanti, e su chi */
     const fin = tettoPunti(x.uso), n = Math.min(v.punti, fin), cura = /\bcura/i.test(x.testo), detti = unita(x.uso, n);
-    return `<div class="tt-punti"><button class="btn step" type="button" data-tt="meno" aria-label="${x.uso.cariche ? "Una carica in meno" : "Un punto in meno"}"${n <= 1 ? " disabled" : ""}>−</button><output><b>${n}</b> ${detti}</output><button class="btn step" type="button" data-tt="piu" aria-label="${x.uso.cariche ? "Una carica in più" : "Un punto in più"}"${n >= fin ? " disabled" : ""}>+</button>${fin > 5 ? `<button class="btn step" type="button" data-tt="piu5" aria-label="Cinque punti in più"${n + 5 > fin ? " disabled" : ""}>+5</button>` : ""}</div>
-      <div class="tt-comandi${cura ? " due" : ""}">${cura ? `<button class="btn up" type="button" data-tt="usa">Su un compagno</button><button class="btn gold" type="button" data-tt="usa" data-me="1">Su di me</button>` : `<button class="btn up" type="button" data-tt="usa">Usa ${n} ${detti}</button>`}</div>`;
+    return `<div class="tt-punti"><span class="passi"><button type="button" data-tt="meno" aria-label="${x.uso.cariche ? "Una carica in meno" : "Un punto in meno"}"${n <= 1 ? " disabled" : ""}>−</button><b class="n">${n}<span> ${detti}</span></b><button type="button" data-tt="piu" aria-label="${x.uso.cariche ? "Una carica in più" : "Un punto in più"}"${n >= fin ? " disabled" : ""}>+</button>${fin > 5 ? `<button type="button" data-tt="piu5" aria-label="Cinque punti in più"${n + 5 > fin ? " disabled" : ""}>+5</button>` : ""}</span></div>
+      <div class="tt-comandi${cura ? " due" : ""}">${cura ? `<button class="b pieno" type="button" data-tt="usa">Su un compagno</button><button class="b" type="button" data-tt="usa" data-me="1">Su di me</button>` : `<button class="b pieno" type="button" data-tt="usa">Usa ${n} ${detti}</button>`}</div>`;
   }
   const costa = prezzo(x.uso);
   const fa = x.sposta ? "Sposta" : x.tipo === "incantesimo" || x.num ? "Lancia" : { azione: "Usa l'azione", bonus: "Usa l'azione bonus", reazione: "Usa la reazione" }[x.costo] || (x.uso ? "Usa" : "Fatto");
-  return `<div class="tt-comandi"><button class="btn up" type="button" data-tt="usa"${spento}>${fa}${costa ? ` <small>${costa}</small>` : ""}</button></div>`;
+  return `<div class="tt-comandi"><button class="b pieno" type="button" data-tt="usa"${spento}>${fa}${costa ? ` <small>${costa}</small>` : ""}</button></div>`;
 }
 
 /* ---------- le sezioni ---------- */
-const sez = (titolo, nota, dentro, classe = "") => dentro ? `<div class="tt-sez${classe}"><h3 class="sez">${titolo}${nota ? ` <span>${nota}</span>` : ""}</h3><div class="carta lista tt-lista">${dentro}</div></div>` : "";
+const sez = (titolo, nota, dentro, classe = "", colonne = false) => dentro ? `<section class="tt-sez${classe}"><header><h2>${titolo}</h2>${nota ? `<span class="tt-nota">${nota}</span>` : ""}</header>${colonne ? `<div class="colonne"><span>colpire</span><span>danni</span></div>` : ""}<div class="tt-lista">${dentro}</div></section>` : "";
 /* il resto sta chiuso, con i nomi in vista: si apre con un tocco. parti: [[titoletto, voci], …] */
 function gruppo(v, id, titolo, parti, puo, nota = "") {
   const voci = parti.flatMap(p => p[1]); if (!voci.length) return "";
@@ -126,14 +128,14 @@ function gruppo(v, id, titolo, parti, puo, nota = "") {
 function arma(a, p, puo) {
   const m = a.munizione, senza = m && m.n <= 0, spento = !p.stato.azione ? "Gli attacchi di questo turno sono finiti" : senza ? `${m.nome}: finite` : "";
   const piu = a.piu ? `${a.piu}${p.attivo && p.attivo.su && !p.attivo.caduto && /^\+/.test(a.piu) ? ` su ${p.attivo.su}` : ""}` : "";
-  return `<div class="tt-arma"><span class="riga-t"><b>${esc(a.nome)}</b><span class="tt-num"><b class="oro">${sg(a.colpire)}</b>${a.danni ? `<b>${a.danni}</b>` : ""}<em>${esc(a.tipoDanni)}</em></span>
-      ${piu ? `<small class="tt-piu">${esc(piu)}</small>` : ""}${m ? `<small${senza ? ' class="tt-no"' : ""}>${esc(m.nome)}: ${m.n}</small>` : a.nota ? `<small>${esc(a.nota)}</small>` : ""}</span>
-    ${puo ? `<button class="btn gold" type="button" data-tt="colpo" data-id="${attr(a.wid)}" aria-label="Attacco fatto con ${attr(a.nome)}"${spento ? ` disabled data-perche="${attr(spento)}"` : ""}>Fatto</button>` : ""}</div>`;
+  const note = [a.tipoDanni, m ? `${m.nome}: ${m.n}` : a.nota].filter(Boolean).join(", ");
+  const dentro = `<span><b>${esc(a.nome)}</b>${piu ? `<small class="tt-piu">${esc(piu)}</small>` : ""}${note ? `<small${senza ? ' class="tt-no"' : ""}>${esc(note)}</small>` : ""}</span><span class="n">${sg(a.colpire)}</span><span class="n">${a.danni || ""}</span>`;
+  return puo ? `<button class="riga att" type="button" data-tt="colpo" data-id="${attr(a.wid)}" aria-label="Attacco fatto con ${attr(a.nome)}"${spento ? ` disabled data-perche="${attr(spento)}"` : ""}>${dentro}</button>` : `<div class="riga att ferma">${dentro}</div>`;
 }
 const cd = p => p.magia.map(m => `${p.magia.length > 1 ? `${esc(m.nome)}: ` : ""}CD ${m.cd}, per colpire ${sg(m.colpire)}`).join(" · ");
 /* le condizioni che contano adesso, il movimento, la concentrazione in corso */
 const avvisi = p => p.avvisi.length ? `<ul class="tt-avvisi">${p.avvisi.map(a => `<li><b>${esc(a.nome)}</b> ${esc(a.testo)}</li>`).join("")}</ul>` : "";
-const inCorso = p => p.attivo ? `<div class="conc-banner vetro"><span class="icona">${icona("magia")}</span><span class="riga-t"><b>${esc(p.attivo.nome)}</b><small>${esc([p.attivo.su ? `su ${p.attivo.su}` : "", "concentrazione"].filter(Boolean).join(" · "))}</small></span><button class="bv piccolo" type="button" data-tt="termina">Termina</button></div>` : "";
+const inCorso = p => p.attivo ? `<div class="conc-banner"><span class="icona">${icona("magia")}</span><span class="riga-t"><b>${esc(p.attivo.nome)}</b><small>${esc([p.attivo.su ? `su ${p.attivo.su}` : "", "concentrazione"].filter(Boolean).join(" · "))}</small></span><button class="b piccolo" type="button" data-tt="termina">Termina</button></div>` : "";
 
 /* nelle sezioni sta ciò che si può fare adesso (o che si è appena fatto); il resto si raccoglie in fondo, in «Non adesso», con il perché.
    Torna due pezzi: la sequenza dell'attacco, e il resto del turno. Sul telefono uno sotto l'altro, sul computer due colonne (se c'è posto). */
@@ -142,42 +144,37 @@ function sezioni(p, v, puo, mio) {
   const l = lista => adesso(lista).map(x => voce(x, v, puo)).join(""), { fatti, tot, segnati } = p.attacchi, finiti = !p.stato.azione;
   const no = [p.prima, p.incantesimi, p.manovre, p.colpisci, p.bonus, p.altri, p.azioni, ...(mio ? [p.reazioni, p.sempre] : [])].flat().filter(x => !adesso([x]).length), motivi = [...new Set(no.map(x => x.perche))];
   const notaPrima = finiti ? "vale dal prossimo turno" : p.prima.some(x => x.costo === "bonus" && x.disponibile) ? "azione bonus" : "";
-  const conto = mio && tot ? `<span class="pips" aria-label="${fatti} attacchi fatti su ${tot}">${Array.from({ length: tot }, (_, i) => `<button class="pip${segnati.includes(i) ? " on" : ""}" type="button" data-tt="conto" data-i="${i}" data-n="${segnati.includes(i) ? -1 : 1}" aria-label="${segnati.includes(i) ? "Attacco fatto: tocca per riaverlo" : "Attacco da fare: tocca per segnarlo"}"></button>`).join("")}</span>` : "";
-  const notaAtt = !mio ? (tot > 1 ? `${tot} attacchi` : "") : finiti ? `${conto} finiti` : `${conto} ${fatti} di ${tot}`;
+  const conto = mio && tot ? `<span class="los pips" aria-label="${fatti} attacchi fatti su ${tot}">${Array.from({ length: tot }, (_, i) => `<button class="pip${segnati.includes(i) ? " on" : ""}" type="button" data-tt="conto" data-i="${i}" data-n="${segnati.includes(i) ? -1 : 1}" aria-label="${segnati.includes(i) ? "Attacco fatto: tocca per riaverlo" : "Attacco da fare: tocca per segnarlo"}"><i></i></button>`).join("")}</span>` : "";
+  const notaAtt = !mio ? (tot > 1 ? `${tot} attacchi` : "") : `${finiti ? "finiti" : `${fatti} di ${tot}`}${conto}`;
   const proprie = adesso(p.azioni).filter(x => x.tipo !== "comune"), comuni = adesso(p.azioni).filter(x => x.tipo === "comune");
-  const impetuosa = mio && p.impetuosa ? `<button class="btn impetuosa pronta" type="button" data-tt="impetuosa">Azione impetuosa<small>un'altra azione in questo turno · ${p.impetuosa.restano === 1 ? "1 uso" : `${p.impetuosa.restano} usi`}</small></button>` : "";
+  const impetuosa = mio && p.impetuosa ? `<button class="b impetuosa" type="button" data-tt="impetuosa">Azione impetuosa<small>un'altra azione in questo turno · ${p.impetuosa.restano === 1 ? "1 uso" : `${p.impetuosa.restano} usi`}</small></button>` : "";
   return [sez("Prima di attaccare", notaPrima, l(p.prima), mio && !finiti ? " tt-evidenza" : "")
-    + sez("Attacchi", notaAtt, p.armi.map(a => arma(a, p, mio)).join("") + l(p.incantesimi) + l(p.manovre)) + impetuosa
+    + sez("Attacchi", notaAtt, p.armi.map(a => arma(a, p, mio)).join("") + l(p.incantesimi) + l(p.manovre), "", p.armi.length > 0) + (mio && !finiti && p.armi.length ? `<p class="poco tt-come">${invito("Tocca")} un attacco quando l'hai fatto.</p>` : "") + impetuosa
     + sez("Quando colpisci", "", l(p.colpisci)),
     sez("Azione bonus", "", l(p.bonus))
-    + `<div class="tt-sez tt-resto"><h3 class="sez solo-grande">Il resto del turno</h3><div class="carta lista tt-lista">${gruppo(v, "azione", "Altro con l'azione", [[`Incantesimi <span>${cd(p)}</span>`, adesso(p.altri)], ["Privilegi e oggetti", proprie], ["Le azioni di tutti", comuni]], puo)}${mio ? gruppo(v, "reazioni", "Reazioni", [["", adesso(p.reazioni)]], puo) + gruppo(v, "sempre", "Quando vuoi", [["", adesso(p.sempre)]], puo) : ""}${gruppo(v, "no", "Non adesso", motivi.map(m => [esc(m), no.filter(x => x.perche === m)]), puo, esc(motivi.join(" · ")))}</div></div>`];
+    + `<section class="tt-sez tt-resto"><header><h2>Il resto del turno</h2></header><div class="tt-lista">${gruppo(v, "azione", "Altro con l'azione", [[`Incantesimi <span>${cd(p)}</span>`, adesso(p.altri)], ["Privilegi e oggetti", proprie], ["Le azioni di tutti", comuni]], puo)}${mio ? gruppo(v, "reazioni", "Reazioni", [["", adesso(p.reazioni)]], puo) + gruppo(v, "sempre", "Quando vuoi", [["", adesso(p.sempre)]], puo) : ""}${gruppo(v, "no", "Non adesso", motivi.map(m => [esc(m), no.filter(x => x.perche === m)]), puo, esc(motivi.join(" · ")))}</div></section>`];
 }
 const colonne = pezzi => `<div class="tt-corpi">${pezzi.map(x => `<div class="tt-col">${x}</div>`).join("")}</div>`;
-/* in fondo, sempre a portata: l'ultima cosa segnata con «Annulla», la scheda e la fine del turno */
-const ultimo = v => { const u = v.fatti[v.fatti.length - 1], nuovo = v.appena; v.appena = false; return u ? `<p class="tt-ultimo${nuovo ? " nuovo" : ""}" role="status"><span>${esc(u.nome)}</span><button class="btn link" type="button" data-tt="annulla">Annulla</button></p>` : ""; };
-const fineTurno = (resta, passando, classe = "") => `<button class="btn rosso${classe}" type="button" data-az="fine"${passando ? ` disabled data-perche="Un attimo: sto passando il turno"` : ""}>Fine turno${resta.length ? `<small>${resta.length > 1 ? "restano" : "resta"}: ${resta.join(", ")}</small>` : ""}</button>`;
-const fondo = (v, resta, passando) => `<div class="tt-fondo vetro">${ultimo(v)}<div class="tt-due"><button class="btn" type="button" data-az="scheda">${icona("scheda")}Scheda</button>
-    ${fineTurno(resta, passando)}</div></div>`;
-/* il computer non ha bisogno di un fondo: «Fine turno» sta in alto, accanto al titolo, e non si muove da lì; sotto, l'ultima cosa segnata
-   (dentro la testa, così segnandone una le righe della pagina non scendono). Quando non resta più niente da fare il comando si accende */
-const pagina = (testa, corpo, v, resta, passando) => suComputer()
-  ? `<div class="tt"><header class="tt-testa">${testa}${fineTurno(resta, passando, ` tt-fine${resta.length ? "" : " pronta"}`)}${ultimo(v)}</header>${corpo}</div>`
-  : `<div class="tt"><header class="tt-testa">${testa}</header>${corpo}</div>${fondo(v, resta, passando)}`;
+/* l'ultima cosa segnata, con «Annulla». «Fine turno» sta in alto, accanto al titolo: quando non resta più niente da fare lo dice la riga sotto */
+const ultimo = v => { const u = v.fatti[v.fatti.length - 1], nuovo = v.appena; v.appena = false; return u ? `<p class="tt-ultimo${nuovo ? " nuovo" : ""}" role="status"><span>${esc(u.nome)}</span><button class="b piccolo" type="button" data-tt="annulla">Annulla</button></p>` : ""; };
+function pagina(testa, corpo, v, resta, { passando, sotto }) {
+  const fine = `<button class="b rosso" type="button" data-az="fine"${passando ? ` disabled data-perche="Un attimo: sto passando il turno"` : ""}>Fine turno</button>`, pc = suComputer();
+  return `<div class="turno-t"><div><h1>Tocca a te</h1><p class="sotto">${sotto}</p></div>${pc ? fine : ""}</div>${pc ? "" : `<div class="turno-t">${fine}</div>`}
+    <div class="tt" data-mk="tt-${esc(v.pg.id)}">${testa}${resta.length ? `<p class="poco tt-resta">${resta.length > 1 ? "Ti restano" : "Ti resta"} ${resta.map(x => x.startsWith("azione") ? `l'${x}` : x).join(", ").replace(/, ([^,]*)$/, " e $1")}.</p>` : ""}${ultimo(v)}${corpo}</div>`;
+}
 
 /** La pagina del turno di pg. passando: il turno si sta già passando. "" se la scheda non c'è (chi gioca «a mano»). */
-export function htmlPossibilita(pg, scontro, { passando = false } = {}) {
+export function htmlPossibilita(pg, scontro, { passando = false, sotto = "" } = {}) {
   SC = scontro; const d = dati(pg.id); if (!d) return "";
   const chiave = `${pg.id}|${chiaveTurno(SC)}`; if (!T || T.chiave !== chiave) T = nuova(pg, chiave);
   inPagina = T; if (Q) delete Q.per[pg.id];
-  const titolo = `<h2>${esc(pg.nome)}, tocca a te</h2>`;
-  if (d.morte && d.morte.stato !== "in-piedi") return pagina(titolo, htmlATerra(pg, d.morte), T, d.morte.stato === "a-terra" && d.morte.turno !== chiaveTurno(SC) ? ["tiro contro la morte"] : [], passando);
+  if (d.morte && d.morte.stato !== "in-piedi") return pagina("", htmlATerra(pg, d.morte), T, d.morte.stato === "a-terra" && d.morte.turno !== chiaveTurno(SC) ? ["il tiro contro la morte"] : [], { passando, sotto });
   const p = conta(pg); if (T.aperta === undefined) T.aperta = daAprire(p);
   const g = (k, nome, libera, piu = "") => `<button class="gettone${libera ? "" : " usato"}" type="button" data-tt="${k}" aria-pressed="${!libera}" aria-label="${nome}: ${libera ? "libera, tocca per segnarla usata" : "usata, tocca per riaverla"}">${nome}${piu}</button>`;
-  return pagina(`${titolo}
-      ${p.fermo ? "" : `<div class="gettoni">${g("azione", "Azione", p.stato.azione, p.stato.azioni > 1 ? ` <small>×${p.stato.azioni}</small>` : "")}${g("bonus", "Bonus", p.stato.bonus)}${g("reazione", "Reazione", p.stato.reazione)}</div>`}
+  return pagina(`${p.fermo ? "" : `<div class="gettoni">${g("azione", "Azione", p.stato.azione, p.stato.azioni > 1 ? ` <small>×${p.stato.azioni}</small>` : "")}${g("bonus", "Bonus", p.stato.bonus)}${g("reazione", "Reazione", p.stato.reazione)}</div>`}
       <p class="tt-mov">Movimento <b>${esc(p.movimento.metri)}</b>${p.movimento.nota ? ` · ${esc(p.movimento.nota)}` : ""}</p>`,
     `${avvisi(p)}${inCorso(p)}
-    ${p.fermo ? `<p class="tt-fermo">In questo turno non puoi fare niente: passa il turno.</p>` : colonne(sezioni(p, T, () => true, true))}`, T, restaDaFare(p), passando);
+    ${p.fermo ? `<p class="tt-fermo">In questo turno non puoi fare niente: passa il turno.</p>` : colonne(sezioni(p, T, () => true, true))}`, T, restaDaFare(p), { passando, sotto });
 }
 
 /* ---------- la finestra, quando non tocca a me ---------- */
@@ -187,7 +184,7 @@ export const notaPossibilita = (miei, scontro) => miei.some(x => { const d = dat
 export function apriPossibilita(miei, scontro) {
   SC = scontro; const lista = miei.filter(x => dati(x.id)); if (!lista.length) return;
   F = { ...nuova(lista[0], "finestra"), aperta: null, lista };
-  F.f = finestra({ chiave: "possibilita", titolo: "Che cosa puoi fare", onChiudi: () => { F = null; },
+  F.f = finestra({ chiave: "cosa", titolo: "Che cosa puoi fare", onChiudi: () => { F = null; },
     onClick: e => { const b = e.target.closest("[data-tt]"); if (b && !b.disabled) clic(b, F); } });
   disegnaFinestra();
 }
@@ -202,16 +199,13 @@ function attesa(v) {
   const p = conta(v.pg), l = lista => lista.map(x => voce(x, v, nonAdesso)).join("");
   return {
     chi: v.lista.length > 1 ? `<div class="chips tt-chi">${v.lista.map(x => `<button class="chip${x.id === v.pg.id ? " on" : ""}" type="button" data-tt="chi" data-id="${x.id}" aria-pressed="${x.id === v.pg.id}">${esc(x.nome)}</button>`).join("")}</div>` : "",
-    adesso: `${avvisi(p)}${inCorso(p)}${p.stato.reazione ? sez("Reazioni", "una per round", l(p.reazioni)) : `<p class="aiuto">Hai già usato la reazione: torna all'inizio del tuo prossimo turno.</p>`}${sez("Quando vuoi", "", l(p.sempre))}`,
+    adesso: `${avvisi(p)}${inCorso(p)}${p.stato.reazione ? sez("Reazioni", "una per round", l(p.reazioni)) : `<p class="poco">Hai già usato la reazione: torna all'inizio del tuo prossimo turno.</p>`}${sez("Quando vuoi", "", l(p.sempre))}`,
     poi: [`<h2 class="tt-poi">Nel tuo turno</h2>`, ...sezioni(p, v, nonAdesso, false)].join(""),
   };
 }
 function disegnaFinestra(nuovo = true) {
   const a = attesa(F);
-  F.f.mostra(`${a.chi}
-    ${a.adesso}
-    ${a.poi}
-    <div class="fondo">${ultimo(F)}<button class="btn${F.fatti.length ? " up" : ""}" type="button" data-tt="chiudi">Chiudi</button></div>`, { nuovoPasso: nuovo });
+  F.f.mostra(`<div class="app isola" style="${tinte((PERSONAGGI[F.pg.id] || {}).stemma || "grigio")}"><h2>Che cosa puoi fare</h2>${a.chi}${ultimo(F)}<div class="tt">${a.adesso}${a.poi}</div></div>`, { nuovoPasso: nuovo });
 }
 /** Sul computer, quando non tocca a me: le reazioni e il prossimo turno stanno nella pagina. miei: i miei personaggi in campo.
     scheda: quale si sta guardando; la pagina parla di quello, e si passa all'altro dagli stemmi in alto. */

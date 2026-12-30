@@ -142,3 +142,10 @@ test("sotto il nome: una parola che sta solo dentro un'altra parola non conta co
   assert.deepEqual(paroleChi({ classe: "Ladro", sub: "Mistificatore arcano", tags: ["Arcan"] }), ["Mistificatore arcano", "Arcan"]);
   assert.deepEqual(paroleChi({ classe: "Barbaro" }), []);
 });
+
+test("lo stemma scelto si salva con l'identità, e uno scritto male non passa", () => {
+  assert.equal(identita({ stemma: "P" }, { chi: {} }).stemma, "P");
+  assert.equal(identita({ stemma: "P" }, { chi: { stemma: "F-lupo-viola" } }).stemma, "F-lupo-viola");
+  assert.equal(pulisciIdentita({ stemma: "F-lupo-viola" }).stemma, "F-lupo-viola");
+  assert.equal("stemma" in pulisciIdentita({ stemma: "F-<b>-viola" }), false);
+});

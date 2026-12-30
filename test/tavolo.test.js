@@ -44,6 +44,7 @@ test("i tiri salvezza di uno solo: sei, nell'ordine della scheda e con il segno"
   assert.deepEqual(v.map(x => x.sigla), ["For", "Des", "Cos", "Int", "Sag", "Car"]);
   assert.deepEqual(v.map(x => x.testo), AB.map(k => sg(ada.ts[k])));
   assert.equal(v[0].nome, "Tiro salvezza su Forza");
+  assert.deepEqual(salvezze({ ...ada, tsComp: { des: true, sag: false } }).filter(x => x.forte).map(x => x.sigla), ["Des"]);   // quelli in cui è competente si vedono
 });
 
 test("come sta: a posto non c'è niente da dire", () => { assert.deepEqual(comeSta(ada), []); });

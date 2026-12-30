@@ -2,149 +2,125 @@
    Si carica dopo vetro.css e finestre.css. */
 
 /* ---------- sulla scheda: le righe che si toccano ---------- */
-.apre,.att-riga,.sk,.kv-riga,#feats .feat,.via-riga{border:0;background:none;color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
-.apre{padding:0;min-height:44px}
-.riga-t.apre{justify-content:center}
-.att-riga,.sk,.kv-riga,#feats .feat,.via-riga{width:100%;border-top:1px solid var(--line)}
-.att-riga:first-child,.sk:first-child,.kv-riga:first-child{border-top:0}
-#feats .feat-da + .feat{border-top:0}
-.apre:active,.att-riga:active,.sk:active,.kv-riga:active,#feats .feat:active,.via-riga:active,.stat:active,.ab:active,.in-riga:active,.pf-mx:active,.piu-sez:active{opacity:.6}
+.apre:where(:not(.app *)),.att-riga:where(:not(.app *)),#feats .feat:where(:not(.app *)),.via-riga:where(:not(.app *)){border:0;background:none;color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
+.apre:where(:not(.app *)){padding:0;min-height:44px}
+.riga-t.apre:where(:not(.app *)){justify-content:center}
+.att-riga:where(:not(.app *)),#feats .feat:where(:not(.app *)),.via-riga:where(:not(.app *)){width:100%;border-top:1px solid var(--line)}
+.att-riga:first-child:where(:not(.app *)){border-top:0}
+
+.apre:active:where(:not(.app *)),.att-riga:active:where(:not(.app *)),#feats .feat:active:where(:not(.app *)),.via-riga:active:where(:not(.app *)),.ab:active:where(:not(.app *)),.piu-sez:active:where(:not(.app *)){opacity:.6}
 @media (hover:hover){
-  .apre:hover b,.att-riga:hover .riga-t b,.sk:hover .n,.kv-riga:hover span,#feats .feat:hover b,.via-riga:hover,.in-riga:hover,.in-riga:hover b,.pf-mx:hover{color:var(--gold)}
-  .stat:hover,.ab:hover{background-color:rgba(255,246,232,.06)}
+  .apre:hover b:where(:not(.app *)),.att-riga:hover .riga-t b:where(:not(.app *)),#feats .feat:hover b:where(:not(.app *)),.via-riga:hover:where(:not(.app *)){color:var(--gold)}
+  .ab:hover:where(:not(.app *)){background-color:rgba(255,246,232,.06)}
 }
 
-/* il titolo di un elenco con «Aggiungi» accanto; la nota va a capo sotto il titolo quando non ci sta */
-.sez-riga{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:30px 8px 10px}
-.sez-riga .sez{flex:1;min-width:0;margin:0;flex-wrap:wrap;justify-content:flex-start;gap:2px 12px;line-height:20px}
-.piu-sez{position:relative;flex:none;display:inline-flex;align-items:center;gap:5px;height:20px;padding:0;border:0;background:none;color:var(--gold);font-family:var(--f-body);font-size:15px;font-weight:700}
-.piu-sez::after{content:"";position:absolute;inset:-12px -8px}
-.piu-sez svg{width:15px;height:15px;stroke-width:2.4}
-@media (hover:hover){.piu-sez:hover{color:var(--ink)}}
-.testa-pagina.con-piu{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.testa-pagina.con-piu .piu-sez{margin-top:10px}
-/* un numero dentro una frase: si tocca anche lui */
-.in-riga,.pf-mx{position:relative;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;text-transform:inherit;
-  text-decoration:underline;text-decoration-color:rgba(212,173,95,.45);text-decoration-thickness:1px;text-underline-offset:4px}
-.in-riga::after,.pf-mx::after{content:"";position:absolute;inset:-10px -4px}
-.mag-num{display:block}
-.mag-num + .mag-num{margin-top:4px}
+.piu-sez:where(:not(.app *)){position:relative;flex:none;display:inline-flex;align-items:center;gap:5px;height:20px;padding:0;border:0;background:none;color:var(--gold);font-family:var(--f-body);font-size:15px;font-weight:700}
+.piu-sez:where(:not(.app *))::after{content:"";position:absolute;inset:-12px -8px}
+.piu-sez svg:where(:not(.app *)){width:15px;height:15px;stroke-width:2.4}
+@media (hover:hover){.piu-sez:hover:where(:not(.app *)){color:var(--ink)}}
 
 /* i numeri grandi */
-.stat,.ab{position:relative;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ab{border:0}
-.ab .ts{display:block}
-.pf .resist button{font:inherit;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;color:#9fd0ff;border:1px solid rgba(130,180,255,.25);background:rgba(110,160,255,.07)}
-.tags{align-items:center}
-.tag-az{display:inline-flex;flex-wrap:nowrap}
-.res .what.apre b{display:block;font-size:17px;font-weight:700}
-.res .di{font-family:var(--f-num);font-size:15px;font-weight:600;color:var(--gold);white-space:nowrap}
-.res.riserva .act{display:flex;gap:6px}
-#feats .feat span{display:block;margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
-.inc-testo{display:block;margin-top:4px;font-size:15px;line-height:1.45;color:var(--ink);opacity:.86}
-.inc-testo:empty{display:none}
-/* «Lancia» sta accanto al nome, il testo sotto prende tutta la larghezza */
-.inc-riga:has(> .apre){position:relative;display:block}
-.inc-riga > .apre{width:100%}
-.inc-riga:has(> .inc-az:not(:empty)) > .apre > :is(b,small){max-width:calc(100% - 116px)}
-/* con sole losanghe, fino a tre, al testo resta più posto */
-.inc-riga:has(> .inc-az > .pips:only-child:is([data-max="1"],[data-max="2"],[data-max="3"])) > .apre > :is(b,small){max-width:calc(100% - 80px)}
-.inc-riga:has(> .apre) > .inc-az{position:absolute;top:12px;right:18px;max-width:104px}
-.inc-riga .pips{gap:4px;justify-content:flex-end}
-.kv-riga{display:flex;flex-direction:column;gap:2px;padding:12px 18px 12px 0}
-.kv-riga small{font-size:14px;font-weight:700;color:var(--muted)}
-.kv-riga span{font-size:16px;line-height:1.4}
-.via-riga{display:block;padding:12px 18px 14px 0;font-size:14px;line-height:1.4;color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
-.attacchi .ammo .riga-t{flex:1}
-.vuoto{margin:0;padding:14px 18px 14px 0;font-size:15px;line-height:1.45;color:var(--muted)}
-button.eff-riga{width:100%;border-bottom:0}
-#effLista > .eff-riga:last-child{border-bottom:0;padding-bottom:2px}
-.eff-riga.spento b,.eff-riga.spento small{color:var(--muted-2)}
+.ab:where(:not(.app *)){position:relative;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ab:where(:not(.app *)){border:0}
+.ab .ts:where(:not(.app *)){display:block}
+.pf .resist button:where(:not(.app *)){font:inherit;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;color:#9fd0ff;border:1px solid rgba(130,180,255,.25);background:rgba(110,160,255,.07)}
+.tags:where(:not(.app *)){align-items:center}
+
+.res .di:where(:not(.app *)){font-family:var(--f-num);font-size:15px;font-weight:600;color:var(--gold);white-space:nowrap}
+.res.riserva .act:where(:not(.app *)){display:flex;gap:6px}
+#feats .feat span:where(:not(.app *)){display:block;margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
+
+.via-riga:where(:not(.app *)){display:block;padding:12px 18px 14px 0;font-size:14px;line-height:1.4;color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.attacchi .ammo .riga-t:where(:not(.app *)){flex:1}
+.vuoto:where(:not(.app *)){margin:0;padding:14px 18px 14px 0;font-size:15px;line-height:1.45;color:var(--muted)}
+button.eff-riga:where(:not(.app *)){width:100%;border-bottom:0}
+
+.eff-riga.spento b:where(:not(.app *)),.eff-riga.spento small:where(:not(.app *)){color:var(--muted-2)}
 
 /* ---------- la pagina di una cosa ---------- */
-.cosa-testa{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-.cosa-testa .aiuto{margin:6px 0 0}
-.cosa-valore{font-size:30px;font-weight:600;line-height:1.1}
-.cosa-valore:not(.num){font-size:17px;font-weight:800;line-height:1.9;color:var(--muted)}
-.cosa-testo{margin:0;max-width:68ch;font-size:16px;line-height:1.5;text-wrap:pretty}
-.cosa-testo+.cosa-testo{margin-top:8px}
-.passo > .cosa-testo+.cosa-testo{margin-top:-8px}   /* tra i pezzi della pagina c'è già lo spazio di .passo */
-section.cosa-parte{margin:6px 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
-.cosa-parte h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 8px;font-family:var(--f-body);font-size:15px;font-weight:800;color:var(--muted)}
-.cosa-parte h3 .num{font-size:17px;color:var(--ink)}
-.cosa-voci{margin:0}
-.cosa-voci:empty{display:none}
-.cosa-voci > div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
-.cosa-voci > div:first-child{border-top:0}
-.cosa-voci dt{font-size:16px}
-.cosa-voci dd{margin:0;font-size:16px;font-weight:600;text-align:right}
+.cosa-testa:where(:not(.app *)){display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.cosa-testa .aiuto:where(:not(.app *)){margin:6px 0 0}
+.cosa-valore:where(:not(.app *)){font-size:30px;font-weight:600;line-height:1.1}
+.cosa-valore:not(.num):where(:not(.app *)){font-size:17px;font-weight:800;line-height:1.9;color:var(--muted)}
+.cosa-testo:where(:not(.app *)){margin:0;max-width:68ch;font-size:16px;line-height:1.5;text-wrap:pretty}
+.cosa-testo+.cosa-testo:where(:not(.app *)){margin-top:8px}
+.passo > .cosa-testo+.cosa-testo:where(:not(.app *)){margin-top:-8px}   /* tra i pezzi della pagina c'è già lo spazio di .passo */
+section.cosa-parte:where(:not(.app *)){margin:6px 0 0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.cosa-parte h3:where(:not(.app *)){display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 8px;font-family:var(--f-body);font-size:15px;font-weight:800;color:var(--muted)}
+.cosa-parte h3 .num:where(:not(.app *)){font-size:17px;color:var(--ink)}
+.cosa-voci:where(:not(.app *)){margin:0}
+.cosa-voci:empty:where(:not(.app *)){display:none}
+.cosa-voci > div:where(:not(.app *)){display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
+.cosa-voci > div:first-child:where(:not(.app *)){border-top:0}
+.cosa-voci dt:where(:not(.app *)){font-size:16px}
+.cosa-voci dd:where(:not(.app *)){margin:0;font-size:16px;font-weight:600;text-align:right}
 /* che cosa porta una classe: il livello a sinistra, i nomi accanto */
-.orig-livelli{margin:0}
-.orig-livelli > div{display:grid;grid-template-columns:3.2ch minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px solid var(--line)}
-.orig-livelli > div:first-child{border-top:0}
-.orig-livelli dt{font-family:var(--f-num);font-size:16px;font-weight:600;line-height:1.45;color:var(--muted);font-variant-numeric:tabular-nums}
-.orig-livelli dd{margin:0;font-size:16px;line-height:1.45;text-wrap:pretty}
-.orig-livelli p{margin:0}
-.orig-livelli p + p{margin-top:8px}
-.orig-livelli p span{color:var(--muted)}
+.orig-livelli:where(:not(.app *)){margin:0}
+.orig-livelli > div:where(:not(.app *)){display:grid;grid-template-columns:3.2ch minmax(0,1fr);gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.orig-livelli > div:first-child:where(:not(.app *)){border-top:0}
+.orig-livelli dt:where(:not(.app *)){font-family:var(--f-num);font-size:16px;font-weight:600;line-height:1.45;color:var(--muted);font-variant-numeric:tabular-nums}
+.orig-livelli dd:where(:not(.app *)){margin:0;font-size:16px;line-height:1.45;text-wrap:pretty}
+.orig-livelli p:where(:not(.app *)){margin:0}
+.orig-livelli p + p:where(:not(.app *)){margin-top:8px}
+.orig-livelli p span:where(:not(.app *)){color:var(--muted)}
 /* il numero in mezzo, meno e più ai lati: si tocca o si scrive */
-.cosa-num{display:flex;align-items:center;justify-content:center;gap:20px;padding:6px 0}
-.cosa-num b,.cosa-num input{min-width:3ch;font-family:var(--f-num);font-size:44px;font-weight:600;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}
-.cosa-num b small{font-family:var(--f-body);font-size:20px;font-weight:600;color:var(--muted)}
-.cosa-num input{font-size:44px!important;width:4.6ch;padding:4px 0;border:0;border-bottom:2px solid var(--line);border-radius:0;background:none}
-.cosa-num input:focus{outline:0;border-bottom-color:var(--gold)}
-.cosa-num .btn.step{flex:none;width:56px;height:56px;font-size:24px}
-.cosa-due{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.cosa-due > div{display:flex;flex-direction:column;gap:2px;min-width:0}
-.cosa-due > div + div{padding-left:18px;border-left:1px solid var(--line)}
-.cosa-due b{font-size:clamp(24px,7.4vw,32px);font-weight:600;line-height:1.2;white-space:nowrap}
-.cosa-due > div:first-child b{color:var(--gold)}
-.cosa-due small{font-size:14px;line-height:1.35;color:var(--muted)}
-.cosa-nota{margin:0;font-size:15px;line-height:1.45;color:var(--muted);text-wrap:pretty}
-.cosa-nota.centro{text-align:center}
-.cosa-nota .btn.link,.mag-nota .btn.link{display:inline;position:relative;min-height:0;padding:0;font-size:inherit;color:var(--gold)}
-.cosa-nota .btn.link::after,.mag-nota .btn.link::after{content:"";position:absolute;inset:-10px -6px}
-.cosa-avviso{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--gold-soft);box-shadow:inset 0 0 0 1px rgba(226,189,112,.32)}
-.cosa-avviso p{flex:1;margin:0;font-size:15px;line-height:1.4}
-.cosa-parte .seg button{flex:1 1 auto;padding-left:12px;padding-right:12px}
-.cosa-parte .cosa-nota{margin-top:10px}
-.cosa-parte .cosa-nota + .ogg-tasti{margin-top:14px}
-.cosa-parte > .bv{margin-top:12px;color:var(--ink)}
-.cosa-parte .spunta{gap:12px;font-size:16px}
-.passo .cosa-vai{justify-content:flex-start;padding:0;font-size:15px}
-.cosa-lista .riga,.cosa-menu .riga{padding-right:0}
-.cosa-lista .eff-riga:last-child{border-bottom:0}
-.cosa-menu{border-top:1px solid var(--line)}
-.cosa-menu .riga{border-bottom:1px solid var(--line);border-top:0}
-.cosa-menu .freccia,.cosa-lista .freccia{flex:none;width:18px;height:18px;color:var(--muted)}
-.cosa-q{flex:none;font-size:17px;color:var(--muted)}
-.cosa-q.si{color:var(--gold)}
+.cosa-num:where(:not(.app *)){display:flex;align-items:center;justify-content:center;gap:20px;padding:6px 0}
+.cosa-num b:where(:not(.app *)),.cosa-num input:where(:not(.app *)){min-width:3ch;font-family:var(--f-num);font-size:44px;font-weight:600;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}
+.cosa-num b small:where(:not(.app *)){font-family:var(--f-body);font-size:20px;font-weight:600;color:var(--muted)}
+.cosa-num input:where(:not(.app *)){font-size:44px!important;width:4.6ch;padding:4px 0;border:0;border-bottom:2px solid var(--line);border-radius:0;background:none}
+.cosa-num input:focus:where(:not(.app *)){outline:0;border-bottom-color:var(--gold)}
+.cosa-num .btn.step:where(:not(.app *)){flex:none;width:56px;height:56px;font-size:24px}
+.cosa-due:where(:not(.app *)){display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cosa-due > div:where(:not(.app *)){display:flex;flex-direction:column;gap:2px;min-width:0}
+.cosa-due > div + div:where(:not(.app *)){padding-left:18px;border-left:1px solid var(--line)}
+.cosa-due b:where(:not(.app *)){font-size:clamp(24px,7.4vw,32px);font-weight:600;line-height:1.2;white-space:nowrap}
+.cosa-due > div:first-child b:where(:not(.app *)){color:var(--gold)}
+.cosa-due small:where(:not(.app *)){font-size:14px;line-height:1.35;color:var(--muted)}
+.cosa-nota:where(:not(.app *)){margin:0;font-size:15px;line-height:1.45;color:var(--muted);text-wrap:pretty}
+.cosa-nota.centro:where(:not(.app *)){text-align:center}
+.cosa-nota .btn.link:where(:not(.app *)),.mag-nota .btn.link:where(:not(.app *)){display:inline;position:relative;min-height:0;padding:0;font-size:inherit;color:var(--gold)}
+.cosa-nota .btn.link:where(:not(.app *))::after,.mag-nota .btn.link:where(:not(.app *))::after{content:"";position:absolute;inset:-10px -6px}
+.cosa-avviso:where(:not(.app *)){display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--gold-soft);box-shadow:inset 0 0 0 1px rgba(226,189,112,.32)}
+.cosa-avviso p:where(:not(.app *)){flex:1;margin:0;font-size:15px;line-height:1.4}
+.cosa-parte .seg button:where(:not(.app *)){flex:1 1 auto;padding-left:12px;padding-right:12px}
+.cosa-parte .cosa-nota:where(:not(.app *)){margin-top:10px}
+.cosa-parte .cosa-nota + .ogg-tasti:where(:not(.app *)){margin-top:14px}
+.cosa-parte > .bv:where(:not(.app *)){margin-top:12px;color:var(--ink)}
+.cosa-parte .spunta:where(:not(.app *)){gap:12px;font-size:16px}
+.passo .cosa-vai:where(:not(.app *)){justify-content:flex-start;padding:0;font-size:15px}
+.cosa-lista .riga:where(:not(.app *)),.cosa-menu .riga:where(:not(.app *)){padding-right:0}
+.cosa-lista .eff-riga:last-child:where(:not(.app *)){border-bottom:0}
+.cosa-menu:where(:not(.app *)){border-top:1px solid var(--line)}
+.cosa-menu .riga:where(:not(.app *)){border-bottom:1px solid var(--line);border-top:0}
+.cosa-menu .freccia:where(:not(.app *)),.cosa-lista .freccia:where(:not(.app *)){flex:none;width:18px;height:18px;color:var(--muted)}
+.cosa-q:where(:not(.app *)){flex:none;font-size:17px;color:var(--muted)}
+.cosa-q.si:where(:not(.app *)){color:var(--gold)}
 
 /* ---------- il modulo per scriverla o correggerla ---------- */
-.mag-modulo.m-griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
-.m-griglia > .campo-m{grid-column:1/-1;min-width:0}
-.m-griglia > .mezza{grid-column:auto}
-.m-aiuto{font-size:14px;font-weight:400;line-height:1.4;color:var(--muted)}
-.m-titolo{margin:12px 0 0;font-family:var(--f-display);font-size:17px;font-weight:700;line-height:1.25}
-.m-num{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px}
-.mag-modulo .m-num input{padding:10px 2px;font-family:var(--f-num);font-size:18px;text-align:center;font-variant-numeric:tabular-nums}
-.m-num .btn.step{width:44px;height:44px}
-.m-num input::placeholder{font-family:var(--f-body);font-size:15px;color:var(--muted-2)}
-.mag-modulo .spunta.m-si{align-items:flex-start}
-.m-si > span{display:flex;flex-direction:column;gap:2px;padding-top:10px}
-.m-si .lbl{font-size:16px!important;font-weight:700;letter-spacing:0!important;text-transform:none;color:var(--ink)}
-.mag-modulo .spunta.m-si input{margin-top:10px}
-.mag-modulo textarea{resize:vertical;line-height:1.5}
-.mag-modulo select{text-overflow:ellipsis}
+.mag-modulo.m-griglia:where(:not(.app *)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.m-griglia > .campo-m:where(:not(.app *)){grid-column:1/-1;min-width:0}
+.m-griglia > .mezza:where(:not(.app *)){grid-column:auto}
+.m-aiuto:where(:not(.app *)){font-size:14px;font-weight:400;line-height:1.4;color:var(--muted)}
+.m-titolo:where(:not(.app *)){margin:12px 0 0;font-family:var(--f-display);font-size:17px;font-weight:700;line-height:1.25}
+.m-num:where(:not(.app *)){display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px}
+.mag-modulo .m-num input:where(:not(.app *)){padding:10px 2px;font-family:var(--f-num);font-size:18px;text-align:center;font-variant-numeric:tabular-nums}
+.m-num .btn.step:where(:not(.app *)){width:44px;height:44px}
+.m-num input:where(:not(.app *))::placeholder{font-family:var(--f-body);font-size:15px;color:var(--muted-2)}
+.mag-modulo .spunta.m-si:where(:not(.app *)){align-items:flex-start}
+.m-si > span:where(:not(.app *)){display:flex;flex-direction:column;gap:2px;padding-top:10px}
+.m-si .lbl:where(:not(.app *)){font-size:16px!important;font-weight:700;letter-spacing:0!important;text-transform:none;color:var(--ink)}
+.mag-modulo .spunta.m-si input:where(:not(.app *)){margin-top:10px}
+.mag-modulo textarea:where(:not(.app *)){resize:vertical;line-height:1.5}
+.mag-modulo select:where(:not(.app *)){text-overflow:ellipsis}
 /* un campo di testo cresce con quello che ci si scrive, dove il browser lo sa fare; altrove parte già alto quanto serve (righeTesto) */
-.mag-modulo textarea,.modulo .campo-m textarea{field-sizing:content;max-height:360px}
-.mag-modulo textarea{min-height:116px}
-.modulo .campo-m textarea{min-height:84px}
-.modulo .ed-att textarea{min-height:62px}
-.m-griglia .seg button{flex:1 1 auto}
-.cambia-num{margin:0;font-size:15px;line-height:1.4;color:var(--muted)}
-.cambia-num:empty,.m-manca:empty{display:none}
-.cambia-num b{color:var(--gold);font-weight:700}
-.passo .m-manca{margin:0;min-height:0;text-align:left;font-weight:700;color:#ffb3bf}
+.mag-modulo textarea:where(:not(.app *)),.modulo .campo-m textarea:where(:not(.app *)){field-sizing:content;max-height:360px}
+.mag-modulo textarea:where(:not(.app *)){min-height:116px}
+.modulo .campo-m textarea:where(:not(.app *)){min-height:84px}
+.modulo .ed-att textarea:where(:not(.app *)){min-height:62px}
+.m-griglia .seg button:where(:not(.app *)){flex:1 1 auto}
+.cambia-num:where(:not(.app *)){margin:0;font-size:15px;line-height:1.4;color:var(--muted)}
+.cambia-num:empty:where(:not(.app *)),.m-manca:empty:where(:not(.app *)){display:none}
+.cambia-num b:where(:not(.app *)){color:var(--gold);font-weight:700}
+.passo .m-manca:where(:not(.app *)){margin:0;min-height:0;text-align:left;font-weight:700;color:#ffb3bf}
 /* i comandi in fondo a una pagina stanno su una riga sola, ognuno largo quanto il suo nome */
-@media (max-width:899px){.passi[data-chiave="cosa"] .passo > .fondo > .btn:not(.up){flex:1 1 auto;white-space:nowrap}}
+@media (max-width:899px){.passi[data-chiave="cosa"] .passo > .fondo > .btn:not(.up):where(:not(.app *)){flex:1 1 auto;white-space:nowrap}}

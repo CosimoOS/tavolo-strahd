@@ -39,8 +39,8 @@ export const righeTesto = (testo, minimo = 3, colonne = 38, tetto = 12) =>
 /** Il titolo della finestra (la linguetta del browser, il nome nell'elenco delle app aperte).
     Giocatore: il nome del suo personaggio. Master: la sezione in cui si trova (Tavolo, Scontro, Bestiario, Campagna);
     il nome di un personaggio solo mentre ne guarda la scheda.
-    sezione: "scheda", "magia", "abilita", "zaino", "scontro", "tavolo", "bestiario", "altro" · titoli: { sezione: nome } */
-const PAGINE_SCHEDA = ["scheda", "magia", "abilita", "zaino"];
+    sezione: "scheda", "magia", "abilita", "privilegi", "zaino", "note", "scontro", "tavolo", "bestiario", "altro" · titoli: { sezione: nome } */
+const PAGINE_SCHEDA = ["scheda", "magia", "abilita", "privilegi", "zaino", "note"];
 export function titoloFinestra({ master, sezione, nome, titoli = {} }) {
   if (master && !PAGINE_SCHEDA.includes(sezione) && titoli[sezione]) return titoli[sezione];
   return nome || "Il tavolo";

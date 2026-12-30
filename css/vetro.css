@@ -47,717 +47,388 @@ body.master{
 /* ---------- il fondo: notte di Barovia (fisso, si vede attraverso il vetro) ---------- */
 html{background:var(--notte)}
 body{background:transparent!important;background-image:none!important;color:var(--ink);font-variant-numeric:lining-nums}   /* cifre alte uguali: lo zero non sembra più una "o" */
-html::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--fondo-notte)}
-html:has(body.master)::before{background:var(--fondo-luna)}
+html:where(:not(.app *))::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--fondo-notte)}
+html:has(body.master):where(:not(.app *))::before{background:var(--fondo-luna)}
 body::before{display:none}
-::selection{background:rgba(226,189,112,.35);color:#fff}
-:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+:where(:not(.app *))::selection{background:rgba(226,189,112,.35);color:#fff}
+:focus-visible:where(:not(.app *)){outline:2px solid var(--gold);outline-offset:3px}
 
 /* ---------- il vetro ---------- */
-.vetro{position:relative;isolation:isolate;
+.vetro:where(:not(.app *)){position:relative;isolation:isolate;
   background:linear-gradient(180deg,var(--vetro-luce),rgba(255,246,232,.035) 55%,rgba(255,246,232,.07)),var(--vetro-fondo);
   -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
   box-shadow:inset 0 1px 0 rgba(255,251,240,.40),inset 0 -1px 0 rgba(0,0,0,.30),0 14px 34px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.30)}
-.vetro::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1px;pointer-events:none;
+.vetro:where(:not(.app *))::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1px;pointer-events:none;
   background:linear-gradient(140deg,var(--vetro-filo),rgba(255,255,255,.10) 32%,rgba(255,255,255,.04) 62%,var(--vetro-filo-2));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.vetro::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+.vetro:where(:not(.app *))::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
   background:radial-gradient(130% 80% at 18% -25%,rgba(255,250,236,.18),transparent 52%)}
 
 /* ---------- carte e titoli (il contenuto, sotto il vetro) ---------- */
-section,.carta{position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r-carta);padding:16px 18px;
+section:where(:not(.app *)),.carta:where(:not(.app *)){position:relative;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r-carta);padding:16px 18px;
   box-shadow:inset 0 1px 0 rgba(255,240,220,.05),0 8px 22px rgba(0,0,0,.28)}
-section::before{display:none!important}
-h2{font-family:var(--f-body);font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;display:flex;align-items:baseline;gap:10px}
-h2::after{display:none!important}
-h2 small{font-family:var(--f-body);letter-spacing:.02em;text-transform:none;font-weight:700;color:var(--muted-2);margin-left:auto}
-.sez{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 8px 10px;font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-.sez span{font-weight:700;letter-spacing:.02em;text-transform:none;color:var(--muted-2)}
+section:where(:not(.app *))::before{display:none!important}
+h2:where(:not(.app *)){font-family:var(--f-body);font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;display:flex;align-items:baseline;gap:10px}
+h2:where(:not(.app *))::after{display:none!important}
+h2 small:where(:not(.app *)){font-family:var(--f-body);letter-spacing:.02em;text-transform:none;font-weight:700;color:var(--muted-2);margin-left:auto}
+.sez:where(:not(.app *)){display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:30px 8px 10px;font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.sez span:where(:not(.app *)){font-weight:700;letter-spacing:.02em;text-transform:none;color:var(--muted-2)}
 /* la losanga accanto a un nome: piena, o solo il contorno. È disegnata: il carattere cambiava forma da un telefono all'altro */
-.losanga{display:inline-block;flex:none;width:8px;height:8px;margin:0 8px 0 2px;border:1.4px solid currentColor;transform:rotate(45deg);vertical-align:baseline}
-.losanga.piena{background:currentColor}
-.sez .losanga{width:7px;height:7px;color:var(--gold)}
-.lbl{font-family:var(--f-body)!important;font-size:12px!important;font-weight:800;letter-spacing:.08em!important;text-transform:uppercase;color:var(--muted)}
-.hint{color:var(--muted-2)}
-.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.losanga:where(:not(.app *)){display:inline-block;flex:none;width:8px;height:8px;margin:0 8px 0 2px;border:1.4px solid currentColor;transform:rotate(45deg);vertical-align:baseline}
+.losanga.piena:where(:not(.app *)){background:currentColor}
+.sez .losanga:where(:not(.app *)){width:7px;height:7px;color:var(--gold)}
+.lbl:where(:not(.app *)){font-family:var(--f-body)!important;font-size:12px!important;font-weight:800;letter-spacing:.08em!important;text-transform:uppercase;color:var(--muted)}
+.hint:where(:not(.app *)){color:var(--muted-2)}
+.num:where(:not(.app *)){font-family:var(--f-num);font-variant-numeric:tabular-nums}
 /* titoli grandi, allineati a sinistra, come nelle app Apple */
-.testa-pagina{margin:8px 4px 18px}
-.testa-pagina h1{font-family:var(--f-display);font-weight:700;font-size:32px;line-height:1.1;letter-spacing:.02em;margin:0;white-space:normal;color:var(--ink)}
-.testa-pagina p{margin:6px 0 0;font-size:16px;color:var(--muted)}
-.testa-pagina p b{color:var(--ink)}
+.testa-pagina:where(:not(.app *)){margin:8px 4px 18px}
+.testa-pagina h1:where(:not(.app *)){font-family:var(--f-display);font-weight:700;font-size:32px;line-height:1.1;letter-spacing:.02em;margin:0;white-space:normal;color:var(--ink)}
+.testa-pagina p:where(:not(.app *)){margin:6px 0 0;font-size:16px;color:var(--muted)}
+.testa-pagina p b:where(:not(.app *)){color:var(--ink)}
 
 /* liste a gruppi (come Impostazioni): righe con separatori rientrati */
-.lista{padding:0 0 0 18px;overflow:hidden}
-.riga{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 18px 10px 0;border-top:1px solid var(--line)}
-.riga:first-child{border-top:0}
-.riga-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.riga-t b{font-size:17px;font-weight:700}
-.riga-t small{font-size:14px;color:var(--muted);line-height:1.35}
+.lista:where(:not(.app *)){padding:0 0 0 18px;overflow:hidden}
+.riga:where(:not(.app *)){display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 18px 10px 0;border-top:1px solid var(--line)}
+.riga:first-child:where(:not(.app *)){border-top:0}
+.riga-t:where(:not(.app *)){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.riga-t b:where(:not(.app *)){font-size:17px;font-weight:700}
+.riga-t small:where(:not(.app *)){font-size:14px;color:var(--muted);line-height:1.35}
 
 /* ---------- pulsanti: capsule di vetro ---------- */
-.btn,.bv{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;
+.btn:where(:not(.app *)),.bv:where(:not(.app *)){position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;
   font-family:var(--f-body);font-weight:700;font-size:15px;letter-spacing:0;color:var(--ink);text-transform:none;
   background:linear-gradient(180deg,rgba(255,246,232,.13),rgba(255,246,232,.04)),rgba(40,29,42,.45);
   box-shadow:inset 0 1px 0 rgba(255,251,240,.32),inset 0 0 0 1px rgba(255,236,206,.13),0 6px 16px rgba(0,0,0,.30);
   transition:transform .15s ease-out,background-color .2s}
-.btn:hover,.bv:hover{border:0}
-.btn:active,.bv:active{transform:scale(.97)}
-.btn:disabled,.bv:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.bv.piccolo{min-height:38px;padding:0 16px;font-size:15px}
-.bv.largo{width:100%;min-height:54px;font-size:16px}
-.btn.up,.bv.oro{color:#1f1408;font-family:var(--f-body);font-weight:800;letter-spacing:.01em;
+.btn:hover:where(:not(.app *)),.bv:hover:where(:not(.app *)){border:0}
+.btn:active:where(:not(.app *)),.bv:active:where(:not(.app *)){transform:scale(.97)}
+.btn:disabled:where(:not(.app *)),.bv:disabled:where(:not(.app *)){opacity:.45;cursor:not-allowed;transform:none}
+.bv.piccolo:where(:not(.app *)){min-height:38px;padding:0 16px;font-size:15px}
+.bv.largo:where(:not(.app *)){width:100%;min-height:54px;font-size:16px}
+.btn.up:where(:not(.app *)),.bv.oro:where(:not(.app *)){color:#1f1408;font-family:var(--f-body);font-weight:800;letter-spacing:.01em;
   background:linear-gradient(180deg,rgba(248,224,168,.97),rgba(226,186,108,.97) 55%,rgba(200,152,72,.97));
   box-shadow:inset 0 1px 0 rgba(255,250,235,.75),inset 0 -1px 0 rgba(90,60,15,.35),0 8px 20px rgba(0,0,0,.36)}
-body.master .btn.up,body.master .bv.oro{color:#12142e;background:linear-gradient(180deg,rgba(236,240,255,.97),rgba(200,208,246,.96) 55%,rgba(166,176,230,.96));
+body.master .btn.up:where(:not(.app *)),body.master .bv.oro:where(:not(.app *)){color:#12142e;background:linear-gradient(180deg,rgba(236,240,255,.97),rgba(200,208,246,.96) 55%,rgba(166,176,230,.96));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(50,56,110,.3),0 8px 20px rgba(0,0,0,.36)}
-.btn.gold{color:var(--gold);background:linear-gradient(180deg,rgba(226,189,112,.20),rgba(226,189,112,.07)),rgba(40,29,42,.45);box-shadow:inset 0 1px 0 rgba(255,240,200,.35),inset 0 0 0 1px rgba(226,189,112,.30),0 6px 16px rgba(0,0,0,.30)}
-.btn.dmg,.bv.cremisi{color:#fff3f4;background:linear-gradient(180deg,rgba(236,92,110,.62),rgba(170,30,52,.62)),rgba(60,14,24,.45);box-shadow:inset 0 1px 0 rgba(255,220,225,.45),inset 0 0 0 1px rgba(255,170,180,.22),0 6px 16px rgba(0,0,0,.32)}
-.btn.heal,.bv.verde{color:#f2fff6;background:linear-gradient(180deg,rgba(120,210,155,.52),rgba(40,130,80,.56)),rgba(14,44,28,.45);box-shadow:inset 0 1px 0 rgba(220,255,232,.45),inset 0 0 0 1px rgba(150,230,180,.22),0 6px 16px rgba(0,0,0,.32)}
-.btn.link{min-height:40px;padding:0 6px;background:none;box-shadow:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-weight:600}
-.btn.step{min-width:40px;min-height:40px;padding:0;border-radius:50%;font-size:18px}
-.btn.rosso{color:#ffb3bf;box-shadow:inset 0 1px 0 rgba(255,220,225,.3),inset 0 0 0 1px rgba(210,58,82,.5)}
-input,select,textarea{font:inherit;color:var(--ink);background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px}
-input,textarea{caret-color:var(--gold)}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+
+.btn.dmg:where(:not(.app *)),.bv.cremisi:where(:not(.app *)){color:#fff3f4;background:linear-gradient(180deg,rgba(236,92,110,.62),rgba(170,30,52,.62)),rgba(60,14,24,.45);box-shadow:inset 0 1px 0 rgba(255,220,225,.45),inset 0 0 0 1px rgba(255,170,180,.22),0 6px 16px rgba(0,0,0,.32)}
+.btn.heal:where(:not(.app *)),.bv.verde:where(:not(.app *)){color:#f2fff6;background:linear-gradient(180deg,rgba(120,210,155,.52),rgba(40,130,80,.56)),rgba(14,44,28,.45);box-shadow:inset 0 1px 0 rgba(220,255,232,.45),inset 0 0 0 1px rgba(150,230,180,.22),0 6px 16px rgba(0,0,0,.32)}
+.btn.link:where(:not(.app *)){min-height:40px;padding:0 6px;background:none;box-shadow:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.btn.step:where(:not(.app *)){min-width:40px;min-height:40px;padding:0;border-radius:50%;font-size:18px}
+.btn.rosso:where(:not(.app *)){color:#ffb3bf;box-shadow:inset 0 1px 0 rgba(255,220,225,.3),inset 0 0 0 1px rgba(210,58,82,.5)}
+input:where(:not(.app *)),select:where(:not(.app *)),textarea:where(:not(.app *)){font:inherit;color:var(--ink);background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px}
+input:where(:not(.app *)),textarea:where(:not(.app *)){caret-color:var(--gold)}
+input:focus:where(:not(.app *)),select:focus:where(:not(.app *)),textarea:focus:where(:not(.app *)){outline:2px solid var(--gold);outline-offset:1px}
 
 /* losanghe: VUOTE = ancora disponibili, piene = già usate (risorse, slot); solo l'ispirazione è al contrario (piena = ce l'hai) */
-.pips{display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center}
-.pip{width:22px;height:22px;padding:0;border:0;background:none;display:grid;place-items:center;position:relative}
-.pip::before{content:"";width:13px;height:13px;transform:rotate(45deg);border-radius:2px;box-shadow:inset 0 0 0 1.6px var(--gold-deep);transition:background-color .2s}
-.pip.on::before{background:linear-gradient(135deg,#f6dc9c,var(--gold) 60%,#c2913f);box-shadow:inset 0 1px 0 rgba(255,250,235,.55)}
-body.master .pip.on::before{background:linear-gradient(135deg,#eef1ff,var(--gold) 60%,#8e98d6)}
-.pip.mark::before{background:var(--crimson);box-shadow:none}
-.pips.grandi{gap:14px}
-.pips.grandi .pip{width:28px;height:28px}
-.pips.grandi .pip::before{width:18px;height:18px}
+.pips:where(:not(.app *)){display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pip:where(:not(.app *)){width:22px;height:22px;padding:0;border:0;background:none;display:grid;place-items:center;position:relative}
+.pip:where(:not(.app *))::before{content:"";width:13px;height:13px;transform:rotate(45deg);border-radius:2px;box-shadow:inset 0 0 0 1.6px var(--gold-deep);transition:background-color .2s}
+.pip.on:where(:not(.app *))::before{background:linear-gradient(135deg,#f6dc9c,var(--gold) 60%,#c2913f);box-shadow:inset 0 1px 0 rgba(255,250,235,.55)}
+body.master .pip.on:where(:not(.app *))::before{background:linear-gradient(135deg,#eef1ff,var(--gold) 60%,#8e98d6)}
 
-/* ======================================================================
-   NAVIGAZIONE
-   ====================================================================== */
-/* in basso: il menu. Solo icone, senza cornice; la voce scelta sta in una capsula che scivola da una all'altra.
-   Sotto le icone la pagina sfuma nel fondo: è lo stesso fondo della pagina ridisegnato lì, così non si vede nessuna fascia. */
-.bordo-basso{position:fixed;left:0;right:0;bottom:0;height:calc(var(--barra-h) + var(--barra-giu) + 56px);z-index:14;pointer-events:none;
-  background:var(--fondo-notte);background-size:100vw var(--alto,100dvh);background-position:50% 100%;background-repeat:no-repeat;
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  -webkit-mask-image:linear-gradient(to top,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(to top,#000 calc(100% - 44px),transparent)}
-body.master .bordo-basso{background-image:var(--fondo-luna)}
-.tabbar{position:fixed;z-index:15;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:var(--barra-giu);
-  max-width:calc(var(--n,4) * 80px);margin:0 auto;height:var(--barra-h);display:flex;align-items:stretch;padding:0;border:0;background:none;box-shadow:none}
-/* la capsula della voce scelta: larga una voce, si sposta con una sola traslazione (niente misure a metà, niente scatti) */
-.tabbar .lente{position:absolute;z-index:0;top:0;bottom:0;left:0;width:calc(100% / var(--n,4));pointer-events:none;
-  transform:translateX(calc(var(--i,0) * 100%));transition:transform .34s cubic-bezier(.32,.72,0,1)}
-.tabbar .lente::before{content:"";position:absolute;top:50%;left:50%;width:min(66px,calc(100% - 4px));height:44px;transform:translate(-50%,-50%);border-radius:999px;
-  background:rgba(255,246,232,.09);box-shadow:inset 0 0 0 1px rgba(255,236,206,.06)}
-body.master .tabbar .lente::before{background:rgba(226,232,255,.10);box-shadow:inset 0 0 0 1px rgba(214,222,255,.07)}
-.tab{position:relative;z-index:1;flex:1;min-width:0;border:0;background:none;padding:0;display:grid;place-items:center;color:var(--muted-2);
-  transition:color .2s,opacity .25s ease-out;-webkit-tap-highlight-color:transparent}
-.tab[hidden]{display:none!important}
-.tab svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s cubic-bezier(.32,.72,0,1)}
-.tab[aria-current]{color:var(--gold)}
-.tab[aria-current] svg{fill:color-mix(in srgb,currentColor 16%,transparent)}
-.tab:active svg{transform:scale(.86)}
-.tab:focus-visible{outline:none}
-.tab:focus-visible::before{content:"";position:absolute;top:50%;left:50%;width:min(66px,calc(100% - 4px));height:44px;transform:translate(-50%,-50%);border-radius:999px;box-shadow:0 0 0 2px var(--gold)}
-/* il nome della voce: sul telefono lo legge solo chi usa la voce guida (in cima a ogni pagina c'è già il titolo);
-   con il mouse compare sopra l'icona quando ci si passa sopra */
-.tab-nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (hover:hover) and (pointer:fine){
-  .tab:hover{color:var(--ink)}
-  .tab[aria-current]:hover{color:var(--gold)}
-  .tab-nm{width:auto;height:auto;overflow:visible;clip-path:none;left:50%;bottom:calc(100% + 4px);padding:5px 11px;border-radius:999px;
-    font-family:var(--f-body);font-size:13px;font-weight:700;letter-spacing:.01em;color:var(--ink);background:rgba(24,18,27,.96);
-    box-shadow:inset 0 0 0 1px var(--line),0 6px 16px rgba(0,0,0,.4);opacity:0;transform:translate(-50%,4px);pointer-events:none;transition:opacity .15s,transform .15s}
-  .tab:hover .tab-nm,.tab:focus-visible .tab-nm{opacity:1;transform:translate(-50%,0)}
-}
-.tab.avviso::after{content:"";position:absolute;top:50%;left:50%;margin:-15px 0 0 7px;width:9px;height:9px;border-radius:50%;background:var(--crimson);box-shadow:0 0 0 2px #100b12}
-.tab.esce{opacity:0}
+.pips.grandi:where(:not(.app *)){gap:14px}
+.pips.grandi .pip:where(:not(.app *)){width:28px;height:28px}
+.pips.grandi .pip:where(:not(.app *))::before{width:18px;height:18px}
+
 body.in-scheda{padding-bottom:calc(var(--barra-h) + var(--barra-giu) + 40px)}
-@media (prefers-reduced-motion:reduce){.tabbar .lente,.tab svg,.tab-nm{transition:none}}
-
-/* in alto: niente barra piena; bottoni di vetro sospesi e una sfumatura che fa da bordo quando si scorre */
-.bordo-alto{position:fixed;top:0;left:0;right:0;height:calc(96px + env(safe-area-inset-top,0px));z-index:14;pointer-events:none;
-  background:var(--fondo-notte);background-size:100vw var(--alto,100dvh);background-position:50% 0;background-repeat:no-repeat;
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  -webkit-mask-image:linear-gradient(to bottom,#000 52%,transparent);mask-image:linear-gradient(to bottom,#000 52%,transparent);opacity:0;transition:opacity .25s}
-body.scorso .bordo-alto{opacity:1}
-body.master .bordo-alto{background-image:var(--fondo-luna)}
-.navalto{position:fixed;z-index:17;top:calc(10px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));
-  max-width:1088px;margin:0 auto;height:48px;display:flex;align-items:center;justify-content:flex-end;gap:8px;pointer-events:none}
-.navalto > *{pointer-events:auto}
-.nav-tit{position:absolute;left:50%;top:50%;transform:translate(-50%,-30%);max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  font-family:var(--f-display);font-weight:700;font-size:17px;letter-spacing:.03em;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
-body.scorso .nav-tit{opacity:1;transform:translate(-50%,-50%)}
-body.con-pf .nav-tit{opacity:0!important}
-.capsula{height:44px;display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;font-weight:800;font-size:15px;color:var(--ink)}
-.capsula .num{font-size:15px;color:var(--muted)}
-.capsula .num b{font-size:17px;color:var(--ink)}
-.capsula small{color:var(--muted);font-weight:700}
-.capsula[hidden]{display:none}
-/* chi sei: l'avatar rotondo (per Rombosogliola: quello attivo grande, l'altro piccolo accanto, per passare con un tocco) */
-.avatar-btn{width:46px;height:46px;border:0;border-radius:50%;padding:0;background:none;display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:transform .2s cubic-bezier(.32,.72,0,1),opacity .2s}
-.avatar-btn svg{width:100%;height:100%}
-.avatar-btn.altro{width:34px;height:34px;opacity:.72;box-shadow:0 4px 10px rgba(0,0,0,.35)}
-.avatar-btn.altro:hover{opacity:1}
-.avatar-btn:active{transform:scale(.94)}
-.nav-conto{display:flex;align-items:center;gap:6px}
 
 /* il pannello «chi sei» sta in css/finestre.css */
 
 /* avvisi: una capsula di vetro sopra la barra in basso */
-.toast{position:fixed;z-index:30;left:50%;bottom:calc(var(--barra-h) + 26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 32px);
+.toast:where(:not(.app *)){position:fixed;z-index:30;left:50%;bottom:calc(var(--barra-h) + 26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:calc(100vw - 32px);
   display:flex;align-items:center;gap:10px;padding:10px 10px 10px 20px;border-radius:26px;font-weight:700;font-size:15px;line-height:1.35;color:var(--ink)}
-.toast.plain{padding-right:18px}
-.toast[hidden]{display:none}
-.toast .btn.link{color:var(--gold);text-decoration:none;font-weight:800}
+.toast.plain:where(:not(.app *)){padding-right:18px}
+.toast[hidden]:where(:not(.app *)){display:none}
+.toast .btn.link:where(:not(.app *)){color:var(--gold);text-decoration:none;font-weight:800}
 
 /* ======================================================================
    LE PAGINE DELLA SCHEDA
    ====================================================================== */
-.pagine{padding-top:calc(64px + env(safe-area-inset-top,0px));max-width:640px}
-.pagina{display:none}
-#vistaScheda[data-pagina="scheda"] .pagina[data-pagina="scheda"],
-#vistaScheda[data-pagina="magia"] .pagina[data-pagina="magia"],
-#vistaScheda[data-pagina="abilita"] .pagina[data-pagina="abilita"],
-#vistaScheda[data-pagina="zaino"] .pagina[data-pagina="zaino"]{display:block}
-#vistaScheda.in-scontro .pagine,#vistaScheda.in-altro .pagine,#vistaScheda.in-tavolo .pagine,#vistaScheda.in-bestiario .pagine,#vistaScheda.in-oggetti .pagine{display:none}
-#vistaScheda .vista-scontro,#vistaScheda .vista-altro,#vistaScheda .vista-tavolo,#vistaScheda .vista-bestiario{padding-top:calc(64px + env(safe-area-inset-top,0px));max-width:640px;margin-left:auto;margin-right:auto}
+.pagine:where(:not(.app *)){padding-top:calc(64px + env(safe-area-inset-top,0px));max-width:640px}
+.pagina:where(:not(.app *)){display:none}
+#vistaScheda[data-pagina="scheda"] .pagina[data-pagina="scheda"]:where(:not(.app *)),
+#vistaScheda[data-pagina="magia"] .pagina[data-pagina="magia"]:where(:not(.app *)),
+#vistaScheda[data-pagina="abilita"] .pagina[data-pagina="abilita"]:where(:not(.app *)),
+#vistaScheda[data-pagina="zaino"] .pagina[data-pagina="zaino"]:where(:not(.app *)){display:block}
+#vistaScheda.in-scontro .pagine:where(:not(.app *)),#vistaScheda.in-altro .pagine:where(:not(.app *)),#vistaScheda.in-tavolo .pagine:where(:not(.app *)),#vistaScheda.in-bestiario .pagine:where(:not(.app *)),#vistaScheda.in-oggetti .pagine:where(:not(.app *)){display:none}
 
-/* master che guarda una scheda dal Tavolo: si capisce subito */
-.vista-master{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
-.vista-master[hidden]{display:none}
-.vista-master span{font-size:14px;color:var(--muted)}
-.vista-master b{color:var(--ink)}
-.segmenti{position:relative;display:flex;padding:4px;border-radius:999px;margin:0 0 18px}
-.segmenti[hidden]{display:none}
-.segmenti .lente{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--n,4));border-radius:999px;
-  background:linear-gradient(180deg,rgba(236,240,255,.22),rgba(236,240,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(220,228,255,.16);
-  transform:translateX(calc(var(--i,0) * 100%));transition:transform .34s cubic-bezier(.32,.72,0,1)}
-.segmenti button{position:relative;z-index:1;flex:1;min-height:40px;border:0;background:none;border-radius:999px;font-weight:800;font-size:14px;color:var(--muted)}
-.segmenti button[aria-current]{color:var(--ink)}
+.tags > span:not(.tag-az):where(:not(.app *)){font-size:13px;font-weight:700;color:var(--muted);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,240,220,.04)}
 
-/* ---------- 1 · Scheda ---------- */
-.eroe{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0 22px}
-.eroe-stemma svg{width:96px;height:113px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55))}
-.eroe h1{font-family:var(--f-display);font-weight:900;font-size:clamp(26px,8vw,34px);letter-spacing:.035em;margin:14px 0 2px;line-height:1.1;white-space:normal;color:var(--ink)}
-.eroe-classe{margin:0;font-size:16px;color:var(--muted)}
-.eroe-classe b{color:var(--gold);font-weight:800}
-.eroe .tags{justify-content:center;margin:12px 0 16px}
-/* un'etichetta che si riconosce si tocca, e dice che cos'è */
-.tags > .tag-da{position:relative;font-family:inherit;line-height:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
-.tags > .tag-da::after{content:"";position:absolute;inset:-8px -3px}
-.tags > .tag-da:active{opacity:.6}
-@media (hover:hover){.tags > .tag-da:hover{color:var(--gold)}}
-.tags > .tag-da,.tags > span:not(.tag-az){font-size:13px;font-weight:700;color:var(--muted);padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(255,240,220,.04)}
-.eroe-az{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
-.pf{padding:16px 18px}
-.pf-testa{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.pf-num{display:flex;align-items:baseline;gap:6px;margin-top:4px}
-.pf-num b{font-family:var(--f-num);font-size:46px;font-weight:600;line-height:1}
-.pf-num small{font-family:var(--f-num);font-size:20px;color:var(--muted)}
-.pf .hpbar{height:10px;margin:14px 0 14px;border:0;border-radius:999px;background:rgba(0,0,0,.35);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
-.pf .hpbar::after{display:none}
-.pf .hpbar i{background:linear-gradient(90deg,#3e9a62,var(--ok) 70%,#a5e8be)!important;animation:none!important}
-.pf .hpbar[data-state="mid"] i{background:linear-gradient(90deg,#b8742a,var(--warn))!important}
-.pf .hpbar[data-state="low"] i{background:linear-gradient(90deg,#8d1a2c,var(--crimson))!important}
-.pf .resist{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
-.pf .resist span{font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;color:#9fd0ff;border:1px solid rgba(130,180,255,.25);background:rgba(110,160,255,.07)}
-.pf .resist .tmp{color:#c4d6f5;border-color:rgba(190,215,255,.35);background:rgba(190,215,255,.08)}
-.pf-azioni{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.pf-azioni .bv{min-height:46px;padding:0 8px}
-.dot{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted-2)}
-.dot i{width:8px;height:8px;border-radius:50%;background:var(--muted-2)}
-.dot.ok i{background:var(--ok)}
-.dot.busy i{background:var(--warn)}
-.dot.err i{background:var(--crimson)}
-.dot.err{color:#ffb3bf}
-.dot em{font-style:normal}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.stat{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line)!important;border-radius:18px;padding:12px 4px 10px;text-align:center}
-.stat b{display:block;font-family:var(--f-num);font-size:21px;font-weight:600;color:var(--ink)}
-.stat span{display:block;margin-top:2px;font-family:var(--f-body)!important;font-size:12px!important;font-weight:800;letter-spacing:.03em!important;text-transform:none!important;color:var(--muted)}
-.ispira{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
-.ispira b{display:block;font-size:17px}
-.ispira small{font-size:14px;color:var(--muted)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,240,220,.04);color:var(--muted);font-weight:700;font-size:14px}
-.chip.on{color:#fff3f4;border-color:rgba(255,170,180,.35);background:linear-gradient(180deg,rgba(236,92,110,.5),rgba(170,30,52,.5))}
-.durata{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.durata span{width:100%;font-weight:700}
-.conc-riga{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:14px}
-.conc-riga .conc-on{color:var(--gold)}
-.morte{margin-top:10px;display:flex;flex-direction:column;gap:10px}
-.morte-r{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
-.morte .exh{display:flex;align-items:center;gap:10px}
-.morte .exh b{font-size:18px;min-width:1.2em;text-align:center}
+.pf:where(:not(.app *)){padding:16px 18px}
+
+.pf .resist:where(:not(.app *)){display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
+.pf .resist span:where(:not(.app *)){font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;color:#9fd0ff;border:1px solid rgba(130,180,255,.25);background:rgba(110,160,255,.07)}
+
+.chips:where(:not(.app *)){display:flex;flex-wrap:wrap;gap:8px}
+.chip:where(:not(.app *)){min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,240,220,.04);color:var(--muted);font-weight:700;font-size:14px}
+.chip.on:where(:not(.app *)){color:#fff3f4;border-color:rgba(255,170,180,.35);background:linear-gradient(180deg,rgba(236,92,110,.5),rgba(170,30,52,.5))}
+.durata:where(:not(.app *)){display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.durata span:where(:not(.app *)){width:100%;font-weight:700}
+
+.morte:where(:not(.app *)){margin-top:10px;display:flex;flex-direction:column;gap:10px}
+
+.morte .exh:where(:not(.app *)){display:flex;align-items:center;gap:10px}
+.morte .exh b:where(:not(.app *)){font-size:18px;min-width:1.2em;text-align:center}
 /* risorse: righe da lista */
-.res{display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 18px 10px 0;border-top:1px solid var(--line)}
-.lista > .res:first-child,#risorse > .res:first-of-type{border-top:0;padding-top:10px}
-.res .what{flex:1;min-width:0}
-.res .what small{display:block;font-size:14px;color:var(--muted);line-height:1.35;margin-top:2px}
-.res .act{flex:none}
-.res.riserva .act{display:flex;gap:6px}
+.res:where(:not(.app *)){display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 18px 10px 0;border-top:1px solid var(--line)}
+.lista > .res:first-child:where(:not(.app *)),#risorse > .res:first-of-type:where(:not(.app *)){border-top:0;padding-top:10px}
+
+.res .act:where(:not(.app *)){flex:none}
+.res.riserva .act:where(:not(.app *)){display:flex;gap:6px}
 /* attacchi: righe con i due numeri a destra */
-.att-riga{display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 18px 10px 0;border-top:1px solid var(--line)}
-.att-riga:first-child{border-top:0}
+.att-riga:where(:not(.app *)){display:flex;align-items:center;gap:12px;min-height:62px;padding:10px 18px 10px 0;border-top:1px solid var(--line)}
+.att-riga:first-child:where(:not(.app *)){border-top:0}
 /* le cariche della cosa con cui si attacca: sotto i suoi numeri, a destra come nelle risorse */
-.att-voce{border-top:1px solid var(--line)}
-.att-voce:first-child{border-top:0}
-.att-voce .att-riga{min-height:0;padding-bottom:6px}
-.att-car{display:flex;justify-content:flex-end;padding:0 18px 14px 0}
-.att-riga .riga-t b .plus{font-family:var(--f-num);font-size:13px;color:var(--gold);margin-left:4px}
-.att-num{display:flex;gap:6px;flex:none}
-.att-num span{font-family:var(--f-num);font-weight:600;font-size:15px;padding:6px 10px;border-radius:12px;background:rgba(255,240,220,.06);border:1px solid var(--line)}
-.att-num span.oro{color:var(--gold);border-color:rgba(226,189,112,.35);background:var(--gold-soft)}
-.attacchi .hint,.attacchi .ammo{padding-right:18px}
-.attacchi .ammo{display:flex;align-items:center;gap:10px;min-height:56px;margin-top:0;padding-top:8px;padding-bottom:8px;border-top:1px solid var(--line)}
-.attacchi .ammo .num{min-width:2ch;text-align:center}
-.riposi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
-.riposi .bv{min-height:50px}
+.att-voce:where(:not(.app *)){border-top:1px solid var(--line)}
+.att-voce:first-child:where(:not(.app *)){border-top:0}
+.att-voce .att-riga:where(:not(.app *)){min-height:0;padding-bottom:6px}
+.att-car:where(:not(.app *)){display:flex;justify-content:flex-end;padding:0 18px 14px 0}
+
+.att-num:where(:not(.app *)){display:flex;gap:6px;flex:none}
+.att-num span:where(:not(.app *)){font-family:var(--f-num);font-weight:600;font-size:15px;padding:6px 10px;border-radius:12px;background:rgba(255,240,220,.06);border:1px solid var(--line)}
+.att-num span.oro:where(:not(.app *)){color:var(--gold);border-color:rgba(226,189,112,.35);background:var(--gold-soft)}
+.attacchi .hint:where(:not(.app *)),.attacchi .ammo:where(:not(.app *)){padding-right:18px}
+.attacchi .ammo:where(:not(.app *)){display:flex;align-items:center;gap:10px;min-height:56px;margin-top:0;padding-top:8px;padding-bottom:8px;border-top:1px solid var(--line)}
+.attacchi .ammo .num:where(:not(.app *)){min-width:2ch;text-align:center}
+.riposi:where(:not(.app *)){display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.riposi .bv:where(:not(.app *)){min-height:50px}
 
 /* ---------- 2 · Incantesimi: divisi per livello, gli slot accanto al titolo ---------- */
-.conc-banner{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:24px;margin-bottom:8px}
-.conc-banner .icona{width:40px;height:40px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold)}
-.conc-banner .icona svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.conc-banner .riga-t b{font-size:16px}
-#spellSec.nudo{background:none;border:0;box-shadow:none;padding:0}
-.inc-classe{margin:26px 8px 0;font-family:var(--f-display);font-size:18px;font-weight:700;color:var(--ink)}
-.inc-classe small{display:block;font-family:var(--f-body);font-size:14px;font-weight:600;color:var(--muted)}
-.inc-slot{display:inline-flex;align-items:center;gap:10px;letter-spacing:0;text-transform:none}
-.inc-slot .pips{gap:4px}
-.inc-slot .pip{width:18px;height:18px}
-.inc-slot .pip::before{width:11px;height:11px}
-.inc-riga{display:flex;align-items:flex-start;gap:12px;padding:12px 18px 12px 0;border-top:1px solid var(--line)}
-.inc-riga:first-child{border-top:0}
-.inc-riga .riga-t b{font-size:17px}
-.inc-riga .riga-t small{font-size:14px}
-.inc-riga .riga-t p{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--ink);opacity:.86}
-.inc-riga .riga-t p[hidden]{display:none}
-.inc-riga .inc-az{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
-.inc-attivo{font-size:13px;font-weight:800;color:#1f1408;background:linear-gradient(180deg,#f3d58f,var(--gold));padding:5px 10px;border-radius:999px}
-.inc-riga .pip{margin-top:4px}
+.conc-banner:where(:not(.app *)){display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:24px;margin-bottom:8px}
+.conc-banner .icona:where(:not(.app *)){width:40px;height:40px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold)}
+.conc-banner .icona svg:where(:not(.app *)){width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.conc-banner .riga-t b:where(:not(.app *)){font-size:16px}
 
 /* ---------- 3 · Abilità ---------- */
-.abil{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ab{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:18px;background:rgba(0,0,0,.18)}
-.ab .shield{display:flex;flex-direction:column;align-items:center;background:none!important;border:0!important;padding:0!important;clip-path:none!important;width:auto!important;height:auto!important}
-.ab .shield .lbl{font-size:11px!important}
-.ab .shield .mod{font-family:var(--f-num);font-size:24px;font-weight:600;color:var(--ink)}
-.ab .shield .sc{font-family:var(--f-num);font-size:13px;color:var(--muted)}
-.ab .ts{font-size:12px;font-weight:800;color:var(--muted);padding:3px 8px;border-radius:999px;background:rgba(255,240,220,.05)}
-.ab .ts.p{color:var(--gold);background:var(--gold-soft)}
-.skills{display:block}
-.sk{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:6px 18px 6px 0;border-top:1px solid var(--line)}
-.sk:first-child{border-top:0}
-.sk .n{font-size:16px;font-weight:600}
-.sk .n small{font-size:12px;color:var(--muted-2);margin-left:4px}
-.sk .num{font-size:16px;color:var(--muted)}
-.sk.p .n{color:var(--ink)}
-.sk.p .num{color:var(--gold)}
-.sk.p .n::before{content:"";display:inline-block;width:8px;height:8px;transform:rotate(45deg);background:var(--gold);margin-right:10px;vertical-align:1px}
-#feats .feat{padding:12px 18px 12px 0;border-top:1px solid var(--line)}
-#feats .feat-da{margin:0;padding:18px 18px 4px 0;border-top:1px solid var(--line);font-family:var(--f-display);font-size:17px;font-weight:700;line-height:1.25;letter-spacing:.02em;color:var(--gold)}
-#feats .feat-da:first-child{border-top:0}
-/* il titolo si tocca: dice che cos'è una classe, un archetipo, la razza */
-.feat-da button{display:flex;align-items:center;gap:6px;width:100%;min-height:44px;margin:-10px 0 -8px;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
-.feat-da button:active{opacity:.6}
-.feat-da svg{flex:none;width:16px;height:16px;opacity:.75}
-#feats .feat-da + .feat{border-top:0;padding-top:6px}
-#feats .feat b{display:block;font-family:var(--f-body);font-size:17px;font-weight:700}
+.abil:where(:not(.app *)){display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ab:where(:not(.app *)){display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:18px;background:rgba(0,0,0,.18)}
+.ab .shield:where(:not(.app *)){display:flex;flex-direction:column;align-items:center;background:none!important;border:0!important;padding:0!important;clip-path:none!important;width:auto!important;height:auto!important}
+.ab .shield .lbl:where(:not(.app *)){font-size:11px!important}
+.ab .shield .mod:where(:not(.app *)){font-family:var(--f-num);font-size:24px;font-weight:600;color:var(--ink)}
+.ab .shield .sc:where(:not(.app *)){font-family:var(--f-num);font-size:13px;color:var(--muted)}
+.ab .ts:where(:not(.app *)){font-size:12px;font-weight:800;color:var(--muted);padding:3px 8px;border-radius:999px;background:rgba(255,240,220,.05)}
+.ab .ts.p:where(:not(.app *)){color:var(--gold);background:var(--gold-soft)}
+.skills:where(:not(.app *)){display:block}
 
-#notes{width:100%;min-height:160px;padding:12px 14px;resize:vertical;line-height:1.5}
+#feats .feat:where(:not(.app *)){padding:12px 18px 12px 0;border-top:1px solid var(--line)}
+
+#feats .feat b:where(:not(.app *)){display:block;font-family:var(--f-body);font-size:17px;font-weight:700}
+
+#notes:where(:not(.app *)){width:100%;min-height:160px;padding:12px 14px;resize:vertical;line-height:1.5}
 
 /* ---------- pannelli (salire di livello, concentrazione, PIN…) come fogli di vetro ---------- */
-.veil{background:rgba(5,3,7,.55)!important}
-.veil .sheet{border:0!important;border-radius:32px!important;background:linear-gradient(180deg,rgba(255,246,232,.10),rgba(255,246,232,.03)),rgba(28,21,31,.92)!important;
+.veil:where(:not(.app *)){background:rgba(5,3,7,.55)!important}
+.veil .sheet:where(:not(.app *)){border:0!important;border-radius:32px!important;background:linear-gradient(180deg,rgba(255,246,232,.10),rgba(255,246,232,.03)),rgba(28,21,31,.92)!important;
   -webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
   box-shadow:inset 0 1px 0 rgba(255,251,240,.35),inset 0 0 0 1px rgba(243,214,152,.18),0 24px 60px rgba(0,0,0,.6)!important}
-.veil .sheet h3{color:var(--ink)!important;font-family:var(--f-display)}
+.veil .sheet h3:where(:not(.app *)){color:var(--ink)!important;font-family:var(--f-display)}
 /* salire di livello: con elenchi lunghi (circoli, talenti) «Conferma» resta in vista mentre si scorre */
-#veil .foot{position:sticky;bottom:-20px;z-index:2;margin:0 -20px -20px;padding:22px 20px 20px;background:linear-gradient(0deg,#231c26 70%,rgba(35,28,38,0))}
+#veil .foot:where(:not(.app *)){position:sticky;bottom:-20px;z-index:2;margin:0 -20px -20px;padding:22px 20px 20px;background:linear-gradient(0deg,#231c26 70%,rgba(35,28,38,0))}
 
 /* il tastierino dei PF (Danno, Cura, Temporanei) */
-.pf-tasti{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.pf-tasti button{min-height:56px;border:0;border-radius:18px;font-family:var(--f-num);font-size:24px;font-weight:600;color:var(--ink);
+.pf-tasti:where(:not(.app *)){display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.pf-tasti button:where(:not(.app *)){min-height:56px;border:0;border-radius:18px;font-family:var(--f-num);font-size:24px;font-weight:600;color:var(--ink);
   background:linear-gradient(180deg,rgba(255,246,232,.10),rgba(255,246,232,.03)),rgba(40,29,42,.5);box-shadow:inset 0 1px 0 rgba(255,251,240,.25),inset 0 0 0 1px rgba(255,236,206,.10)}
-.pf-tasti button:active{background:var(--gold-soft)}
-.pf-tasti .canc{font-family:var(--f-body);font-size:15px;font-weight:700;color:var(--muted)}
-.pf-display{display:flex;align-items:baseline;justify-content:center;gap:8px;min-height:64px}
-.pf-display b{font-family:var(--f-num);font-size:52px;font-weight:600;line-height:1}
-.pf-display small{font-size:16px;color:var(--muted)}
+.pf-tasti button:active:where(:not(.app *)){background:var(--gold-soft)}
+.pf-tasti .canc:where(:not(.app *)){font-family:var(--f-body);font-size:15px;font-weight:700;color:var(--muted)}
+.pf-display:where(:not(.app *)){display:flex;align-items:baseline;justify-content:center;gap:8px;min-height:64px}
+.pf-display b:where(:not(.app *)){font-family:var(--f-num);font-size:52px;font-weight:600;line-height:1}
+.pf-display small:where(:not(.app *)){font-size:16px;color:var(--muted)}
 
-/* il Tavolo del master */
-.tav-scontro{display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:26px;margin-bottom:6px;
-  background:linear-gradient(160deg,rgba(150,32,52,.55),rgba(60,14,26,.55)),var(--panel);border:1px solid rgba(255,160,175,.18)}
-.tav-scontro.calmo{background:linear-gradient(180deg,var(--panel2),var(--panel));border-color:var(--line)}
-.tav-scontro .riga-t b{font-family:var(--f-display);font-size:21px;font-weight:700}
-.tav-scontro .riga-t small{font-size:15px;color:#f0c9cf}
-.tav-scontro.calmo .riga-t small{color:var(--muted)}
-.tav-gruppo{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:10px}
-.tav-pg-testa b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tav-pg-testa > span{min-width:0}
-.tav-pg{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:22px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);text-align:left;color:var(--ink);font:inherit}
-.tav-pg:active{transform:scale(.98)}
-.tav-pg-testa{display:flex;align-items:center;gap:10px}
-.tav-pg-testa svg{width:36px;height:36px;flex:none}
-.tav-pg-testa b{display:block;font-size:16px;line-height:1.15}
-.tav-pg-testa small{font-size:13px;color:var(--muted)}
-.tav-pg .hpbar{height:7px;border:0;border-radius:999px;background:rgba(0,0,0,.35);box-shadow:inset 0 1px 2px rgba(0,0,0,.5);overflow:hidden;position:relative}
-.tav-pg .hpbar::after{display:none}
-.tav-pg .hpbar i{position:absolute;inset:0 auto 0 0;border-radius:inherit;background:linear-gradient(90deg,#3e9a62,var(--ok))}
-.tav-pg .hpbar[data-state="mid"] i{background:linear-gradient(90deg,#b8742a,var(--warn))}
-.tav-pg .hpbar[data-state="low"] i{background:linear-gradient(90deg,#8d1a2c,var(--crimson))}
-.tav-pg-num{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
-.tav-pg-num b{font-family:var(--f-num);font-size:15px;color:var(--ink)}
-.tav-stato{font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;align-self:flex-start;color:var(--muted-2);background:rgba(255,240,220,.04)}
-.tav-stato.conc{color:var(--gold);background:var(--gold-soft)}
-.tav-stato.male{color:#ffb3bf;background:var(--crimson-soft)}
-.tav-strumenti .riga,.gr-righe .riga{cursor:pointer;width:100%;border-left:0;border-right:0;border-bottom:0;background:none;color:var(--ink);text-align:left;font:inherit}
-.riga .freccia{width:18px;height:18px;flex:none;color:var(--muted-2)}
-
-/* il combattimento a schermo: la banda diventa una capsula di vetro in alto a sinistra */
-.banda-scontro{position:fixed!important;z-index:18!important;top:calc(12px + env(safe-area-inset-top,0px))!important;left:max(16px,env(safe-area-inset-left,0px))!important;right:auto!important;
-  min-height:44px!important;height:44px;padding:0 16px!important;gap:8px!important;border:0!important;border-radius:999px!important;color:var(--ink)!important;
-  background:linear-gradient(180deg,var(--vetro-luce),rgba(255,246,232,.035) 55%,rgba(255,246,232,.07)),var(--vetro-fondo)!important;
-  -webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);
-  box-shadow:inset 0 1px 0 rgba(255,251,240,.40),inset 0 0 0 1px rgba(243,214,152,.22),0 10px 24px rgba(0,0,0,.4)!important}
-.banda-scontro.tuo{color:#1f1408!important;background:linear-gradient(180deg,rgba(248,224,168,.97),rgba(226,186,108,.97) 55%,rgba(200,152,72,.97))!important}
-.banda-scontro .bs-segno{width:9px!important;height:9px!important;background:var(--crimson)!important}
-.banda-scontro .bs-testo{font-size:15px;font-weight:800}
-.banda-scontro .bs-testo b{font-family:var(--f-body)!important;letter-spacing:0!important}
-.banda-scontro .bs-torna{gap:6px!important;min-height:44px!important}
-.banda-scontro .bs-freccia{font-size:22px!important}
-body.con-banda{padding-top:0!important}
-body.con-banda .dock{top:auto!important}
+.riga .freccia:where(:not(.app *)){width:18px;height:18px;flex:none;color:var(--muted-2)}
 
 @media (min-width:900px){
-  .pagine,#vistaScheda .vista-scontro,#vistaScheda .vista-altro,#vistaScheda .vista-tavolo,#vistaScheda .vista-bestiario{max-width:720px}
+  .pagine:where(:not(.app *)){max-width:720px}
 }
 
 /* l'indebolimento ha una riga sua, bassa; i tiri contro la morte stanno nella carta dei PF (vedi "a terra" più sotto) */
-.morte{padding-top:10px;padding-bottom:10px}
-.ico-chev{width:18px;height:18px;flex:none}
-.pf-tasti .canc svg{width:22px;height:22px}
-#vistaScheda .vista-tavolo .testa-pagina,#vistaScheda .vista-bestiario .testa-pagina{margin-top:8px}
-.vista-bestiario > section{margin-top:4px}
+.morte:where(:not(.app *)){padding-top:10px;padding-bottom:10px}
+
+.pf-tasti .canc svg:where(:not(.app *)){width:22px;height:22px}
+
 /* le losanghe di prima ruotavano il pulsante intero: qui ruota solo il disegno */
-.pip{transform:none!important;border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important}
-.pip.on,.pip.mark{background:none!important;box-shadow:none!important}
-.pips[data-death="s"] .pip.mark::before{background:var(--ok)}
-.pips{padding:0;justify-content:flex-end}
-.morte .pips,.pf-morte .pips{justify-content:flex-end}
+.pip:where(:not(.app *)){transform:none!important;border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important}
+.pip.on:where(:not(.app *)){background:none!important;box-shadow:none!important}
 
-/* ---------- PF temporanei e massimo ridotto ----------
-   temporanei: un pezzo chiaro come uno scudo, subito dopo i PF; massimo ridotto (maledizioni, morsi): grigio in fondo,
-   più chiaro del vuoto (i PF che mancano si possono curare, quelli persi no) */
-.hpbar i.pf-temp{position:absolute;top:0;bottom:0;border-radius:999px;background:linear-gradient(180deg,#eef4ff,#a9c0e4)!important;animation:none!important}
-.hpbar i.pf-perso{position:absolute;top:0;bottom:0;left:auto;right:0;border-radius:0 999px 999px 0;animation:none!important;
-  background:rgba(168,162,180,.5)!important;box-shadow:inset 2px 0 0 rgba(13,10,16,.55)}
-.hpbar i[hidden]{display:none}
-.pf-piu{font-style:normal;font-family:var(--f-num);font-weight:600;color:#c4d6f5;margin-left:2px}
-.pf-num .pf-piu{font-size:24px;align-self:flex-start;margin-top:4px}
-.pf .resist span.perso{color:#d8d0e2;background:rgba(168,162,180,.14);border-color:rgba(176,170,186,.35)}
+.pips:where(:not(.app *)){padding:0;justify-content:flex-end}
+.morte .pips:where(:not(.app *)){justify-content:flex-end}
 
-/* ---------- Tavolo: i livelli li concede il master ---------- */
-.tav-livelli{display:flex;flex-direction:column;gap:12px}
-.tav-livelli .vuoto,.tav-livelli .hint{margin:0}
-.tav-livelli .scelta{margin:0}
-.tav-livelli .scelta small{margin-left:auto;color:var(--muted);font-size:14px}
-.tav-liv-azioni{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tav-attesa{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.tav-attesa .chip svg{width:14px;height:14px;margin-left:6px;vertical-align:-2px;opacity:.7}
+.pf .resist span.perso:where(:not(.app *)){color:#d8d0e2;background:rgba(168,162,180,.14);border-color:rgba(176,170,186,.35)}
 
 /* ---------- il master ha concesso un livello: finestra grande e fascia in cima alla scheda ---------- */
-.sheet.salita{text-align:center;padding-top:30px}
-.salita-sopra{margin:0 0 6px;font-family:var(--f-display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-.sheet.salita h3{font-size:clamp(26px,7vw,34px);line-height:1.15;margin:0 0 10px;white-space:normal}
-.sheet.salita .intro{max-width:34ch;margin:0 auto 22px}
-.salita-az{display:flex;flex-direction:column;align-items:center;gap:10px}
-.salita-az .bv{width:100%;min-height:56px;font-size:18px}
-.salita-fascia{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 14px;padding:14px 18px;border:0;border-radius:22px;text-align:left;
-  color:#241808;background:linear-gradient(180deg,#f0d28e,var(--gold) 60%,#c79a48);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 24px rgba(0,0,0,.35)}
-.salita-fascia[hidden]{display:none}
-/* dal master la fascia prende la luce di luna, come i suoi pulsanti principali (l'oro lì è un altro colore) */
-body.master .salita-fascia{color:#12142e;background:linear-gradient(180deg,rgba(236,240,255,.97),rgba(200,208,246,.96) 55%,rgba(166,176,230,.96))}
-.salita-fascia span{display:flex;flex-direction:column;gap:2px}
-.salita-fascia small{font-size:13px;font-weight:700;opacity:.8}
-.salita-fascia b{font-family:var(--f-display);font-size:21px;letter-spacing:.02em}
-.salita-fascia svg{width:22px;height:22px;flex:none}
-.tav-torna{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.sheet.salita:where(:not(.app *)){text-align:center;padding-top:30px}
+.salita-sopra:where(:not(.app *)){margin:0 0 6px;font-family:var(--f-display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.sheet.salita h3:where(:not(.app *)){font-size:clamp(26px,7vw,34px);line-height:1.15;margin:0 0 10px;white-space:normal}
+.sheet.salita .intro:where(:not(.app *)){max-width:34ch;margin:0 auto 22px}
+.salita-az:where(:not(.app *)){display:flex;flex-direction:column;align-items:center;gap:10px}
+.salita-az .bv:where(:not(.app *)){width:100%;min-height:56px;font-size:18px}
 
-/* ---------- Scontro del master: il branco un membro alla volta, la scheda del mostro con più aria ---------- */
-.branco-fila{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:0}
-.branco-fila li{padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700;color:var(--muted);border:1px solid var(--line);background:rgba(255,240,220,.04)}
-.branco-fila li.fatto{opacity:.5;text-decoration:line-through}
-.branco-fila li.ora{color:var(--ink);border-color:rgba(226,189,112,.5);background:var(--gold-soft)}
-.riga-az.branco-az{display:flex;flex-direction:column;align-items:stretch;gap:8px}
-.riga-az.branco-az .btn.link{align-self:center}
-.rapida .modello .tratti-tutti{margin-top:6px}
-.rapida .modello .fonte{margin:2px 4px 0;line-height:1.45}
-.ora-testa .rapida{margin:6px 0 18px}
+.rapida .modello .fonte:where(:not(.app *)){margin:2px 4px 0;line-height:1.45}
 
 /* ---------- editor del mostro compatto: numeri in campi piccoli, un attacco su una riga; su PC due colonne ---------- */
-.modulo .ed-nota{margin:0}
-.modulo .tre.quattro{gap:10px}
-.modulo .tre.quattro > :last-child{grid-column:1/-1}      /* la velocità è un testo («9 m, volare 18 m»): su una riga sua si legge intera */
-.modulo .tre input[data-ed=vel]{text-align:left;font-family:inherit}
-.modulo .campo-m input{min-height:44px}
-.modulo .campo-m .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ed-att{gap:6px;padding:10px 12px}
+.modulo .ed-nota:where(:not(.app *)){margin:0}
+.modulo .tre.quattro:where(:not(.app *)){gap:10px}
+.modulo .tre.quattro > :last-child:where(:not(.app *)){grid-column:1/-1}      /* la velocità è un testo («9 m, volare 18 m»): su una riga sua si legge intera */
+.modulo .tre input[data-ed=vel]:where(:not(.app *)){text-align:left;font-family:inherit}
+.modulo .campo-m input:where(:not(.app *)){min-height:44px}
+.modulo .campo-m .lbl:where(:not(.app *)){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-att:where(:not(.app *)){gap:6px;padding:10px 12px}
 @media (min-width:520px){
-  .ed-att{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr);gap:8px 10px;align-items:end}
-  .ed-att > .campo-m:not(:first-child),.ed-att > .btn.link{grid-column:1/-1}
+  .ed-att:where(:not(.app *)){display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr);gap:8px 10px;align-items:end}
+  .ed-att > .campo-m:not(:first-child):where(:not(.app *)),.ed-att > .btn.link:where(:not(.app *)){grid-column:1/-1}
 }
 @media (min-width:900px){
-  .passi[data-chiave="editor"] .passi-scheda{max-width:900px}
-  .passo .modulo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 24px;align-items:start}
-  .passo .modulo > .ed-nota,.passo .modulo > .lbl-sez,.passo .modulo > .ed-attacchi,.passo .modulo > button{grid-column:1/-1}
-  .passo .modulo > .ed-attacchi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  /* il Tavolo del master su PC: più largo, il gruppo su una riga */
-  #vistaScheda .vista-tavolo{max-width:1040px}
-  .tav-gruppo{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .passi[data-chiave="editor"] .passi-scheda:where(:not(.app *)){max-width:900px}
+  .passo .modulo:where(:not(.app *)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 24px;align-items:start}
+  .passo .modulo > .ed-nota:where(:not(.app *)),.passo .modulo > .lbl-sez:where(:not(.app *)),.passo .modulo > .ed-attacchi:where(:not(.app *)),.passo .modulo > button:where(:not(.app *)){grid-column:1/-1}
+  .passo .modulo > .ed-attacchi:where(:not(.app *)){display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
 }
 
 /* ---------- Scontro: le finestre a passi nello stile Vetro di Barovia ---------- */
-.passi{background:rgba(8,5,10,.6);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
-.passi-scheda{background:linear-gradient(180deg,rgba(40,30,44,.92),rgba(22,16,26,.96))}
-@media (min-width:640px){.passi-scheda{border:0;border-radius:30px;box-shadow:inset 0 1px 0 rgba(255,251,240,.28),0 24px 60px rgba(0,0,0,.5)}}
-.passi-testa{border-bottom:0;min-height:64px;padding:6px 10px}
-.passi-ind,.passi-x{width:44px;height:44px;border-radius:50%;color:var(--ink);background:rgba(255,246,232,.07);box-shadow:inset 0 1px 0 rgba(255,251,240,.22)}
-.passi-tit b{font-size:14px}
-.passi-pallini i{border-radius:1px}
-.passo{gap:18px}
-.carta{min-height:68px;padding:14px 18px;border-radius:22px;border-color:var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel))}
-.carta:disabled{opacity:.5}
-.carta.scelta-si{border-color:rgba(226,189,112,.55);background:var(--gold-soft)}
-.carta .c-motivo{color:#ffb3bf}
-.tasti{gap:8px}
-.tasto{min-height:54px;border:0;border-radius:18px;background:rgba(255,246,232,.07);box-shadow:inset 0 1px 0 rgba(255,251,240,.16)}
-.tasto.max{box-shadow:inset 0 0 0 1px rgba(226,189,112,.5)}
-.tasto.min{box-shadow:inset 0 0 0 1px rgba(196,48,74,.5)}
-.casella{border-radius:18px}
-.passo .fondo .btn{border-radius:999px;min-height:54px}
-.passo .seg button{border-radius:999px}
-.extra{border-radius:20px}
+.passi:where(:not(.app *)){background:rgba(8,5,10,.6);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+.passi-scheda:where(:not(.app *)){background:linear-gradient(180deg,rgba(40,30,44,.92),rgba(22,16,26,.96))}
+@media (min-width:640px){.passi-scheda:where(:not(.app *)){border:0;border-radius:30px;box-shadow:inset 0 1px 0 rgba(255,251,240,.28),0 24px 60px rgba(0,0,0,.5)}}
+.passi-testa:where(:not(.app *)){border-bottom:0;min-height:64px;padding:6px 10px}
+.passi-ind:where(:not(.app *)),.passi-x:where(:not(.app *)){width:44px;height:44px;border-radius:50%;color:var(--ink);background:rgba(255,246,232,.07);box-shadow:inset 0 1px 0 rgba(255,251,240,.22)}
+.passi-tit b:where(:not(.app *)){font-size:14px}
+.passi-pallini i:where(:not(.app *)){border-radius:1px}
+.passo:where(:not(.app *)){gap:18px}
+.carta:where(:not(.app *)){min-height:68px;padding:14px 18px;border-radius:22px;border-color:var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel))}
+.carta:disabled:where(:not(.app *)){opacity:.5}
+.carta.scelta-si:where(:not(.app *)){border-color:rgba(226,189,112,.55);background:var(--gold-soft)}
+.carta .c-motivo:where(:not(.app *)){color:#ffb3bf}
+.tasti:where(:not(.app *)){gap:8px}
+.tasto:where(:not(.app *)){min-height:54px;border:0;border-radius:18px;background:rgba(255,246,232,.07);box-shadow:inset 0 1px 0 rgba(255,251,240,.16)}
+.tasto.max:where(:not(.app *)){box-shadow:inset 0 0 0 1px rgba(226,189,112,.5)}
+.tasto.min:where(:not(.app *)){box-shadow:inset 0 0 0 1px rgba(196,48,74,.5)}
+.casella:where(:not(.app *)){border-radius:18px}
+.passo .fondo .btn:where(:not(.app *)){border-radius:999px;min-height:54px}
+.passo .seg button:where(:not(.app *)){border-radius:999px}
+.extra:where(:not(.app *)){border-radius:20px}
 /* il tastierino sta sotto il dado che si sta scrivendo */
-.riga-danni.ora{padding:12px;margin:0 -4px;border-radius:22px;background:rgba(255,246,232,.05);box-shadow:inset 0 0 0 1px rgba(226,189,112,.28)}
-.riga-danni.ora .tasti{margin-top:12px}
+.riga-danni.ora:where(:not(.app *)){padding:12px;margin:0 -4px;border-radius:22px;background:rgba(255,246,232,.05);box-shadow:inset 0 0 0 1px rgba(226,189,112,.28)}
+.riga-danni.ora .tasti:where(:not(.app *)){margin-top:12px}
 /* le icone delle fasi al posto del rombo */
-.rivela{border-radius:26px;padding:30px 18px}
-.rivela-segno{width:64px;height:64px;transform:none;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,246,232,.07);box-shadow:inset 0 0 0 1.5px currentColor}
-.rivela-segno svg{width:34px;height:34px}
-.rivela.critico .rivela-segno{background:var(--gold);color:#241808}
-.rivela.cura{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+.rivela:where(:not(.app *)){border-radius:26px;padding:30px 18px}
+.rivela-segno:where(:not(.app *)){width:64px;height:64px;transform:none;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,246,232,.07);box-shadow:inset 0 0 0 1.5px currentColor}
+.rivela-segno svg:where(:not(.app *)){width:34px;height:34px}
+.rivela.critico .rivela-segno:where(:not(.app *)){background:var(--gold);color:#241808}
+.rivela.cura:where(:not(.app *)){color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
 @media (prefers-reduced-motion:no-preference){
-  .rivela.attesa .rivela-segno{animation:none}
-  .rivela.attesa .rivela-segno svg{animation:clessidra 1.8s cubic-bezier(.5,0,.2,1) infinite}
+  .rivela.attesa .rivela-segno:where(:not(.app *)){animation:none}
+  .rivela.attesa .rivela-segno svg:where(:not(.app *)){animation:clessidra 1.8s cubic-bezier(.5,0,.2,1) infinite}
   @keyframes clessidra{0%{transform:rotate(0)}40%,100%{transform:rotate(180deg)}}
 }
 
-/* ================= Passata sul design a schermo grande (Mac) e correzioni ================= */
-
-/* PF: il massimo ridotto lo segna il master, con un pulsante piccolo in fondo alla carta */
-.pf .pf-max{display:inline-flex;margin:14px 0 0}
-.pf .pf-max[hidden]{display:none}
-
-
-/* Campagna: ogni regola è un blocco, con la spiegazione allineata sotto al suo titolo */
-.al-sez .spunta{align-items:flex-start;gap:14px;min-height:0;margin:0;padding:16px 0 0;font-size:17px;font-weight:700;line-height:1.35;border-top:1px solid var(--line)}
-.al-sez h2 + .spunta{border-top:0;padding-top:4px}
-.al-sez .spunta input{flex:none;width:22px;height:22px;margin:1px 0 0}
-.al-sez .spunta + .hint{margin:4px 0 16px 36px;max-width:62ch}
-.al-sez .spunta + .hint:last-child{margin-bottom:0}
-
 /* scheda del mostro: i quattro numeri in riquadri separati (niente cornice doppia), poi le righe con il loro spazio */
-.modello,.rapida .modello{display:flex;flex-direction:column;gap:18px}
-.modello .cifre{border:0;padding:0;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
-.modello .cifre .stat{padding:12px 4px 10px}
-.modello .dati{margin:-8px 2px 0}
-.modello .sez-m{margin:4px 0 -6px}
-.modello .azioni-m{gap:12px}
+.modello:where(:not(.app *)),.rapida .modello:where(:not(.app *)){display:flex;flex-direction:column;gap:18px}
+.modello .cifre:where(:not(.app *)){border:0;padding:0;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
 
-/* ---------- Nuovo scontro in due passi ---------- */
-.prep-passi{list-style:none;display:flex;gap:8px;margin:0 0 16px;padding:0}
-.prep-passi li{flex:1}
-.prep-passi button{width:100%;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:rgba(255,240,220,.04);
-  color:var(--muted);font:inherit;font-weight:800;font-size:15px;text-align:left}
-.prep-passi button:disabled{opacity:.5}
-.prep-passi i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--f-num);font-size:13px;background:rgba(255,246,232,.1)}
-.prep-passi li.ora button{color:var(--ink);border-color:rgba(226,189,112,.5);background:var(--gold-soft)}
-.prep-passi li.ora i{background:var(--gold);color:#241808}
-.prep-passi li.fatto i{background:var(--gold-soft);color:var(--gold)}
-#nzCercaPrep{width:100%;min-height:52px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--ink);font:inherit;font-size:17px}
-#nzCercaPrep:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.trovate{list-style:none;margin:10px 0 0;padding:0}
-.trovate li + li{border-top:1px solid var(--line)}
-.trovate button{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 2px;border:0;background:none;color:var(--ink);font:inherit;text-align:left}
-.trovate .riga-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.trovate .riga-t b{font-size:17px}
-.trovate .riga-t small{font-size:14px;color:var(--muted)}
-.trovate .piu{flex:none;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:800;color:var(--gold);background:var(--gold-soft)}
-.prep-cerca .lbl-sez{margin:18px 0 10px}
-.prep-cerca .schede-prep{margin-bottom:12px}
-.prep-campo .schierati{margin:0}
-.prep-campo .schierati li{flex-wrap:wrap;gap:6px 12px;min-height:60px;padding:8px 0}
-.prep-campo .schierati li:first-child{border-top:0}
-.prep-campo .schierati .nome{flex:1 1 9em}
-.prep-campo .schierati .stepper{display:inline-flex;align-items:center;gap:8px}
-.prep-campo .schierati .stepper .num{min-width:2ch;text-align:center;font-size:18px}
-.prep-fine{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:18px}
-.prep-fine .hint{flex:1 1 100%;margin:0}
-/* che cosa manca per partire è un'indicazione, non un errore: niente rosa d'allarme prima che il master abbia sbagliato qualcosa */
-.prep-fine .prep-manca{color:var(--muted);font-weight:700}
-.prep-fine .btn.up{flex:1 1 14em;min-height:54px}
-.prep-fine .btn:not(.up){min-height:54px}
+.modello .dati:where(:not(.app *)){margin:-8px 2px 0}
+
+.trovate:where(:not(.app *)){list-style:none;margin:10px 0 0;padding:0}
+.trovate li + li:where(:not(.app *)){border-top:1px solid var(--line)}
+.trovate button:where(:not(.app *)){width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 2px;border:0;background:none;color:var(--ink);font:inherit;text-align:left}
+.trovate .riga-t:where(:not(.app *)){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.trovate .riga-t b:where(:not(.app *)){font-size:17px}
+.trovate .riga-t small:where(:not(.app *)){font-size:14px;color:var(--muted)}
+.trovate .piu:where(:not(.app *)){flex:none;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:800;color:var(--gold);background:var(--gold-soft)}
 
 /* l'annuncio ai giocatori quando parte uno scontro */
-.inizio-scontro{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 16px;border-radius:24px;text-align:center;color:var(--gold);background:var(--gold-soft);box-shadow:inset 0 0 0 1px rgba(226,189,112,.35)}
-.inizio-scontro svg{width:36px;height:36px;margin-bottom:4px}
-.inizio-scontro b{font-family:var(--f-display);font-size:clamp(22px,6vw,28px);line-height:1.15;color:var(--ink)}
-.inizio-scontro span{font-size:16px;font-weight:700}
+.inizio-scontro:where(:not(.app *)){display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 16px;border-radius:24px;text-align:center;color:var(--gold);background:var(--gold-soft);box-shadow:inset 0 0 0 1px rgba(226,189,112,.35)}
+.inizio-scontro svg:where(:not(.app *)){width:36px;height:36px;margin-bottom:4px}
+.inizio-scontro b:where(:not(.app *)){font-family:var(--f-display);font-size:clamp(22px,6vw,28px);line-height:1.15;color:var(--ink)}
+.inizio-scontro span:where(:not(.app *)){font-size:16px;font-weight:700}
 
 /* l'editor del mostro non deve mai uscire dalla finestra: i campi si stringono */
-.modulo > *,.ed-att > *,.modulo .tre > *{min-width:0}
-.modulo .campo-m input,.modulo .campo-m textarea{width:100%;min-width:0}
-.ed-att .due{grid-template-columns:5.5em minmax(0,1fr)}
+.modulo > *:where(:not(.app *)),.ed-att > *:where(:not(.app *)),.modulo .tre > *:where(:not(.app *)){min-width:0}
+.modulo .campo-m input:where(:not(.app *)),.modulo .campo-m textarea:where(:not(.app *)){width:100%;min-width:0}
+.ed-att .due:where(:not(.app *)){grid-template-columns:5.5em minmax(0,1fr)}
 
 /* ================= Seconda passata: chiarezza dello scontro ================= */
 /* i "link" sottolineati si leggevano male: testo pieno, sottolineatura leggera */
-.btn.link{color:var(--ink);font-weight:700;text-decoration-color:rgba(255,246,232,.35);text-underline-offset:4px}
+.btn.link:where(:not(.app *)){color:var(--ink);font-weight:700;text-decoration-color:rgba(255,246,232,.35);text-underline-offset:4px}
 /* menu a tendina: la freccia è nostra, con il suo spazio dal bordo */
-select{-webkit-appearance:none;appearance:none;padding-right:44px!important;background-repeat:no-repeat!important;background-position:right 16px center!important;background-size:14px 14px!important;
+select:where(:not(.app *)){-webkit-appearance:none;appearance:none;padding-right:44px!important;background-repeat:no-repeat!important;background-position:right 16px center!important;background-size:14px 14px!important;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9ad9c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}
 
-/* da che parte sta una creatura: una losanga colorata accanto al nome, uguale ovunque */
-i.lato-mostri,i.lato-persone,i.lato-alleati,i.lato-manuale{flex:none;display:inline-block;width:9px;height:9px;margin-right:10px;transform:rotate(45deg);border-radius:1px;background:var(--crimson)}
-i.lato-persone{background:var(--oro-gruppo,#e2bd70)}
-i.lato-alleati{background:var(--ok)}
+.trovate button > i:where(:not(.app *)){margin-right:0}
 
-/* chi è in campo: nome, quanti, togli; sotto, le scelte a due con il loro titolo */
-.prep-campo .schierati li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px 12px;padding:14px 0}
-.prep-campo .schierati .nome{display:flex;align-items:center;font-size:18px;font-weight:700}
-.prep-campo .schierati .x{width:36px;height:36px;border:0;border-radius:50%;background:var(--crimson-soft);color:#ffb3bf}
-.prep-campo .sch-opz{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 18px}
-.due-scelte{display:flex;flex-direction:column;gap:5px}
-.due-scelte .lbl{font-size:12px}
-.due-scelte .seg{display:inline-flex;padding:3px;gap:0;border-radius:999px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--line)}
-.due-scelte .seg button{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:700}
-.due-scelte .seg button[aria-pressed="true"]{background:rgba(255,246,232,.14);color:var(--ink);opacity:1}
-.due-scelte.lato .seg button[aria-pressed="true"]:first-child{background:var(--crimson-soft);color:#ffc2cb}
-.due-scelte.lato .seg button[aria-pressed="true"]:last-child{background:var(--ok-soft);color:#b9f0cd}
-.trovate button > i{margin-right:0}
+.modello .genere:where(:not(.app *)){margin:0 0 12px;color:var(--muted)}
 
-/* bestiario in tre parti */
-.best-cima{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.best-cima #nzCerca{flex:1 1 14em;min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--ink);font:inherit}
-.best-parti{display:flex;margin:14px 0 8px}
-.best-parti button{flex:1}
-/* nel Manuale, con più di trecento creature: una specie alla volta */
-.best-specie{width:100%;min-height:46px;margin:12px 0 0;padding-left:18px;font-size:16px}
-.modello .genere{margin:0 0 12px;color:var(--muted)}
-.best-parti small{font-family:var(--f-num);font-size:12px;opacity:.7;margin-left:4px}
-.best-spiega{margin:0 2px 6px}
-.bestiario .nome{display:flex;align-items:center;font-weight:700}
-.bestiario small{margin-left:19px}
+.bestiario .nome:where(:not(.app *)){display:flex;align-items:center;font-weight:700}
+.bestiario small:where(:not(.app *)){margin-left:19px}
 
 /* il totale di un tiro: a sinistra come ci si arriva, a destra il numero */
-.totale{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:10px 22px;border-radius:22px;background:rgba(255,246,232,.05);box-shadow:inset 0 0 0 1px var(--line);
+.totale:where(:not(.app *)){display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:10px 22px;border-radius:22px;background:rgba(255,246,232,.05);box-shadow:inset 0 0 0 1px var(--line);
   font-family:var(--f-body);font-size:16px;font-weight:700;color:var(--muted)}
-.totale b{font-family:var(--f-num);font-size:38px;line-height:1;font-weight:600;color:var(--gold)}
-.totale span{font-size:15px}
-.totale .tot-come i{font-style:normal;font-family:var(--f-num);color:var(--ink)}
-
-/* iniziativa e fine scontro: pulsanti veri, non scritte sottolineate */
-.tiri-az{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.tiri-az .btn{min-height:50px}
-.tiri-az .btn.up{flex:1 1 12em}
-.chiudi-m{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:16px}
-.chiudi-m .btn{min-height:48px}
+.totale b:where(:not(.app *)){font-family:var(--f-num);font-size:38px;line-height:1;font-weight:600;color:var(--gold)}
+.totale span:where(:not(.app *)){font-size:15px}
+.totale .tot-come i:where(:not(.app *)){font-style:normal;font-family:var(--f-num);color:var(--ink)}
 
 /* rinforzi: ogni campo con il suo titolo e il suo spazio */
-.rinforzi .ap-corpo{display:flex;flex-direction:column;gap:14px}
-.rinforzi .campo-m select,.rinforzi .campo-m input{width:100%;min-height:48px}
-.rinf-due{display:grid;grid-template-columns:6em minmax(0,1fr);gap:10px}
-.rinf-due input{text-align:center;font-family:var(--f-num)}
-.rinforzi .spunta{margin:0;min-height:0}
-.rinforzi .rinf-ok{min-height:52px}
-.rinforzi .hint{margin:0}
-.rinforzi .btn.link{align-self:flex-start}
+.rinforzi .ap-corpo:where(:not(.app *)){display:flex;flex-direction:column;gap:14px}
+.rinforzi .campo-m select:where(:not(.app *)),.rinforzi .campo-m input:where(:not(.app *)){width:100%;min-height:48px}
+
+.rinforzi .spunta:where(:not(.app *)){margin:0;min-height:0}
+
+.rinforzi .hint:where(:not(.app *)){margin:0}
+.rinforzi .btn.link:where(:not(.app *)){align-self:flex-start}
 
 /* sconfitti: una riga pulita per ognuno */
-.m-sconfitti > .ap-corpo{list-style:none;margin:0;padding:4px 18px 8px;border-top:0}
-.m-sconfitti .ap-corpo li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 0;border-top:1px solid var(--line)}
-.m-sconfitti .riga-t{display:flex;flex-direction:column;gap:2px}
-.m-sconfitti .riga-t b{font-size:17px}
-.m-sconfitti .riga-t small{font-size:14px;color:var(--muted)}
-.m-sconfitti .btn{min-height:42px}
+.m-sconfitti > .ap-corpo:where(:not(.app *)){list-style:none;margin:0;padding:4px 18px 8px;border-top:0}
+.m-sconfitti .ap-corpo li:where(:not(.app *)){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 0;border-top:1px solid var(--line)}
+.m-sconfitti .riga-t:where(:not(.app *)){display:flex;flex-direction:column;gap:2px}
+.m-sconfitti .riga-t b:where(:not(.app *)){font-size:17px}
+.m-sconfitti .riga-t small:where(:not(.app *)){font-size:14px;color:var(--muted)}
+.m-sconfitti .btn:where(:not(.app *)){min-height:42px}
 
 /* nel turno: se non c'è niente da usare dallo zaino resta solo "Attacca", a tutta larghezza */
-.azioni2 > :only-child{grid-column:1/-1}
-.az-icona,.inizio-scontro svg{fill:none}
+.azioni2 > :only-child:where(:not(.app *)){grid-column:1/-1}
+.az-icona:where(:not(.app *)),.inizio-scontro svg:where(:not(.app *)){fill:none}
 
 /* ================= Terza passata ================= */
 /* sconfitti: le righe stanno dentro il riquadro, con il loro margine; niente caratteri da macchina da scrivere */
-.m-sconfitti .ap-corpo li:first-child{border-top:0}
-.m-sconfitti .riga-t small{font-family:var(--f-body)}
-.m-sconfitti .btn{flex:none}
+.m-sconfitti .ap-corpo li:first-child:where(:not(.app *)){border-top:0}
+.m-sconfitti .riga-t small:where(:not(.app *)){font-family:var(--f-body)}
+.m-sconfitti .btn:where(:not(.app *)){flex:none}
 
 /* gruppi pronti: una griglia ordinata di riquadri uguali, non pillole di larghezze a caso */
-.gruppi{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
-.gruppi .btn{width:100%;min-height:64px;justify-content:center;gap:3px;padding:10px 16px;border-radius:18px;white-space:normal;line-height:1.25}
-.gruppi .btn small{font-size:13px;line-height:1.3;color:var(--muted)}
-
-/* l'avviso "manca un nemico" e i pulsanti sotto: ognuno con il suo respiro */
-.prep-fine{gap:12px;margin-top:22px}
-.prep-fine .hint{margin:0 2px 4px}
-
-/* Campagna: testo, pulsanti e nota non più attaccati */
-.al-sez > p{margin:0 0 16px}
-.al-sez .al-azioni{margin:0 0 14px;gap:12px}
-.al-sez .al-azioni + .hint{margin:0 0 4px}
-.al-sez .lbl-sez{margin:24px 0 12px}
+.gruppi:where(:not(.app *)){display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.gruppi .btn:where(:not(.app *)){width:100%;min-height:64px;justify-content:center;gap:3px;padding:10px 16px;border-radius:18px;white-space:normal;line-height:1.25}
+.gruppi .btn small:where(:not(.app *)){font-size:13px;line-height:1.3;color:var(--muted)}
 
 /* chiudere o annullare uno scontro è una scelta che pesa: rosso, ma senza gridare */
-.btn.rosso{color:#ffc2cb;background:linear-gradient(180deg,rgba(196,48,74,.28),rgba(196,48,74,.14));box-shadow:inset 0 1px 0 rgba(255,220,225,.22),inset 0 0 0 1px rgba(210,58,82,.5)}
+.btn.rosso:where(:not(.app *)){color:#ffc2cb;background:linear-gradient(180deg,rgba(196,48,74,.28),rgba(196,48,74,.14));box-shadow:inset 0 1px 0 rgba(255,220,225,.22),inset 0 0 0 1px rgba(210,58,82,.5)}
 /* sta chiedendo conferma: si riempie */
-.btn.rosso.armed{color:#fff3f4;background:linear-gradient(180deg,#b8304a,#8d1f36)}
+.btn.rosso.armed:where(:not(.app *)){color:#fff3f4;background:linear-gradient(180deg,#b8304a,#8d1f36)}
 
 /* colpito e critico: l'icona entra una volta sola e resta ferma; un anello si allarga e svanisce (niente ritorno indietro) */
-.rivela-segno{position:relative}
-.rivela.sconfitto{color:var(--gold);border-color:var(--gold);background:var(--gold-soft)}
-.rivela.sconfitto b{font-size:clamp(24px,7vw,34px);line-height:1.15;letter-spacing:.02em}
+.rivela-segno:where(:not(.app *)){position:relative}
+.rivela.sconfitto:where(:not(.app *)){color:var(--gold);border-color:var(--gold);background:var(--gold-soft)}
+.rivela.sconfitto b:where(:not(.app *)){font-size:clamp(24px,7vw,34px);line-height:1.15;letter-spacing:.02em}
 @media (prefers-reduced-motion:no-preference){
-  .rivela.colpito .rivela-segno,.rivela.critico .rivela-segno,.rivela.sconfitto .rivela-segno{animation:none}
-  .rivela.colpito .rivela-segno svg,.rivela.critico .rivela-segno svg,.rivela.sconfitto .rivela-segno svg{animation:segno-entra .5s cubic-bezier(.2,.8,.2,1) both}
-  .rivela.colpito .rivela-segno::after,.rivela.critico .rivela-segno::after,.rivela.sconfitto .rivela-segno::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--gold);pointer-events:none;animation:anello .9s ease-out both}
-  .rivela.critico .rivela-segno::after{animation-duration:1.1s;border-width:3px}
-  .rivela.sconfitto{animation:appare .5s cubic-bezier(.2,.8,.2,1)}
+  .rivela.colpito .rivela-segno:where(:not(.app *)),.rivela.critico .rivela-segno:where(:not(.app *)),.rivela.sconfitto .rivela-segno:where(:not(.app *)){animation:none}
+  .rivela.colpito .rivela-segno svg:where(:not(.app *)),.rivela.critico .rivela-segno svg:where(:not(.app *)),.rivela.sconfitto .rivela-segno svg:where(:not(.app *)){animation:segno-entra .5s cubic-bezier(.2,.8,.2,1) both}
+  .rivela.colpito .rivela-segno:where(:not(.app *))::after,.rivela.critico .rivela-segno:where(:not(.app *))::after,.rivela.sconfitto .rivela-segno:where(:not(.app *))::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--gold);pointer-events:none;animation:anello .9s ease-out both}
+  .rivela.critico .rivela-segno:where(:not(.app *))::after{animation-duration:1.1s;border-width:3px}
+  .rivela.sconfitto:where(:not(.app *)){animation:appare .5s cubic-bezier(.2,.8,.2,1)}
   @keyframes segno-entra{from{opacity:0;transform:scale(.5) rotate(-30deg)}to{opacity:1;transform:none}}
   @keyframes anello{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(2.1)}}
 }
-.rivela.sconfitto b{font-size:clamp(22px,6.2vw,32px);text-wrap:balance}
-.m-sconfitti .riga-t b{color:var(--ink)}
+.rivela.sconfitto b:where(:not(.app *)){font-size:clamp(22px,6.2vw,32px);text-wrap:balance}
+.m-sconfitti .riga-t b:where(:not(.app *)){color:var(--ink)}
 
-/* gruppi pronti: stanno in un menu che si apre, così la schermata resta leggera */
-.prep-cerca .gruppi-pronti{margin-top:16px}
-.gruppi-pronti > .ap-corpo{padding:14px}
-.gruppi-pronti .schede-prep{margin:0 0 12px}
 /* chi è appena entrato in campo si fa notare per un attimo */
 @media (prefers-reduced-motion:no-preference){
-  .prep-campo .schierati li.appena{animation:appena 1.2s ease-out}
+  
   @keyframes appena{from{background:var(--gold-soft)}to{background:transparent}}
 }
 
 /* sola lettura (?sololettura): fascia fissa in alto */
-.fascia-lettura{position:fixed;z-index:60;top:0;left:0;right:0;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px;text-align:center;font-size:14px;font-weight:800;color:#241808;background:var(--oro-gruppo,#e2bd70)}
-
-/* il master su una scheda: "‹ Tavolo" sta in alto a sinistra, sulla stessa riga dell'avatar (come un tasto Indietro),
-   non più dentro la pagina; durante uno scontro si sposta accanto alla capsula "‹ Scontro" */
-.vista-master{position:fixed;z-index:17;top:calc(12px + env(safe-area-inset-top,0px));left:max(16px,env(safe-area-inset-left,0px));margin:0;max-width:calc(100% - 96px)}
-.vista-master .bv{min-height:44px;flex:none}
-.vista-master span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .2s}
-body.con-banda .vista-master{left:calc(max(16px,env(safe-area-inset-left,0px)) + 128px);max-width:calc(100% - 224px)}
-body.scorso .vista-master span{opacity:0}
-@media (max-width:560px){.vista-master span{display:none}}
+.fascia-lettura:where(:not(.app *)){position:fixed;z-index:60;top:0;left:0;right:0;padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px;text-align:center;font-size:14px;font-weight:800;color:#241808;background:var(--oro-gruppo,#e2bd70)}
 
 /* ================= Sull'iPhone vero ================= */
 /* lo spazio per la tacca si contava due volte (sul corpo della pagina e sulle pagine): il titolo partiva a metà schermo */
@@ -765,427 +436,260 @@ body.in-scheda{padding-top:0}
 body.in-scheda::before{display:none}
 /* la barra sta più in basso, vicino al bordo come nelle app dell'iPhone; dove non c'è la riga di casa resta a 12px */
 :root{--barra-giu:max(12px,calc(env(safe-area-inset-bottom,0px) - 14px))}
-.toast{bottom:calc(var(--barra-h) + var(--barra-giu) + 14px)}
-/* l'avatar in alto resta nitido: sta sopra la sfumatura, con un'ombra netta */
-.navalto{z-index:19}
-.avatar-btn{box-shadow:0 4px 12px rgba(0,0,0,.5)}
-.avatar-btn.altro{opacity:.85}
+.toast:where(:not(.app *)){bottom:calc(var(--barra-h) + var(--barra-giu) + 14px)}
 
-/* ---------- bestiario: caratteristiche, tiri salvezza, abilità e grado di sfida ---------- */
-.car6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.car6 > div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 2px;border-radius:14px;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px var(--line)}
-.car6 span{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
-.car6 b{font-family:var(--f-num);font-size:17px;font-weight:600;color:var(--ink);line-height:1.1}
-.car6 i{font-style:normal;font-family:var(--f-num);font-size:13px;color:var(--gold)}
-.ts-ab{margin:0;display:flex;flex-direction:column;gap:6px}
-.ts-ab > div{display:flex;gap:10px;align-items:baseline}
-.ts-ab dt{flex:none;min-width:7.2em;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.ts-ab dd{margin:0;font-size:15px;line-height:1.4;color:var(--ink)}
-.bestiario .nome .gs,.gs{margin-left:auto;flex:none;display:inline-flex;align-items:baseline;gap:5px;padding:3px 10px;border-radius:999px;font-family:var(--f-num);font-size:15px;font-weight:600;color:var(--gold);background:var(--gold-soft)}
-.gs small{font-family:var(--f-body);font-size:11px;font-weight:800;letter-spacing:.06em;margin:0!important;color:inherit;opacity:.8}
-.best-ordine{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 2px}
-.best-ordine .seg{display:inline-flex;padding:3px;border-radius:999px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--line)}
-.best-ordine .seg button{min-height:34px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:700}
-.best-ordine .seg button[aria-pressed="true"]{background:rgba(255,246,232,.14);color:var(--ink)}
-.ed-car{display:flex;flex-direction:column;gap:6px}
-.ed-car .sei{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.ed-car .sei input{text-align:center;font-family:var(--f-num);padding-left:2px;padding-right:2px}
-.ed-car .sei .lbl{text-align:center}
-.ed-altro > .ap-corpo{display:flex;flex-direction:column;gap:14px}
-.ed-slot .nove{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px;margin-top:6px}
-.ed-slot .nove .lbl{text-align:center}
-.ed-slot .nove input{padding-left:2px;padding-right:2px;text-align:center;font-family:var(--f-num)}
-@media (min-width:900px){.passo .modulo > .ed-car{grid-column:1/-1}}
+.ts-ab:where(:not(.app *)){margin:0;display:flex;flex-direction:column;gap:6px}
+.ts-ab > div:where(:not(.app *)){display:flex;gap:10px;align-items:baseline}
+.ts-ab dt:where(:not(.app *)){flex:none;min-width:7.2em;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ts-ab dd:where(:not(.app *)){margin:0;font-size:15px;line-height:1.4;color:var(--ink)}
+.bestiario .nome .gs:where(:not(.app *)),.gs:where(:not(.app *)){margin-left:auto;flex:none;display:inline-flex;align-items:baseline;gap:5px;padding:3px 10px;border-radius:999px;font-family:var(--f-num);font-size:15px;font-weight:600;color:var(--gold);background:var(--gold-soft)}
+.gs small:where(:not(.app *)){font-family:var(--f-body);font-size:11px;font-weight:800;letter-spacing:.06em;margin:0!important;color:inherit;opacity:.8}
 
-/* la barra in basso è fissa: le voci non compaiono e non spariscono più, quelle che non servono sono spente */
-.tab.spenta{opacity:.34}
-.tab.spenta.avviso::after{display:none}
+.ed-car:where(:not(.app *)){display:flex;flex-direction:column;gap:6px}
+.ed-car .sei:where(:not(.app *)){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.ed-car .sei input:where(:not(.app *)){text-align:center;font-family:var(--f-num);padding-left:2px;padding-right:2px}
+.ed-car .sei .lbl:where(:not(.app *)){text-align:center}
+.ed-altro > .ap-corpo:where(:not(.app *)){display:flex;flex-direction:column;gap:14px}
+.ed-slot .nove:where(:not(.app *)){display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px;margin-top:6px}
+.ed-slot .nove .lbl:where(:not(.app *)){text-align:center}
+.ed-slot .nove input:where(:not(.app *)){padding-left:2px;padding-right:2px;text-align:center;font-family:var(--f-num)}
+@media (min-width:900px){.passo .modulo > .ed-car:where(:not(.app *)){grid-column:1/-1}}
+
 /* iPhone: i campi con testo sotto i 16px fanno ingrandire tutta la pagina al tocco, e la barra sembra spostarsi */
-@media (hover:none) and (pointer:coarse){input,select,textarea{font-size:16px!important}}
-@media (hover:none) and (pointer:coarse){#nzCercaPrep{font-size:17px!important}}
-
-/* ================= TELEFONO: ordine e respiro =================
-   Tutto quello che segue vale sotto i 900px (o sugli schermi da toccare): il computer resta com'è.
-   .solo-pc si vede solo sul computer, .solo-telefono solo sul telefono. */
-@media (min-width:900px){.solo-telefono{display:none!important}.best-cerca{display:contents}.best-cerca svg{display:none}}
-.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (hover:none) and (pointer:coarse){input:where(:not(.app *)),select:where(:not(.app *)),textarea:where(:not(.app *)){font-size:16px!important}}
 
 /* iPhone, app installata: la pagina è alta sempre almeno quanto lo schermo vero (js/schermo.js). Senza, nelle pagine
    corte la barra in basso, gli avvisi e le finestre restano sollevati di quanto è alta la fascia con l'orologio. */
-html.alto-pieno{min-height:var(--alto)}
+html.alto-pieno:where(:not(.app *)){min-height:var(--alto)}
 /* il tocco risponde subito: niente attesa del doppio tocco, niente lampo grigio del telefono (c'è il nostro, sotto) */
 html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (hover:none) and (pointer:coarse){
-  button:active:not(:disabled),label.btn:active,label.bv:active,summary:active{opacity:.62;transition-duration:0s}
+  button:active:not(:disabled):where(:not(.app *)),label.btn:active:where(:not(.app *)),label.bv:active:where(:not(.app *)),summary:active:where(:not(.app *)){opacity:.62;transition-duration:0s}
   /* un comando spento lascia passare il tocco: js/schermo.js lo raccoglie e dice perché è spento */
-  button:disabled{pointer-events:none}
+  button:disabled:where(:not(.app *)){pointer-events:none}
 }
 /* gli avvisi stanno sopra a tutto, anche alle finestre dei tiri: altrimenti chi tocca un comando spento non li vede */
-.toast{z-index:70}
+.toast:where(:not(.app *)){z-index:70}
 
 @media (max-width:899px){
-  .solo-pc{display:none!important}
+  
   /* gli avvisi usano tutta la larghezza che serve: prima andavano a capo a metà schermo */
-  .toast{left:16px;right:16px;transform:none;margin:0 auto;width:fit-content;max-width:calc(100% - 32px)}
+  .toast:where(:not(.app *)){left:16px;right:16px;transform:none;margin:0 auto;width:fit-content;max-width:calc(100% - 32px)}
   /* la schermata dei profili sta in uno schermo esatto: centrata davvero e senza scorrere a vuoto */
-  .profili{min-height:calc(var(--alto,100dvh) - env(safe-area-inset-top,0px) - 56px)}
-  /* tutti i titoli di pagina alla stessa altezza: passando da una sezione all'altra il titolo non salta */
-  #vistaScheda .vista-scontro,#vistaScheda .vista-altro{margin-top:8px}
-  /* Campagna: la spiegazione di ogni regola parte sotto il suo titolo, accanto alla casella più grande */
-  .al-sez .spunta + .hint{margin-left:40px}
-  /* un titolo con il suo comando accanto */
-  .testa-pagina.con-azione{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-  .testa-pagina.con-azione .bv{flex:none;min-height:42px;padding:0 16px 0 12px;gap:6px}
-  .testa-pagina.con-azione .bv svg{width:18px;height:18px}
+  .profili:where(:not(.app *)){min-height:calc(var(--alto,100dvh) - env(safe-area-inset-top,0px) - 56px)}
 
-  /* scheda: nella carta delle condizioni la riga della concentrazione occupa posto solo quando c'è */
-  .conc-riga:empty{display:none}
-
-  /* ---- Bestiario: in cima solo cerca, parti e ordine, appoggiati sulla pagina; la lista è l'unica carta ---- */
-  .best-pagina{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
-  .best-pagina .best-cima{display:block}
-  .best-pagina .best-cerca{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border-radius:999px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted)}
-  .best-pagina .best-cerca svg{width:18px;height:18px;flex:none}
-  .best-pagina .best-cerca #nzCerca{flex:1;min-width:0;min-height:46px;padding:0;border:0;border-radius:0;background:none;outline:0}
-  .best-pagina .best-cerca:focus-within{box-shadow:inset 0 0 0 2px var(--gold);color:var(--ink)}
-  .best-pagina .best-parti{flex-wrap:nowrap;gap:0;padding:3px;margin:12px 0 0;border-radius:999px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--line)}
-  .best-pagina .best-parti button{min-height:40px;padding:0 4px;border:0;border-radius:999px;background:none;color:var(--muted);font-size:15px;font-weight:700;white-space:nowrap;transition:background-color .2s ease-out,color .2s ease-out}
-  .best-pagina .best-parti button[aria-pressed="true"]{background:rgba(255,246,232,.16);color:var(--ink)}
-  .best-riga{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:12px 6px 12px}
-  .best-riga .best-spiega{flex:1;min-width:0;margin:0;padding-top:11px;font-size:15px;line-height:1.4}
-  .best-ordina{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 2px 0 8px;border:0;background:none;color:var(--gold);font-size:15px;font-weight:700}
-  .best-ordina svg{width:17px;height:17px}
-  .best-pagina .bestiario{margin:0;padding:2px 16px 2px 18px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--r-carta);box-shadow:inset 0 1px 0 rgba(255,240,220,.05),0 8px 22px rgba(0,0,0,.28)}
-  .best-pagina .bestiario li:first-child button{border-top:0}
-  .best-pagina .bestiario button{min-height:62px;padding:11px 0}
-  .best-pagina .vuoto{margin:8px 6px}
-  .best-fondo{margin:22px 4px 0;display:flex;flex-direction:column;align-items:flex-start}
-  .best-fondo .bv svg{width:18px;height:18px}
-  .best-fondo .hint{margin:10px 4px 0;font-size:14px;line-height:1.45}
 }
 
 /* le caselle da spuntare sul telefono: un cerchio vuoto, pieno con la spunta quando è scelto
    (su iPhone il fondo scuro dei campi di testo finiva dentro la casella: un quadrato nero nel cerchio) */
 @media (max-width:899px),(hover:none) and (pointer:coarse){
-  input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:26px!important;height:26px!important;min-height:0!important;padding:0!important;
+  input[type=checkbox]:where(:not(.app *)){-webkit-appearance:none;appearance:none;flex:none;width:26px!important;height:26px!important;min-height:0!important;padding:0!important;
     border:1.5px solid rgba(255,246,232,.42);border-radius:50%;background:rgba(0,0,0,.22) center/15px 15px no-repeat;
     transition:background-color .18s ease-out,border-color .18s ease-out,transform .12s ease-out}
-  input[type=checkbox]:checked{background-color:var(--gold);border-color:var(--gold);
+  input[type=checkbox]:checked:where(:not(.app *)){background-color:var(--gold);border-color:var(--gold);
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23181210' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
-  input[type=checkbox]:active{transform:scale(.88)}
-  input[type=checkbox]:disabled{opacity:.4}
+  input[type=checkbox]:active:where(:not(.app *)){transform:scale(.88)}
+  input[type=checkbox]:disabled:where(:not(.app *)){opacity:.4}
 }
 
 /* ---- ritocchi dal simulatore iPhone ---- */
 /* scontro: le losanghe piccole degli slot seguono la stessa regola (vuote = libere, piene = usate) */
-.pips-slot i.pieno{background:var(--gold-deep)}
-/* le quattro cifre in cima alla scheda hanno tutte la stessa altezza, anche con "10,5 m" */
-.stat b{white-space:nowrap}
-@media (max-width:899px){
-  .stat b{font-size:19px;letter-spacing:-.03em}
-}
+.pips-slot i.pieno:where(:not(.app *)){background:var(--gold-deep)}
+
 /* telefono: tenendo premuto non si seleziona il testo dell'interfaccia (succedeva scorrendo piano); nei campi si scrive e si seleziona come sempre */
 @media (hover:none) and (pointer:coarse){
   body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-  input,textarea,.fc-numeri{-webkit-user-select:text;user-select:text}
+  input:where(:not(.app *)),textarea:where(:not(.app *)),.fc-numeri:where(:not(.app *)){-webkit-user-select:text;user-select:text}
 }
 
-@media (max-width:899px){
-  /* Scontro, "Aggiungi chi combatte": i due comandi sono pulsanti affiancati sotto il titolo, non scritte sottolineate */
-  .prep-cerca h2{flex-wrap:wrap}
-  .prep-cerca .h2-azioni{flex-basis:100%;display:flex;gap:10px;margin:12px 0 2px}
-  .prep-cerca .h2-azioni .btn.link{flex:1;min-height:44px;padding:0 12px;border-radius:999px;color:var(--ink);font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;text-decoration:none;white-space:nowrap;
-    background:linear-gradient(180deg,rgba(255,246,232,.13),rgba(255,246,232,.04)),rgba(40,29,42,.45);
-    box-shadow:inset 0 1px 0 rgba(255,251,240,.32),inset 0 0 0 1px rgba(255,236,206,.13),0 6px 16px rgba(0,0,0,.30)}
-  /* Bestiario: "Nuovo" sulla riga del titolo, alla sua altezza */
-  .testa-pagina.con-azione{align-items:flex-start}
-  .testa-pagina.con-azione .bv{margin-top:-2px}
-}
-
-/* ---- secondo giro dal simulatore e dal telefono ---- */
-/* Reazione: una riga da toccare, titolo e spiegazione a sinistra, freccia a destra */
-.ora-testa .riga-az .reazione-btn{flex-direction:row;justify-content:space-between;align-items:center;gap:12px;min-height:62px;padding:10px 18px 10px 20px;border-radius:22px;text-align:left}
-.reazione-btn .rz-testo{display:flex;flex-direction:column;gap:2px;min-width:0}
-.reazione-btn .rz-testo b{font-size:17px;font-weight:700}
-.reazione-btn .rz-testo small{font-size:14px;font-weight:400;color:var(--muted);line-height:1.3}
-.reazione-btn .rz-freccia{width:20px;height:20px;flex:none;color:var(--muted);transform:rotate(-90deg)}
-.passo .fondo .btn.rosso,.passi-chiedi .btn.rosso{color:#ffb3bf;background:linear-gradient(180deg,rgba(236,92,110,.30),rgba(170,30,52,.30)),rgba(60,14,24,.45);box-shadow:inset 0 1px 0 rgba(255,220,225,.3),inset 0 0 0 1px rgba(210,58,82,.5),0 6px 16px rgba(0,0,0,.3)}
+.passo .fondo .btn.rosso:where(:not(.app *)),.passi-chiedi .btn.rosso:where(:not(.app *)){color:#ffb3bf;background:linear-gradient(180deg,rgba(236,92,110,.30),rgba(170,30,52,.30)),rgba(60,14,24,.45);box-shadow:inset 0 1px 0 rgba(255,220,225,.3),inset 0 0 0 1px rgba(210,58,82,.5),0 6px 16px rgba(0,0,0,.3)}
 @media (max-width:899px){
   /* finestre dei tiri: il risultato sta al centro dello spazio libero, non schiacciato in alto */
-  .passo > .rivela{margin-top:auto;margin-bottom:auto}
-  .passo > .rivela ~ .fondo{margin-top:0}
+  .passo > .rivela:where(:not(.app *)){margin-top:auto;margin-bottom:auto}
+  .passo > .rivela ~ .fondo:where(:not(.app *)){margin-top:0}
   /* in fondo: prima il passo principale, a tutta larghezza; sotto, affiancati, i comandi per uscire */
-  .passo .fondo{gap:10px}
-  .passo .fondo .btn{flex:1 1 0;min-width:0;padding-left:10px;padding-right:10px}
-  .passo .fondo .btn.up,.passo .fondo .btn.impetuosa{order:-1;flex:1 1 100%;min-height:58px}
+  .passo .fondo:where(:not(.app *)){gap:10px}
+  .passo .fondo .btn:where(:not(.app *)){flex:1 1 0;min-width:0;padding-left:10px;padding-right:10px}
+  .passo .fondo .btn.up:where(:not(.app *)),.passo .fondo .btn.impetuosa:where(:not(.app *)){order:-1;flex:1 1 100%;min-height:58px}
 }
 
-/* ---- scontro a tutto schermo per i giocatori ---- */
-body.senza-barra .tabbar,body.senza-barra .bordo-basso{display:none}
-.sbircia{position:fixed;z-index:15;left:50%;bottom:var(--barra-giu);transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px 0 18px;border:0;border-radius:999px;color:var(--ink);font-family:var(--f-body);font-size:16px;font-weight:700;white-space:nowrap}
-.sbircia[hidden]{display:none}
-.sbircia svg{width:20px;height:20px;color:var(--gold)}
-.sbircia:active{transform:translateX(-50%) scale(.97)}
-/* dalla scheda sbirciata si torna con la capsula in alto a sinistra: più evidente, perché è l'unica strada */
-body.modo-scontro:not(.scontro-vista):not(.master) .banda-scontro:not(.tuo) .bs-torna{color:var(--ink)}
-body.modo-scontro:not(.scontro-vista):not(.master) .banda-scontro:not(.tuo){box-shadow:inset 0 0 0 1.5px var(--crimson),0 8px 20px rgba(0,0,0,.4)}
+.sbircia:where(:not(.app *)){position:fixed;z-index:15;left:50%;bottom:var(--barra-giu);transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px 0 18px;border:0;border-radius:999px;color:var(--ink);font-family:var(--f-body);font-size:16px;font-weight:700;white-space:nowrap}
+.sbircia[hidden]:where(:not(.app *)){display:none}
+.sbircia svg:where(:not(.app *)){width:20px;height:20px;color:var(--gold)}
+.sbircia:active:where(:not(.app *)){transform:translateX(-50%) scale(.97)}
 
-@media (max-width:899px){
-  /* iniziativa: i due comandi del master uno sotto l'altro, a tutta larghezza (prima quello per partire) */
-  .azioni.tiri-az{display:flex;flex-direction:column;align-items:stretch;gap:10px}
-  .azioni.tiri-az .btn{width:100%;min-height:52px;margin:0}
-  .azioni.tiri-az .btn.up{order:-1}
-}
 @media (max-width:899px){
   /* tiro d'iniziativa: tutto in uno schermo, senza scorrere. Il tastierino prende lo spazio che resta e Conferma è sempre in vista */
-  .passi[data-chiave="iniziativa"] .passi-corpo{display:flex;flex-direction:column;overflow:hidden;padding:8px 18px max(14px,env(safe-area-inset-bottom,0px))}
-  .passi[data-chiave="iniziativa"] .passo{flex:1;min-height:0;gap:10px}
-  .passi[data-chiave="iniziativa"] .passo > h2,.passi[data-chiave="iniziativa"] .passo > h3{margin:0}
-  .passi[data-chiave="iniziativa"] .aiuto{margin:0;font-size:15px;line-height:1.35}
-  .passi[data-chiave="iniziativa"] .extra{min-height:48px;padding-top:6px;padding-bottom:6px}
-  .passi[data-chiave="iniziativa"] .casella{width:60px;height:60px}
-  .passi[data-chiave="iniziativa"] .tasti{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:8px;max-height:340px}
-  .passi[data-chiave="iniziativa"] .tasto{min-height:0}
-  .passi[data-chiave="iniziativa"] .totale{min-height:52px;padding-top:6px;padding-bottom:6px}
-  .passi[data-chiave="iniziativa"] .fondo{margin-top:0;padding-top:0}
-  .passi[data-chiave="iniziativa"] .fondo .btn.up{min-height:56px}
+  .passi[data-chiave="iniziativa"] .passi-corpo:where(:not(.app *)){display:flex;flex-direction:column;overflow:hidden;padding:8px 18px max(14px,env(safe-area-inset-bottom,0px))}
+  .passi[data-chiave="iniziativa"] .passo:where(:not(.app *)){flex:1;min-height:0;gap:10px}
+  .passi[data-chiave="iniziativa"] .passo > h2:where(:not(.app *)),.passi[data-chiave="iniziativa"] .passo > h3:where(:not(.app *)){margin:0}
+  .passi[data-chiave="iniziativa"] .aiuto:where(:not(.app *)){margin:0;font-size:15px;line-height:1.35}
+  .passi[data-chiave="iniziativa"] .extra:where(:not(.app *)){min-height:48px;padding-top:6px;padding-bottom:6px}
+  .passi[data-chiave="iniziativa"] .casella:where(:not(.app *)){width:60px;height:60px}
+  .passi[data-chiave="iniziativa"] .tasti:where(:not(.app *)){flex:1;min-height:0;grid-auto-rows:minmax(0,1fr);gap:8px;max-height:340px}
+  .passi[data-chiave="iniziativa"] .tasto:where(:not(.app *)){min-height:0}
+  .passi[data-chiave="iniziativa"] .totale:where(:not(.app *)){min-height:52px;padding-top:6px;padding-bottom:6px}
+  .passi[data-chiave="iniziativa"] .fondo:where(:not(.app *)){margin-top:0;padding-top:0}
+  .passi[data-chiave="iniziativa"] .fondo .btn.up:where(:not(.app *)){min-height:56px}
 }
 @media (max-width:899px){
   /* più aria nel tiro d'iniziativa, ora che l'annuncio ha la sua schermata */
-  .passi[data-chiave="iniziativa"] .passi-corpo{padding-top:16px}
-  .passi[data-chiave="iniziativa"] .passo{gap:18px}
-  .passi[data-chiave="iniziativa"] .casella{width:68px;height:70px}
-  .passi[data-chiave="iniziativa"] .tasti{gap:10px;max-height:330px}
-  .passi[data-chiave="iniziativa"] .totale{min-height:60px}
-  .passi[data-chiave="iniziativa"] .fondo{padding-top:2px}
+  .passi[data-chiave="iniziativa"] .passi-corpo:where(:not(.app *)){padding-top:16px}
+  .passi[data-chiave="iniziativa"] .passo:where(:not(.app *)){gap:18px}
+  .passi[data-chiave="iniziativa"] .casella:where(:not(.app *)){width:68px;height:70px}
+  .passi[data-chiave="iniziativa"] .tasti:where(:not(.app *)){gap:10px;max-height:330px}
+  .passi[data-chiave="iniziativa"] .totale:where(:not(.app *)){min-height:60px}
+  .passi[data-chiave="iniziativa"] .fondo:where(:not(.app *)){padding-top:2px}
 }
 /* l'annuncio "È iniziato uno scontro!": da solo al centro, il resto dello schermo sfocato dietro */
-.passi[data-fase="annuncio"] .passi-scheda{background:none;box-shadow:none}
-.passi[data-fase="annuncio"] .passi-testa{visibility:hidden}
-.passi[data-fase="annuncio"] .passo{justify-content:center}
-.passi[data-fase="annuncio"] .inizio-scontro{padding:34px 20px;margin-bottom:12vh}
+.passi[data-fase="annuncio"] .passi-scheda:where(:not(.app *)){background:none;box-shadow:none}
+.passi[data-fase="annuncio"] .passi-testa:where(:not(.app *)){visibility:hidden}
+.passi[data-fase="annuncio"] .passo:where(:not(.app *)){justify-content:center}
+.passi[data-fase="annuncio"] .inizio-scontro:where(:not(.app *)){padding:34px 20px;margin-bottom:12vh}
 @media (prefers-reduced-motion:no-preference){
-  .passi[data-fase="annuncio"] .inizio-scontro{animation:annuncio-entra .5s cubic-bezier(.16,1,.3,1) both}
+  .passi[data-fase="annuncio"] .inizio-scontro:where(:not(.app *)){animation:annuncio-entra .5s cubic-bezier(.16,1,.3,1) both}
   @keyframes annuncio-entra{from{opacity:0;transform:scale(.92)}}
 }
 
 /* ---------- a terra nello scontro: il tiro contro la morte al posto delle azioni ---------- */
-.mt{display:flex;flex-direction:column;gap:14px}
-.mt .mt-stato{margin:0;font-size:17px;line-height:1.35;color:var(--ink)}
-.mt .aiuto{margin:0}
-.mt-conti{display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px}
-.mt-conti > div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
-.mt-conti span:first-child{font-family:var(--f-display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.mt-pips{display:flex;gap:14px;padding-right:4px}
-.mt-pips i{width:14px;height:14px;transform:rotate(45deg);border:1.5px solid var(--gold-deep);border-radius:2px}
-.mt-pips.ok i.on{background:var(--ok);border-color:var(--ok)}
-.mt-pips.ko i.on{background:var(--crimson);border-color:var(--crimson)}
-.az-grande.mt-tira{width:100%;min-height:92px}
+.mt:where(:not(.app *)){display:flex;flex-direction:column;gap:14px}
+.mt .mt-stato:where(:not(.app *)){margin:0;font-size:17px;line-height:1.35;color:var(--ink)}
+.mt .aiuto:where(:not(.app *)){margin:0}
+.mt-conti:where(:not(.app *)){display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px}
+.mt-conti > div:where(:not(.app *)){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
+.mt-conti span:first-child:where(:not(.app *)){font-family:var(--f-display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mt-pips:where(:not(.app *)){display:flex;gap:14px;padding-right:4px}
+.mt-pips i:where(:not(.app *)){width:14px;height:14px;transform:rotate(45deg);border:1.5px solid var(--gold-deep);border-radius:2px}
+.mt-pips.ok i.on:where(:not(.app *)){background:var(--ok);border-color:var(--ok)}
+.mt-pips.ko i.on:where(:not(.app *)){background:var(--crimson);border-color:var(--crimson)}
+.az-grande.mt-tira:where(:not(.app *)){width:100%;min-height:92px}
 
 /* ---------- effetti in corso: bonus temporanei e valori messi a mano ---------- */
-.eff-riga{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.eff-riga:first-child{padding-top:2px}
-.eff-riga .btn.link{flex:none;min-height:44px;padding:0 6px}
-.eff-vuoto{margin:0 0 4px;font-size:14px;line-height:1.45;color:var(--muted)}
+.eff-riga:where(:not(.app *)){display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.eff-riga:first-child:where(:not(.app *)){padding-top:2px}
+.eff-riga .btn.link:where(:not(.app *)){flex:none;min-height:44px;padding:0 6px}
+
 /* un numero cambiato da un effetto o a mano: un punto d'oro accanto */
-.stat.cambiato b,.ab.cambiato .sc{color:var(--gold)}
-.stat.cambiato::after,.ab.cambiato::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:2px;transform:rotate(45deg);background:var(--gold)}
+.ab.cambiato .sc:where(:not(.app *)){color:var(--gold)}
+.ab.cambiato:where(:not(.app *))::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:2px;transform:rotate(45deg);background:var(--gold)}
 /* ---------- scontro leggero: solo iniziativa e turni; gli attacchi dall'app non ci sono ---------- */
-body.scontro-leggero [data-at="m-nuovo"]{display:none}
-.leggero-nota{margin:0;font-size:15px;line-height:1.45}
+body.scontro-leggero [data-at="m-nuovo"]:where(:not(.app *)){display:none}
 
-.pf-fino{justify-content:center;margin:0 0 14px}
-.pf-fino button{min-height:40px;padding:6px 14px}
+.pf-fino:where(:not(.app *)){justify-content:center;margin:0 0 14px}
+.pf-fino button:where(:not(.app *)){min-height:40px;padding:6px 14px}
 
-/* ---------- i due comandi sotto il nome, e i campi della creazione guidata ---------- */
-.tag-mod{border:0;background:none;padding:6px 10px;min-height:32px;font:inherit;font-size:14px;font-weight:700;color:var(--gold);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.ms-griglia{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
-.ms-griglia input{text-align:center;font-family:var(--f-num);font-size:18px;width:100%;min-width:0}
-.ms-abilita{margin:12px 0 0}
-.ms-abilita button{min-height:40px;padding:6px 14px;font-size:15px}
+.ms-griglia:where(:not(.app *)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.ms-griglia input:where(:not(.app *)){text-align:center;font-family:var(--f-num);font-size:18px;width:100%;min-width:0}
+.ms-abilita:where(:not(.app *)){margin:12px 0 0}
+.ms-abilita button:where(:not(.app *)){min-height:40px;padding:6px 14px;font-size:15px}
 /* accese ma ferme (arrivano dalla classe o da una scelta): contorno e scritta d'oro, senza il pieno di quelle che si possono spegnere */
-.ms-abilita button:disabled[aria-pressed="true"]{opacity:1;background:none;border-color:var(--gold-deep);color:var(--gold)}
+.ms-abilita button:disabled[aria-pressed="true"]:where(:not(.app *)){opacity:1;background:none;border-color:var(--gold-deep);color:var(--gold)}
 
-/* "Riduci il massimo dei PF": un comando raro, sta sotto i tre pulsanti come una riga discreta */
-#bMax{width:100%;background:none!important;border:0!important;box-shadow:none!important;min-height:40px;margin-top:6px;font-size:14px;font-weight:600;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.eff-riga.spento .riga-t:where(:not(.app *)){opacity:.55}
 
-/* ---------- armature e scudi: indossare dallo zaino, CA calcolata ---------- */
-/* da parte: gli oggetti che adesso non ha con sé */
-.dp-riga{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 18px 10px 0;border-top:1px solid var(--line)}
-.dp-riga:first-child{border-top:0}
-.dp-riga .riga-t b{font-size:16px;color:var(--muted)}
-.dp-riga .bv,.dp-riga .x{flex:none}
-.dp-riga .x{min-width:44px;height:44px;border:0;border-radius:22px;background:none;color:var(--muted)}
-/* «Togli?»: dopo il primo tocco la croce lascia il posto alla parola, e il tasto si allarga quanto serve */
-.dp-riga .x.armed{width:auto;padding:0 12px;border-radius:999px;background:var(--crimson-soft);color:#ffb3bf;font-size:14px}
-/* di che cosa è fatta la CA: la nota sotto ciò che si ha addosso, in riga con i titoli */
-.ca-da{margin:10px 8px 0}
-.ca-da p{margin:0;font-size:15px;line-height:1.45;color:var(--muted)}
-.ca-da p b{color:var(--ink)}
-.ca-da .btn.link{min-height:40px;padding:0;font-size:14px}
-.eff-riga.spento .riga-t{opacity:.55}
-
-/* ================= Passata sul design: menu minimalista, telefono più compatto =================
-   La riga sottile sopra le quattro cifre della scheda era un avanzo del foglio vecchio. */
-.stats{border-top:0;padding-top:0}
-/* Ispirazione: le quattro losanghe restano su una riga sola; se manca posto va a capo la scritta, senza lasciare una parola da sola */
-.ispira .pips{flex:none;flex-wrap:nowrap}
-.ispira small{display:block;text-wrap:balance}
 /* scelta del profilo: il titolo è il nome della campagna, la domanda sta sotto in corpo normale (niente scritta piccola sopra il titolo) */
-.ptitolo{text-wrap:balance}
-#vistaProfili .ptitolo{margin:0}
-.pdomanda{margin:8px 0 26px;font-size:18px;color:var(--muted)}
+.ptitolo:where(:not(.app *)){text-wrap:balance}
+
 /* le etichette dentro le carte ("Versioni salvate", "Attacchi"…) hanno lo stesso carattere di tutte le altre etichette */
-.lbl-sez{font-family:var(--f-body);font-size:12px;font-weight:800;letter-spacing:.08em}
-/* che cosa comportano le condizioni che hai: sotto le pastiglie, una voce per condizione */
-.cond-spiega{margin-top:14px;padding-top:4px;border-top:1px solid var(--line)}
-.cond-spiega[hidden]{display:none}
-.cond-spiega p{margin:10px 0 0;font-size:15px;line-height:1.45;color:var(--muted);text-wrap:pretty}
-.cond-spiega b{display:block;margin-bottom:1px;font-size:15px;font-weight:800;color:#ffb3bf}
-.exh-spiega{margin:-4px 0 4px;font-size:15px;line-height:1.45;color:var(--muted);text-wrap:pretty}
-.exh-spiega[hidden]{display:none}
+.lbl-sez:where(:not(.app *)){font-family:var(--f-body);font-size:12px;font-weight:800;letter-spacing:.08em}
+
 /* Finestre a passi (attacco, danni, oggetti, moduli): i pulsanti in fondo restano sempre in vista e il resto scorre sotto.
    Prima stavano in coda al contenuto: sugli schermi più bassi "Attacca" finiva tagliato dal bordo e "Salva" in fondo a un modulo lungo. */
-.passi-scheda{--fondo-passi:#17111b}
-.passi[data-tono="rosso"] .passi-scheda{--fondo-passi:var(--bg2)}
-.passi-corpo{padding-bottom:0}
-.passo{padding-bottom:24px}
-.passo:has(> .fondo){padding-bottom:0}
-.passo > .fondo{position:sticky;bottom:0;z-index:3;margin-left:-18px;margin-right:-18px;padding:8px 18px 24px;background:var(--fondo-passi)}
-.passo > .fondo::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px;pointer-events:none;
+.passi-scheda:where(:not(.app *)){--fondo-passi:#17111b}
+.passi[data-tono="rosso"] .passi-scheda:where(:not(.app *)){--fondo-passi:var(--bg2)}
+.passi-corpo:where(:not(.app *)){padding-bottom:0}
+.passo:where(:not(.app *)){padding-bottom:24px}
+.passo:has(> .fondo):where(:not(.app *)){padding-bottom:0}
+.passo > .fondo:where(:not(.app *)){position:sticky;bottom:0;z-index:3;margin-left:-18px;margin-right:-18px;padding:8px 18px 24px;background:var(--fondo-passi)}
+.passo > .fondo:where(:not(.app *))::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:18px;pointer-events:none;
   background:linear-gradient(180deg,transparent,var(--fondo-passi))}
-.passi[data-fase="annuncio"] .passo{padding-bottom:0}
+.passi[data-fase="annuncio"] .passo:where(:not(.app *)){padding-bottom:0}
 /* La × con modifiche non salvate (modifica scheda, editor dei mostri): la finestra si vela e dal basso sale la domanda.
    Il pulsante sicuro ("Continua a modificare") è quello pieno; uscire perdendo tutto è il secondo, in rosso. */
-.passi-chiedi{position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;background:rgba(8,5,10,.62)}
-.passi-chiedi[hidden]{display:none}
-.passi-chiedi > div{width:100%;display:flex;flex-direction:column;gap:10px;padding:24px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;
+.passi-chiedi:where(:not(.app *)){position:absolute;inset:0;z-index:6;display:flex;align-items:flex-end;background:rgba(8,5,10,.62)}
+.passi-chiedi[hidden]:where(:not(.app *)){display:none}
+.passi-chiedi > div:where(:not(.app *)){width:100%;display:flex;flex-direction:column;gap:10px;padding:24px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;
   background:linear-gradient(180deg,rgb(52,40,58),rgb(30,22,36));box-shadow:inset 0 1px 0 rgba(255,251,240,.28)}
-.passi-chiedi b{margin-bottom:8px;font-size:18px;line-height:1.3;text-align:center;color:var(--ink);text-wrap:balance}
-.passi-chiedi .btn{min-height:54px;font-size:16px}
+.passi-chiedi b:where(:not(.app *)){margin-bottom:8px;font-size:18px;line-height:1.3;text-align:center;color:var(--ink);text-wrap:balance}
+.passi-chiedi .btn:where(:not(.app *)){min-height:54px;font-size:16px}
 @media (min-width:640px){
   /* sul computer la finestra è larga (fino a 900 punti per l'editor dei mostri): i due pulsanti restano di misura normale, al centro */
-  .passi-chiedi > div{align-items:center}
-  .passi-chiedi .btn{width:100%;max-width:420px}
+  .passi-chiedi > div:where(:not(.app *)){align-items:center}
+  .passi-chiedi .btn:where(:not(.app *)){width:100%;max-width:420px}
 }
 @media (prefers-reduced-motion:no-preference){
-  .passi-chiedi > div{animation:chiedi-sale .22s ease-out}
+  .passi-chiedi > div:where(:not(.app *)){animation:chiedi-sale .22s ease-out}
   @keyframes chiedi-sale{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 }
 @media (max-width:639px){
   /* tiro del d20 sul telefono: tutto in uno schermo quando si può. I tasti si stringono (da 54 fino a 42 punti)
      secondo l'altezza della finestra, prima di far scorrere la pagina. 510 = tutto quello che non è tastierino */
-  .passi-corpo{container-type:size}
-  .passo > .tasti{grid-auto-rows:clamp(42px,calc((100cqh - 510px) / 4),54px)}
-  .passo > .tasti .tasto{min-height:0}
+  .passi-corpo:where(:not(.app *)){container-type:size}
+  .passo > .tasti:where(:not(.app *)){grid-auto-rows:clamp(42px,calc((100cqh - 510px) / 4),54px)}
+  .passo > .tasti .tasto:where(:not(.app *)){min-height:0}
 }
 @media (max-width:899px){
   /* "Bonus in più": la scritta a sinistra su due righe, − e + a destra, tutto su una riga sola */
-  .bonus-riga{flex-wrap:nowrap}
-  .bonus-riga > span:first-child{flex:1;min-width:0;line-height:1.3}
-  .bonus-riga small{display:block;font-size:14px}
+  .bonus-riga:where(:not(.app *)){flex-wrap:nowrap}
+  .bonus-riga > span:first-child:where(:not(.app *)){flex:1;min-width:0;line-height:1.3}
+  .bonus-riga small:where(:not(.app *)){display:block;font-size:14px}
 }
 @media (max-width:899px) and (max-height:900px){
   /* schermi bassi (quasi tutti gli iPhone, con l'app installata nella schermata Home): meno aria fra i pezzi */
-  .passi-corpo{padding-top:12px}
-  .passo{gap:14px}
-  .passo > .fondo{padding-bottom:16px}
-  .passo .casella{width:62px;height:62px}
-  .passo .totale{min-height:54px;padding-top:6px;padding-bottom:6px}
+  .passi-corpo:where(:not(.app *)){padding-top:12px}
+  .passo:where(:not(.app *)){gap:14px}
+  .passo > .fondo:where(:not(.app *)){padding-bottom:16px}
+  .passo .casella:where(:not(.app *)){width:62px;height:62px}
+  .passo .totale:where(:not(.app *)){min-height:54px;padding-top:6px;padding-bottom:6px}
 }
 @media (max-width:899px){
   /* il tiro d'iniziativa sul telefono sta già tutto in uno schermo: lì il fondo resta dov'era */
-  .passi[data-chiave="iniziativa"] .passo{padding-bottom:0}
-  .passi[data-chiave="iniziativa"] .passo > .fondo{position:static;margin-left:0;margin-right:0;padding-left:0;padding-right:0;padding-bottom:0;background:none}
-  .passi[data-chiave="iniziativa"] .passo > .fondo::before{content:none}
+  .passi[data-chiave="iniziativa"] .passo:where(:not(.app *)){padding-bottom:0}
+  .passi[data-chiave="iniziativa"] .passo > .fondo:where(:not(.app *)){position:static;margin-left:0;margin-right:0;padding-left:0;padding-right:0;padding-bottom:0;background:none}
+  .passi[data-chiave="iniziativa"] .passo > .fondo:where(:not(.app *))::before{content:none}
 }
 /* carta del risultato ("−11 · Lupo ora è ferito"): il nome del bersaglio ha il carattere del testo, non quello dei numeri */
-.rivela.danno span b{font-family:inherit;animation:none}
+.rivela.danno span b:where(:not(.app *)){font-family:inherit;animation:none}
 /* i testi d'esempio dentro i campi ("Aggiungi un oggetto", "es. Morso"): prima avevano il grigio del browser, troppo scuro su questo fondo */
-::placeholder{color:var(--muted-2);opacity:1}
+:where(:not(.app *))::placeholder{color:var(--muted-2);opacity:1}
 /* i testi d'aiuto e le descrizioni non lasciano una parola da sola sull'ultima riga */
-p{text-wrap:pretty}
-.pmodo,.eff-vuoto{text-wrap:balance}
-/* A terra (0 PF): il numero diventa rosso, accanto a "Punti ferita" compare lo stato e sotto la barra stanno i tiri contro la morte,
-   con due righe che dicono che cosa fare. Prima a 0 PF la carta restava identica e i tiri erano più giù, fra condizioni e indebolimento. */
-.pf-testa .pf-stato{margin-right:auto;font-size:12px;font-weight:800;line-height:1;padding:5px 10px;border-radius:999px;color:#ffb3bf;background:var(--crimson-soft)}
-.pf-testa .pf-stato[hidden]{display:none}
-.pf-stato[data-stato="stabile"]{color:var(--gold);background:var(--gold-soft)}
-.pf-stato[data-stato="morto"]{color:#fff;background:var(--crimson-deep)}
-.pf.a-terra .pf-num b,.capsula.a-terra .num b{color:#f0627a}
-.pf-morte{margin:-8px 0 14px}
-.pf-morte[hidden]{display:none}
-.pf-morte .morte-r{min-height:44px}
-.pf-morte-nota{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--muted);text-wrap:pretty}
-.pf-morte-nota[hidden]{display:none}
+p:where(:not(.app *)){text-wrap:pretty}
+
 /* Tastierino dei PF: sotto il numero una riga dice che cosa succede se confermi ("Da 52 a 45 PF", "a terra"…).
    La riga ha sempre il suo posto, anche vuota, così i tasti non saltano mentre scrivi. */
-.pf-dopo{min-height:22px;margin:-2px 0 0;text-align:center;font-size:15px;line-height:22px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
-.pf-dopo.male{color:#ffb3bf}
+.pf-dopo:where(:not(.app *)){min-height:22px;margin:-2px 0 0;text-align:center;font-size:15px;line-height:22px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.pf-dopo.male:where(:not(.app *)){color:#ffb3bf}
 /* Gli avvisi lunghi vanno a capo a metà, senza lasciare un pezzetto da solo sull'ultima riga */
-#floatTxt{text-wrap:balance}
+#floatTxt:where(:not(.app *)){text-wrap:balance}
 /* Con una finestra aperta (un foglio dal basso o una finestra a passi) gli avvisi salgono in alto: in basso finivano proprio sopra
    i pulsanti ("Attacca", "Salva", "Applica"). Nelle finestre a tutto schermo del telefono stanno nella testata, fra la freccia e la X:
    coprono per un momento solo il titolo, non la domanda né i comandi (se sono lunghi vanno a capo invece di allargarsi). */
-body:has(.veil:not([hidden])) .toast,body:has(.veil-conto.aperto) .toast,body.passi-aperta .toast{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}
+body:has(.veil:not([hidden])) .toast:where(:not(.app *)),body:has(.veil-conto.aperto) .toast:where(:not(.app *)),body.passi-aperta .toast:where(:not(.app *)){bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}
 @media (max-width:639px){
-  body.passi-aperta .toast{top:calc(env(safe-area-inset-top,0px) + 8px);max-width:calc(100% - 132px);min-height:48px;padding-top:6px;padding-bottom:6px;font-size:14px;line-height:1.25;border-radius:24px}
+  body.passi-aperta .toast:where(:not(.app *)){top:calc(env(safe-area-inset-top,0px) + 8px);max-width:calc(100% - 132px);min-height:48px;padding-top:6px;padding-bottom:6px;font-size:14px;line-height:1.25;border-radius:24px}
 }
 /* Sugli schermi che si toccano le losanghe restano piccole da vedere, ma l'area che risponde al dito è più grande:
    alta 44 punti e larga quanto il passo fra una losanga e la vicina (così due aree non si pestano mai) */
 @media (pointer:coarse){
-  .pip::after{content:"";position:absolute;inset:-11px -5px}
-  .pips.grandi .pip::after{inset:-8px -5px}
-  .inc-slot .pip::after{inset:-13px -2px}
+  .pip:where(:not(.app *))::after{content:"";position:absolute;inset:-11px -5px}
+  .pips.grandi .pip:where(:not(.app *))::after{inset:-8px -5px}
+  
 }
 
 @media (max-width:899px){
-  /* Scheda, chi sei: lo stemma piccolo a sinistra con nome e classe accanto, come i titoli delle altre pagine.
-     Così nella prima schermata ci stanno anche i punti ferita e le quattro cifre. */
-  .eroe{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-items:center;text-align:left;padding:4px 4px 18px}
-  .eroe-stemma{grid-row:1 / span 2;align-self:center}
-  .eroe-stemma svg{display:block;width:54px;height:64px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
-  /* il nome più lungo del gruppo (Rombosogliola) sta su una riga anche sul telefono più stretto: la misura segue la larghezza libera */
-  .eroe h1{grid-column:2;align-self:end;margin:0;font-size:clamp(17px,calc((100vw - 124px) / 10.4),28px);letter-spacing:.03em;overflow-wrap:anywhere}
-  .eroe-classe{grid-column:2;align-self:start;margin-top:3px;font-size:15px;line-height:1.3}
-  .eroe .tags{grid-column:1 / -1;justify-content:flex-start;margin:14px 0 0}
-  .eroe .salita-fascia,.eroe .eroe-az{grid-column:1 / -1}
-  .eroe .salita-fascia{margin-top:14px}
-  .eroe-az{justify-content:flex-start}
-  .eroe-az:has(> :not([hidden])){margin-top:12px}
-  .ispira .pips.grandi{gap:10px}
 
   /* Condizioni: si vedono solo quelle che hai, più "Aggiungi" che apre l'elenco intero. Prima tredici pastiglie spente
      occupavano mezza schermata anche quando non ne avevi nessuna. Le pastiglie qui sono alte 44 punti: si toccano con il dito */
-  #conds .chip{min-height:44px;padding:0 16px;font-size:15px}
-  #conds.raccolte .chip:not(.on):not(.cond-apri){display:none}
-  #conds .cond-apri{display:inline-flex;align-items:center;gap:6px;border-style:dashed;border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:none;color:var(--gold)}
-  #conds .cond-apri svg{width:17px;height:17px;flex:none}
+  #conds .chip:where(:not(.app *)){min-height:44px;padding:0 16px;font-size:15px}
+  #conds.raccolte .chip:not(.on):not(.cond-apri):where(:not(.app *)){display:none}
 
   /* Tastierino dei PF: "Applica" è il pulsante che si tocca ogni volta, quindi prende tutta la larghezza che resta accanto ad "Annulla" */
-  #pfVeil .foot{flex-wrap:nowrap}
-  #pfVeil .foot .btn{min-height:52px}
-  #pfVeil .foot #pfOk{flex:1}
-
-  /* durante uno scontro in alto a sinistra c'è la capsula "‹ Scontro": il titolo piccolo che compare scorrendo le finiva sopra */
-  body.con-banda .nav-tit{opacity:0!important}
+  #pfVeil .foot:where(:not(.app *)){flex-wrap:nowrap}
+  #pfVeil .foot .btn:where(:not(.app *)){min-height:52px}
+  #pfVeil .foot #pfOk:where(:not(.app *)){flex:1}
 
   /* Abilità, le sei caratteristiche: tessere appoggiate sulla pagina come le quattro cifre della Scheda, non tessere dentro una carta */
-  .pagina[data-pagina="abilita"] section:has(> .abil){background:none;border:0;border-radius:0;padding:0;box-shadow:none}
-  .abil .ab{position:relative;padding:14px 4px 12px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel))}
+  .pagina[data-pagina="abilita"] section:has(> .abil):where(:not(.app *)){background:none;border:0;border-radius:0;padding:0;box-shadow:none}
+  .abil .ab:where(:not(.app *)){position:relative;padding:14px 4px 12px;border:1px solid var(--line);background:linear-gradient(180deg,var(--panel2),var(--panel))}
 
-  /* Tavolo del master, il gruppo: una riga per personaggio. Il nome ha tutto il posto che serve (prima "Rombosogliola" veniva tagliato),
-     PF e CA stanno incolonnati a destra e si confrontano a colpo d'occhio; "nessuna condizione" non si scrive: si scrive solo quando c'è qualcosa */
-  .tav-gruppo{grid-template-columns:minmax(0,1fr);gap:8px}
-  .tav-pg{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"testa num" "barra barra" "stato stato";gap:10px 14px;align-items:center;padding:14px 16px}
-  .tav-pg-testa{grid-area:testa}
-  .tav-pg-testa svg{width:40px;height:40px}
-  .tav-pg-testa b{font-size:17px;white-space:normal;overflow-wrap:anywhere}
-  .tav-pg-testa small{font-size:14px}
-  .tav-pg > .hpbar{grid-area:barra}
-  .tav-pg-num{grid-area:num;display:grid;grid-template-columns:auto auto;justify-content:end;justify-items:end;gap:3px 12px}
-  .tav-pg-num > :first-child{grid-column:1 / -1}
-  .tav-pg-num b{font-size:16px}
-  .tav-stato{grid-area:stato;justify-self:start}
-  .tav-stato:not(.conc):not(.male){display:none}
 }

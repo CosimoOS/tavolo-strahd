@@ -102,7 +102,7 @@ npm test
 |---|---|
 | `index.html` | L'unica pagina dell'app: profili, PIN, scheda |
 | `css/` | Tema Cremesi (`tema.css`), scheda, profili, scontro; `vetro.css` è lo stile "Vetro di Barovia": menu in basso a sole icone, controlli di vetro, carte, pagine; `turno.css` la pagina «Tocca a te»; `cosa.css` e `oggetti.css` le pagine che si aprono toccando una cosa; `monete.css` le cinque tessere delle monete (il disegno è fermo: lo controlla `test/monete.test.js`); `pc.css` e `pc-tavolo.css` (caricati per ultimi) sono la versione per computer e valgono solo da 1000 pixel di larghezza in su |
-| `js/pc/` | La versione per computer: un'impaginazione sua, sugli stessi dati e con gli stessi comandi del telefono. `barra.js` la barra in alto, `scheda.js` la scheda, `gruppo.js` la tabella del Tavolo e il pannello di un personaggio, `oggetti.js` la sezione Oggetti, `campagna.js` la pagina Campagna, `disegno.js` i pezzi comuni (titoli, tabelle, pulsanti) |
+| `js/telaio.js`, `js/pagine/`, `js/disegno/` | La cornice (stendardo, menu, striscia dello scontro), le pagine della scheda, del Tavolo e degli Oggetti, i pezzi con cui sono fatte. Telefono e computer usano gli stessi: cambia solo dove stanno |
 | `js/cose/` | Le pagine che si aprono toccando una cosa della scheda (un numero, un attacco, una risorsa, un incantesimo, un oggetto, un privilegio…): che cos'è, da dove viene, *Modifica*, *Togli*. `aggiungi.js` è il menu *+ Aggiungi* |
 | `js/oggetti/` | Il dizionario degli oggetti: comuni, magici (`magici.js`, `magiciAltri.js` dalle regole libere; `magiciManuali.js` da Guida del Dungeon Master, Tasha e Xanathar), armature. `voci.js` sono le parole con cui si scrive una voce. Nomi, numeri e una riga nostra |
 | `js/oggettiCampagna.js`, `js/sceltaOggetti.js` | Gli oggetti della campagna, che il master scrive e fa conoscere quando vuole; la finestra per trovare un oggetto e metterlo nello zaino |
@@ -115,7 +115,7 @@ npm test
 | `js/gruppo.js` | Il salvataggio del gruppo e le finestre comuni a giocatore e master: il nome della persona, congedare, richiamare |
 | `js/scheda.js` | La scheda del personaggio divisa in pagine, il menu in basso, l'avatar e il tastierino dei PF |
 | `js/tavolo.js` | Il Tavolo, la pagina di casa del master: scontro in corso, gruppo, strumenti |
-| `js/altro.js` | La pagina Campagna del master: copie di sicurezza, regole del tavolo, accessi. Sul computer la disegna `js/pc/campagna.js` |
+| `js/altro.js` | La pagina Campagna del master: personaggi, giocatori, regole del tavolo, copie di sicurezza, accessi |
 | `js/gruppoMaster.js` | La sezione *Gruppo* della pagina Campagna: nome della campagna, giocatori, personaggi (chi li gioca, congedarli, eliminarli) |
 | `js/creazioneGuidata.js` | La creazione guidata di un personaggio, un passo per schermata |
 | `js/sceltaIncantesimi.js`, `js/scelteFinestra.js` | Le finestre per scegliere trucchetti e incantesimi, e per fare le scelte rimaste indietro (stile, circolo, dominio…) |
@@ -170,3 +170,6 @@ Questo lavoro include materiale del System Reference Document 5.1 (“SRD 5.1”
 al sito https://dnd.wizards.com/it/resources/systems-reference-document. L'SRD 5.1 è concesso in licenza sotto
 l'Attribuzione 4.0 Internazionale di Creative Commons disponibile al sito
 https://creativecommons.org/licenses/by/4.0/legalcode.it.
+
+Le icone vengono da due raccolte libere: Phosphor Icons (licenza MIT, © 2023 Phosphor Icons, https://phosphoricons.com) e Lucide (licenza ISC,
+© Lucide Contributors, https://lucide.dev). Alcune sono state ritoccate per l'app.

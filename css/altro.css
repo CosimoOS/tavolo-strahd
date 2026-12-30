@@ -1,95 +1,67 @@
-/* Profilo (giocatori) e Campagna (master): uscire, copie di sicurezza, regole del tavolo, accessi.
-   Stessi pannelli della scheda; qui niente fretta, quindi testi un po' più distesi. */
-.vista-altro{margin-top:20px;display:flex;flex-direction:column;gap:18px}
-.al-testa{display:flex;align-items:center;gap:16px;padding:4px 0 2px}
-.al-stemma{flex:none}
-.al-stemma svg{width:56px;height:66px}
-.al-testa h1{font-size:clamp(28px,7vw,40px);margin:0;white-space:normal}
-.al-testa p{margin:2px 0 0;color:var(--muted)}
-.al-sez p{margin:0 0 12px;line-height:1.5}
-.al-sez .hint{margin:8px 0 0}
-.al-sez .lbl-sez{margin-top:20px}
-.al-azioni{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0}
-.al-azioni .btn{min-height:52px;flex:1 1 12em;display:inline-flex;align-items:center;justify-content:center;text-align:center}
-.al-chips{display:flex;flex-wrap:wrap;gap:8px}
-.al-chips .chip{min-height:44px;font-weight:600}
-.al-chips .chip.on{background:var(--gold-soft);border-color:var(--gold-deep);color:var(--gold)}
-.al-versioni,.al-accessi{list-style:none;margin:12px 0 0;padding:0}
-.al-versioni li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:10px 0;border-top:1px solid var(--line)}
-.al-versioni li > span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.al-versioni b{font-size:15px}
-.al-versioni small{color:var(--muted);font-size:13px;line-height:1.4}
-.al-versioni .btn{min-height:44px;flex:none;max-width:11em;white-space:normal}
-.al-accessi li{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-top:1px solid var(--line)}
-.al-accessi li:first-child{border-top:0}
-.al-accessi span{font-size:15px}
-.al-accessi small{color:var(--muted);font-size:13px}
-.al-conferma{margin:14px 0 4px;padding:14px;border:1px solid var(--gold-deep);border-radius:12px;background:var(--gold-soft)}
-.al-conferma p{margin:0 0 10px}
-.esci-btn{width:100%;min-height:52px;font-weight:700;border-color:color-mix(in srgb,var(--crimson) 55%,var(--line));color:color-mix(in srgb,var(--crimson) 65%,var(--ink))}
 
-/* ---------- Gruppo: i personaggi e i giocatori, nella pagina Campagna del master ---------- */
-.gr-righe{display:flex;flex-direction:column}
-.gr-righe svg.av{flex:none;width:40px;height:40px}
-.al-sez .gr-righe + .al-azioni{margin-top:14px}
-.gr-chi{display:flex;align-items:center;gap:14px}
-.gr-chi svg.av{flex:none;width:56px;height:56px}
-.gr-chi .domanda{margin:0}
-.gr-chi .aiuto{margin:4px 0 0}
-.gr-msg{margin:0;color:#ffb3bf;font-size:15px;line-height:1.4;text-wrap:pretty}
-.gr-msg:empty{display:none}
+
+.al-versioni:where(:not(.app *)){list-style:none;margin:12px 0 0;padding:0}
+.al-versioni li:where(:not(.app *)){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:10px 0;border-top:1px solid var(--line)}
+.al-versioni li > span:where(:not(.app *)){display:flex;flex-direction:column;gap:2px;min-width:0}
+.al-versioni b:where(:not(.app *)){font-size:15px}
+.al-versioni small:where(:not(.app *)){color:var(--muted);font-size:13px;line-height:1.4}
+.al-versioni .btn:where(:not(.app *)){min-height:44px;flex:none;max-width:11em;white-space:normal}
+
+.gr-chi:where(:not(.app *)){display:flex;align-items:center;gap:14px}
+.gr-chi svg.av:where(:not(.app *)){flex:none;width:56px;height:56px}
+.gr-chi .domanda:where(:not(.app *)){margin:0}
+.gr-chi .aiuto:where(:not(.app *)){margin:4px 0 0}
+.gr-msg:where(:not(.app *)){margin:0;color:#ffb3bf;font-size:15px;line-height:1.4;text-wrap:pretty}
+.gr-msg:empty:where(:not(.app *)){display:none}
 /* togliere o eliminare: un comando raro, quindi una scritta rossa discreta e non un pulsante pieno */
-.passo .fondo .btn.link.rosso{flex:0 0 auto;min-height:44px;background:none;box-shadow:none;color:#ffb3bf}
-.passo .fondo .gr-msg{order:-2}   /* sopra il pulsante: sul telefono il pulsante principale viene spostato in cima */
+.passo .fondo .btn.link.rosso:where(:not(.app *)){flex:0 0 auto;min-height:44px;background:none;box-shadow:none;color:#ffb3bf}
+.passo .fondo .gr-msg:where(:not(.app *)){order:-2}   /* sopra il pulsante: sul telefono il pulsante principale viene spostato in cima */
 
 /* ---------- Creazione guidata di un personaggio (js/creazioneGuidata.js) ---------- */
-.cg-chi{display:flex;align-items:center;gap:16px}
-.cg-chi .campo-m{flex:1;min-width:0}
-.cg-chi input,.cg-aggiungi input,.cg-dentro input{width:100%;min-width:0}
-.cg-stemma svg{display:block;width:60px;height:71px}
-.cg-colori{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.cg-colori button{display:grid;place-items:center;min-height:56px;padding:0;border:1px solid var(--line);border-radius:18px;background:rgba(255,240,220,.04)}
-.cg-colori button svg{width:28px;height:33px}
-.cg-colori button[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft)}
-.cg-dentro{display:flex;flex-direction:column;gap:12px;padding:2px 4px 12px;scroll-margin:16px 0 120px}
-.cg-dentro .lbl-sez{margin:6px 0 -2px}
-.cg-dentro .hint{margin:0}
+.cg-chi:where(:not(.app *)){display:flex;align-items:center;gap:16px}
+.cg-chi .campo-m:where(:not(.app *)){flex:1;min-width:0}
+.cg-chi input:where(:not(.app *)),.cg-aggiungi input:where(:not(.app *)),.cg-dentro input:where(:not(.app *)){width:100%;min-width:0}
+.cg-stemma svg:where(:not(.app *)){display:block;width:60px;height:71px}
+
+.cg-dentro:where(:not(.app *)){display:flex;flex-direction:column;gap:12px;padding:2px 4px 12px;scroll-margin:16px 0 120px}
+.cg-dentro .lbl-sez:where(:not(.app *)){margin:6px 0 -2px}
+.cg-dentro .hint:where(:not(.app *)){margin:0}
 /* le razze degli altri manuali: la riga si apre, e le carte sotto restano allineate alle altre (niente riquadri uno dentro l'altro) */
-.cg-altri{margin:10px 0;border:0;background:none}
-.cg-altri > summary,.cg-altri[open] > summary{border:1px solid var(--line);border-radius:18px;background:var(--panel)}
-.cg-altri > .ap-corpo{padding:10px 0 0}
-.cg-punteggi{display:flex;flex-direction:column}
-.cg-riga{display:grid;grid-template-columns:minmax(0,1fr) 124px 64px;align-items:center;gap:8px;min-height:62px;border-top:1px solid var(--line)}
-.cg-riga:first-child{border-top:0}
-.cg-nome{display:flex;flex-direction:column;gap:1px;min-width:0}
-.cg-nome b{font-size:17px;font-weight:700}
-.cg-nome small{font-size:13px;color:var(--muted)}
-.cg-riga.cg-serve .cg-nome b{color:var(--gold)}
-.cg-riga select,.cg-riga input{width:100%;min-width:0;min-height:44px;padding:0 8px;text-align:center;text-align-last:center;font-family:var(--f-num);font-size:18px;
+.cg-altri:where(:not(.app *)){margin:10px 0;border:0;background:none}
+.cg-altri > summary:where(:not(.app *)),.cg-altri[open] > summary:where(:not(.app *)){border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+.cg-altri > .ap-corpo:where(:not(.app *)){padding:10px 0 0}
+.cg-punteggi:where(:not(.app *)){display:flex;flex-direction:column}
+.cg-riga:where(:not(.app *)){display:grid;grid-template-columns:minmax(0,1fr) 124px 64px;align-items:center;gap:8px;min-height:62px;border-top:1px solid var(--line)}
+.cg-riga:first-child:where(:not(.app *)){border-top:0}
+.cg-nome:where(:not(.app *)){display:flex;flex-direction:column;gap:1px;min-width:0}
+.cg-nome b:where(:not(.app *)){font-size:17px;font-weight:700}
+.cg-nome small:where(:not(.app *)){font-size:13px;color:var(--muted)}
+.cg-riga.cg-serve .cg-nome b:where(:not(.app *)){color:var(--gold)}
+.cg-riga select:where(:not(.app *)),.cg-riga input:where(:not(.app *)){width:100%;min-width:0;min-height:44px;padding:0 8px;text-align:center;text-align-last:center;font-family:var(--f-num);font-size:18px;
   border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.cg-riga .stepper{display:flex;justify-content:space-between;gap:4px}
-.cg-riga .stepper .btn.step{min-width:44px;min-height:44px;padding:0;font-size:20px}
-.cg-riga .stepper b{min-width:2ch;font-family:var(--f-num);font-size:18px;text-align:center}
-.cg-tot{font-family:var(--f-num);font-size:20px;font-weight:600;color:var(--ink);text-align:right;white-space:nowrap}
-.cg-tot small{margin-left:6px;font-size:14px;font-weight:500;color:var(--muted)}
-.cg-punti{margin:0;text-align:center;color:var(--muted)}
-.cg-punti b{margin:0 2px;font-family:var(--f-num);font-size:20px;color:var(--gold)}
-.cg-lista{list-style:none;margin:0;padding:0}
-.cg-lista li{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-top:1px solid var(--line)}
-.cg-lista li:first-child{border-top:0}
-.cg-lista .btn.link{flex:none;min-height:44px}
-.cg-aggiungi{display:flex;align-items:flex-end;gap:10px}
-.cg-aggiungi .campo-m{flex:1;min-width:0}
-.cg-aggiungi .btn{flex:none;min-height:48px}
-.cg-numeri,.cg-car{display:grid;gap:8px}
-.cg-numeri{grid-template-columns:repeat(3,minmax(0,1fr))}
-.cg-car{grid-template-columns:repeat(6,minmax(0,1fr))}
-.cg-numeri span,.cg-car span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px;border-radius:14px;background:rgba(255,240,220,.05);text-align:center}
-.cg-numeri small,.cg-car small{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.cg-numeri b,.cg-car b{font-family:var(--f-num);font-size:22px;font-weight:600;color:var(--ink)}
-.cg-car b{font-size:19px}
-.cg-car i{font-style:normal;font-family:var(--f-num);font-size:13px;color:var(--gold)}
-.cg-voci{display:contents}
-.cg-testo{margin:0;line-height:1.5}
-.cg-problemi{margin:0;padding-left:20px;line-height:1.6}
-.passi[data-chiave="creazione"] .campo-m select{width:100%;min-height:48px}
+.cg-riga .stepper:where(:not(.app *)){display:flex;justify-content:space-between;gap:4px}
+.cg-riga .stepper .btn.step:where(:not(.app *)){min-width:44px;min-height:44px;padding:0;font-size:20px}
+.cg-riga .stepper b:where(:not(.app *)){min-width:2ch;font-family:var(--f-num);font-size:18px;text-align:center}
+.cg-tot:where(:not(.app *)){font-family:var(--f-num);font-size:20px;font-weight:600;color:var(--ink);text-align:right;white-space:nowrap}
+.cg-tot small:where(:not(.app *)){margin-left:6px;font-size:14px;font-weight:500;color:var(--muted)}
+.cg-punti:where(:not(.app *)){margin:0;text-align:center;color:var(--muted)}
+.cg-punti b:where(:not(.app *)){margin:0 2px;font-family:var(--f-num);font-size:20px;color:var(--gold)}
+.cg-lista:where(:not(.app *)){list-style:none;margin:0;padding:0}
+.cg-lista li:where(:not(.app *)){display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-top:1px solid var(--line)}
+.cg-lista li:first-child:where(:not(.app *)){border-top:0}
+.cg-lista .btn.link:where(:not(.app *)){flex:none;min-height:44px}
+.cg-aggiungi:where(:not(.app *)){display:flex;align-items:flex-end;gap:10px}
+.cg-aggiungi .campo-m:where(:not(.app *)){flex:1;min-width:0}
+.cg-aggiungi .btn:where(:not(.app *)){flex:none;min-height:48px}
+.cg-numeri:where(:not(.app *)),.cg-car:where(:not(.app *)){display:grid;gap:8px}
+.cg-numeri:where(:not(.app *)){grid-template-columns:repeat(3,minmax(0,1fr))}
+.cg-car:where(:not(.app *)){grid-template-columns:repeat(6,minmax(0,1fr))}
+.cg-numeri span:where(:not(.app *)),.cg-car span:where(:not(.app *)){display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px;border-radius:14px;background:rgba(255,240,220,.05);text-align:center}
+.cg-numeri small:where(:not(.app *)),.cg-car small:where(:not(.app *)){font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cg-numeri b:where(:not(.app *)),.cg-car b:where(:not(.app *)){font-family:var(--f-num);font-size:22px;font-weight:600;color:var(--ink)}
+.cg-car b:where(:not(.app *)){font-size:19px}
+.cg-car i:where(:not(.app *)){font-style:normal;font-family:var(--f-num);font-size:13px;color:var(--gold)}
+.cg-voci:where(:not(.app *)){display:contents}
+.cg-testo:where(:not(.app *)){margin:0;line-height:1.5}
+.cg-problemi:where(:not(.app *)){margin:0;padding-left:20px;line-height:1.6}
+.passi[data-chiave="creazione"] .campo-m select:where(:not(.app *)){width:100%;min-height:48px}

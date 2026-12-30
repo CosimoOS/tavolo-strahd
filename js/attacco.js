@@ -119,8 +119,8 @@ function aTerraPc(m, tirato, morto) {
   if (tirato) return testo("Sei a terra con 0 PF.", "Hai già tirato in questo turno: passa il turno.");
   return `<div class="mt-pc"><p class="mt-stato">Sei a terra con 0 PF.</p>
     <p class="mt-aiuto">In questo turno puoi fare solo il tiro contro la morte: un d20, senza modificatori.</p>
-    <button class="btn up" type="button" data-at="morte">Tiro contro la morte</button>
-    <section class="tt-sez"><h3 class="sez">Che cosa può uscire</h3><dl class="mt-esiti">${esitiMorte({ deathS: m.s, deathF: m.f }).map(x => `<div><dt>${x.dado}</dt><dd>${esc(x.testo)}</dd></div>`).join("")}</dl></section></div>`;
+    <button class="b pieno" type="button" data-at="morte">Tiro contro la morte</button>
+    <section class="tt-sez"><header><h2>Che cosa può uscire</h2></header><dl class="mt-esiti">${esitiMorte({ deathS: m.s, deathF: m.f }).map(x => `<div><dt>${x.dado}</dt><dd>${esc(x.testo)}</dd></div>`).join("")}</dl></section></div>`;
 }
 let TM = null;
 /* dal computer il numero si può scrivere: 1, 4, Invio (come l'iniziativa) */

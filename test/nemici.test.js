@@ -316,3 +316,32 @@ test("un testo su più righe si scrive su una sola, così rileggendolo resta una
   const t = [{ nome: "Difese", testo: "resiste al fuoco\ne al gelo" }];
   assert.equal(scriviTratti(t), "Difese: resiste al fuoco e al gelo");
 });
+
+/* ---------- più creature insieme, e i danni in due pezzi ---------- */
+import { dettoMolti, inDuePezzi, segnaPfMolti, sigle } from "../js/regole/nemici.js";
+test("segnare danni o cure a più creature cambia solo quelle, senza uscire dai limiti", () => {
+  const c = [{ id: "a", pf: 5, max: 11 }, { id: "b", pf: 11, max: 11 }, { id: "d", pf: 2, max: 11 }];
+  assert.deepEqual(segnaPfMolti(c, ["a", "d"], "danno", 4).map(x => x.pf), [1, 11, 0]);
+  assert.deepEqual(segnaPfMolti(c, ["a", "b"], "cura", 8).map(x => x.pf), [11, 11, 2]);
+});
+test("l'avviso dice che cosa è successo a una o a molte", () => {
+  const l = [{ nome: "Lupo 1", prima: 11, dopo: 4 }, { nome: "Lupo 2", prima: 5, dopo: 0 }, { nome: "Lupo 3", prima: 7, dopo: 0 }];
+  assert.equal(dettoMolti(l.slice(0, 1)), "Lupo 1: da 11 a 4 PF");
+  assert.equal(dettoMolti(l.slice(0, 1).concat({ nome: "Lupo 4", prima: 11, dopo: 4 })), "2 creature colpite");
+  assert.equal(dettoMolti(l), "3 creature colpite, 2 a terra");
+  assert.equal(dettoMolti([{ nome: "A", prima: 1, dopo: 4 }, { nome: "B", prima: 1, dopo: 4 }]), "2 creature curate");
+  assert.equal(dettoMolti([{ nome: "A", prima: 4, dopo: 4 }, { nome: "B", prima: 4, dopo: 4 }]), "Sono già tutte al massimo");
+});
+test("i danni di un attacco: i dadi da una parte, le parole dall'altra", () => {
+  assert.deepEqual(inDuePezzi("2d4 + 2 perforanti"), ["2d4+2", "perforanti"]);
+  assert.deepEqual(inDuePezzi("1d8+3 taglienti più 2d6 da fuoco"), ["1d8+3", "taglienti più 2d6 da fuoco"]);
+  assert.deepEqual(inDuePezzi("1 perforante"), ["1", "perforante"]);
+  assert.deepEqual(inDuePezzi("vedi la nota"), ["", "vedi la nota"]);
+  assert.deepEqual(inDuePezzi(""), ["", ""]);
+});
+test("le sigle sugli stendardi: una lettera se basta, due se un'altra comincia uguale, il numero se il nome è lo stesso", () => {
+  assert.deepEqual(sigle(["Lupo", "Orso"]), ["L", "O"]);
+  assert.deepEqual(sigle(["Lupo", "Lich"]), ["Lu", "Li"]);
+  assert.deepEqual(sigle(["Lupo 1", "Lupo 2", "Orso"]), ["L1", "L2", "O"]);
+  assert.deepEqual(sigle(["Lupo ×3"]), ["L"]);
+});

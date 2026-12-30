@@ -55,7 +55,7 @@ function tieniSottoIlDito(radice, disegna) {
   for (const { tag, segno, posto, prima } of presi) {
     const ora = uguali(tag, segno), nuovo = ora[Math.min(posto, ora.length - 1)]; if (!nuovo) continue;
     const d = scorriDi({ prima, dopo: nuovo.getBoundingClientRect(), finestra: innerHeight, trascorsi: performance.now() - t.quando });
-    if (d) scrollBy({ top: d, behavior: "instant" });
+    if (d) (nuovo.closest(".corpo") || window).scrollBy({ top: d, behavior: "instant" });   // nell'app scorre la pagina davanti, non la finestra
     tocco = { el: nuovo, quando: t.quando }; break;
   }
   return esito;
@@ -107,7 +107,7 @@ export function misure() {
     `Schermo ${screen.width} × ${screen.height}`,
     `Finestra ${innerWidth} × ${innerHeight}`,
     `Pagina ${radice.clientWidth} × ${radice.clientHeight}, contenuto alto ${radice.scrollHeight}`,
-    vv ? `Vista ${n(vv.width)} × ${n(vv.height)}, spostata di ${n(vv.offsetTop)}, scorsa di ${n(scrollY)}` : "Vista: non disponibile",
+    vv ? `Vista ${n(vv.width)} × ${n(vv.height)}, spostata di ${n(vv.offsetTop)}, scorsa di ${n((document.querySelector("#app > .corpo:not([hidden])") || {}).scrollTop || scrollY)}` : "Vista: non disponibile",
     `Margini liberi: sopra ${n(m.sopra)}, sotto ${n(m.sotto)}`,
     barra ? `Barra: da ${n(barra.top)} a ${n(barra.bottom)}` : "Barra: non c'è",
     `Installata: ${navigator.standalone === true ? "sì" : "no"} · altezza corretta: ${radice.style.getPropertyValue("--alto") || "no"}`,

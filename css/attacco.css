@@ -1,59 +1,44 @@
 /* Attacco dal telefono del giocatore e richieste al master. */
-.attacco{margin:0 0 16px;padding:14px;border:1px solid var(--gold-deep);border-radius:12px;background:var(--panel2);display:flex;flex-direction:column;gap:10px}
-.attacco .sez-m,.attacco-master .sez-m{margin:0}
-.attacco .sez-m small,.attacco-master .sez-m small{font-family:var(--f-body);font-weight:400;letter-spacing:0;text-transform:none;color:var(--muted);font-size:13px}
-.attacco .lbl-sez,.attacco-master .lbl-sez{margin:6px 0 0}
-.attacco .scelte,.attacco-master .scelte{display:flex;flex-wrap:wrap;gap:8px}
-.attacco .scelte .btn,.attacco-master .scelte .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;text-align:left}
-.attacco .scelte .btn small,.attacco-master .scelte .btn small{font-family:var(--f-num);font-size:13px;color:var(--muted);font-weight:400}
-.attacco .scelte .btn[aria-pressed="true"],.attacco-master .scelte .btn[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
-.attacco .seg,.attacco-master .seg{margin:0}
-.attacco .seg button,.attacco-master .seg button{min-height:44px;padding:8px 14px}
-.attacco .dado.piccolo input,.attacco-master .dado.piccolo input{width:60px}
-.attacco .aiuto,.attacco-master .aiuto{color:var(--muted);font-size:13px}
-.attacco .azioni,.attacco-master .azioni{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:0}
-.attacco .azioni .btn,.attacco-master .azioni .btn{min-height:48px;padding:10px 20px}
-.attacco .riga-tiro,.attacco-master .riga-tiro{padding:0;border:0}
-.attacco .extra input,.attacco-master .extra input{max-width:8em;font-family:var(--f-num);text-align:center}
-.attacco .attesa,.attacco-master .attesa{margin:0;color:var(--muted);line-height:1.5}
-.attacco .esito,.attacco-master .esito{margin:0;font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:.06em}
-.attacco .esito.colpito,.attacco-master .esito.colpito{color:var(--gold)}
-.attacco .esito.mancato,.attacco-master .esito.mancato{color:var(--muted)}
-.attacco .somma-tot,.attacco-master .somma-tot{margin:0;font-family:var(--f-num);font-size:16px;color:var(--muted)}
-.attacco .somma-tot b,.attacco-master .somma-tot b{font-size:26px;color:var(--gold)}
-.attacco .spunta,.attacco-master .spunta{margin-top:6px}
+.attacco:where(:not(.app *)){margin:0 0 16px;padding:14px;border:1px solid var(--gold-deep);border-radius:12px;background:var(--panel2);display:flex;flex-direction:column;gap:10px}
+
+.attacco .lbl-sez:where(:not(.app *)),.attacco-master .lbl-sez:where(:not(.app *)){margin:6px 0 0}
+.attacco .scelte:where(:not(.app *)),.attacco-master .scelte:where(:not(.app *)){display:flex;flex-wrap:wrap;gap:8px}
+.attacco .scelte .btn:where(:not(.app *)),.attacco-master .scelte .btn:where(:not(.app *)){display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:52px;text-align:left}
+.attacco .scelte .btn small:where(:not(.app *)),.attacco-master .scelte .btn small:where(:not(.app *)){font-family:var(--f-num);font-size:13px;color:var(--muted);font-weight:400}
+.attacco .scelte .btn[aria-pressed="true"]:where(:not(.app *)),.attacco-master .scelte .btn[aria-pressed="true"]:where(:not(.app *)){border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
+.attacco .seg:where(:not(.app *)),.attacco-master .seg:where(:not(.app *)){margin:0}
+.attacco .seg button:where(:not(.app *)),.attacco-master .seg button:where(:not(.app *)){min-height:44px;padding:8px 14px}
+.attacco .dado.piccolo input:where(:not(.app *)),.attacco-master .dado.piccolo input:where(:not(.app *)){width:60px}
+.attacco .aiuto:where(:not(.app *)),.attacco-master .aiuto:where(:not(.app *)){color:var(--muted);font-size:13px}
+.attacco .azioni:where(:not(.app *)),.attacco-master .azioni:where(:not(.app *)){display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin:0}
+.attacco .azioni .btn:where(:not(.app *)),.attacco-master .azioni .btn:where(:not(.app *)){min-height:48px;padding:10px 20px}
+
+.attacco .extra input:where(:not(.app *)),.attacco-master .extra input:where(:not(.app *)){max-width:8em;font-family:var(--f-num);text-align:center}
+.attacco .attesa:where(:not(.app *)),.attacco-master .attesa:where(:not(.app *)){margin:0;color:var(--muted);line-height:1.5}
+.attacco .esito:where(:not(.app *)),.attacco-master .esito:where(:not(.app *)){margin:0;font-family:var(--f-display);font-weight:700;font-size:20px;letter-spacing:.06em}
+.attacco .esito.colpito:where(:not(.app *)),.attacco-master .esito.colpito:where(:not(.app *)){color:var(--gold)}
+.attacco .esito.mancato:where(:not(.app *)),.attacco-master .esito.mancato:where(:not(.app *)){color:var(--muted)}
+
+.attacco .spunta:where(:not(.app *)),.attacco-master .spunta:where(:not(.app *)){margin-top:6px}
 
 /* richieste al master: in cima alla sua vista durante i turni */
-.richieste{border-color:var(--crimson)}
-.richiesta{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
-.richiesta:first-of-type{border-top:0;padding-top:0}
-.richiesta p{margin:0}
-.richiesta .chi{font-size:16px}
-.richiesta .tiro-r,.richiesta .stato-r{color:var(--muted);font-family:var(--f-num);font-size:14px}
-.richiesta .danni-r{font-size:15px}
-.richiesta .tot-r{font-family:var(--f-num);font-size:28px;font-weight:600;color:var(--gold);margin-right:4px}
-.richiesta .difese{padding:8px 12px;border:1px solid color-mix(in srgb,var(--crimson) 60%,var(--line));background:var(--crimson-soft);border-radius:8px;font-size:14px;line-height:1.5}
-.richiesta .scelte-m{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.richiesta .scelte-m .btn{min-height:48px}
-.richiesta .btn.link{align-self:flex-start}
+.richieste:where(:not(.app *)){border-color:var(--crimson)}
+.richiesta:where(:not(.app *)){padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.richiesta:first-of-type:where(:not(.app *)){border-top:0;padding-top:0}
+.richiesta p:where(:not(.app *)){margin:0}
+.richiesta .chi:where(:not(.app *)){font-size:16px}
 
-/* esito dell'attacco: grande e colorato, si capisce con un'occhiata */
-.esito-b{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
-.esito-b b{font-family:var(--f-display);font-size:26px;font-weight:700;letter-spacing:.06em;line-height:1.1}
-.esito-b span{color:var(--muted);font-size:15px}
-.esito-b span b{font-family:inherit;font-size:inherit;letter-spacing:0;color:var(--ink)}
-.esito-b.colpito{border-color:var(--gold);background:var(--gold-soft)}
-.esito-b.colpito b{color:var(--gold)}
-.esito-b.critico{border-color:var(--gold);background:linear-gradient(180deg,var(--gold-soft),var(--crimson-soft))}
-.esito-b.critico b{color:var(--gold)}
-.esito-b.mancato{border-color:var(--crimson);background:var(--crimson-soft)}
-.esito-b.mancato b{color:var(--ink)}
-.esito-b.attesa b{font-size:20px;color:var(--muted)}
-.attacco .poi,.attacco-master .poi{margin:0;line-height:1.5}
-.attacco .poi b,.attacco-master .poi b{color:var(--gold)}
-@media (prefers-reduced-motion:no-preference){.esito-b:not(.attesa){animation:esito-entra .3s ease-out}
+.richiesta .danni-r:where(:not(.app *)){font-size:15px}
+
+.richiesta .difese:where(:not(.app *)){padding:8px 12px;border:1px solid color-mix(in srgb,var(--crimson) 60%,var(--line));background:var(--crimson-soft);border-radius:8px;font-size:14px;line-height:1.5}
+
+.richiesta .btn.link:where(:not(.app *)){align-self:flex-start}
+
+.attacco .poi:where(:not(.app *)),.attacco-master .poi:where(:not(.app *)){margin:0;line-height:1.5}
+.attacco .poi b:where(:not(.app *)),.attacco-master .poi b:where(:not(.app *)){color:var(--gold)}
+@media (prefers-reduced-motion:no-preference){
   @keyframes esito-entra{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}}
 
-.attacco-master{display:flex;flex-direction:column;gap:10px}
-.attacco-master .chi,.attacco-master p{margin:0}
-.somma{gap:6px}
+.attacco-master:where(:not(.app *)){display:flex;flex-direction:column;gap:10px}
+.attacco-master .chi:where(:not(.app *)),.attacco-master p:where(:not(.app *)){margin:0}
+.somma:where(:not(.app *)){gap:6px}

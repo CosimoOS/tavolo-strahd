@@ -1,112 +1,84 @@
 /* Nemici e alleati del master: stessi pannelli, oro e cremisi della scheda. */
-.lbl-sez{margin:16px 0 8px;font-family:var(--f-display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.lbl-sez:first-child{margin-top:0}
+.lbl-sez:where(:not(.app *)){margin:16px 0 8px;font-family:var(--f-display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lbl-sez:first-child:where(:not(.app *)){margin-top:0}
 
 /* gruppi pronti e aggiunta di una creatura */
-.gruppi{display:flex;flex-wrap:wrap;gap:8px}
-.gruppi .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;text-align:left}
-.gruppi .btn small{color:var(--muted);font-size:13px;font-weight:400}
-.aggiungi{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.aggiungi select,.aggiungi input{min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}
-.aggiungi select{flex:1 1 12em;min-width:0}
-.aggiungi input[type=number]{width:4.5em;font-family:var(--f-num);text-align:center}
-.aggiungi input[type=search]{flex:1 1 10em;min-width:0}
-.aggiungi .btn{min-height:48px}
-.schierati{list-style:none;margin:14px 0 0;padding:0}
-.schierati li{display:flex;align-items:center;gap:8px;min-height:48px;border-top:1px solid var(--line)}
-.schierati .nome{flex:1;font-size:17px;font-weight:500}
+.gruppi:where(:not(.app *)){display:flex;flex-wrap:wrap;gap:8px}
+.gruppi .btn:where(:not(.app *)){display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:48px;text-align:left}
+.gruppi .btn small:where(:not(.app *)){color:var(--muted);font-size:13px;font-weight:400}
+.aggiungi:where(:not(.app *)){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.aggiungi select:where(:not(.app *)),.aggiungi input:where(:not(.app *)){min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit}
+.aggiungi select:where(:not(.app *)){flex:1 1 12em;min-width:0}
+.aggiungi input[type=number]:where(:not(.app *)){width:4.5em;font-family:var(--f-num);text-align:center}
+.aggiungi input[type=search]:where(:not(.app *)){flex:1 1 10em;min-width:0}
+.aggiungi .btn:where(:not(.app *)){min-height:48px}
 
 /* scheda rapida di chi è di turno */
-.modello{display:flex;flex-direction:column;gap:14px}
-.modello .cifre{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));border:1px solid var(--line);border-radius:10px;padding:8px 0;text-align:center}
-.modello .cifre .stat{padding:4px 6px}
-.modello .dati{margin:-4px 0 0;color:var(--muted);font-size:14px}
-.modello .tattica{padding:12px 14px;border:1px solid var(--gold-deep);background:var(--gold-soft);border-radius:10px}
-.modello .tattica b{display:block;font-family:var(--f-display);letter-spacing:.12em;font-size:12px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
-.modello .tattica p{margin:0;line-height:1.5}
-.sez-m{margin:6px 0 -4px;font-family:var(--f-display);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);
-  display:flex;align-items:center;gap:10px}
-.sez-m small{font:inherit}
-.sez-m::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gold-deep),transparent)}
+.modello:where(:not(.app *)){display:flex;flex-direction:column;gap:14px}
+.modello .cifre:where(:not(.app *)){display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));border:1px solid var(--line);border-radius:10px;padding:8px 0;text-align:center}
 
-/* un'azione: nome e portata, poi i tre numeri in caselle, poi la nota */
-.azioni-m{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.az{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel2)}
-.az-testa{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.az-testa b{font-size:17px}
-.az .portata{color:var(--muted);font-size:13px}
-.az-numeri{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.az .num{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:8px;background:var(--bg);min-width:0}
-.az .num small{font-family:var(--f-display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.az .num b{font-family:var(--f-num);font-size:18px;font-weight:600}
-.az .num b.oro{color:var(--gold)}
-.az .num b i{font-family:var(--f-body);font-size:16px;font-style:normal;font-weight:500}   /* «perforanti» è una parola, non un numero */
-.az .num.danni{grid-column:1/-1}
-.az .num.danni b{font-size:16px;line-height:1.35}
-.az .num.danni i{font-style:normal}
-.az .nota{margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.5;white-space:pre-line}
+.modello .dati:where(:not(.app *)){margin:-4px 0 0;color:var(--muted);font-size:14px}
+.modello .tattica:where(:not(.app *)){padding:12px 14px;border:1px solid var(--gold-deep);background:var(--gold-soft);border-radius:10px}
+.modello .tattica b:where(:not(.app *)){display:block;font-family:var(--f-display);letter-spacing:.12em;font-size:12px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.modello .tattica p:where(:not(.app *)){margin:0;line-height:1.5}
+
+.az:where(:not(.app *)){border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel2)}
+
+.az .portata:where(:not(.app *)){color:var(--muted);font-size:13px}
+
+.az .num:where(:not(.app *)){display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:8px;background:var(--bg);min-width:0}
+.az .num small:where(:not(.app *)){font-family:var(--f-display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.az .num b:where(:not(.app *)){font-family:var(--f-num);font-size:18px;font-weight:600}
+.az .num b.oro:where(:not(.app *)){color:var(--gold)}
+.az .num b i:where(:not(.app *)){font-family:var(--f-body);font-size:16px;font-style:normal;font-weight:500}   /* «perforanti» è una parola, non un numero */
+.az .num.danni:where(:not(.app *)){grid-column:1/-1}
+.az .num.danni b:where(:not(.app *)){font-size:16px;line-height:1.35}
+.az .num.danni i:where(:not(.app *)){font-style:normal}
+.az .nota:where(:not(.app *)){margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.5;white-space:pre-line}
 
 /* incantesimi: una riga per livello, con le losanghe degli slot (piena = usato) */
-.inc{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
-.inc li{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 12px;padding:10px 14px;border-top:1px solid var(--line)}
-.inc li:first-child{border-top:0}
-.inc .liv{font-family:var(--f-display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
-.inc .pips{justify-content:flex-end;padding:4px 6px}
-.inc .elenco{grid-column:1/-1;font-size:15px;line-height:1.45}
-.inc span.pip{display:grid}
-.modello .testo{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.inc:where(:not(.app *)){list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
+.inc li:where(:not(.app *)){display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 12px;padding:10px 14px;border-top:1px solid var(--line)}
+.inc li:first-child:where(:not(.app *)){border-top:0}
+.inc .liv:where(:not(.app *)){font-family:var(--f-display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.inc .pips:where(:not(.app *)){justify-content:flex-end;padding:4px 6px}
+.inc .elenco:where(:not(.app *)){grid-column:1/-1;font-size:15px;line-height:1.45}
+.inc span.pip:where(:not(.app *)){display:grid}
+.modello .testo:where(:not(.app *)){margin:0;color:var(--muted);font-size:14px;line-height:1.5}
 
 /* reazioni, leggendarie, tratti: nome sopra, spiegazione sotto */
-.tratti{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.tratti li{display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:1.5}
-.tratti li span{color:var(--muted)}
-.modello .fonte{margin:0;font-size:13px;color:var(--muted)}
+.tratti:where(:not(.app *)){list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.tratti li:where(:not(.app *)){display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:1.5}
+.tratti li span:where(:not(.app *)){color:var(--muted)}
+.modello .fonte:where(:not(.app *)){margin:0;font-size:13px;color:var(--muted)}
 
 /* bestiario e modulo di modifica */
-.bestiario{list-style:none;margin:14px 0 0;padding:0}
-.bestiario button{display:flex;flex-direction:column;gap:2px;width:100%;min-height:52px;padding:8px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;font:inherit}
-.bestiario .nome{font-size:17px;font-weight:500}
-.bestiario small{color:var(--muted);font-size:13px}
-.modulo{display:flex;flex-direction:column;gap:12px}
-.campo-m{display:flex;flex-direction:column;gap:4px}
-.campo-m input,.campo-m select,.campo-m textarea{min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit}
-.campo-m textarea{font-family:var(--f-body);font-size:15px;line-height:1.5;resize:vertical}
-.modulo .tre{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.modulo .tre input{font-family:var(--f-num);text-align:center}
-.spunta{display:flex;align-items:center;gap:10px;min-height:48px}
-.spunta input{width:22px;height:22px;accent-color:var(--gold)}
-.btn.link.rosso{color:var(--crimson)}
-
-/* come stanno le creature del master, nella coda dei turni (lo vedono tutti) */
-.stato-c{flex:none;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;line-height:1.4;color:var(--muted);white-space:nowrap}
-.stato-c[data-s="ferito"]{border-color:#c97d22;color:#f2b45a;background:color-mix(in srgb,#c97d22 14%,transparent)}
-.stato-c[data-s="in fin di vita"]{border-color:var(--crimson);color:var(--ink);background:var(--crimson-soft)}
-.stato-c[data-s="sconfitto"]{text-decoration:line-through}
-
+.bestiario:where(:not(.app *)){list-style:none;margin:14px 0 0;padding:0}
+.bestiario button:where(:not(.app *)){display:flex;flex-direction:column;gap:2px;width:100%;min-height:52px;padding:8px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;font:inherit}
+.bestiario .nome:where(:not(.app *)){font-size:17px;font-weight:500}
+.bestiario small:where(:not(.app *)){color:var(--muted);font-size:13px}
+.modulo:where(:not(.app *)){display:flex;flex-direction:column;gap:12px}
+.campo-m:where(:not(.app *)){display:flex;flex-direction:column;gap:4px}
+.campo-m input:where(:not(.app *)),.campo-m select:where(:not(.app *)),.campo-m textarea:where(:not(.app *)){min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 10px;font:inherit}
+.campo-m textarea:where(:not(.app *)){font-family:var(--f-body);font-size:15px;line-height:1.5;resize:vertical}
+.modulo .tre:where(:not(.app *)){display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.modulo .tre input:where(:not(.app *)){font-family:var(--f-num);text-align:center}
+.spunta:where(:not(.app *)){display:flex;align-items:center;gap:10px;min-height:48px}
+.spunta input:where(:not(.app *)){width:22px;height:22px;accent-color:var(--gold)}
+.btn.link.rosso:where(:not(.app *)){color:var(--crimson)}
 
 /* master: rinforzi */
-.rinforzi .aggiungi{margin-top:8px}
-.rinforzi .hint{margin:10px 0 0}
-.attacca-pg{margin-left:auto;min-height:40px;padding:6px 14px}
-.az-testa{align-items:center}
-.stato-c[data-s="a metà"]{border-color:var(--warn);color:var(--ink);background:color-mix(in srgb,var(--warn) 22%,transparent)}
-.stato-c b{font-family:var(--f-num);font-weight:600;margin-left:2px}
-/* mostri nascosti ai giocatori */
-.nascosto-riga{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:14px}
-.nascosto-riga .btn{min-height:40px}
-.schierati .btn.link.acceso{color:var(--gold);font-weight:700}
-.rinforzi .spunta{margin-top:8px}
+.rinforzi .aggiungi:where(:not(.app *)){margin-top:8px}
+.rinforzi .hint:where(:not(.app *)){margin:10px 0 0}
+.attacca-pg:where(:not(.app *)){margin-left:auto;min-height:40px;padding:6px 14px}
+
+.rinforzi .spunta:where(:not(.app *)){margin-top:8px}
 /* editor del mostro (nella finestra) */
-.ed-attacchi{display:flex;flex-direction:column;gap:10px}
-.ed-att{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.ed-att .due{display:grid;grid-template-columns:5.5em 1fr;gap:8px}
-.ed-att .btn.link{align-self:flex-start}
-.passo .modulo{gap:14px}
-.h2-azioni{display:inline-flex;gap:4px;margin-left:auto}
-.btn.rosso{border-color:var(--crimson);color:var(--crimson)}
-/* Mostri / Persone nella preparazione */
-.schede-prep{margin:0 0 6px}
-.schede-prep button{min-height:44px;padding:8px 18px}
-.schierati .btn.link.lato-alleato{color:var(--ok);font-weight:700}
-.schierati .btn.link.lato-nemico{color:color-mix(in srgb,var(--crimson) 75%,var(--ink));font-weight:700}
-.vista-scontro .hint b{color:var(--ink)}
+.ed-attacchi:where(:not(.app *)){display:flex;flex-direction:column;gap:10px}
+.ed-att:where(:not(.app *)){display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.ed-att .due:where(:not(.app *)){display:grid;grid-template-columns:5.5em 1fr;gap:8px}
+.ed-att .btn.link:where(:not(.app *)){align-self:flex-start}
+.passo .modulo:where(:not(.app *)){gap:14px}
+
+.btn.rosso:where(:not(.app *)){border-color:var(--crimson);color:var(--crimson)}
+

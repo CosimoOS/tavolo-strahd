@@ -30,27 +30,7 @@ const notaAccesso = id => locale() ? `In prova chi aggiungi qui entra con il PIN
   : `Perché possa entrare va creato anche il suo accesso in Firebase: ${id || "nome"}@${D.dominio}, con un PIN di sei cifre. Lo fa chi gestisce l'app.`;
 
 /* ---------- la sezione nella pagina Campagna ---------- */
-const riga = (attr, testa, titolo, sotto) => `<button class="riga" ${attr} type="button">${testa}<span class="riga-t"><b>${esc(titolo)}</b><small>${esc(sotto)}</small></span>${FRECCIA}</button>`;
-export function htmlGruppo() {
-  const g = gruppoAttuale(), ids = Object.keys(g.personaggi).filter(k => PERSONAGGI[k]);
-  const inGioco = ids.filter(k => !g.personaggi[k].congedo), via = ids.filter(k => g.personaggi[k].congedo);
-  const gioca = a => { const v = schedeDi(g, a).filter(k => PERSONAGGI[k]).map(nomePg); return v.length ? `gioca ${elencoNomi(v)}` : "nessun personaggio in gioco"; };
-  return `<section class="al-sez gr"><h2>Gruppo</h2>
-    <div class="gr-righe">${riga(`data-gr="campagna"`, "", g.nome, [g.chiusa ? "conclusa" : "", iniziata(g.inizio) || "scrivi quando è iniziata"].filter(Boolean).join(" · "))}
-      ${riga(`data-gr="persona"`, "", persona(g, g.master) || "Il tuo nome", persona(g, g.master) ? "Master: sei tu" : "Scrivilo: i giocatori lo leggono all'ingresso")}</div>
-    <p class="lbl-sez">Personaggi</p>
-    ${inGioco.length ? `<div class="gr-righe">${inGioco.map(k => riga(`data-gr="pg" data-k="${esc(k)}"`, avatar(PERSONAGGI[k].stemma, { classe: "av" }), nomePg(k), sottoPg(g, k))).join("")}</div>` : `<p class="hint">Nessun personaggio in gioco. Li crei tu, oppure ognuno crea il suo dal proprio telefono.</p>`}
-    <div class="al-azioni"><button class="btn up" data-gr="nuovo-pg" type="button">Nuovo personaggio</button></div>
-    ${via.length ? `<p class="lbl-sez">Congedati</p>
-      <div class="gr-righe">${via.map(k => riga(`data-gr="pg" data-k="${esc(k)}"`, avatar(PERSONAGGI[k].stemma, { classe: "av" }), nomePg(k), motivoCongedo(k))).join("")}</div>` : ""}
-    <p class="lbl-sez">Giocatori</p>
-    <div class="gr-righe">${g.giocatori.map(x => riga(`data-gr="giocatore" data-k="${esc(x.id)}"`, "", nomeDi(x.id), `${persona(g, x.id) ? gioca(x.id) : "scrivi come si chiama"} · entra come «${x.id}»`)).join("")}</div>
-    ${g.giocatori.length ? "" : `<p class="hint">Ancora nessun giocatore: aggiungi chi gioca, poi ognuno crea il suo personaggio (o lo crei tu).</p>`}
-    <div class="al-azioni"><button class="btn" data-gr="nuovo-giocatore" type="button">Aggiungi un giocatore</button></div>
-    <p class="hint">All'ingresso ognuno tocca il suo nome e scrive il suo PIN. ${esc(notaAccesso(""))}</p>
-  </section>`;
-}
-/** Le stesse cose per le tabelle del computer (js/pc/campagna.js). registro: gli ultimi accessi, null finché non arrivano. */
+/** Chi c'è, per la pagina Campagna (js/altro.js). registro: gli ultimi accessi, null finché non arrivano. */
 export function datiGruppo(registro) {
   const g = gruppoAttuale(), ids = Object.keys(g.personaggi).filter(k => PERSONAGGI[k]);
   const pg = k => { const di = g.personaggi[k].di; return { k, nome: nomePg(k), stemma: PERSONAGGI[k].stemma, classe: classePg(k), motivo: motivoCongedo(k), giocatore: di ? persona(g, di) : "", senzaNome: !!di && !persona(g, di) }; };

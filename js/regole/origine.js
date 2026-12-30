@@ -16,7 +16,7 @@ const PHB = "Manuale del Giocatore", TASHA = "Calderone di Tasha";
 export const MANUALI = { PHB, Tasha: TASHA, DMG: "Guida del Dungeon Master", Xanathar: "Guida di Xanathar", Volo: "Guida di Volo ai Mostri", Ravenloft: "Guida di Van Richten a Ravenloft",
   "Elemental Evil": "Elemental Evil Player's Companion", "Tortle Package": "The Tortle Package", "Curse of Strahd": "La Maledizione di Strahd" };
 const manuale = f => MANUALI[f] || f || "";
-const nudo = t => chiaveVoce(String(t || "").replace(/\s*\([^)]*\)/g, "").replace(/^[^:]+: /, "")).trim();
+export const nudo = t => chiaveVoce(String(t || "").replace(/\s*\([^)]*\)/g, "").replace(/^[^:]+: /, "")).trim();
 const minuscolo = t => String(t || "").toLowerCase();
 /** «8° livello», con la sua preposizione: al 3°, all'8°, all'11°; dal 3°, dall'8°. */
 const vocale = l => l === 8 || l === 11;
@@ -209,3 +209,8 @@ export function origineResistenze(C, S, X) {
     return [r, e ? e.nome || "Un effetto in corso" : p ? p.sub.nome : t ? t.nome : z && (z.res || []).some(x => uguale(x, r)) ? z.nome : "Scritta sulla scheda"];
   });
 }
+
+/** Da che livello la classe (o la sottoclasse) di quel gruppo dà un privilegio; 0 se non si sa. */
+export function livelloPrivilegio(C, S, gruppo, nome) { const x = parteDi(C, S, gruppo); return x && x.da ? livelloDi(C, x.p, x.da, nome) : 0; }
+/** Tutti i livelli di una classe e della sua sottoclasse: [{ livello, nome, testo, ora: ce l'ha già, da: la sottoclasse, gruppo }]. p: una di C.partiDi(S). */
+export const livelliDellaClasse = (C, S, p) => [...livelliDi(C, p, p.cl, p.lv).map(v => ({ ...v, da: "", gruppo: p.id })), ...(p.sub && p.sub.nome ? livelliDi(C, p, p.sub, p.lv).map(v => ({ ...v, da: p.sub.nome, gruppo: chiaveSub(p) })) : [])];

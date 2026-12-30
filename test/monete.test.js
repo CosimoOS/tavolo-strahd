@@ -53,7 +53,6 @@ test("Le monete si disegnano in un posto solo: nessun altro foglio di stile le t
 });
 
 test("La scheda usa queste tessere e non se ne scrive altre", () => {
-  const js = leggi("js/scheda.js");
-  assert.match(js, /htmlMonete\(/);
-  assert.doesNotMatch(js, /class="coin/);
+  assert.match(leggi("js/telaio.js"), /htmlMonete\(/);
+  for (const f of ["js/telaio.js", "js/scheda.js", "js/pagine/gioco.js"]) assert.doesNotMatch(leggi(f), /class="coin/);
 });

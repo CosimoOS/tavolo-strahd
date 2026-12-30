@@ -20,7 +20,7 @@ export const COSA_FA = {
 };
 
 /* indebolimento: ogni livello si somma ai precedenti. La velocità a 0 (livello 5) sostituisce quella dimezzata (livello 2). */
-const LIVELLI = [
+export const LIVELLI_INDEB = [
   "svantaggio alle prove di caratteristica",
   "velocità dimezzata",
   "svantaggio ai tiri per colpire e ai tiri salvezza",
@@ -29,7 +29,7 @@ const LIVELLI = [
 ];
 function indebolimento(n) {
   if (n >= 6) return "Al sesto livello si muore.";
-  const voci = LIVELLI.slice(0, n).filter((_, i) => !(i === 1 && n >= 5));
+  const voci = LIVELLI_INDEB.slice(0, n).filter((_, i) => !(i === 1 && n >= 5));
   const t = voci.join("; ");
   return t.charAt(0).toUpperCase() + t.slice(1) + ".";
 }

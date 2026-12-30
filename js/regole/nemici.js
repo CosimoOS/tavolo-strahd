@@ -24,6 +24,25 @@ export function anteprimaCreatura({ pf, max }, modo, n) {
 /** Dopo averli segnati: che cosa è cambiato, per l'avviso con «Annulla». */
 export const dettoCreatura = ({ nome, prima, dopo }) => dopo === prima ? `${nome} è già al massimo` : dopo ? `${nome}: da ${prima} a ${dopo} PF` : `${nome} è a terra: aveva ${prima} PF`;
 
+/** Danni o cure uguali per più creature insieme: cambiano solo quelle in ids. */
+export const segnaPfMolti = (creature, ids, modo, n) => creature.map(c => !ids.includes(c.id) ? c : { ...c, pf: modo === "cura" ? cura(c.pf, c.max, n) : danno(c.pf, n) });
+/** Che cosa è successo, in una riga. lista: [{ nome, prima, dopo }]. */
+export function dettoMolti(lista) {
+  if (lista.length === 1) return dettoCreatura(lista[0]);
+  const v = lista.filter(x => x.prima !== x.dopo), giu = v.filter(x => x.dopo <= 0).length, su = v.some(x => x.dopo > x.prima);
+  return !v.length ? "Sono già tutte al massimo" : `${v.length} ${v.length === 1 ? "creatura" : "creature"} ${su ? (v.length === 1 ? "curata" : "curate") : v.length === 1 ? "colpita" : "colpite"}${giu ? `, ${giu} a terra` : ""}`;
+}
+/** I danni di un attacco: i dadi da mettere in colonna, e le parole che vanno sotto il nome. */
+export function inDuePezzi(danni) {
+  const t = String(danni || "").trim(), m = t.match(/^(\d+(?:d\d+)?(?:\s*[+−-]\s*\d+)?)(?!\s*[+d\d])\s*(.*)$/s);
+  return m ? [m[1].replace(/\s+/g, ""), m[2]] : ["", t];
+}
+/** La sigla di ogni creatura sul suo stendardo: una lettera, due se un'altra comincia uguale, con il numero se il nome è lo stesso. */
+export function sigle(nomi) {
+  const puliti = nomi.map(n => String(n).replace(/\s*×\d+$/, "").trim()), base = n => n.replace(/\s+\d+$/, ""), num = n => (n.match(/\s(\d+)$/) || [])[1] || "";
+  return puliti.map((n, i) => { const altri = puliti.filter((_, j) => j !== i); return num(n) && altri.some(x => base(x) === base(n)) ? base(n)[0] + num(n) : altri.some(x => base(x) !== base(n) && x[0] === n[0]) ? n.slice(0, 2) : n[0]; });
+}
+
 /** Nomi numerati: "Lupo 1", "Lupo 2"… Se ci sono già dei lupi nello scontro si continua da lì.
     Con uno solo resta "Lupo" (a meno che ce ne siano già altri). */
 export function nomiNumerati(base, quanti, esistenti = []) {

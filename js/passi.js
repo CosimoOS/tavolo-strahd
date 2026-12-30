@@ -27,6 +27,7 @@ function segnaPosto() {
   const el = $("passi"), su = !!aperta && !el.hidden, lato = su && suComputer() && ACCANTO.has(aperta.chiave);
   if (el) { el.classList.toggle("a-lato", lato); el.setAttribute("aria-modal", String(!lato)); }
   document.body.classList.toggle("passi-aperta", su && !lato); document.body.classList.toggle("pannello-aperto", lato);
+  const app = $("app"); if (app) app.classList.toggle("con-pannello", lato);   // le pagine gli fanno posto
 }
 alCambioSchermo(() => { if (aperta) segnaPosto(); });
 
@@ -110,6 +111,9 @@ export const occupata = () => document.body.classList.contains("passi-aperta") |
 export function lasciando(fai) { aperta && aperta.chiave === "cosa" ? aperta.esci(fai) : fai(); }
 /** Chiude la pagina di fianco, se ce n'è una (si è cambiato personaggio o parte della scheda). */
 export function chiudiPannello() { if (document.body.classList.contains("pannello-aperto") && aperta) aperta.chiudi(true); }
+
+/** Chiude la pagina di una cosa, di fianco sul computer o nel foglio sul telefono. */
+export function chiudiCosa() { if (aperta && aperta.chiave === "cosa") aperta.chiudi(true); }
 
 /** Griglia con le facce di un dado: data-tasto = valore. scelto: il valore già scelto (evidenziato). */
 export function tastierino(facce, scelto = null, attr = "data-tasto") {

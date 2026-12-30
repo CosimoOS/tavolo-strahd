@@ -23,7 +23,8 @@ import { prontoAsi, statoAsi } from "./regole/aumenti.js";
 import { MANUALI } from "./regole/origine.js";
 import { icona } from "./icone.js";
 import { invito, suComputer } from "./schermo.js";
-import { stemma, avatar, stemmaDi, COLORI_STEMMA, FORME_STEMMA } from "./stemmi.js";
+import { avatar, stemma, stemmaDi, tinte, vociStemma, COLORI_STEMMA, FIGURE_STEMMA } from "./stemmi.js";
+import { sceltaStemma, toccoStemma } from "./disegno/sceltaStemma.js";
 
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 const $ = id => document.getElementById(id);
@@ -53,10 +54,10 @@ let D = { archivio: null, avvisa: () => {}, di: null, dopo: () => {} };
 let Z = null;   // lo stato della creazione in corso, null se la finestra è chiusa
 
 /* il primo colore che nessun personaggio usa ancora: così gli stemmi si distinguono a colpo d'occhio */
-const VECCHI = { pesce: "cremisi", I: "cremisi", P: "verde", R: "blu" };
-function coloreLibero() {
-  const usati = Object.values(PERSONAGGI).map(C => VECCHI[C.stemma] || (/^.-([a-z]+)-/u.exec(C.stemma || "") || [])[1]);
-  return COLORI_STEMMA.find(c => !usati.includes(c)) || COLORI_STEMMA[0];
+const usati = () => Object.values(PERSONAGGI).map(C => vociStemma(C.stemma));
+function stemmaLibero() {
+  const v = usati(), colore = COLORI_STEMMA.find(c => !v.some(x => x.colore === c)) || COLORI_STEMMA[0], figura = FIGURE_STEMMA.find(f => !v.some(x => x.figura === f)) || FIGURE_STEMMA[0];
+  return stemmaDi(figura, colore);
 }
 
 /* a che livello è il gruppo: si guardano le schede di chi gioca adesso */
@@ -70,7 +71,7 @@ async function guardaGruppo(z) {
 /** Apre la creazione guidata. */
 export function apriCreazione(d) {
   D = { archivio: null, avvisa: () => {}, di: null, dopo: () => {}, ...d };
-  Z = { passo: 0, fin: 0, msg: "", salvo: false, nome: "", colore: coloreLibero(), forma: FORME_STEMMA[0], di: D.di || "", femminile: false,
+  Z = { passo: 0, fin: 0, msg: "", salvo: false, nome: "", stemma: stemmaLibero(), di: D.di || "", femminile: false,
     livello: 1, gruppo: 0, livelloToccato: false,
     razza: "", variante: "", altra: { nome: "", bonus: {}, vel: "9" }, liberi: [], liberiDue: [], abilitaRazza: [], talento: null, altri: false,
     classe: "", metodo: "serie", punteggi: null, toccati: false,
@@ -86,7 +87,7 @@ const numero = t => { const n = parseFloat(String(t).replace(",", ".")); return 
 const bonusPuliti = b => Object.fromEntries(AB.map(k => [k, Math.max(-2, Math.min(3, parseInt(b[k], 10) || 0))]).filter(([, n]) => n));
 function scelte(z) {
   return {
-    id: "", nome: z.nome, stemma: stemmaDi(z.nome, z.colore, z.forma), femminile: z.femminile,
+    id: "", nome: z.nome, stemma: z.stemma, femminile: z.femminile,
     razza: z.razza === "altra" ? { id: "altra", nome: z.altra.nome, bonus: bonusPuliti(z.altra.bonus), vel: numero(z.altra.vel) } : z.razza,
     variante: z.variante, liberi: z.liberi, liberiDue: z.liberiDue, ...(z.talento ? { talento: z.talento } : {}), abilitaRazza: z.abilitaRazza, classe: z.classe, punteggi: z.punteggi || {},
     background: z.background === "altro" ? { id: "altro", nome: z.altro.nome, abilita: z.altro.abilita } : sceglie(z.background) ? { id: z.background, abilita: z.altro.abilita } : z.background,
@@ -149,15 +150,13 @@ const carta = (attr, scelta, nome, testo, numero = "") => `<button class="carta"
 const tasti = (voci, attr, scelte, spente = []) => voci.map(([id, n]) => `<button type="button" ${attr}="${esc(id)}" aria-pressed="${scelte.includes(id)}"${spente.includes(id) ? " disabled" : ""}${SERVE[id] ? ` title="${esc(SERVE[id])}"` : ""}>${esc(n)}</button>`).join("");
 const tutte = NOMI.map(n => [n, n]);
 
-const colori = z => COLORI_STEMMA.map(c => `<button type="button" data-cg-colore="${c}" aria-pressed="${z.colore === c}" aria-label="Colore ${c}">${stemma(stemmaDi(z.nome, c, z.forma))}</button>`).join("");
 function passoChi(z) {
   const g = gruppoAttuale();
   return `<p class="domanda">Chi è?</p>
-    <div class="cg-chi"><span class="cg-stemma" id="cgStemma">${stemma(stemmaDi(z.nome, z.colore, z.forma), { piena: true })}</span>
+    <div class="cg-chi"><span class="cg-stemma" id="cgStemma">${stemma(z.stemma, { piena: true })}</span>
       <label class="campo-m"><span class="lbl">Nome</span><input id="cgNome" data-cg="nome" type="text" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(z.nome)}"></label></div>
     <p class="lbl-sez">Il suo stemma</p>
-    <div class="cg-colori" id="cgColori">${colori(z)}</div>
-    <div class="seg">${tasti(FORME_STEMMA.map(f => [f, f === "rombo" ? "Rombo" : "Scudo"]), "data-cg-forma", [z.forma])}</div>
+    <div class="app isola" style="${tinte(z.stemma)}">${sceltaStemma(z.stemma)}</div>
     ${D.di ? "" : `<p class="lbl-sez">Chi ${z.femminile ? "la" : "lo"} gioca</p>
     <div class="seg">${tasti([["", "Nessuno"], ...g.giocatori.map(x => [x.id, nomeDi(x.id)])], "data-cg-di", [z.di])}</div>
     <p class="hint">Chi ${z.femminile ? "la" : "lo"} gioca se ${z.femminile ? "la" : "lo"} ritrova tra le sue schede. Si cambia quando vuoi dalla pagina Campagna.</p>`}
@@ -379,8 +378,7 @@ function clic(e) {
   if (ha("cgIndietro")) return indietro();
   if (ha("cgCrea")) return crea();
   z.msg = "";
-  if (ha("cgColore")) z.colore = d.cgColore;
-  else if (ha("cgForma")) z.forma = d.cgForma;
+  if (ha("figura") || ha("colore")) z.stemma = toccoStemma(z.stemma, b, z.nome);
   else if (ha("cgDi")) z.di = d.cgDi;
   else if (ha("cgLei")) z.femminile = d.cgLei === "1";
   else if (ha("cgLiv")) { z.livello = Math.max(1, Math.min(20, z.livello + +d.cgLiv)); z.livelloToccato = true; }
@@ -414,7 +412,7 @@ document.addEventListener("input", e => {
   if (z.talento && asiScritto(z.talento, t)) return;
   if (d.cg === "nome") {
     z.nome = t.value;
-    z.f.pezzo("#cgStemma", stemma(stemmaDi(z.nome, z.colore, z.forma), { piena: true })); z.f.pezzo("#cgColori", colori(z));
+    z.f.pezzo("#cgStemma", stemma(z.stemma, { piena: true }));
   } else if (d.cg === "altra.nome") z.altra.nome = t.value;
   else if (d.cg === "altra.vel") z.altra.vel = t.value;
   else if (d.cg === "altro.nome") z.altro.nome = t.value;

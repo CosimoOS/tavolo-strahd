@@ -1,165 +1,131 @@
-/* Il Tavolo: la casa del master. Lo scontro in corso, tutto il gruppo a colpo d'occhio
-   (PF, CA, Percezione passiva, condizioni, concentrazione) e gli strumenti. Toccando un personaggio si apre la sua scheda,
-   con in cima "vista del master" e "‹ Tavolo" per tornare.
-   Sul telefono le parti stanno una sotto l'altra. Sul computer è un'altra pagina: la tabella di tutto il gruppo e, a destra, il personaggio
-   scelto, su cui si segnano PF e condizioni senza aprirne la scheda (js/pc/gruppo.js). I livelli sono gli stessi. */
-import { avatar } from "./stemmi.js";
-import { icona } from "./icone.js";
-import { htmlBarraPf } from "./barrapf.js";
+/* Il Tavolo: la casa del master. Uno stendardo per personaggio, con PF, CA, Percezione passiva e come sta; il colore scende con i punti ferita.
+   Se ne sceglie uno e si segnano danni, cure e condizioni senza aprirne la scheda: sul computer sotto la fila, sul telefono in un foglio.
+   Chi è in congedo resta appeso in fondo, piccolo. Sotto, i livelli e i numeri di tutti a confronto.
+   I pezzi: js/pagine/gruppo.js. I livelli: js/regole/livelli.js. */
 import { opzioni, suOpzioni } from "./campagna.js";
 import { concedi, revoca, inAttesa, indietro, porta, viaFino, fraseIndietro } from "./regole/livelli.js";
 import { gruppoAttuale, PERSONAGGI, suGruppo } from "./personaggi/index.js";
-import { persona } from "./regole/gruppo.js";
-import { motivoCongedo } from "./gruppo.js";
 import { alCambioSchermo, invito, suComputer, tieniPosto } from "./schermo.js";
-import { finestraAperta } from "./passi.js";
-import { apriCatalogo, contaCatalogo, suCatalogo } from "./oggettiCampagna.js";
-import { dettoCatalogo } from "./regole/catalogo.js";
-import { comeSta, puntoTavolo } from "./regole/tavolo.js";
-import { armaPannello, avviaGruppoPc, disegnaPannello, scegliPg, sceltoPg, tabellaGruppo } from "./pc/gruppo.js";
-import { pezzo, piu, testaMaster, titolo } from "./pc/disegno.js";
+import { finestra, finestraAperta, lasciando } from "./passi.js";
+import { numeriGruppo } from "./regole/tavolo.js";
+import { apriCongedo } from "./gruppo.js";
+import { apriDi, ctxDi } from "./scheda.js";
+import { metti } from "./disegno/morph.js";
+import { esc, ico, interr, stemma, tinte } from "./disegno/pezzi.js";
+import { avviaGruppoMaster, campo, campoVisibile, chiGiocaPg, classeDi, comeStaPg, fila, salvezze } from "./pagine/gruppo.js";
+import { toccaScheda } from "./regole/losanghe.js";
 
 const $ = id => document.getElementById(id);
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
-const FRECCIA = icona("destra", "freccia");
-
 let D = { riepilogo: () => null, schede: () => [], apriScheda: () => {}, apriPg: () => {}, nuovoPersonaggio: () => {}, vai: () => {}, scontro: () => null, salvaSalite: async () => {}, tornaIndietro: () => null };
-let sal = null;   // il master sta scegliendo chi sale di livello: gli id spuntati
+let scelto = null, sal = null;   // il personaggio scelto (undefined: nessuno, l'ha chiuso il master); chi sta per salire di livello
 let armato = null, tArmato = null;   // il personaggio che al secondo tocco torna indietro di un livello, e il tempo per farlo
-export function avviaTavolo(dati) { D = { ...D, ...dati }; avviaGruppoPc(D); }
+export function avviaTavolo(dati) { D = { ...D, ...dati }; scelto = null; avviaGruppoMaster(D); }
 export function mostraTavolo() { disegna(); }
+const gruppo = () => D.schede().map(D.riepilogo).filter(Boolean);
+const congedati = () => { const g = gruppoAttuale(); return Object.keys(g.personaggi).filter(k => g.personaggi[k].congedo && PERSONAGGI[k]); };
 
-function cartaScontro(sc) {
-  if (!sc) return `<section class="tav-scontro calmo"><span class="riga-t"><b>Nessuno scontro</b><small>Quando serve, scegli chi combatte e chiedi l'iniziativa</small></span>
-    <button class="bv oro" data-tav="scontro" type="button">Prepara uno scontro</button></section>`;
-  const sotto = sc.stato === "tiri" ? "Si sta tirando l'iniziativa" : `Round ${sc.round}${sc.chi ? ` · tocca a ${sc.chi}` : ""}`;
-  return `<section class="tav-scontro"><span class="riga-t"><b>Scontro in corso</b><small>${sotto}</small></span>
-    <button class="bv oro" data-tav="scontro" type="button">Apri lo scontro</button></section>`;
+/* ---------- la pagina ---------- */
+const lavora = r => `<div class="lavora"><div>${campo(`pg:${r.id}`)}${salvezze(r)}</div>${comeStaPg(r.id)}</div>`;
+function banda(r) {
+  const chi = chiGiocaPg(r.id);
+  return `<div class="banda" data-mk="b-${esc(r.id)}"><header><h2>${esc(r.nome)}</h2><span class="poco">${chi ? `gioca ${esc(chi)}` : ""}</span><button type="button" class="b piccolo" data-tav-congeda="${esc(r.id)}">Congeda</button><button type="button" class="b piccolo" data-tav-scheda="${esc(r.id)}">Apri la scheda</button></header>${lavora(r)}</div>`;
 }
-function cartaPg(r) {
-  const classe = /\d/.test(r.classe) ? r.classe : `${r.classe} ${r.livello}`, g = gruppoAttuale(), chi = persona(g, (g.personaggi[r.id] || {}).di);
-  const etichetta = r.hp === 0 ? `<span class="tav-stato male">${esc(comeSta(r)[0].testo)}</span>`
-    : r.conds.length ? `<span class="tav-stato male">${esc(r.conds.slice(0, 2).join(", ").toLowerCase())}</span>`
-    : r.conc ? `<span class="tav-stato conc">concentrazione: ${esc(r.conc)}</span>` : (r.effetti || []).length ? `<span class="tav-stato conc">effetti: ${esc(r.effetti.slice(0, 2).join(", "))}${r.effetti.length > 2 ? ` e altri ${r.effetti.length - 2}` : ""}</span>` : `<span class="tav-stato">nessuna condizione</span>`;
-  return `<button class="tav-pg" data-pg="${r.id}" type="button" aria-label="Apri la scheda di ${esc(r.nome)}">
-    <span class="tav-pg-testa">${avatar(r.stemma)}<span><b>${esc(r.nome)}</b><small>${esc(classe)}${chi ? ` · ${esc(chi)}` : ""}</small></span></span>
-    ${htmlBarraPf(r)}
-    <span class="tav-pg-num"><span><b>${r.hp}</b>${r.temp ? `<em class="pf-piu">+${r.temp}</em>` : ""}/${r.max} PF</span><span>CA <b>${r.ca}</b></span><span title="Percezione passiva">Perc. <b>${r.pp}</b></span></span>${etichetta}</button>`;
-}
-/* I livelli li concede il master: sceglie chi sale, sui loro telefoni si apre il passaggio di livello.
-   Finché non hanno fatto le loro scelte restano "in attesa" e il via si può togliere. */
-function cartaLivelli(gruppo) {
-  if (opzioni().salitaLibera) return `<section class="tav-livelli"><p class="hint">I giocatori salgono di livello da soli: l'hai deciso in Campagna → Regole del tavolo.</p></section>`;
-  const salite = opzioni().salite, schede = gruppo.map(r => ({ id: r.id, livello: r.livello, finoAl: r.finoAl })), attesa = inAttesa(salite, schede), nome = id => gruppo.find(r => r.id === id).nome;
-  /* chi parte più in alto del 1° (deciso quando è nato) sta ancora salendo da sé: il via non si toglie da qui */
-  const daSoli = schede.filter(s => !attesa.includes(s.id) && s.livello < viaFino(salite, s.id, s.finoAl));
-  const dietro = indietro(schede, salite);
-  if (sal) return `<section class="tav-livelli"><p class="vuoto">Chi sale di livello? Sui loro telefoni si aprirà il passaggio di livello.</p>
-    <ul class="scelta">${gruppo.map(r => `<li><label><input type="checkbox" data-sal="${r.id}"${sal.has(r.id) ? " checked" : ""}${r.livello >= 20 ? " disabled" : ""}>
-      <span>${esc(r.nome)}</span><small>livello ${r.livello} → ${Math.min(20, r.livello + 1)}</small></label></li>`).join("")}</ul>
-    <div class="tav-liv-azioni"><button class="bv" data-liv="no" type="button">Annulla</button><button class="bv oro" data-liv="ok" type="button">Dai il via</button></div></section>`;
-  return `<section class="tav-livelli">${attesa.length ? `<p class="tav-attesa"><b>Devono ancora salire:</b> ${attesa.map(id => `<button class="chip on" data-liv-togli="${id}" type="button" aria-label="Togli il via a ${esc(nome(id))}">${esc(nome(id))}${icona("chiudi")}</button>`).join("")}</p>
-      <p class="hint">${invito("Tocca un nome per togliergli il via.")}</p>` : `<p class="vuoto">Decidi tu quando il gruppo sale di livello.</p>`}
-    ${daSoli.length ? `<p class="hint">${daSoli.map(s => `${esc(nome(s.id))} sta salendo fino al ${s.finoAl}: è il livello scelto quando è nato il personaggio.`).join(" ")}</p>` : ""}
-    ${dietro.chi.length ? `<p class="tav-attesa tav-dietro"><span>${esc(fraseIndietro(dietro.chi.map(id => ({ nome: nome(id), livello: gruppo.find(r => r.id === id).livello })), dietro.gruppo))}</span> <button class="chip" data-liv="raggiungi" type="button">${dietro.chi.length === 1 ? "Portalo" : "Portali"} al ${dietro.gruppo}</button></p>` : ""}
-    <button class="bv oro" data-liv="apri" type="button">Fai salire di livello</button>
-    ${gruppo.some(r => r.tornaA != null) ? `<p class="tav-torna"><b>Un errore?</b> ${gruppo.filter(r => r.tornaA != null).map(r => `<button class="chip${armato === r.id ? " on" : ""}" data-liv-indietro="${r.id}" type="button">${armato === r.id ? `${invito("Tocca di nuovo")}: ${esc(r.nome)} torna al ${r.tornaA}` : `${esc(r.nome)}: torna al ${r.tornaA}`}</button>`).join("")}</p>
-      <p class="hint">Fa tornare indietro di un livello, anche più volte. Se deve risalire, ridagli il via.</p>` : ""}</section>`;
-}
-/* chi adesso non gioca: una riga sotto il gruppo, un tocco per rivederlo o richiamarlo */
-function rigaCongedati(g) {
-  const via = Object.keys(g.personaggi).filter(k => g.personaggi[k].congedo && PERSONAGGI[k]);
-  return via.length ? `<div class="tav-congedati"><span>Congedati</span>${via.map(k => `<button class="chip" data-congedato="${esc(k)}" type="button">${esc(PERSONAGGI[k].name)}<small>${esc(motivoCongedo(k))}</small></button>`).join("")}</div>` : "";
+const vuoto = via => `${via.length ? fila([], via, null) : ""}<div class="vuota" style="padding-top:clamp(90px,24cqh,190px)"><h1>Il tavolo è vuoto</h1><p class="sotto">I personaggi li crei tu, oppure ognuno crea il suo: appena c'è, lo vedi appeso qui.</p><button type="button" class="b pieno" data-tav-nuovo>Nuovo personaggio</button></div>`;
+function html() {
+  const l = gruppo(), via = congedati(); if (!l.length) return vuoto(via);
+  const pc = suComputer(); if (scelto === null || (scelto && !l.some(r => r.id === scelto))) scelto = l[0].id;
+  const r = pc && l.find(x => x.id === scelto), attesa = salgono(l).length;
+  return `${fila(l, via, pc && scelto)}${r ? banda(r) : ""}<div class="azioni"><button type="button" class="b" data-tav-livelli>${attesa ? `Livelli: ${attesa === 1 ? "uno deve" : `${attesa} devono`} ancora salire` : "Fai salire di livello"}</button><button type="button" class="b" data-tav-confronta>Confronta i numeri</button></div>`;
 }
 function disegna() {
   const el = $("vistaTavolo"); if (!el || el.hidden) return;
-  tieniPosto(el, () => riempi(el));
+  metti(el, `<div class="pag">${html()}</div>`);
 }
-function riempi(el) {
-  const gruppo = D.schede().map(D.riepilogo).filter(Boolean), g = gruppoAttuale();
-  if (suComputer()) return riempiPc(el, gruppo, g);
-  const oggetti = contaCatalogo();
-  el.innerHTML = `<header class="testa-pagina"><h1>Tavolo</h1><p>${esc(g.nome)} · <b>sei il master</b></p></header>
-    ${gruppo.length ? cartaScontro(D.scontro()) : ""}
-    <div class="tav-parte" data-parte="gruppo"><h2 class="sez">Il gruppo ${gruppo.length ? `<span>${invito("tocca per aprire la scheda")}</span>` : ""}</h2>
-    ${gruppo.length ? `<div class="tav-gruppo">${gruppo.map(cartaPg).join("")}</div>` : nessuno()}
-    ${rigaCongedati(g)}</div>
-    ${gruppo.length ? `<div class="tav-parte" data-parte="livelli"><h2 class="sez">Livelli</h2>
-    ${cartaLivelli(gruppo)}</div>` : ""}
-    <div class="tav-parte" data-parte="strumenti"><h2 class="sez">Strumenti</h2>
-    <section class="lista tav-strumenti">
-      <button class="riga" data-tav="bestiario" type="button"><span class="riga-t"><b>Bestiario</b><small>mostri e persone, per preparare gli scontri</small></span>${FRECCIA}</button>
-      <button class="riga" data-tav-oggetti type="button"><span class="riga-t"><b>Oggetti della campagna</b><small>${oggetti ? dettoCatalogo(oggetti) : "Carico…"}</small></span>${FRECCIA}</button>
-      <button class="riga" data-tav="altro" type="button"><span class="riga-t"><b>Copie di sicurezza</b><small>storico delle schede e copia su file</small></span>${FRECCIA}</button>
-      <button class="riga" data-tav="altro" type="button"><span class="riga-t"><b>Regole del tavolo e accessi</b><small>Tasha, pozioni, chi è entrato</small></span>${FRECCIA}</button>
-    </section></div>`;
-}
-const nessunoPc = () => `<div class="pag-vuota"><h2>Qui compaiono i personaggi</h2><p>Li crei tu, oppure ognuno crea il suo, dal telefono o dal computer: appena c'è, lo vedi arrivare.</p>
-  <div class="pag-vuota-az"><button class="btn up" data-tav-nuovo type="button">Nuovo personaggio</button><button class="btn" data-tav="altro" type="button">Chi gioca</button></div></div>`;
-const nessuno = () => `<section class="tav-vuoto"><p><b>Qui compaiono i personaggi.</b> Li crei tu, oppure ognuno crea il suo dal proprio telefono: appena c'è, lo vedi arrivare.</p>
-        <div class="al-azioni"><button class="bv oro" data-tav-nuovo type="button">Nuovo personaggio</button><button class="bv" data-tav="altro" type="button">Chi gioca</button></div></section>`;
+const salgono = l => opzioni().salitaLibera ? [] : inAttesa(opzioni().salite, l.map(r => ({ id: r.id, livello: r.livello, finoAl: r.finoAl })));
 
-/* ---------- la pagina per computer ---------- */
-const PAGINA = `<div class="pag pag-tavolo"><div id="tvTesta"></div>
-  <div class="pag-corpo"><div class="pag-centro" data-scorre="tavolo"><div class="pag-largo"><div id="tvGruppo"></div><div id="tvLivelli"></div></div></div>
-    <aside class="pag-des" id="tvDes" data-scorre="tavolo-pg" aria-label="Il personaggio scelto"><div id="tvPannello"></div></aside></div></div>`;
-function riempiPc(el, gruppo, g) {
-  if (!$("tvGruppo")) el.innerHTML = PAGINA;
-  const sc = D.scontro(), testa = { titolo: "Tavolo", sotto: puntoTavolo(gruppo, sc), comandi: gruppo.length ? `<button class="btn up" data-tav="scontro" type="button">${sc ? "Apri lo scontro" : "Prepara uno scontro"}</button>` : "" };
-  pezzo("tvTesta", () => testaMaster(testa), JSON.stringify(testa));
-  pezzo("tvGruppo", `${gruppo.length ? titolo("Il gruppo", "con un doppio clic si apre la scheda", piu("data-tav-nuovo", "Aggiungi un personaggio", "Nuovo personaggio")) + tabellaGruppo(gruppo) : nessunoPc()}${rigaCongedati(g)}`);
-  pezzo("tvLivelli", gruppo.length ? `${titolo("Livelli")}${cartaLivelli(gruppo)}` : "");
-  $("tvDes").hidden = !gruppo.length; disegnaPannello($("tvPannello"), sceltoPg(gruppo));
+/* ---------- i fogli ---------- */
+const isola = (h, att = "") => `<div class="app isola argento" style="${tinte("dm")}" ${att}>${h}</div>`;
+/** Sul telefono: lo stesso che sul computer sta sotto gli stendardi. */
+export function apriPersonaggio(k) {
+  const vedi = () => { const r = D.riepilogo(k); if (!r) return f.chiudi(); const chi = chiGiocaPg(k), y = document.querySelector("#passi .passi-corpo"), n = y && y.querySelector("[data-campo] input"), scritto = n ? n.value : "", col = n && n === document.activeElement;
+    f.mostra(isola(`<div class="ste-t"><div class="ste-g">${stemma(r.stemma, { piena: true })}</div><div><h2>${esc(r.nome)}</h2><p class="poco">${esc(classeDi(r))}${chi ? `, gioca ${esc(chi)}` : ""}</p><p class="poco">${r.hp} PF su ${r.max}${r.temp ? ` e ${r.temp} temporanei` : ""}, CA ${r.ca}</p></div></div><div class="lavora">${campo(`pg:${k}`)}${comeStaPg(k)}${salvezze(r)}</div>
+      <div class="coppia"><button type="button" class="b" data-tav-congeda="${esc(k)}">Congeda</button><button type="button" class="b pieno" data-tav-scheda="${esc(k)}">Apri la scheda</button></div>`), { nuovoPasso: primo });
+    if (scritto || col) { const i = document.querySelector("#passi [data-campo] input"); i.value = scritto; if (col) i.focus({ preventScroll: true }); } primo = false; };
+  let primo = true;
+  const f = finestra({ chiave: "cosa", titolo: D.riepilogo(k).nome, rinfresca: vedi, onClick: e => {
+    const a = e.target.closest("[data-apri]"), p = e.target.closest(".pip[data-k]");
+    if (a) { const [che, di] = a.dataset.apri.split("@"); return apriDi(di, che); }
+    if (p) { const c = ctxDi(k); c.salva(toccaScheda(c.S, p.dataset.k, +p.closest(".pips").dataset.max, +p.dataset.i, true)); return vedi(); }
+    comandi(e);
+  } });
+  vedi();
+}
+function apriConfronto() {
+  const l = gruppo(), col = numeriGruppo(l), gruppi = [["", ["ca", "ini", "vel"]], ["Prove passive", ["percezione", "indagare", "intuizione"]], ["Tiri salvezza", col.filter(c => c.insieme === "Tiri salvezza").map(c => c.k)]];
+  const f = finestra({ chiave: "cosa", titolo: "I numeri del gruppo" });
+  f.mostra(isola(`<h2>I numeri del gruppo</h2><p class="poco">In chiaro il più alto.</p>${gruppi.map(([t, k]) => { const c = k.map(x => col.find(y => y.k === x)).filter(Boolean); return `<div class="d-voci">${t ? `<h3>${t}</h3>` : ""}</div><table class="confronta"><thead><tr><th><span class="sr">Personaggio</span></th>${c.map(x => `<th scope="col" title="${esc(x.nome)}">${x.sigla === "Velocità" ? "Vel." : x.sigla}</th>`).join("")}</tr></thead><tbody>${l.map((r, j) => `<tr><th scope="row"><span>${c.length > 5 ? "" : stemma(r.stemma)}${esc(r.nome)}</span></th>${c.map(x => `<td class="${x.valori[j].meglio ? "meglio" : ""}">${esc(String(x.valori[j].testo).replace(/\s*m$/, ""))}</td>`).join("")}</tr>`).join("")}</tbody></table>`; }).join("")}`));
+}
+/* I livelli li concede il master: sceglie chi sale, e sui loro telefoni si apre il passaggio di livello.
+   Finché non hanno fatto le loro scelte restano «in attesa», e il via si può togliere. */
+let L = null;   // il foglio dei livelli, quando è aperto
+function apriLivelli() {
+  sal = new Set(); armato = null;
+  L = finestra({ chiave: "cosa", titolo: "Livelli", rinfresca: () => vediLivelli(false), onChiudi: () => { L = null; }, onClick: toccoLivelli });
+  vediLivelli();
+}
+function vediLivelli(nuovoPasso = true) {
+  if (!L || !L.aperta) return;
+  const g = gruppo(), o = opzioni(), schede = g.map(r => ({ id: r.id, livello: r.livello, finoAl: r.finoAl })), attesa = salgono(g), nome = id => g.find(r => r.id === id).nome;
+  if (o.salitaLibera) return L.mostra(isola(`<h2>Livelli</h2><p class="sotto">I giocatori salgono di livello da soli: lo hai deciso in Campagna, tra le regole del tavolo.</p>`), { nuovoPasso });
+  /* chi parte più in alto del 1° (deciso quando è nato) sta ancora salendo da sé: il via non si toglie da qui */
+  const daSoli = schede.filter(s => !attesa.includes(s.id) && s.livello < viaFino(o.salite, s.id, s.finoAl)), dietro = indietro(schede, o.salite), torna = g.filter(r => r.tornaA != null);
+  L.mostra(`${isola(`<h2>Fai salire di livello</h2><p class="sotto">Accendi chi sale, poi dai il via: sul suo telefono si apre il passaggio di livello.</p>
+    <div style="margin-top:14px">${g.map(r => { const su = Math.min(20, viaFino(o.salite, r.id, r.livello) + 1); return `<div class="regola"><div><h3>${esc(r.nome)}</h3><p>${r.livello >= 20 ? "è già al 20°" : `dal livello ${r.livello} al ${su}`}</p></div>${r.livello >= 20 ? "" : interr(`data-sal="${esc(r.id)}"`, sal.has(r.id), `${r.nome} sale di livello`)}</div>`; }).join("")}</div>
+    ${attesa.length ? `<div class="d-voci"><h3>Devono ancora salire</h3><div class="chips">${attesa.map(id => `<button type="button" class="chip" data-liv-togli="${esc(id)}" aria-label="Togli il via a ${esc(nome(id))}">${esc(nome(id))}${ico("chiudi")}</button>`).join("")}</div><p class="cosa">${invito("Tocca un nome per togliergli il via.")}</p></div>` : ""}
+    ${daSoli.map(s => `<p class="cosa">${esc(nome(s.id))} sta salendo fino al ${s.finoAl}: è il livello scelto quando è nato il personaggio.</p>`).join("")}
+    ${dietro.chi.length ? `<p class="cosa">${esc(fraseIndietro(dietro.chi.map(id => ({ nome: nome(id), livello: g.find(r => r.id === id).livello })), dietro.gruppo))}</p><button type="button" class="b" style="margin-top:12px" data-liv-raggiungi>${dietro.chi.length === 1 ? "Portalo" : "Portali"} al ${dietro.gruppo}°</button>` : ""}
+    ${torna.length ? `<div class="d-voci"><h3>Un errore? Torna indietro di un livello</h3><div class="chips">${torna.map(r => `<button type="button" class="chip" aria-pressed="${armato === r.id}" data-liv-indietro="${esc(r.id)}">${armato === r.id ? `${invito("Tocca di nuovo")}: torna al ${r.tornaA}` : `${esc(r.nome)}: al ${r.tornaA}`}</button>`).join("")}</div></div>` : ""}`)}
+    <div class="fondo"><button type="button" class="btn up" data-liv-ok${sal.size ? "" : " disabled"}>Dai il via</button></div>`, { nuovoPasso });
+}
+function toccoLivelli(e) {
+  const b = e.target.closest("button"); if (!b || b.disabled) return; const d = b.dataset, g = gruppo(), o = opzioni();
+  if (d.sal) sal.has(d.sal) ? sal.delete(d.sal) : sal.add(d.sal);
+  else if ("livOk" in d) { const scelti = g.filter(r => sal.has(r.id)).map(r => ({ id: r.id, livello: r.livello })); sal = new Set(); D.salvaSalite(concedi(o.salite, scelti)); return L.chiudi(); }
+  else if ("livRaggiungi" in d) { const x = indietro(g.map(r => ({ id: r.id, livello: r.livello, finoAl: r.finoAl })), o.salite); if (x.chi.length) D.salvaSalite(porta(o.salite, x.chi, x.gruppo)); }
+  else if (d.livTogli) D.salvaSalite(revoca(o.salite, d.livTogli), `Tolto il via a ${(g.find(r => r.id === d.livTogli) || {}).nome || "chi doveva salire"}`);
+  else if (d.livIndietro) {   /* due tocchi, per non farlo per sbaglio */
+    clearTimeout(tArmato);
+    if (armato === d.livIndietro) { armato = null; D.tornaIndietro(d.livIndietro); }
+    else { armato = d.livIndietro; tArmato = setTimeout(() => { armato = null; vediLivelli(false); }, 4000); }
+  } else return;
+  tieniPosto($("passi"), () => vediLivelli(false));
+}
+
+/* ---------- i comandi ---------- */
+function comandi(e) {
+  const q = a => e.target.closest(`[data-tav-${a}]`), c = q("congeda"), s = q("scheda");
+  if (c) return lasciando(() => { const f = finestraAperta(); if (f) f.chiudi(true); apriCongedo(c.dataset.tavCongeda); });
+  if (s) return lasciando(() => { const f = finestraAperta(); if (f) f.chiudi(true); D.apriScheda(s.dataset.tavScheda); });
 }
 document.addEventListener("click", e => {
   const el = $("vistaTavolo"); if (!el || el.hidden || !el.contains(e.target)) return;
-  const pg = e.target.closest("[data-pg]"); if (pg) { D.apriScheda(pg.dataset.pg); return; }
-  /* computer: la riga di un personaggio lo mette nel riquadro a destra; da tastiera, un secondo Invio ne apre la scheda */
-  const riga = e.target.closest("[data-gp-riga]");
-  if (riga) { const k = riga.dataset.gpRiga, qui = riga.classList.contains("scelto"); if (qui && !e.detail) D.apriScheda(k); else if (!qui) { scegliPg(k); disegna(); } return; }
-  const via = e.target.closest("[data-congedato]"); if (via) { D.apriPg(via.dataset.congedato); return; }
-  if (e.target.closest("[data-tav-nuovo]")) { D.nuovoPersonaggio(); return; }
-  if (e.target.closest("[data-tav-oggetti]")) { apriCatalogo(); return; }
-  const gruppo = () => D.schede().map(D.riepilogo).filter(Boolean);
-  const liv = e.target.closest("[data-liv]");
-  if (liv) {
-    const cosa = liv.dataset.liv;
-    if (cosa === "apri") sal = new Set(gruppo().filter(r => r.livello < 20).map(r => r.id));
-    else if (cosa === "no") sal = null;
-    else if (cosa === "raggiungi") {
-      const dietro = indietro(gruppo().map(r => ({ id: r.id, livello: r.livello, finoAl: r.finoAl })), opzioni().salite);
-      if (dietro.chi.length) D.salvaSalite(porta(opzioni().salite, dietro.chi, dietro.gruppo));
-    }
-    else if (cosa === "ok") {
-      const scelti = gruppo().filter(r => sal.has(r.id)).map(r => ({ id: r.id, livello: r.livello })); sal = null;
-      if (scelti.length) D.salvaSalite(concedi(opzioni().salite, scelti));
-    }
-    disegna(); return;
-  }
-  const ind = e.target.closest("[data-liv-indietro]");
-  if (ind) {   /* due tocchi, per non farlo per sbaglio */
-    const id = ind.dataset.livIndietro; clearTimeout(tArmato);
-    if (armato === id) { armato = null; D.tornaIndietro(id); }
-    else { armato = id; tArmato = setTimeout(() => { armato = null; disegna(); }, 4000); }
-    disegna(); return;
-  }
-  const togli = e.target.closest("[data-liv-togli]");
-  if (togli) { const id = togli.dataset.livTogli; D.salvaSalite(revoca(opzioni().salite, id), `Tolto il via a ${(gruppo().find(r => r.id === id) || {}).nome || "chi doveva salire"}`); return; }
-  const t = e.target.closest("[data-tav]"); if (t) D.vai(t.dataset.tav);
+  const pg = e.target.closest("[data-tav-pg]"), via = e.target.closest("[data-congedato]");
+  if (pg) { const k = pg.dataset.tavPg; if (!suComputer()) return apriPersonaggio(k); if (!e.detail && scelto === k) return D.apriScheda(k); scelto = scelto === k ? undefined : k; return disegna(); }
+  if (via) return D.apriPg(via.dataset.congedato);
+  if (e.target.closest("[data-tav-nuovo]")) return D.nuovoPersonaggio();
+  if (e.target.closest("[data-tav-livelli]")) return lasciando(apriLivelli);
+  if (e.target.closest("[data-tav-confronta]")) return lasciando(apriConfronto);
+  comandi(e);
 });
-document.addEventListener("dblclick", e => { const r = e.target.closest("#vistaTavolo [data-gp-riga]"); if (r) D.apriScheda(r.dataset.gpRiga); });
-/* le frecce passano da un personaggio all'altro: dalla tabella, dal campo dei PF (che si riapre su quello nuovo: un danno a testa, scendendo)
-   o quando non si sta facendo altro */
+/* le frecce passano da uno stendardo all'altro, anche mentre si segna un danno (il campo si riapre su quello nuovo) */
 document.addEventListener("keydown", e => {
-  const verso = { ArrowDown: 1, ArrowUp: -1 }[e.key], t = e.target;
-  if (!verso || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || !suComputer() || $("vistaTavolo").hidden || finestraAperta()) return;
-  const campo = t.closest && t.closest("#tvDes [data-gp-n]"); if (!campo && t !== document.body && !(t.closest && t.closest("#vistaTavolo .pennone"))) return;
-  const v = [...document.querySelectorAll("#vistaTavolo .pennone")], n = v[v.findIndex(x => x.getAttribute("aria-pressed") === "true") + verso]; if (!n) return;
-  e.preventDefault(); if (!campo) n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" });
-  scegliPg(n.dataset.gpScegli); disegna(); if (campo) armaPannello("danno");
+  const verso = { ArrowRight: 1, ArrowLeft: -1 }[e.key], t = e.target; if (!verso || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || !suComputer() || $("vistaTavolo").hidden || document.body.classList.contains("passi-aperta")) return;
+  const dalCampo = !!t.closest("#vistaTavolo [data-campo]"); if ((dalCampo && t.value) || (!dalCampo && t !== document.body && !t.closest("#vistaTavolo .fila"))) return;
+  const l = gruppo(), n = l[l.findIndex(r => r.id === scelto) + verso]; if (!n) return;
+  e.preventDefault(); scelto = n.id; disegna();
+  if (dalCampo) { const f = campoVisibile(); if (f) f.querySelector("input").focus({ preventScroll: true }); } else document.querySelector(`[data-tav-pg="${CSS.escape(n.id)}"]`).focus({ preventScroll: true });
 });
-/* le schede cambiano (PF, condizioni) o lo scontro va avanti: il Tavolo si aggiorna da solo */
-document.addEventListener("schede:cambiate", disegna);
-document.addEventListener("scontro:cambiato", disegna);
-suOpzioni(disegna); suGruppo(disegna); alCambioSchermo(disegna); suCatalogo(() => { if (!suComputer()) disegna(); });
-document.addEventListener("change", e => { const c = e.target.closest("#vistaTavolo [data-sal]"); if (c && sal) { c.checked ? sal.add(c.dataset.sal) : sal.delete(c.dataset.sal); } });
+/* le schede cambiano (PF, condizioni) o il gruppo: il Tavolo e i suoi fogli si aggiornano da soli */
+["schede:cambiate", "scontro:cambiato"].forEach(ev => document.addEventListener(ev, disegna));
+document.addEventListener("schede:cambiate", () => { const f = finestraAperta(); if (f && f.rinfresca && f.chiave === "cosa") queueMicrotask(() => { if (f.aperta) f.rinfresca(); }); });
+suOpzioni(() => { disegna(); vediLivelli(false); }); suGruppo(disegna); alCambioSchermo(disegna);
