@@ -10,7 +10,7 @@ import { senzaConcentrazione } from "../regole/modifiche.js";
 import { comeSta, dettoPf, salvezze as datiTs } from "../regole/tavolo.js";
 import { conMouse, suComputer } from "../schermo.js";
 import { esc, sten, stemma } from "../disegno/pezzi.js";
-import { stato } from "./gioco.js";
+import { medaglioni, stato } from "./gioco.js";
 
 let F = null;
 export function avviaGruppoMaster(f) { F = f; }
@@ -21,22 +21,23 @@ export const quantoPf = (hp, max) => Math.max(0, Math.min(1, hp / Math.max(1, ma
 const maiuscola = t => t ? t[0].toUpperCase() + t.slice(1) : "";
 
 /* ---------- gli stendardi ---------- */
-const pennone = (r, su) => { const s = comeSta(r), primo = s[0] && (s[0].tono === "conc" ? "Concentrato" : maiuscola(s[0].testo));
-  return sten({ el: "button", cl: su ? "su" : "", tinta: r.stemma, quanto: quantoPf(r.hp, r.max), nome: r.nome, att: `data-tav-pg="${esc(r.id)}" data-mk="pg-${esc(r.id)}" ${suComputer() ? `aria-pressed="${su}" ` : ""}title="${esc(s.map(x => x.testo).join(", "))}" aria-label="${esc(r.nome)}, ${r.hp} punti ferita su ${r.max}${s.length ? `, ${esc(s.map(x => x.testo).join(", "))}` : ""}"`,
-    dentro: `${stemma(r.stemma, { piena: true })}<b class="nome">${esc(r.nome)}</b><small>${esc(classeDi(r))}</small><span class="pf">${r.hp}<span>/${r.max}</span></span><span class="due-n"><span>CA <b>${r.ca}</b></span><span title="Percezione passiva">Perc. <b>${r.pp}</b></span></span><span class="sta">${esc(primo || "")}${s.length > 1 ? ` +${s.length - 1}` : ""}</span>` }); };
-const lontano = k => { const P = PERSONAGGI[k]; return sten({ el: "button", cl: "pen via", tinta: P.stemma, quanto: 0, nome: P.name, att: `data-congedato="${esc(k)}" data-mk="via-${esc(k)}" aria-label="${esc(P.name)}, in congedo"`, dentro: `${stemma(P.stemma)}<b class="nome">${esc(P.name)}</b><small>in congedo</small>` }); };
-/** Tutti appesi: a due a due sul telefono, in fila sul computer; chi è in congedo resta in fondo, piccolo e senza colore. */
-export function fila(gruppo, via, scelto) {
-  const r = []; for (let i = 0; i < gruppo.length; i += 2) r.push(gruppo.slice(i, i + 2));
-  if (via.length && (!r.length || r.at(-1).length === 2)) r.push([]);
-  return `<div class="fila${scelto ? " scelto" : ""}" style="--quanti:${gruppo.length}">${r.map((x, i) => `<div class="asta" data-mk="asta${i}">${x.map(p => pennone(p, p.id === scelto)).join("")}${i === r.length - 1 && via.length ? `<div class="via-tutti" data-mk="via">${via.map(lontano).join("")}</div>` : ""}</div>`).join("")}</div>`;
-}
+/* stesi in orizzontale, da un'asta sola: così il Tavolo non si confonde con l'ingresso, dove pendono dall'alto. Il colore parte dall'asta e
+   arriva fin dove arrivano i punti ferita. Come sta prende il posto della classe: è la cosa che il master cerca */
+const teso = (r, su) => { const s = comeSta(r), primo = s[0] && (s[0].tono === "conc" ? "Concentrato" : maiuscola(s[0].testo)), chi = chiGiocaPg(r.id);
+  return sten({ el: "button", cl: `teso${su ? " su" : ""}`, tinta: r.stemma, quanto: quantoPf(r.hp, r.max), nome: r.nome, att: `data-tav-pg="${esc(r.id)}" data-mk="pg-${esc(r.id)}" ${suComputer() ? `aria-pressed="${su}" ` : ""}title="${esc(s.map(x => x.testo).join(", "))}" aria-label="${esc(r.nome)}, ${r.hp} punti ferita su ${r.max}${s.length ? `, ${esc(s.map(x => x.testo).join(", "))}` : ""}"`,
+    dentro: `${stemma(r.stemma, { piena: true })}<b class="nome">${esc(r.nome)}</b><span class="pf">${r.hp}<span>/${r.max}</span></span><span class="due-n"><span>CA <b>${r.ca}</b></span><span title="Percezione passiva">Perc. <b>${r.pp}</b></span></span>${primo ? `<span class="sta">${esc(primo)}${s.length > 1 ? ` +${s.length - 1}` : ""}</span>` : `<small>${esc(classeDi(r))}${chi ? `, gioca ${esc(chi)}` : ""}</small>`}` }); };
+const lontano = k => { const P = PERSONAGGI[k]; return sten({ el: "button", cl: "teso via", tinta: P.stemma, quanto: 0, att: `data-congedato="${esc(k)}" data-mk="via-${esc(k)}" aria-label="${esc(P.name)}, in congedo"`, dentro: `${stemma(P.stemma)}<b>${esc(P.name)}</b><small>in congedo</small>` }); };
+/** Tutti stesi, uno sotto l'altro; chi è in congedo resta in fondo, corto e senza colore. */
+export const tesi = (gruppo, via, scelto) => `<div class="tesi${scelto ? " scelto" : ""}">${gruppo.map(p => teso(p, p.id === scelto)).join("")}${via.map(lontano).join("")}</div>`;
 
 /* ---------- un personaggio ---------- */
 /** I punti ferita da segnare. chi: «pg:rex» per un personaggio, «cr:…» per le creature (le ascolta js/nemici.js). */
 export const campo = chi => `<form class="campo" data-campo="${esc(chi)}" autocomplete="off"><input inputmode="numeric" maxlength="3" placeholder="0" aria-label="Quanti punti ferita"><button type="submit" class="b">Danno</button><button type="button" class="b" data-cura>Cura</button></form>`;
 export const salvezze = r => { const v = datiTs(r); return `<h3 class="che-t">Tiri salvezza</h3><div class="salv">${v.map(x => `<div class="${x.forte ? "forte" : ""}" title="${esc(x.nome)}"><span class="n">${x.testo}</span><span>${x.sigla}</span></div>`).join("")}</div>`; };
-export const comeStaPg = k => `<div data-chi="${esc(k)}">${stato({ C: PERSONAGGI[k], S: F.stato(k), X: F.numeri(k) }, 3, k)}</div>`;
+const di = k => ({ C: PERSONAGGI[k], S: F.stato(k), X: F.numeri(k) });
+export const comeStaPg = (k, col = 3) => `<div data-chi="${esc(k)}">${stato(di(k), col, k)}</div>`;
+/** Che cosa gli resta da usare: i medaglioni dei suoi poteri. Niente, se non ha niente da contare. */
+export const restanoPg = k => { const m = medaglioni(di(k), k); return m ? `<div class="restano"><h3 class="che-t">Ancora da usare</h3><ul>${m}</ul></div>` : ""; };
 
 /* ---------- segnare ---------- */
 const avvisaTutti = () => document.dispatchEvent(new Event("schede:cambiate"));

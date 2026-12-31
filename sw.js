@@ -8,7 +8,7 @@
    nuova per intero, e js/aggiorna.js la fa comparire. Per questo a ogni pubblicazione VERSIONE deve cambiare, o nessuno la riceve.
    Sul computer dove l'app si scrive (localhost) vale il contrario: prima i file veri. Le librerie di Firebase e i caratteri di Google
    hanno l'indirizzo con la versione e non cambiano mai: stanno in una copia a parte, che resta. I dati (Firestore) non passano mai di qui. */
-const VERSIONE = "tavolo-v57", LIBRERIE = "tavolo-librerie";
+const VERSIONE = "tavolo-v58", LIBRERIE = "tavolo-librerie";
 const IN_CASA = ["localhost", "127.0.0.1"].includes(self.location.hostname);
 const FILE = [
   "./", "index.html", "manifest.webmanifest",

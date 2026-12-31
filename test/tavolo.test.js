@@ -1,7 +1,7 @@
 /* Il Tavolo del master sul computer: i numeri di tutto il gruppo in tabella, come sta ognuno, la riga che dice a che punto si è. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cdConcentrazione, comeSta, dettoPf, dopoDi, livelloInsieme, numeriGruppo, puntoTavolo, puntoTurno, salvezze } from "../js/regole/tavolo.js";
+import { avvisiMaster, inVista, cdConcentrazione, comeSta, dettoPf, dopoDi, livelloInsieme, numeriGruppo, puntoTavolo, puntoTurno, salvezze } from "../js/regole/tavolo.js";
 import { AB, sg } from "../js/regole/base.js";
 
 const pg = altro => ({ id: "ada", nome: "Ada", livello: 7, hp: 40, max: 60, temp: 0, ca: 18, ini: 4, vel: "9 m",
@@ -150,4 +150,21 @@ test("la riga sotto «Turno di…»: un branco gioca uno alla volta, e si legge 
 test("la riga sotto «Turno di…»: se i giocatori non vedono chi gioca, il master lo legge lì", () => {
   assert.equal(puntoTurno({ round: 1, poi: "Bruno", nascosto: true }), "Round 1 · nascosto ai giocatori · poi Bruno");
   assert.equal(puntoTurno({ round: 1, nascosto: true, branco: { n: 1, tot: 3, prossimo: "Lupo 2" } }), "Round 1 · nascosto ai giocatori · 1 di 3, poi Lupo 2");
+});
+
+test("gli avvisi del master: prima ciò che aspetta una sua risposta, poi chi deve ancora salire; senza niente, nessuno", () => {
+  assert.deepEqual(avvisiMaster({}), []);
+  const v = avvisiMaster({ attesa: [{ id: "ada", nome: "Ada" }], consegne: [{ k: "bruno", titolo: "Bruno ti ha mandato 3 creature", quando: "31 dic" }] });
+  assert.deepEqual(v.map(a => [a.fa, a.k, a.titolo]), [["consegna", "bruno", "Bruno ti ha mandato 3 creature"], ["livelli", "ada", "Ada deve ancora salire di livello"]]);
+  assert.equal(v[0].sotto, "31 dic");
+});
+test("chi deve salire sta in un avviso solo, con i nomi", () => {
+  const [a, ...altri] = avvisiMaster({ attesa: [{ id: "ada", nome: "Ada" }, { id: "bruno", nome: "Bruno" }, { id: "carla", nome: "Carla" }] });
+  assert.equal(a.titolo, "Ada, Bruno e Carla devono ancora salire di livello"); assert.equal(altri.length, 0);
+});
+test("fino a tre avvisi si vedono tutti; oltre, i primi due e quanti ne restano: mai «un altro» da solo", () => {
+  const n = k => Array.from({ length: k }, (_, i) => i);
+  assert.deepEqual([0, 1, 3].map(k => inVista(n(k))), [{ ora: [], altri: 0 }, { ora: [0], altri: 0 }, { ora: [0, 1, 2], altri: 0 }]);
+  assert.deepEqual(inVista(n(5)), { ora: [0, 1], altri: 3 });
+  assert.deepEqual(inVista(n(5), true), { ora: [0, 1, 2, 3, 4], altri: 0 });
 });

@@ -89,11 +89,39 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .pen .ste{width:var(--ste,34px)}
 /* anche vuoto tiene il suo posto: così tutti i segni stanno alla stessa altezza */
 :where(.app) .pen .val{margin-top:8px;min-height:1em;font:600 var(--n3)/1 var(--mono);letter-spacing:-.04em}
-/* chi è in congedo: piccolo, senza colore, in fondo alla fila */
-:where(.app) .pen.via{width:104px;height:192px;padding:0 5px 26px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35)) saturate(.3) brightness(.86);transition:filter .3s,translate .3s var(--esce)}
-:where(.app) .pen.via .ste{width:42px;opacity:.8}
-:where(.app) .pen.via .nome{margin-top:9px;font:700 var(--t6)/1.2 var(--testo)}
-.app .pen.via.su{filter:drop-shadow(0 10px 12px rgba(0,0,0,.35)) saturate(.6);translate:0 7px}@media (hover:hover){.app .pen.via:hover{filter:drop-shadow(0 10px 12px rgba(0,0,0,.35)) saturate(.6);translate:0 7px}}
+/* quello steso: il Tavolo del master. L'asta è a sinistra, la coda a destra, e il colore si ritira verso l'asta con i punti ferita.
+   --fuori: quanto la stoffa comincia prima del bordo (sul telefono l'asta è il bordo dello schermo) */
+.app .teso{--fuori:0px;--coda:26px;--nome:28px;--intorno:94px;--st:74px;display:grid;grid-template:auto auto auto/var(--st) auto minmax(0,1fr);gap:4px 18px;align-content:center;align-items:center;justify-items:start;width:auto;min-height:134px;padding:13px 48px 13px 22px;text-align:left}
+.app .teso::before,.app .teso .stoffa{clip-path:polygon(0 0,100% 0,calc(100% - var(--coda)) 50%,100% 100%,0 100%)}
+.app .teso::before{inset:0 0 0 calc(-1*var(--fuori));background:linear-gradient(90deg,color-mix(in srgb,var(--chiaro) 45%,#1c130c),var(--filo-1) 70%,var(--filo-2))}
+.app .teso .stoffa{--sale:calc(var(--fuori) + (100% - var(--fuori))*var(--quanto,1));inset:3px 6px 3px calc(-1*var(--fuori));background:linear-gradient(90deg,rgba(8,6,10,.6),transparent 40%),var(--trama),linear-gradient(90deg,#1b1620,#2a232f 55%,#1a151e)}
+.app .teso .stoffa i{clip-path:inset(0 calc(100% - var(--sale)) 0 0);background:
+    linear-gradient(90deg,rgba(8,6,10,.6),transparent 26% 70%,var(--scuro) 96%),var(--trama),
+    radial-gradient(34% 120% at 26% 50%,color-mix(in srgb,var(--chiaro) 62%,transparent),transparent 76%),
+    linear-gradient(90deg,var(--scuro),var(--campo) 34% 74%,var(--scuro))}
+.app .teso .stoffa::after{inset:0 auto 0 var(--sale);width:2px;height:auto;background:linear-gradient(180deg,var(--filo-2),transparent 34% 66%,var(--filo-2));transition:left .8s var(--esce),opacity .3s}
+.app .teso.intero .stoffa{--sale:100%}
+.app .teso > .ste{grid-area:1/1/4;width:var(--st)}
+.app .teso > .nome{grid-area:1/2/2/4;overflow:hidden;text-overflow:ellipsis;font-size:clamp(13px,calc((100cqi - var(--intorno))/var(--l)),var(--nome))}
+.app .teso > small,.app .teso > .sta{grid-area:3/2/4/4;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t6);line-height:1.3}
+.app .teso > .sta{font-weight:700;color:#ffe9b8}
+.app .teso .pf{grid-area:2/2;font:600 40px/1 var(--mono);letter-spacing:-.05em}
+.app .teso .due-n{grid-area:2/3;justify-self:end;display:flex;gap:14px;font-size:var(--t6);line-height:1.3;color:rgba(255,248,238,.92);white-space:nowrap}
+.app .teso .due-n b{font-family:var(--mono);font-weight:600;letter-spacing:-.03em}
+/* chi è in congedo: corto, basso, senza colore */
+.app .teso.via{--coda:14px;--st:28px;container-type:normal;grid-template:auto/var(--st) auto auto;gap:0 12px;width:max-content;min-height:46px;padding:7px 32px 7px 20px;filter:saturate(.3) brightness(.86);transition:filter .3s}
+.app .teso.via > .ste{grid-area:auto;opacity:.8}
+.app .teso.via > small{grid-area:auto;align-self:center}
+.app .teso.via .stoffa{--sale:0px}
+.app .teso.via .stoffa::after{content:none}
+.app .teso.via b{font:700 var(--t6)/1.2 var(--testo)}
+.app .teso.via:active{filter:saturate(.6)}
+@media (hover:hover){.app .teso.via:hover{filter:saturate(.6)}}
+/* quello che gli resta: i medaglioni dei poteri, per il master */
+:where(.app) .restano ul{--med:54px;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 6px;margin-top:12px}
+.app .restano button{display:grid;justify-items:center;width:100%;text-align:center}
+:where(.app) .restano b{margin-top:7px;font-size:var(--t6);line-height:1.2;text-wrap:balance}
+:where(.app) .restano small{margin-top:2px;font-size:var(--t6);line-height:1.25;color:var(--ink-3)}
 
 /* ---------- 2. I NUMERI: grande il numero, sotto che cos'è ---------- */
 :where(.app) .fatti{display:flex;gap:14px 44px}
@@ -308,7 +336,7 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .turni .ini{position:absolute;top:14px;left:0;right:0;font:600 var(--n5)/1 var(--mono);letter-spacing:-.03em;color:rgba(255,248,238,.94)}
 /* chi non è di turno (e, sul tavolo, chi non è scelto) si scurisce nella stoffa e non nelle parole: i numeri restano chiari */
 :where(.app) .sten::before,:where(.app) .stoffa{transition:filter .3s}
-@media (hover:hover){:where(.app) .turni li:not(.ora):not(.su) .pen:not(:hover),.pc .fila.scelto .asta > .sten:not(.su):not(:hover){--smorza:brightness(.62) saturate(.9)}}
+@media (hover:hover){:where(.app) .turni li:not(.ora):not(.su) .pen:not(:hover),.pc .tesi.scelto > .teso:not(.su,.via):not(:hover){--smorza:brightness(.62) saturate(.9)}}
 :where(.app) .sten::before,:where(.app) .stoffa{filter:var(--smorza,none)}
 @media (hover:hover){:where(.app) .turni li:not(.ora):not(.su) .pen:not(:hover) > svg{opacity:.82}}
 /* il nome compare solo dove ci sta tutto: di chi agisce c'è già scritto sotto, in grande */
@@ -349,6 +377,16 @@ body,body *{font-variant-numeric:lining-nums!important}
 /* ---------- 13. QUALCOSA DA FARE: compare solo quando manca davvero ---------- */
 :where(.app) .manca{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px;padding:13px 14px 13px 18px;border-radius:16px;background:var(--velo-2)}
 :where(.app) .manca b{display:block;font-weight:700}
+/* gli avvisi del master, in cima al Tavolo: di chi parlano (lo stemma), che cosa aspetta, e il tocco lo apre */
+:where(.app) .avvisi{display:grid;gap:8px;margin-top:20px}
+.app .avviso-m{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:0 13px;width:100%;min-height:58px;padding:8px 16px 8px 14px;border-radius:16px;background:var(--velo-2);text-align:left;transition:background-color .2s}
+.pc .avviso-m{height:100%}
+:where(.app) .avviso-m b{display:block;font-size:var(--t5);font-weight:700;line-height:1.25;text-wrap:pretty}
+:where(.app) .avviso-m small{display:block;margin-top:1px;font-size:var(--t6);line-height:1.3;color:var(--ink-3)}
+.app .avviso-m:active{background:color-mix(in srgb,var(--velo-2) 70%,rgba(255,255,255,.16))}
+@media (hover:hover){.app .avviso-m:hover{background:color-mix(in srgb,var(--velo-2) 80%,rgba(255,255,255,.12))}}
+.app .avviso-m.altri{grid-template-columns:auto auto;justify-content:center;gap:8px;min-height:44px;background:none}
+.app .avviso-m.altri b{color:var(--ink-2)}
 :where(.app) .regola{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 22px;align-items:center;padding:16px 0;border-top:1px solid var(--linea)}
 :where(.app) .regola:first-child{border:0}
 :where(.app) .regola p{color:var(--ink-3);font-size:var(--t6);line-height:1.42}

@@ -63,7 +63,7 @@ function comandi({ master, conScheda, sez }) {
   const inCorso = !!statoScontroBreve();
   if (master) v.push(
     ...(sez === "scontro" ? [] : [{ nome: inCorso ? "Torna allo scontro" : "Prepara uno scontro", tipo: "Tavolo", anche: ["combattimento", "iniziativa", "turni"], fai: () => vaiSezione("scontro") }]),
-    ...(inCorso ? [] : [{ nome: "Fai salire di livello", tipo: "Tavolo", anche: ["livelli"], fai: () => mostra("tavolo", () => document.querySelector('#vistaTavolo:not([hidden]) [data-liv="apri"]'), { fuoco: true }) }]),
+    ...(inCorso ? [] : [{ nome: "Fai salire di livello", tipo: "Tavolo", anche: ["livelli"], fai: () => mostra("tavolo", () => document.querySelector('#vistaTavolo:not([hidden]) [data-tav-livelli]'), { fuoco: true }) }]),
     { nome: "Nuovo mostro", tipo: "Bestiario", anche: ["crea creatura"], fai: () => { vaiSezione("bestiario"); nuovoMostro(); } },
     { nome: "Nuovo oggetto", tipo: "Oggetti", anche: ["aggiungi crea oggetto della campagna"], fai: () => { vaiSezione("oggetti"); nuovoOggetto(); } },
     { nome: "Nuovo personaggio", tipo: "Gruppo", anche: ["crea"], fai: () => D.nuovoPersonaggio() });

@@ -94,6 +94,11 @@ export function risorse(D) {
     ${F.scrive() ? `<div class="coppia riposi"><button type="button" class="b" data-apri="riposo:breve">Riposo breve</button><button type="button" class="b" data-apri="riposo:lungo">Riposo lungo</button></div>` : ""}</section>
   ${mun.length ? `<section data-mk="munizioni"><header><h2>Munizioni</h2></header>${lista(mun.map(m => riga({ apre: `mun:${m.id}`, n: esc(m.nome), dopo: passi(`data-mun="${esc(m.id)}" data-d="-1"${m.n ? "" : " disabled"}`, `data-mun="${esc(m.id)}" data-d="1"`, m.n) })))}</section>` : ""}`;
 }
+/** Quanto resta a ognuno, a colpo d'occhio: un medaglione per ogni potere o oggetto con gli usi, che si svuota come sulla pagina Privilegi. */
+export function medaglioni({ C, S, X }, chi) {
+  const col = vociStemma(C.stemma).colore, dice = r => !r.restano ? (r.max > 1 ? "finiti" : "già usato") : r.max > 1 ? `${r.restano} su ${r.max}` : "disponibile";
+  return tabellaRisorse(C, S, X).filter(r => r.max > 0).map(r => `<li><button type="button" data-apri="ris:${esc(r.k)}@${esc(chi)}">${medaglio(figuraDi(r.nome, "altro"), col, { usi: r.restano / r.max })}<b>${esc(r.nome)}</b><small>${dice(r)}</small></button></li>`).join("");
+}
 function scheda(d, D) {
   const testaS = d.tel ? `<div class="p1" data-mk="p1">${grande(D)}${altro(F.altro())}</div>` : testa("Scheda", F.scrive() ? piuAtt(`data-apri="agg"`) : "");
   return `${testaS}${numeri(D.X)}${daFare()}${morte(D)}${stato(D, d.tel ? 2 : 3)}${risorse(D)}${attacchi(D)}${d.tel ? `<div class="sotto-l">${piu("", "Aggiungi alla scheda")}</div>` : ""}`;

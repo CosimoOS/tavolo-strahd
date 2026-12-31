@@ -64,32 +64,28 @@
 :where(.app) .troppe{color:var(--male)}
 :where(.app) .fondo-z{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:34px;padding-top:18px;border-top:1px solid var(--linea)}
 
-/* il tavolo del master: gli stendardi si dividono la larghezza, chi è in congedo resta piccolo in fondo */
-.pc .fila{display:flex;align-items:flex-start;gap:clamp(12px,1.500cqw,22px)}
-.pc .fila .asta{display:contents}
-.pc .fila .asta > .sten{flex:1 1 0;min-width:0;max-width:300px;height:clamp(306px,47cqh,520px)}
-:where(.app) .fila .asta > .sten{padding:0 10px 42px;justify-content:flex-end;transition:translate .3s var(--esce),opacity .25s}
-:where(.app) .fila .asta > .sten > .ste{width:min(44cqi,100px)}
-:where(.app) .fila .asta > .sten > .nome{margin-top:12px}
-:where(.app) .fila .pf{margin-top:14px;font:600 var(--n1)/1 var(--mono);letter-spacing:-.05em}
-:where(.app) .fila .due-n{display:flex;justify-content:center;gap:14px;margin-top:9px;font-size:var(--t6);line-height:1.3;color:rgba(255,248,238,.92);white-space:nowrap}
-:where(.app) .fila .due-n b{font-family:var(--mono);font-weight:600;letter-spacing:-.03em}
-:where(.app) .fila .sta{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:22px;margin-top:6px;font-size:var(--t6);font-weight:700;line-height:1.3;color:#ffe9b8}
-@media (hover:hover){.pc .fila .asta > .sten:hover{translate:0 9px}}
-.pc .fila .asta > .sten.su{translate:0 16px}
-:where(.app) .via-tutti{display:flex;gap:10px}
-.pc .via-tutti{flex:none;margin-left:auto}
-:where(.app) .banda{margin-top:44px}
-:where(.app) .banda > header{display:flex;align-items:center;gap:10px}
+/* il tavolo del master: a sinistra gli stendardi stesi da un'asta sola, accanto chi si è scelto. Quello scelto arriva più lontano degli altri */
+.pc .corpo.larga{padding:54px 40px 70px 52px}
+.pc .corpo.larga .pag{width:min(1160px,100%)}
+.pc .testa .azioni{margin:0}
+.pc .tavola{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);align-items:start;gap:36px 30px;margin-top:34px}
+:where(.app) .tesi{position:relative;display:grid;gap:14px}
+.pc .tesi{padding-block:12px}
+.pc .tesi::before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:-4px;width:6px;border-radius:3px;background:linear-gradient(90deg,#dbe2ff,#6f7cc0);box-shadow:3px 0 8px rgba(0,0,0,.45)}
+.pc .teso{transition:margin-right .35s var(--esce)}
+.pc .teso:not(.via){margin-right:26px}
+.pc .teso.su{margin-right:0}
+@media (hover:hover){.pc .teso:not(.su,.via):hover{margin-right:14px}}
+:where(.app) .banda > header{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+:where(.app) .banda > header > div{flex:1 0 auto;max-width:100%}
 :where(.app) .banda > header h2{font:700 var(--t2)/1.15 var(--display)}
-:where(.app) .banda > header .poco{margin:0 auto 0 4px}
-.pc .banda .lavora{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.700fr);align-items:start;gap:0 48px;margin-top:20px}
-.pc .banda .campo{margin-top:0}
-.pc .banda .stato{margin-top:-8px}
-.pc .banda + .azioni{margin-top:34px;padding-top:28px;border-top:1px solid var(--linea)}
+.app .banda > header > span{flex:none;display:flex;gap:10px}
+.pc .banda{padding-top:14px}
+.pc .avvisi{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;margin-top:26px}
+.pc .banda .campo{margin-top:18px}
+.pc .banda .stato{margin-top:10px}
 .app .che-t{margin-top:24px;font-size:var(--t6);font-weight:500;color:var(--ink-3)}
 :where(.app) .salv{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
-.pc .banda .salv{grid-template-columns:repeat(3,1fr);gap:12px 8px}
 :where(.app) .salv div{display:grid}
 :where(.app) .salv .n{font-size:var(--n4);line-height:1.25}
 :where(.app) .salv span:not(.n){font-size:var(--t6);color:var(--ink-3)}
@@ -131,7 +127,7 @@
   .pc .lato > .sten{width:222px}
   .pc .lato > .altro{left:249px;width:38px}
   .pc .corpo{padding-left:52px}
-  .pc .corpo.appesa{padding-left:46px;padding-right:30px}
+  .pc .corpo:is(.appesa,.larga){padding-left:46px;padding-right:30px}
   .pc .doppia{grid-template-columns:276px minmax(0,1fr)}
   .pc .foglio{padding-left:44px;padding-right:32px}
   .pc .d-dentro{padding-inline:28px}
@@ -144,16 +140,16 @@
   .pc .app.con-pannello .car{--col:2!important}
   .pc .app.con-pannello .pag > .fatti{gap:14px 28px}
 }
+@container disp (max-width:1130px){.pc .tavola{grid-template-columns:minmax(0,1fr)}}
 /* con un pannello aperto il tavolo si mette in colonna, invece di stringersi */
 @container disp (max-width:1560px){
-  .pc .app.con-pannello .fila{gap:10px}
-  .pc .app.con-pannello .fila .asta > .sten{height:clamp(236px,34cqh,380px);padding-inline:3px;padding-bottom:36px}
-  .pc .app.con-pannello .fila .asta > .sten > small{display:none}
-  .pc .app.con-pannello .fila .pf{margin-top:11px;font-size:36px}
-  .pc .app.con-pannello .banda{margin-top:36px}
-  .pc .app.con-pannello .banda .lavora{grid-template-columns:minmax(0,1fr);gap:18px}
-  .pc .app.con-pannello .banda .campo{max-width:420px}
-  .pc .app.con-pannello .banda .salv{grid-template-columns:repeat(6,1fr)}
+  .pc .app.con-pannello .tavola{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:22px}
+  /* gli stendardi si fanno sottili: così quello che si stava guardando resta sotto gli occhi */
+  .pc .app.con-pannello .tesi{gap:8px;padding-block:8px}
+  .pc .app.con-pannello .teso:not(.via){--st:34px;--nome:22px;--intorno:176px;--coda:17px;grid-template:auto/var(--st) minmax(0,1fr) auto;min-height:56px;padding-block:6px}
+  .pc .app.con-pannello .teso:not(.via) > .ste,.pc .app.con-pannello .teso > .nome,.pc .app.con-pannello .teso .pf{grid-area:auto}
+  .pc .app.con-pannello .teso .pf{font-size:28px}
+  .pc .app.con-pannello .teso:not(.via) > :is(small,.sta,.due-n){display:none}
 }
 /* finestra stretta: il pannello va sopra la pagina, che si scurisce; toccandola si chiude, come sul telefono */
 @container disp (max-width:1100px){
@@ -220,7 +216,7 @@
 .tel .stretta.via{transform:translateY(-104%)}
 
 /* sotto l'orologio la stoffa esce dal buio: il bordo non taglia mai l'ora e la batteria */
-.tel :where(.p1,.appesa > .pag > .turni,.fila > .asta:first-child,.fila-i > .asta:first-child) .sten{--buio:linear-gradient(180deg,transparent calc(4px + var(--su)),#000 calc(74px + var(--su)))}
+.tel :where(.p1,.appesa > .pag > .turni,.fila-i > .asta:first-child) .sten{--buio:linear-gradient(180deg,transparent calc(4px + var(--su)),#000 calc(74px + var(--su)))}
 .tel .sten::before,.tel .sten .stoffa{-webkit-mask-image:var(--buio,none);mask-image:var(--buio,none)}
 
 /* la prima pagina */
@@ -239,26 +235,21 @@
 
 .tel .d-dentro > .chi-agisce{margin-top:0}
 
-/* il master sul telefono: due stendardi per fila. La prima fila pende dall'alto, le altre da un'asta loro */
-.tel .fila{margin:0 -4px}
-.tel :is(.fila,.fila-i) > .asta{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.tel :is(.fila,.fila-i) > .asta + .asta{margin-top:26px}
-.tel :is(.fila,.fila-i) > .asta + .asta::before{content:"";position:absolute;z-index:1;top:-5px;left:-6px;right:-6px;height:5px;border-radius:3px;background:linear-gradient(180deg,#dbe2ff,#6f7cc0);box-shadow:0 3px 8px rgba(0,0,0,.45)}
-.tel :is(.fila,.fila-i) > .asta + .asta .sten{--sopra:0px}
+/* gli stendardi dell'ingresso: due per fila. La prima fila pende dall'alto, le altre da un'asta loro */
+.tel .fila-i > .asta{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.tel .fila-i > .asta + .asta{margin-top:26px}
+.tel .fila-i > .asta + .asta::before{content:"";position:absolute;z-index:1;top:-5px;left:-6px;right:-6px;height:5px;border-radius:3px;background:linear-gradient(180deg,#dbe2ff,#6f7cc0);box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.tel .fila-i > .asta + .asta .sten{--sopra:0px}
 /* uno solo nella sua fila: sta in mezzo, largo come gli altri */
-.tel :is(.fila,.fila-i) > .asta > :only-child:not(.via-tutti){grid-column:1/-1;justify-self:center;width:calc((100% - 13px)/2)}
-.tel .fila .asta > .sten{height:228px;padding-bottom:34px;--coda:20px}
-.tel .fila .asta:first-child > .sten{height:calc(232px + var(--su))}
-.tel .fila .asta > .sten > .ste{width:50px}
-.tel .fila .asta > .sten > .nome{margin-top:9px}
-.tel .fila .pf{margin-top:9px;font-size:36px}
-.tel .fila .due-n{margin-top:7px;gap:11px}
-.tel .fila .asta > .sten > small{display:none}
-.tel .fila .sta{margin-top:3px;min-height:20px}
-.tel .via-tutti{justify-content:center}
-.tel .via-tutti:only-child{grid-column:1/-1}
-.tel .via-tutti .pen.via{height:172px}
-.tel .banda{display:none}
+.tel .fila-i > .asta > :only-child{grid-column:1/-1;justify-self:center;width:calc((100% - 13px)/2)}
+/* il Tavolo sul telefono: l'asta è il bordo dello schermo, la stoffa arriva quasi in fondo; i numeri vanno sotto il nome */
+.tel .tesi{gap:11px;margin-top:18px}
+.tel .avvisi{margin-top:14px}
+.tel .teso{--fuori:26px;--coda:17px;--nome:23px;--intorno:62px;--st:48px;gap:1px 14px;min-height:100px;margin-right:-6px;padding:9px 32px 9px 0}
+.tel .teso .pf{font-size:30px}
+.tel .teso .due-n{gap:12px}
+.tel .teso.via{padding-left:0}
+.tel .chi-sono .ste{width:42px}
 .tel .azioni .b{flex:1 1 40%;padding:0 10px}
 .tel .turni{--min:34px;margin:0 -20px;padding:0 20px;gap:5px;overflow:auto hidden;scrollbar-width:none}
 .tel .turni:not(:has(> :nth-child(7))){gap:9px}

@@ -1,6 +1,6 @@
 /* Un file dal computer di un giocatore al master, dentro l'app: creature per il bestiario, oggetti per il catalogo della campagna.
    Chi manda (avatar, «Manda un file al master») sceglie il file, legge quante cose ci sono e lo manda; non ne vede i nomi. Il master, quando ha l'app aperta e
-   non sta giocando uno scontro, trova una finestra: aggiungerle, più tardi, scartarle. «Più tardi» resta nella pagina Campagna.
+   non sta giocando uno scontro, trova una finestra: aggiungerle, più tardi, scartarle. «Più tardi» resta tra gli avvisi del Tavolo e nella pagina Campagna.
    La parte senza schermo (che cosa c'è nel file, dove sta) è in regole/consegne.js. */
 import { PERSONAGGI, nomeDi, suGruppo } from "./personaggi/index.js";
 import { finestra, occupata } from "./passi.js";
@@ -121,5 +121,5 @@ export function apriConsegna(k) {
         <button type="button" class="btn" data-consegna="dopo"${spento}>Più tardi</button><button type="button" class="btn${W.sicuro ? " rosso" : " link"}" data-consegna="scarta"${spento}>${W.sicuro ? "Sì, scarta tutto" : "Scarta"}</button>`}</div>`, { nuovoPasso: !!primo }); };
   disegna(true);
 }
-/** Le consegne ancora da vedere, per la pagina Campagna: [{ k, titolo, quando }]. */
+/** Le consegne ancora da vedere, per il Tavolo e la pagina Campagna: [{ k, titolo, quando }]. */
 export const daVedere = () => inAttesa().map(c => ({ k: c.k, titolo: titolo(c), quando: quando(c.quando) }));

@@ -1,6 +1,6 @@
 /* La scheda del personaggio. È la logica della scheda originale, quasi riga per riga:
    cambia solo da dove arrivano i dati (archivio.js) e quali personaggi mostra (dipende dal profilo). */
-import { COINS, SK, prof, sg, clone, calcola, normalizza, quantita, conQuantita } from "./regole/base.js";
+import { COINS, SK, prof, sg, clone, calcola, normalizza, quantita, conQuantita, entro } from "./regole/base.js";
 import { talento } from "./regole/talenti.js";
 import { stiliPer } from "./regole/stili.js";
 import { vantaggioConcentrazione } from "./regole/magia.js";
@@ -243,7 +243,11 @@ export const sezioneAttuale = () => (S || perMaster ? sezione() : null);
 
 /** Salva ciò che è in sospeso e smette di ascoltare l'archivio. */
 export async function chiudiScheda() {
-  for (const k of Object.keys(timers)) { clearTimeout(timers[k]); await flush(k); }
+  /* senza rete il salvataggio resta in coda sul telefono e non dice mai «fatto»: si esce lo stesso, partirà da solo. Una modifica che
+     aspettava la fine del salvataggio di prima parte adesso, dietro a quello */
+  const daSalvare = [...new Set([...Object.keys(timers), ...Object.keys(pending).filter(k => pending[k])])];
+  await entro(Promise.all(daSalvare.map(k => { clearTimeout(timers[k]); saving[k] = pending[k] = false; return flush(k); })), 1500);
+  Object.keys(saving).forEach(k => { saving[k] = false; });
   ascolti.forEach(stop => stop()); ascolti = []; chiudiPannello();
   $("vistaScheda").hidden = true; document.body.classList.remove("in-scheda", "master");
   chiudiChiSei(); viaAnnulla(); S = null; cur = null; C = null;

@@ -31,8 +31,8 @@ function diretta() {
   return `<button type="button" class="diretta" data-mk="diretta" data-vai="${d.vai}"${d.qui ? ` aria-current="page"` : ""} style="${tinte(d.tinta)}">${d.segno}<span><b>${esc(d.titolo)}</b><small>${esc(d.sotto)}</small></span>${d.qui ? "" : FR}</button>`;
 }
 function classe(sez) {
-  if (!suComputer()) return F.master() && !F.davanti() ? (sez === "tavolo" || (sez === "scontro" && F.lotta()) ? " appesa" : " sgombra") : sez === "scheda" ? " prima" : sez === "scontro" ? " turni-su" : "";
-  return ["tavolo", "scontro"].includes(sez) ? " appesa" : ["bestiario", "oggetti", "altro"].includes(sez) && F.master() ? " piena" : "";
+  if (!suComputer()) return F.master() && !F.davanti() ? (sez === "scontro" && F.lotta() ? " appesa" : " sgombra") : sez === "scheda" ? " prima" : sez === "scontro" ? " turni-su" : "";
+  return sez === "tavolo" ? " larga" : sez === "scontro" ? " appesa" : ["bestiario", "oggetti", "altro"].includes(sez) && F.master() ? " piena" : "";
 }
 function corpi(sez, D) {
   const mia = D && PAGINE_GIOCO[sez], tel = !suComputer(), k = tel && ["abilita", "privilegi"].includes(sez) ? "abi" : sez, cl = classe(sez);

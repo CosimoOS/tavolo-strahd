@@ -162,3 +162,5 @@ export function aggiungiOggetto(inv, testo) {
   const q = quantita(inv[i]);
   return inv.map((t, k) => k === i ? conQuantita(q.nome, q.n + nuovo.n) : t);
 }
+/** Aspetta che p finisca, bene o male, ma non più di ms. */
+export const entro = (p, ms) => { let t; return Promise.race([Promise.resolve(p).catch(() => {}), new Promise(r => { t = setTimeout(r, ms); })]).finally(() => clearTimeout(t)); };

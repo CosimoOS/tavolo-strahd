@@ -15,7 +15,7 @@ body.in-scheda{overflow:hidden!important;padding:0!important;margin:0!important;
 .avviso-f button{flex:none;min-height:36px;padding:0 14px;margin:-6px -8px -6px 0;border:0;border-radius:10px;font:inherit;color:inherit;background:rgba(60,35,15,.14);cursor:pointer}
 @media (hover:hover){.avviso-f button:hover{background:rgba(60,35,15,.22)}}
 @keyframes avviso{from{opacity:0;transform:translateY(16px)}}
-body:has(.app > .diretta) .avviso-f{bottom:calc(164px + env(safe-area-inset-bottom,0px))}
+body:where(:has(.app > .diretta)) .avviso-f{bottom:calc(164px + env(safe-area-inset-bottom,0px))}
 body:has(.veil:not([hidden])) .avviso-f,body:has(.veil-conto.aperto) .avviso-f,body.passi-aperta .avviso-f{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}
 @media (min-width:1000px){.avviso-f,body:has(.app > .lato .diretta) .avviso-f{bottom:28px;left:calc(50vw + 144px)}body.passi-aperta .avviso-f,body:has(.veil:not([hidden])) .avviso-f{left:50vw}body.pannello-aperto .avviso-f{left:calc(50vw - 56px)}}
 
@@ -130,8 +130,7 @@ body.master .app.isola{--alto:#171726}
 @media (max-width:999.98px){
   /* le sfumature calcolate a ogni movimento (ombre che seguono la sagoma, vetro sfocato) pesano sull'iPhone; sul fondo quasi nero non si vedevano */
   .app .sten,.app .med{filter:none}
-  .app .pen.via{filter:saturate(.3) brightness(.86)}
-  .app .pen.via.su{filter:saturate(.6)}
+  .app .teso.via{filter:saturate(.3) brightness(.86)}
   .app .menu{background:var(--alto);backdrop-filter:none;-webkit-backdrop-filter:none}
   .app .stretta{filter:none;will-change:transform}
   .app .stretta::after{content:"";position:absolute;z-index:-3;left:0;right:0;top:calc(100% - 13px);height:26px;background:linear-gradient(rgba(0,0,0,.46),transparent);pointer-events:none}

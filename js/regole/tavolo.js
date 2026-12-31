@@ -2,6 +2,7 @@
    Funzioni pure, provate da test/tavolo.test.js. Un personaggio qui è il suo riepilogo (riepilogoPg in js/scheda.js):
    { id, nome, livello, hp, max, temp, ca, ini, vel, passive, ts, conds, durate, conc, effetti, morte }. */
 import { AB, ABL, ABN, sg } from "./base.js";
+import { elencoNomi } from "./gruppo.js";
 
 const metri = r => parseFloat(String(r.vel).replace(",", ".")) || 0;
 const COLONNE = [
@@ -81,3 +82,14 @@ export function dettoPf({ nome, modo, n, prima, dopo, conc = "", fallimenti = 0,
   return `${nome}: −${n} PF, ${giu ? "a terra" : dopo.hp === prima.hp ? "li assorbono i temporanei" : `ne restano ${dopo.hp}`}` +
     (tiene ? ` · concentrazione su ${conc}: tiro su Costituzione, CD ${cdConcentrazione(n)}` : conc && giu ? ` · concentrazione su ${conc} persa` : "");
 }
+
+/** Gli avvisi in cima al Tavolo: ciò che aspetta il master, dal più urgente: [{ fa, k, titolo, sotto }]. fa dice che cosa apre il tocco,
+    k di chi è lo stemma. consegne: i file mandati dai giocatori ancora da aprire · attesa: chi ha il via e non è ancora salito, [{ id, nome }].
+    Un avviso nuovo (il diario, il bottino…) si aggiunge qui, e la pagina lo mostra da sola. */
+export const avvisiMaster = ({ consegne = [], attesa = [] }) => [
+  ...consegne.map(c => ({ fa: "consegna", k: c.k, titolo: c.titolo, sotto: c.quando })),
+  ...(attesa.length ? [{ fa: "livelli", k: attesa[0].id, titolo: `${elencoNomi(attesa.map(a => a.nome))} ${attesa.length === 1 ? "deve" : "devono"} ancora salire di livello`,
+    sotto: `${attesa.length === 1 ? "ha" : "hanno"} già il tuo via` }] : []),
+];
+/** Quali si vedono subito: fino a tre tutti; oltre, i primi due e il numero degli altri, così gli stendardi restano a portata. */
+export const inVista = (avvisi, tutti = false) => tutti || avvisi.length <= 3 ? { ora: avvisi, altri: 0 } : { ora: avvisi.slice(0, 2), altri: avvisi.length - 2 };

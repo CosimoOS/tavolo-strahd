@@ -11,7 +11,7 @@ import { avviaGruppo, motivoCongedo, PERCORSO_GRUPPO, richiamaPg } from "./grupp
 import { apriPg } from "./gruppoMaster.js";
 import { apriCreazione } from "./creazioneGuidata.js";
 import { apriScheda, chiudiScheda, passaA, passaDaSolo, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, numeriPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast, toastConAnnulla } from "./scheda.js";
-import { avviaTavolo, mostraTavolo } from "./tavolo.js";
+import { avviaTavolo, mostraTavolo, ridisegnaTavolo } from "./tavolo.js";
 import { avviaCopie, registraAccesso } from "./copie.js";
 import { avviaAltro, mostraAltro, ridisegnaAltro } from "./altro.js";
 import { avviaConsegne, fermaConsegne } from "./consegne.js";
@@ -175,7 +175,7 @@ function apri(id, dove = {}) {
   if (dove.personaggio) dove.scheda = p.personaggi.find(k => PERSONAGGI[k] && PERSONAGGI[k].name === dove.personaggio);
   if (dove.scheda && p.personaggi.includes(dove.scheda)) { try { history.replaceState(null, "", "#" + dove.scheda); } catch (_) {} }
   if (p.master) avviaCatalogo({ archivio: A, avvisa: toast, conAnnulla: toastConAnnulla, modifica: modificaScheda, personaggi: () => p.personaggi.filter(k => PERSONAGGI[k] && statoScheda(k)).map(k => ({ k, nome: PERSONAGGI[k].name, S: statoScheda(k) })) });
-  avviaConsegne({ archivio: A, profilo: p, avvisa: toast, cambiata: ridisegnaAltro, inScontro: () => !!statoScontroBreve(), mostri: aggiungiMostri, quantiCiSono: mostriGiaPresenti, oggetti: aggiungiOggetti });
+  avviaConsegne({ archivio: A, profilo: p, avvisa: toast, cambiata: () => { ridisegnaAltro(); ridisegnaTavolo(); }, inScontro: () => !!statoScontroBreve(), mostri: aggiungiMostri, quantiCiSono: mostriGiaPresenti, oggetti: aggiungiOggetti });
   avviaAltro({ archivio: A, profilo: p, avvisa: toast, nuovoPersonaggio });
   avviaTavolo({ riepilogo: riepilogoPg, schede: () => p.personaggi, apriScheda: apriSchedaMaster, apriPg, nuovoPersonaggio, vai: vaiSezione, scontro: statoScontroBreve,
     stato: statoScheda, colpisci: colpisciPg, cura: curaPg, modifica: modificaScheda, numeri: numeriPg, avvisa: toast, conAnnulla: toastConAnnulla, tornaIndietro: k => { const l = tornaIndietroPg(k); if (l != null) toast(`Tornato al livello ${l}`); },

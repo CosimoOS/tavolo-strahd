@@ -30,8 +30,8 @@ export const passi = (meno, piu, v, dopo = "") => `<span class="passi"><button t
 export const interr = (att, v, nome) => `<button type="button" class="int" role="switch" aria-checked="${!!v}" aria-label="${esc(nome)}" ${att}></button>`;
 /** Il selettore con il cursore che scivola. voci: [valore, nome, nome per intero]; att(valore) dà l'attributo del pulsante. */
 export const scelta = (att, voci, ora) => `<div class="scelta" role="group" style="--n:${voci.length};--i:${Math.max(0, voci.findIndex(v => v[0] === ora))}">${voci.map(([v, n, a]) => `<button type="button" aria-pressed="${v === ora}" ${att(v)}${a ? ` aria-label="${esc(a)}"` : ""}>${n}</button>`).join("")}</div>`;
-/** Una riga: n il nome (già pronto), s una riga sotto, dopo il dato a destra. Se a destra c'è qualcosa da toccare, si apre toccando il resto. */
-export const riga = ({ apre, n, s = "", dopo = "", prima = "", cl = "", su = false }) => { const a = /=/.test(apre) ? apre : `data-apri="${esc(apre)}"`, c = `riga ${cl}${su ? " su" : ""}`; return /<button/.test(dopo)
+/** Una riga: apre è un comando («data-conto», «data-gr="pg"») o il nome di una cosa da aprire («temp@rex»); n il nome (già pronto), s una riga sotto, dopo il dato a destra. Se a destra c'è qualcosa da toccare, si apre toccando il resto. */
+export const riga = ({ apre, n, s = "", dopo = "", prima = "", cl = "", su = false }) => { const a = /=|^data-/.test(apre) ? apre : `data-apri="${esc(apre)}"`, c = `riga ${cl}${su ? " su" : ""}`; return /<button/.test(dopo)
   ? `<div class="${c}">${prima}<button type="button" class="apre" ${a}><b>${n}</b>${s ? `<small>${s}</small>` : ""}</button>${dopo}</div>`
   : `<button type="button" class="${c}" ${a}>${prima}<span><b>${n}</b>${s ? `<small>${s}</small>` : ""}</span>${dopo || FR}</button>`; };
 /* il quadratino accanto al nome: +1, +2, +3, o una stella quando è magico ma senza bonus */

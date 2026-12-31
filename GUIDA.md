@@ -36,15 +36,16 @@ sul telefono il menu è in basso, con le sole icone; sul computer è a sinistra,
 
 - **Chi gioca** ha: *Scheda · Incantesimi · Abilità · Privilegi · Zaino · Note*. Sul telefono *Privilegi* sta in cima alla pagina
   *Abilità*. *Incantesimi* resta spenta per chi non ne lancia.
-- **Il master** ha: *Tavolo · Scontro · Bestiario · Oggetti · Campagna*. Il **Tavolo** è la sua casa: gli stendardi del gruppo, con PF, CA,
-  Percezione passiva e condizioni. Tocca uno stendardo per segnare danni, cure e condizioni; *Apri la scheda* la apre intera, con le
+- **Il master** ha: *Tavolo · Scontro · Bestiario · Oggetti · Campagna*. Il **Tavolo** è la sua casa: gli stendardi del gruppo stesi uno sotto l'altro, con PF, CA,
+  Percezione passiva e condizioni. In cima, solo quando ci sono, gli **avvisi**: un file mandato da un giocatore, chi deve ancora salire di livello; un tocco li apre.
+  Tocca uno stendardo per segnare danni, cure e condizioni e vedere quali poteri gli restano; *Apri la scheda* la apre intera, con le
   stesse pagine di chi gioca.
 - **Lo stendardo** porta i colori e lo stemma del personaggio, e **si svuota con i punti ferita**. Tocca il nome o lo stemma per vedere chi è il
   personaggio e cambiargli stemma; tocca i numeri per punti ferita e CA. Scorrendo, sul telefono lo stendardo si arrotola in cima.
 - **Chi gioca due personaggi** vede accanto al suo stendardo quello piccolo dell'altro: toccandolo si passa alla sua scheda.
 - **Durante uno scontro** c'è una **striscia** che dice a chi tocca (*Tocca a te*, *Tocca a Rex*): toccala per andare allo scontro.
-- **Chi sei** (personaggi, campagne, uscire): sul telefono tocca il tuo stendardo, poi *Personaggi e campagne*; il master lo trova in
-  *Campagna → Cambia profilo o campagna*. Sul computer è *Esci*, in basso a sinistra.
+- **Chi sei** (personaggi, campagne, uscire): sul telefono tocca il tuo stendardo, poi *Personaggi e campagne*; il master tocca l'occhio in alto a destra
+  sul Tavolo, o *Campagna → Cambia profilo o campagna*. Sul computer è *Esci*, in basso a sinistra.
 - Toccare la pagina **in cui sei già** riporta in cima.
 - **Ogni tocco ha una risposta.** I pulsanti si attenuano mentre li premi; se tocchi un comando spento
   un avviso dice che cosa manca. Gli avvisi stanno in basso, sopra il menu;
@@ -124,7 +125,7 @@ L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al
     Se il manuale chiederebbe qualcosa che non hai, c'è scritto, ma puoi prenderli lo stesso. *Scrivine uno tuo* per quello che manca.
   - **Se resta qualcosa da scegliere** (lo stile, il dominio, il circolo, un trucchetto…) l'app lo dice: in cima alla scheda
     con la fascia *Resta una scelta da fare*, e nella finestra del livello con *Ti resta da scegliere: 1 trucchetto e 4 incantesimi*.
-  - **Master:** *Tavolo → Livelli → Fai salire di livello*, spunta chi sale e *Dai il via*. Vedi chi deve ancora salire;
+  - **Master:** *Tavolo → Fai salire di livello*, spunta chi sale e *Dai il via*. Vedi chi deve ancora salire;
     toccando un nome gli togli il via. Se qualcuno è rimasto indietro, *Portalo al 7* gli dà il via fino al livello del gruppo.
     **Un errore?** *Nome: torna al N* (due tocchi) fa tornare indietro di un livello,
     anche più volte. Dalla scheda di un personaggio puoi sempre farlo salire tu.
@@ -397,7 +398,7 @@ nomi e gli stessi disegni, e i dati si aggiornano da soli: puoi avere la scheda 
 - **Clicca qualsiasi cosa** (un numero, un attacco, un privilegio) e la sua pagina si apre di fianco (capitolo 4).
 
 ### Il master
-- **Tavolo:** clicca lo stendardo di un personaggio e sotto trovi danni e cure, tiri salvezza, condizioni, ispirazione, indebolimento.
+- **Tavolo:** clicca lo stendardo di un personaggio e accanto trovi danni e cure, condizioni, ispirazione, indebolimento, i poteri che gli restano e i tiri salvezza.
 - **Scontro, prima:** cerchi le creature e le metti in campo; accanto vedi chi c'è già.
 - **Scontro, durante:** gli stendardi in fila nell'ordine dei turni, e sotto la scheda di chi sta giocando o di chi hai scelto.
   Le creature nascoste hanno *Rivela*.
@@ -467,6 +468,10 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 58 il Tavolo del master è cambiato**: gli stendardi sono stesi in orizzontale, uno sotto l'altro, e il colore si ritira verso
+  sinistra con i punti ferita. In cima compaiono gli avvisi: i file mandati dai giocatori e chi deve ancora salire di livello. Di chi si sceglie si vedono anche i poteri che gli restano da usare. Sul telefono il master ora riesce a uscire:
+  dall'occhio in alto a destra sul Tavolo, o da *Campagna → Cambia profilo o campagna*. Corretti anche due errori: tornando sul
+  Tavolo da un'altra pagina i punti ferita potevano essere quelli di prima, e *Fai salire di livello* si apriva solo se era la prima finestra aperta.
 - **Con la versione 57, sul telefono**, il foglio che sale dal basso si apre intero (nella 56 restava schiacciato in fondo) e si chiude in tre modi:
   tirandolo giù col dito, toccando la pagina dietro, o con la ×. L'app si apre subito, dalla copia sul telefono. Una versione nuova compare da sola
   poco dopo l'apertura, o la volta dopo che si torna sull'app: mai mentre si sta scrivendo o con una finestra aperta.
@@ -480,7 +485,7 @@ che tu la chiuda prima di cambiare pagina.
   Accanto ai livelli degli incantesimi si vedono le losanghe con il numero di slot.
 - **Con la versione 53** un giocatore può mandare al master un file di creature o di oggetti senza passarglielo a mano: *Chi sei* →
   *Manda un file al master* → *Scegli il file*. Chi manda legge solo **quante** cose ci sono, mai quali. Al master compare una finestra
-  (*Aggiungi*, *Più tardi*, *Scarta*); quello che lascia per dopo sta in *Campagna → Dai giocatori*. Durante uno scontro la finestra aspetta.
+  (*Aggiungi*, *Più tardi*, *Scarta*); quello che lascia per dopo resta tra gli avvisi del *Tavolo* e in cima a *Campagna*. Durante uno scontro la finestra aspetta.
   Gli oggetti arrivano nascosti: li fa conoscere al gruppo il master, uno per uno.
 - **Con la versione 52** tutto quello che viene dalla *Guida di Xanathar* ha i nomi del manuale italiano: *Colpo di zefiro* adesso è
   *Colpo dello zefiro*, e tre punizioni del paladino si chiamano *incandescente*, *collerica* e *demoralizzante*. Le schede già salvate si
