@@ -14,27 +14,27 @@
 .pc .lato > .corto .ste{width:84px}
 .pc .lato > .corto .nome{margin-top:12px}
 .pc .lato > .altro{position:absolute;top:0;left:268px;width:42px;height:112px;--ste:26px;transition:translate .28s var(--esce)}
-.pc .altro:hover{translate:0 8px}
+@media (hover:hover){.pc .altro:hover{translate:0 8px}}
 :where(.app) .menu{position:relative}
 .pc .menu{display:grid;gap:2px;margin-top:20px}
 .pc .menu::before{content:"";position:absolute;inset:0 0 auto;height:var(--alta,42px);border-radius:12px;background:var(--velo-2);transform:translateY(calc((100% + 2px)*var(--i)));transition:transform .36s var(--molla),opacity .2s}
 .pc .menu button{position:relative;height:var(--alta,42px);padding:0 14px;border-radius:12px;font-weight:500;color:var(--ink-2);display:flex;align-items:center;gap:13px;transition:color .15s}
 .pc .menu svg{width:20px;height:20px;opacity:.75}
-.pc .menu button:hover{color:var(--ink)}
+@media (hover:hover){.pc .menu button:hover{color:var(--ink)}}
 :where(.app) .menu button[aria-current]{color:var(--ink)}
 .pc .menu button[aria-current]{font-weight:700}
 :where(.app) .menu button[aria-current] svg{color:var(--oro);opacity:1}
 :where(.app) .menu.nessuna::before{opacity:0}
 .pc .piede{margin-top:auto;padding-top:12px;display:flex;align-items:center;gap:6px}
 .pc .piede button{display:flex;align-items:center;gap:9px;height:40px;padding:0 12px 0 9px;border-radius:12px;font-size:var(--t5);color:var(--ink-2)}
-.app .piede button:hover{background:var(--velo-2);color:var(--ink)}
+@media (hover:hover){.app .piede button:hover{background:var(--velo-2);color:var(--ink)}}
 .pc .piede svg{width:20px;height:20px}
 .pc .diretta{margin-top:auto;width:100%}
 .pc .diretta + .piede{margin-top:0}
 .pc .menu:has(+ .diretta){margin-bottom:12px}
 
 .pc .corpo{min-width:0;min-height:0;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:transparent transparent;padding:54px 40px 90px max(64px,calc((100cqw - var(--lato) - var(--pannello) - var(--colonna))/2))}
-.pc .corpo:hover{scrollbar-color:color-mix(in srgb,var(--ink) 20%,transparent) transparent}
+@media (hover:hover){.pc .corpo:hover{scrollbar-color:color-mix(in srgb,var(--ink) 20%,transparent) transparent}}
 .pc .pag{width:min(var(--colonna),100%)}
 .pc .app.con-pannello > .corpo{padding-right:calc(var(--pannello) + 28px)}
 .pc .corpo.piena{padding:0;overflow:hidden}
@@ -75,7 +75,7 @@
 :where(.app) .fila .due-n{display:flex;justify-content:center;gap:14px;margin-top:9px;font-size:var(--t6);line-height:1.3;color:rgba(255,248,238,.92);white-space:nowrap}
 :where(.app) .fila .due-n b{font-family:var(--mono);font-weight:600;letter-spacing:-.03em}
 :where(.app) .fila .sta{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:22px;margin-top:6px;font-size:var(--t6);font-weight:700;line-height:1.3;color:#ffe9b8}
-.pc .fila .asta > .sten:hover{translate:0 9px}
+@media (hover:hover){.pc .fila .asta > .sten:hover{translate:0 9px}}
 .pc .fila .asta > .sten.su{translate:0 16px}
 :where(.app) .via-tutti{display:flex;gap:10px}
 .pc .via-tutti{flex:none;margin-left:auto}
@@ -302,7 +302,7 @@
 .pc .fila-i{display:flex;gap:16px}
 .pc .fila-i .sten{flex:1 1 0;min-width:0;max-width:196px;height:clamp(360px,72cqh,800px)}
 .pc .fila-i .sten > .ste{width:min(62cqi,104px)}
-.pc .fila-i .sten:hover{translate:0 14px}
+@media (hover:hover){.pc .fila-i .sten:hover{translate:0 14px}}
 /* da cinque in su: gli stendardi prendono tutta la larghezza e il titolo va sotto */
 .pc .ingresso.tanti{grid-template:auto minmax(0,1fr)/minmax(0,1fr);background:radial-gradient(70% 58% at 50% 0,rgba(226,189,112,.13),transparent 74%)}
 .pc .tanti .fila-i{grid-row:1;justify-content:center}

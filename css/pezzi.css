@@ -65,10 +65,10 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .sten .chi{display:grid;justify-items:center;border-radius:14px;padding:4px 8px}
 :where(.app) .sten .chi .ste{width:var(--ste,70px);transition:scale .2s var(--esce)}
 :where(.app) .sten .chi .nome{margin-top:12px}
-:where(.app) .sten .chi:hover .ste{scale:1.04}
+@media (hover:hover){:where(.app) .sten .chi:hover .ste{scale:1.04}}
 :where(.app) .numeri{display:flex;justify-content:center;gap:20px;width:100%;margin-top:auto}
 :where(.app) .numeri button{display:grid;justify-items:center;border-radius:10px;padding:4px 6px}
-:where(.app) .numeri button:hover{background:rgba(255,248,238,.1)}
+@media (hover:hover){:where(.app) .numeri button:hover{background:rgba(255,248,238,.1)}}
 :where(.app) .numeri b{font:600 var(--n1)/1 var(--mono);letter-spacing:-.05em}
 :where(.app) .numeri b,:where(.app) .sten .pf,:where(.app) .pen .val{text-shadow:0 0 5px rgba(12,8,12,.85),0 0 12px rgba(12,8,12,.5)}
 :where(.app) .numeri b span,:where(.app) .sten .pf span{font-size:var(--n3);font-weight:500;letter-spacing:-.03em;color:rgba(255,248,238,.92)}
@@ -77,10 +77,10 @@ body,body *{font-variant-numeric:lining-nums!important}
 .app .segna button{height:44px;border-radius:12px;font-weight:700;font-size:var(--t5);text-align:center}
 :where(.app) .segna > button{flex:1}
 .app .segna > button{background:rgba(10,6,10,.38);transition:background-color .15s}
-.app .segna > button:hover{background:rgba(10,6,10,.62)}
+@media (hover:hover){.app .segna > button:hover{background:rgba(10,6,10,.62)}}
 :where(.app) .segna input{width:72px;height:44px;border:0;border-radius:12px;text-align:center;background:#0d090e;font:600 var(--n3) var(--mono);outline:2px solid var(--filo-2)}
 .app .segna .ok{background:#fff3dc;color:#2a1410}
-.app .segna .ok:hover{background:#fff}
+@media (hover:hover){.app .segna .ok:hover{background:#fff}}
 .app .segna .no{flex:0 0 40px;display:grid;place-items:center}
 :where(.app) .segna svg{width:18px;height:18px}
 /* quello piccolo: un altro personaggio, chi combatte, l'insegna di una classe */
@@ -93,14 +93,14 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .pen.via{width:104px;height:192px;padding:0 5px 26px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35)) saturate(.3) brightness(.86);transition:filter .3s,translate .3s var(--esce)}
 :where(.app) .pen.via .ste{width:42px;opacity:.8}
 :where(.app) .pen.via .nome{margin-top:9px;font:700 var(--t6)/1.2 var(--testo)}
-.app .pen.via:hover,.app .pen.via.su{filter:drop-shadow(0 10px 12px rgba(0,0,0,.35)) saturate(.6);translate:0 7px}
+.app .pen.via.su{filter:drop-shadow(0 10px 12px rgba(0,0,0,.35)) saturate(.6);translate:0 7px}@media (hover:hover){.app .pen.via:hover{filter:drop-shadow(0 10px 12px rgba(0,0,0,.35)) saturate(.6);translate:0 7px}}
 
 /* ---------- 2. I NUMERI: grande il numero, sotto che cos'è ---------- */
 :where(.app) .fatti{display:flex;gap:14px 44px}
 :where(.app) .fatti > *{display:grid;gap:2px;padding:2px 0;align-content:start}
 :where(.app) .fatti .n{font-size:var(--n2);line-height:1.15}
 :where(.app) .fatti span:not(.n,.u){font-size:var(--t6);line-height:1.25;color:var(--ink-3)}
-.app .fatti button:hover .n{color:var(--oro)}
+@media (hover:hover){.app .fatti button:hover .n{color:var(--oro)}}
 
 /* ---------- 3. COME STAI: ogni cosa con il suo nome, anche quando è a zero ---------- */
 :where(.app) .stato{display:grid;grid-template-columns:repeat(var(--col,3),minmax(0,1fr));column-gap:28px}
@@ -114,7 +114,7 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .cella.male .val{color:var(--male)}
 :where(.app) .cella.bene .val{color:var(--oro)}
 :where(.app) button.cella::before{content:"";position:absolute;inset:3px -10px;border-radius:12px;background:var(--velo);opacity:0;transition:opacity .15s}
-:where(.app) button.cella:hover::before,:where(.app) .cella.su::before{opacity:1}
+:where(.app) .cella.su::before{opacity:1}@media (hover:hover){:where(.app) button.cella:hover::before{opacity:1}}
 :where(.app) .cella > *{position:relative}
 :where(.app) .cella .los{justify-content:flex-start;margin:-4px 0 -4px -8px;flex-wrap:nowrap}
 
@@ -122,8 +122,8 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .riga{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 16px;width:calc(100% + 24px);min-height:62px;margin:0 -12px;padding:9px 12px;border-radius:13px;transition:background-color .15s}
 :where(.app) li + li > .riga:not(.pot)::before,.tel li + li > .voce::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--linea);transition:opacity .15s}
 /* accanto a una riga accesa le lineette spariscono, come sull'iPhone */
-:where(.app) li:has(> :is(.riga.su,.riga:hover)) > .riga::before,:where(.app) li:has(> :is(.riga.su,.riga:hover)) + li > .riga::before,.pc li:has(> [aria-current]) > .riga::before,.pc li:has(> [aria-current]) + li > .riga::before{opacity:0}
-:where(.app) button.riga:hover,:where(.app) div.riga:has(> .apre:hover){background:var(--velo)}
+.pc li:has(> [aria-current]) > .riga::before,.pc li:has(> [aria-current]) + li > .riga::before{opacity:0}@media (hover:hover){:where(.app) li:has(> :is(.riga.su,.riga:hover)) > .riga::before,:where(.app) li:has(> :is(.riga.su,.riga:hover)) + li > .riga::before{opacity:0}}
+@media (hover:hover){:where(.app) button.riga:hover,:where(.app) div.riga:has(> .apre:hover){background:var(--velo)}}
 .app .riga.su{background:var(--velo-2)}
 :where(.app) .riga b{display:block;font-size:var(--t4);font-weight:700;line-height:1.3}
 :where(.app) .riga small{display:block;font-size:var(--t6);line-height:1.3;color:var(--ink-3)}
@@ -153,14 +153,14 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .los{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0;max-width:var(--los,none);margin-right:-7px}
 :where(.app) .los button{display:grid;place-items:center;width:30px;height:32px}
 :where(.app) .los i{display:block;width:14px;height:14px;transform:rotate(45deg);border:1.700px solid #cfa04c;border-radius:2px;transition:background-color .18s,box-shadow .18s,scale .25s var(--esce)}
-.app .los button:hover i{background:rgba(227,189,112,.3)}
+@media (hover:hover){.app .los button:hover i{background:rgba(227,189,112,.3)}}
 .app .los button:active i{scale:.8}
 .app .los .on i{background:linear-gradient(135deg,#ffe9bd,#dcae58);border-color:#f0d391}
 .argento .los i{border-color:#97a3e2}
 .app.argento .los .on i{background:linear-gradient(135deg,#f3f5ff,#b9c4f3);border-color:#dbe2ff}
 :where(.app) .passi{position:relative;z-index:1;display:flex;align-items:center;gap:4px}
 .app .passi button{width:40px;height:40px;border-radius:11px;background:var(--velo-2);font:600 var(--n4)/1 var(--mono);text-align:center}
-.app .passi button:hover{background:color-mix(in srgb,var(--ink) 16%,transparent)}
+@media (hover:hover){.app .passi button:hover{background:color-mix(in srgb,var(--ink) 16%,transparent)}}
 :where(.app) .passi b{min-width:38px;text-align:center;white-space:nowrap;word-spacing:0}
 :where(.app) .riga .passi b,:where(.app) .passi b{font-size:var(--n4);font-weight:600}
 :where(.app) .passi b span{font:500 var(--t6) var(--testo);letter-spacing:0;color:var(--ink-3)}
@@ -182,10 +182,10 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .sciolto > .passo::before,:where(.app) .passo:only-child::before{content:none}
 .app .passo > button{position:relative;display:grid;justify-items:center;width:100%;padding:0 9px;text-align:center}
 :where(.app) .passo > button::before{content:"";position:absolute;z-index:-1;inset:-12px 1px -12px;border-radius:18px;background:var(--velo);opacity:0;transition:opacity .15s,background-color .15s}
-:where(.app) .passo > button:hover::before{opacity:1}
+@media (hover:hover){:where(.app) .passo > button:hover::before{opacity:1}}
 :where(.app) .passo.su > button::before{opacity:1;background:var(--velo-2)}
 :where(.app) .passo .med{transition:scale .3s var(--esce)}
-:where(.app) .passo > button:hover .med{scale:1.05}
+@media (hover:hover){:where(.app) .passo > button:hover .med{scale:1.05}}
 :where(.app) .passo > button:active .med{scale:.96}
 :where(.app) .liv{z-index:1;min-width:34px;margin-top:-13px;padding:4px 7px 3px;border-radius:9px;font-size:var(--t6);line-height:1;text-align:center;color:var(--filo-2);background:var(--fondo);box-shadow:inset 0 0 0 1.300px color-mix(in srgb,var(--filo-1) 75%,transparent)}
 :where(.app) .passo b{margin-top:10px;font-weight:700;line-height:1.2;text-wrap:balance}
@@ -230,13 +230,13 @@ body,body *{font-variant-numeric:lining-nums!important}
 
 /* ---------- 9. I PULSANTI: uno pieno per pagina, gli altri discreti. Mai testo sottolineato ---------- */
 .app .b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:13px;font-size:var(--t5);font-weight:700;text-align:center;background:var(--velo-2);transition:background-color .15s,transform .12s}
-.app .b:hover{background:color-mix(in srgb,var(--ink) 17%,transparent)}
+@media (hover:hover){.app .b:hover{background:color-mix(in srgb,var(--ink) 17%,transparent)}}
 .app .b:active{transform:scale(.97)}
 :where(.app) .turno-t .b{white-space:nowrap}
 .app .b.pieno{background:var(--oro);color:var(--su-oro)}
-.app .b.pieno:hover{background:var(--oro-vivo)}
+@media (hover:hover){.app .b.pieno:hover{background:var(--oro-vivo)}}
 .app .b.rosso{background:#b8283f;color:#fff}
-.app .b.rosso:hover{background:#cf3850}
+@media (hover:hover){.app .b.rosso:hover{background:#cf3850}}
 .app .b.piccolo{flex:none;min-height:36px;padding:0 14px;border-radius:18px;font-size:var(--t6);color:var(--ink)}
 .app .b.piccolo:has(> svg){padding-left:11px}
 :where(.app) .b svg{width:18px;height:18px}
@@ -244,10 +244,10 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .coppia > .b{flex:1;padding:0 8px}
 :where(.app) .chips{display:flex;flex-wrap:wrap;gap:8px}
 .app .chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:20px;font-size:var(--t5);font-weight:500;background:var(--velo-2);transition:background-color .15s}
-.app .chip:hover{background:color-mix(in srgb,var(--ink) 17%,transparent)}
+@media (hover:hover){.app .chip:hover{background:color-mix(in srgb,var(--ink) 17%,transparent)}}
 .app .chip[aria-pressed=true]{background:var(--ink);color:var(--fondo);font-weight:700}
 .app .chip.nuova{padding-left:11px;background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 24%,transparent);color:var(--ink-2)}
-.app .chip.nuova:hover{background:var(--velo-2)}
+@media (hover:hover){.app .chip.nuova:hover{background:var(--velo-2)}}
 :where(.app) .chip svg{width:16px;height:16px}
 
 /* ---------- 10. IL DETTAGLIO: quello che si apre. Da destra sul computer, dal basso sul telefono ---------- */
@@ -292,10 +292,10 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .sez li{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,38px);align-items:center;min-height:54px;border-top:1px solid var(--linea)}
 :where(.app) .sez li:first-child{border-top:0}
 .app .sez input{height:42px;min-width:0;margin-left:-10px;padding:0 10px;border:0;border-radius:11px;background:none;font-weight:700}
-.app .sez input:hover{background:var(--velo)}
+@media (hover:hover){.app .sez input:hover{background:var(--velo)}}
 .app .sez input:focus{background:color-mix(in srgb,var(--fondo) 60%,#000)}
 .app .sez button{display:grid;place-items:center;height:42px;border-radius:11px;color:var(--ink-2);transition:background-color .15s}
-.app .sez button:hover:not(:disabled){background:var(--velo-2)}
+@media (hover:hover){.app .sez button:hover:not(:disabled){background:var(--velo-2)}}
 :where(.app) .sez button:disabled{opacity:.25}
 :where(.app) .sez svg{width:19px;height:19px}
 
@@ -308,9 +308,9 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .turni .ini{position:absolute;top:14px;left:0;right:0;font:600 var(--n5)/1 var(--mono);letter-spacing:-.03em;color:rgba(255,248,238,.94)}
 /* chi non è di turno (e, sul tavolo, chi non è scelto) si scurisce nella stoffa e non nelle parole: i numeri restano chiari */
 :where(.app) .sten::before,:where(.app) .stoffa{transition:filter .3s}
-:where(.app) .turni li:not(.ora):not(.su) .pen:not(:hover),.pc .fila.scelto .asta > .sten:not(.su):not(:hover){--smorza:brightness(.62) saturate(.9)}
+@media (hover:hover){:where(.app) .turni li:not(.ora):not(.su) .pen:not(:hover),.pc .fila.scelto .asta > .sten:not(.su):not(:hover){--smorza:brightness(.62) saturate(.9)}}
 :where(.app) .sten::before,:where(.app) .stoffa{filter:var(--smorza,none)}
-:where(.app) .turni li:not(.ora):not(.su) .pen:not(:hover) > svg{opacity:.82}
+@media (hover:hover){:where(.app) .turni li:not(.ora):not(.su) .pen:not(:hover) > svg{opacity:.82}}
 /* il nome compare solo dove ci sta tutto: di chi agisce c'è già scritto sotto, in grande */
 :where(.app) .turni .chi-e{display:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t6);line-height:1.2;color:var(--ink-3)}
 @container (min-width:102px){:where(.app) .turni .chi-e{display:block}}
@@ -342,7 +342,7 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .diretta b{display:block;font-size:var(--t5);line-height:1.2}
 :where(.app) .diretta small{display:block;font-size:var(--t6);line-height:1.25;color:rgba(255,248,238,.84)}
 :where(.app) .diretta .freccia{color:#fff8ee}
-.app .diretta:hover{filter:brightness(1.12)}
+@media (hover:hover){.app .diretta:hover{filter:brightness(1.12)}}
 /* sei già nello scontro: resta accesa, come la voce del menu in cui ti trovi */
 .app .diretta[aria-current]{filter:none;cursor:default;box-shadow:inset 0 0 0 1.500px var(--filo-2)}
 
@@ -368,7 +368,7 @@ body,body *{font-variant-numeric:lining-nums!important}
 /* lo stemma da scegliere */
 :where(.app) .figure{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .app .figure button{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;transition:background-color .15s}
-.app .figure button:hover{background:var(--velo-2)}
+@media (hover:hover){.app .figure button:hover{background:var(--velo-2)}}
 .app .figure button[aria-pressed=true]{background:var(--velo-2);box-shadow:inset 0 0 0 2px var(--oro)}
 :where(.app) .figure svg{width:62%;fill:var(--oro);--pieno:var(--oro);--incavo:var(--alto)}
 :where(.app) .figure button[aria-pressed=true] svg{fill:var(--oro-vivo);--pieno:var(--oro-vivo)}
@@ -387,7 +387,7 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .car header h2{flex:1;min-width:0;font-size:var(--t4);line-height:1.15}
 :where(.app) .car header h2 span{display:block;font-size:var(--t6);font-weight:500;color:var(--ink-3)}
 .app .ab{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;width:calc(100% + 16px);margin:0 -8px;min-height:40px;padding:0 8px;border-radius:9px;line-height:1.15;font-size:var(--t5);color:var(--ink-2)}
-.app .ab:hover{background:var(--velo)}
+@media (hover:hover){.app .ab:hover{background:var(--velo)}}
 .app .ab.su{background:var(--velo-2)}
 :where(.app) .ab .n{font-size:var(--n5)}
 .app .ab.forte{color:var(--ink);font-weight:700}
@@ -402,7 +402,7 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .cerca-c input{width:100%;height:46px;padding:0 14px 0 43px;border:0;border-radius:14px;background:var(--velo-2);font-size:var(--t5)}
 :where(.app) .cerca-c input::placeholder{color:var(--ink-3)}
 .app .voce{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;width:calc(100% + 24px);margin:0 -12px;min-height:48px;padding:4px 12px;border-radius:12px}
-.app .voce:hover{background:var(--velo)}
+@media (hover:hover){.app .voce:hover{background:var(--velo)}}
 :where(.app) .voce .dopo{display:flex;align-items:center;gap:8px;font-size:var(--t6);color:var(--ink-3)}
 :where(.app) .voce .dopo .n{font-size:var(--n5);font-weight:500}
 :where(.app) .sei{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:28px;padding:16px 0;border-block:1px solid var(--linea)}

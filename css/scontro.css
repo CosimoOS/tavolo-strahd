@@ -196,7 +196,7 @@
 .apribile:where(:not(.app *)){border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .apribile > summary:where(:not(.app *)){display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 14px;cursor:pointer;list-style:none;border-radius:11px;transition:background-color .15s}
 .apribile > summary:where(:not(.app *))::-webkit-details-marker{display:none}
-.apribile > summary:hover:where(:not(.app *)){background:var(--panel2)}
+@media (hover:hover){.apribile > summary:hover:where(:not(.app *)){background:var(--panel2)}}
 .apribile > summary:active:where(:not(.app *)){background:var(--panel2)}
 .ap-testo:where(:not(.app *)){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .ap-testo b:where(:not(.app *)){font-size:16px;font-weight:700;color:var(--ink)}

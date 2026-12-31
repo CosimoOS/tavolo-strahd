@@ -467,6 +467,9 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 57, sul telefono**, il foglio che sale dal basso si apre intero (nella 56 restava schiacciato in fondo) e si chiude in tre modi:
+  tirandolo giù col dito, toccando la pagina dietro, o con la ×. L'app si apre subito, dalla copia sul telefono. Una versione nuova compare da sola
+  poco dopo l'apertura, o la volta dopo che si torna sull'app: mai mentre si sta scrivendo o con una finestra aperta.
 - **Con la versione 56 l'app ha un disegno solo**, uguale sul telefono e sul computer: gli stendardi al posto delle tessere, il menu sempre con
   le stesse voci, gli Oggetti e la Campagna in pagine loro. Le schede restano quelle di prima, non c'è niente da preparare.
   All'ingresso si tocca lo stendardo del proprio personaggio; il PIN è lo stesso. Che cosa si trova dove: capitoli 3 e 8.

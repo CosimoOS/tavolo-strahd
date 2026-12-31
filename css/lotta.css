@@ -17,7 +17,7 @@
 .app .chi-agisce > section{margin-top:32px}
 .app .chi-agisce .leggi > div:first-child:last-child{margin-top:0}
 .app .riga.ferma.sola{grid-template-columns:minmax(0,1fr)}
-.app .riga.ferma:hover{background:none}
+@media (hover:hover){.app .riga.ferma:hover{background:none}}
 
 /* ---------- i fogli da cui si sceglie ---------- */
 .app .scegli-r{margin-top:20px}
@@ -84,7 +84,7 @@
 .app .tt-giu{width:18px;height:18px;flex:none;color:var(--ink-3);transition:transform .2s var(--esce)}
 .app :is(.tt-voce,.tt-gruppo).su > .tt-riga .tt-giu{transform:rotate(180deg)}
 .app .tt-voce.spenta > .tt-riga .riga-t > b{color:var(--ink-3)}
-.app .tt-riga:hover .riga-t > b{color:var(--oro)}
+@media (hover:hover){.app .tt-riga:hover .riga-t > b{color:var(--oro)}}
 .app .tt-num{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:2px}
 .app .tt-num b{font:600 var(--n5)/1.3 var(--mono);display:inline}
 .app .tt-num b.oro{color:var(--oro)}
@@ -106,7 +106,7 @@
 .app .impetuosa small{font-size:var(--t6);font-weight:500}
 .app .tasti{display:grid;grid-template-columns:repeat(var(--col),1fr);gap:8px;max-width:420px}
 .app .tasto{min-height:46px;border-radius:12px;font:600 var(--n4)/1 var(--mono);background:var(--velo-2)}
-.app .tasto:hover{background:color-mix(in srgb,var(--ink) 17%,transparent)}
+@media (hover:hover){.app .tasto:hover{background:color-mix(in srgb,var(--ink) 17%,transparent)}}
 .app .tasto.su{background:var(--oro);color:var(--su-oro)}
 
 /* scontro completo: i pulsanti che tirano dall'app */
@@ -161,7 +161,7 @@
 /* ---------- l'ingresso ---------- */
 .app .altro-i{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px}
 .app .altro-i button{min-height:44px;color:var(--ink-3)}
-.app .altro-i button:hover{color:var(--ink)}
+@media (hover:hover){.app .altro-i button:hover{color:var(--ink)}}
 .app .modo-i{margin-top:6px;font-size:var(--t6);color:var(--ink-3)}
 .tel .altro-i{justify-content:center;margin-top:6px}
 .tel .modo-i{text-align:center}

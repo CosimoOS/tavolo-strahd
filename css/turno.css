@@ -22,12 +22,12 @@
 .tt-sez .sez span:where(:not(.app *)){display:inline-flex;align-items:center;gap:8px;text-align:right}
 .tt-lista:where(:not(.app *)){display:block;min-height:0;padding:0 0 0 16px}
 /* .carta nasce come pulsante (finestre dei tiri) e al passaggio del mouse si accende: qui è solo un riquadro */
-.tt-lista:hover:where(:not(.app *)){border-color:var(--line)}
+@media (hover:hover){.tt-lista:hover:where(:not(.app *)){border-color:var(--line)}}
 .tt-lista > * + *:where(:not(.app *)),.tt-dentro > .tt-voce + .tt-voce:where(:not(.app *)){border-top:1px solid var(--line)}
 .tt-resto:where(:not(.app *)){margin-top:26px}
 /* prima di attaccare: l'unico riquadro acceso della pagina, e solo finché serve */
 .tt-evidenza .sez:where(:not(.app *)){color:var(--gold)}
-.tt-evidenza .tt-lista:where(:not(.app *)),.tt-evidenza .tt-lista:hover:where(:not(.app *)){border-color:var(--gold-deep);background:linear-gradient(180deg,rgba(226,189,112,.17),rgba(226,189,112,.06)),var(--panel)}
+.tt-evidenza .tt-lista:where(:not(.app *)){border-color:var(--gold-deep);background:linear-gradient(180deg,rgba(226,189,112,.17),rgba(226,189,112,.06)),var(--panel)}@media (hover:hover){.tt-evidenza .tt-lista:hover:where(:not(.app *)){border-color:var(--gold-deep);background:linear-gradient(180deg,rgba(226,189,112,.17),rgba(226,189,112,.06)),var(--panel)}}
 
 /* una riga: nome a sinistra, quanto ne resta a destra, e si apre sul posto */
 .tt-riga:where(:not(.app *)){display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:9px 14px 9px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left}

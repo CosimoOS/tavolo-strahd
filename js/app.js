@@ -25,6 +25,7 @@ import { impostaOggetti, impostaOpzioni, opzioni } from "./campagna.js";
 import { aggiungiOggetti, avviaCatalogo, fermaCatalogo } from "./oggettiCampagna.js";
 import { avviaSchermo, avviaTocchi, tieniSveglio } from "./schermo.js";
 import { occupata } from "./passi.js";
+import { avviaAggiornamenti } from "./aggiorna.js";
 import { avviaComputer } from "./computer.js";
 import { pagina } from "./telaio.js";
 import { mostraOggetti } from "./pagine/oggetti.js";
@@ -217,8 +218,8 @@ async function cambiaCampagna(id) {
 }
 $("aEsci").onclick = esci;
 
-/* service worker (sw.js): rende l'app installabile e la apre anche con poca rete */
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+/* service worker (sw.js): rende l'app installabile e la apre subito, dalla copia; una versione nuova compare da sola (js/aggiorna.js) */
+avviaAggiornamenti({ occupata });
 
 const gia = await arch.profiloCorrente();
 if (gia) entraCome(gia); else mostraProfili(arch, entraCome);

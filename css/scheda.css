@@ -16,7 +16,7 @@ h1:where(:not(.app *)){font-family:var(--f-display);font-weight:900;font-size:cl
 .temp:where(:not(.app *)){font-family:var(--f-num);font-size:11px;color:var(--gold);margin-top:2px}
 
 .btn:where(:not(.app *)){border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:8px 12px;font-weight:500;transition:border-color .15s,transform .05s}
-.btn:hover:where(:not(.app *)){border-color:var(--gold-deep)}
+@media (hover:hover){.btn:hover:where(:not(.app *)){border-color:var(--gold-deep)}}
 .btn:active:where(:not(.app *)){transform:translateY(1px)}
 .btn.dmg:where(:not(.app *)){background:linear-gradient(180deg,var(--crimson),var(--crimson-deep));border-color:var(--crimson-deep);color:var(--on-accent)}
 .btn.heal:where(:not(.app *)){background:linear-gradient(180deg,var(--ok),color-mix(in srgb,var(--ok) 70%,#000));border-color:transparent;color:var(--on-accent)}
@@ -90,7 +90,7 @@ h2 small:where(:not(.app *)){order:3;font-family:var(--f-body);font-size:12px;le
 
 .x:where(:not(.app *)){display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--muted);line-height:1;padding:0}
 .x svg:where(:not(.app *)){width:18px;height:18px}
-.x:hover:where(:not(.app *)){color:var(--crimson)}
+@media (hover:hover){.x:hover:where(:not(.app *)){color:var(--crimson)}}
 textarea:where(:not(.app *)){width:100%;min-height:130px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:12px;resize:vertical;font-family:var(--f-serif);font-size:18px;line-height:1.4}
 
 .btn.up:where(:not(.app *)){background:linear-gradient(180deg,var(--gold),var(--gold-deep));border-color:var(--gold-deep);color:#1c140a;font-family:var(--f-display);font-weight:700;letter-spacing:.08em}
@@ -176,7 +176,7 @@ textarea:where(:not(.app *)){width:100%;min-height:130px;border:1px solid var(--
 .opz-riga[aria-pressed="true"]:where(:not(.app *))::before{background:var(--gold);border-color:var(--gold)}
 .opz-riga b:where(:not(.app *)){display:block;font-size:16px;font-weight:600;transition:color .15s}
 .opz-riga small:where(:not(.app *)){display:block;margin-top:2px;color:var(--muted);font-size:14px;line-height:1.45}
-.opz-riga:hover b:where(:not(.app *)),.opz-riga[aria-pressed="true"] b:where(:not(.app *)){color:var(--gold)}
+.opz-riga[aria-pressed="true"] b:where(:not(.app *)){color:var(--gold)}@media (hover:hover){.opz-riga:hover b:where(:not(.app *)){color:var(--gold)}}
 .opz-riga:focus-visible:where(:not(.app *)){outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
 .choice .seg + .sel-talento:where(:not(.app *)),.choice .opz-righe + .sel-talento:where(:not(.app *)){margin-top:10px}
 .choice .opz-msg:where(:not(.app *)){margin-top:8px;color:#ffb3bf}

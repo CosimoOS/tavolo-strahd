@@ -16,6 +16,7 @@
 
 import { icona } from "./icone.js";
 import { alCambioSchermo, ricordaFuoco, suComputer } from "./schermo.js";
+import { afferra, chiude } from "./regole/trascina.js";
 
 const $ = id => document.getElementById(id);
 let aperta = null;   // la finestra aperta adesso (una alla volta)
@@ -85,7 +86,9 @@ export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => 
     },
     get aperta() { return aperta === d && !el.hidden; },
   };
-  el.querySelector(".passi-x").onclick = () => esci(() => d.chiudi());
+  el.querySelector(".passi-x").onclick = () => esci(() => congeda(el, d));
+  el.onclick = e => { if (e.target === el && daBasso(el)) esci(() => congeda(el, d)); };   // toccando la pagina dietro, il foglio si chiude
+  tiraGiu(el, d, esci);
   chiedi.onclick = e => {
     if (e.target.closest("[data-passi-esci]")) { chiedi.hidden = true; poi(); }
     else if (e.target.closest("[data-passi-resta]") || e.target === chiedi) chiedi.hidden = true;   // anche toccando fuori dal foglio si resta
@@ -97,6 +100,47 @@ export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => 
   aperta = d;
   return d;
 }
+/* ---------- il foglio del telefono: scende da dove è salito, e si può tirare giù col dito ---------- */
+const daBasso = el => ACCANTO.has(el.dataset.chiave) && !suComputer();
+const calmo = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Chiude con un movimento, da dove il foglio si trova adesso; dove non serve, chiude e basta. */
+function congeda(el, d, da = 0) {
+  const foglio = el.querySelector(".passi-scheda");
+  if (!daBasso(el) || calmo() || !foglio.animate) return d.chiudi();
+  if (el.classList.contains("via")) return;
+  el.classList.add("via");
+  const alto = foglio.offsetHeight, moto = foglio.animate([{ transform: `translateY(${da}px)` }, { transform: `translateY(${alto + 12}px)` }],
+    { duration: 140 + 120 * (1 - Math.min(1, da / alto)), easing: "cubic-bezier(.4,0,.9,.6)", fill: "forwards" });
+  let fatto = false;
+  const fine = () => { if (fatto) return; fatto = true; if (d.aperta) d.chiudi(); moto.cancel(); foglio.style.transform = ""; el.style.removeProperty("--velo-o"); el.classList.remove("via"); };
+  moto.onfinish = moto.oncancel = fine; setTimeout(fine, 420);   // il movimento può non finire mai (app in secondo piano): si chiude comunque
+}
+function tiraGiu(el, d, esci) {
+  const foglio = el.querySelector(".passi-scheda"); let g = null;
+  const scorso = n => { for (let m = 0; n && n !== foglio.parentNode; n = n.parentNode) { m = Math.max(m, n.scrollTop || 0); if (n === foglio) return m; } return 0; };
+  const lascia = chiudi => {
+    const { giu } = g; g = null; foglio.classList.remove("in-mano");
+    if (chiudi && !d.daSalvare()) return congeda(el, d, giu);
+    foglio.style.transform = ""; el.style.removeProperty("--velo-o");   // torna su da solo (la transizione è nel CSS)
+    if (chiudi) esci(() => congeda(el, d));
+  };
+  foglio.ontouchstart = e => {
+    g = null; if (!daBasso(el) || el.classList.contains("via") || e.touches.length > 1 || e.target.closest("input,textarea,select,.passi-chiedi")) return;
+    const t = e.touches[0], alto = foglio.getBoundingClientRect().top;
+    g = { x: t.clientX, y: t.clientY, maniglia: t.clientY - alto < 34, scorso: scorso(e.target), giu: 0, tempo: e.timeStamp, velocita: 0, preso: false };
+  };
+  foglio.addEventListener("touchmove", foglio._tira = (vecchio => { if (vecchio) foglio.removeEventListener("touchmove", vecchio); return e => {
+    if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+    if (!g.preso) { if (!e.cancelable || !afferra({ dx, dy, scorso: g.scorso, maniglia: g.maniglia })) { g = null; return; } g.preso = true; g.y = t.clientY; foglio.classList.add("in-mano"); return e.preventDefault(); }
+    e.preventDefault();
+    const giu = Math.max(0, dy), dt = Math.max(1, e.timeStamp - g.tempo);
+    g.velocita = g.velocita * 0.4 + ((giu - g.giu) / dt) * 0.6; g.tempo = e.timeStamp; g.giu = giu;
+    foglio.style.transform = `translateY(${giu}px)`; el.style.setProperty("--velo-o", String(1 - Math.min(1, giu / foglio.offsetHeight)));
+  }; })(foglio._tira), { passive: false });
+  foglio.ontouchend = e => { if (!g) return; if (!g.preso) { g = null; return; } if (e.timeStamp - g.tempo > 90) g.velocita = 0; lascia(chiude({ giu: g.giu, alto: foglio.offsetHeight, velocita: g.velocita })); };
+  foglio.ontouchcancel = () => { if (g && g.preso) lascia(false); g = null; };
+}
+
 export const finestraAperta = () => aperta;
 /* un tocco dentro la finestra può cambiare la scheda: poi è lei a ridisegnarsi, quando ha finito. Se la scheda cambia da un'altra parte
    mentre la finestra è lì di fianco (sul computer), la si ridisegna da fuori */

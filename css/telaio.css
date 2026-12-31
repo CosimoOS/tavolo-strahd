@@ -13,7 +13,7 @@ body.in-scheda{overflow:hidden!important;padding:0!important;margin:0!important;
 .avviso-f{position:fixed;z-index:90;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));translate:-50% 0;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100vw - 32px);padding:13px 20px;border-radius:16px;background:#f6ecda;color:#2a1d14;font:700 17px/1.3 "Alegreya Sans","Segoe UI",system-ui,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.45);animation:avviso .34s cubic-bezier(.16,1,.3,1)}
 .avviso-f[hidden],.avviso-f [hidden]{display:none}
 .avviso-f button{flex:none;min-height:36px;padding:0 14px;margin:-6px -8px -6px 0;border:0;border-radius:10px;font:inherit;color:inherit;background:rgba(60,35,15,.14);cursor:pointer}
-.avviso-f button:hover{background:rgba(60,35,15,.22)}
+@media (hover:hover){.avviso-f button:hover{background:rgba(60,35,15,.22)}}
 @keyframes avviso{from{opacity:0;transform:translateY(16px)}}
 body:has(.app > .diretta) .avviso-f{bottom:calc(164px + env(safe-area-inset-bottom,0px))}
 body:has(.veil:not([hidden])) .avviso-f,body:has(.veil-conto.aperto) .avviso-f,body.passi-aperta .avviso-f{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}
@@ -53,7 +53,7 @@ body.master .app.isola{--alto:#171726}
   .passi.a-lato .passi-testa{position:absolute;z-index:4;top:44px;right:22px;left:auto;min-height:0;padding:0;border:0;background:none}
   .passi.a-lato .passi-tit{display:none}
   .passi.a-lato :is(.passi-x,.passi-ind){width:32px;height:32px;margin:0;border-radius:16px;color:#cfc4b6;background:rgba(255,246,232,.1)}
-  .passi.a-lato :is(.passi-x,.passi-ind):hover{background:rgba(255,246,232,.2)}
+  @media (hover:hover){.passi.a-lato :is(.passi-x,.passi-ind):hover{background:rgba(255,246,232,.2)}}
   .passi.a-lato .passi-corpo{flex:1;min-height:0;overflow:hidden auto;padding:44px 32px 0;scrollbar-width:none}
   .passi.a-lato .passo{min-height:100%;display:flex;flex-direction:column}
   .passi.a-lato .passo > .fondo{margin:auto -32px 0;padding:16px 32px 26px}
@@ -63,7 +63,13 @@ body.master .app.isola{--alto:#171726}
 }
 @keyframes da-destra{from{transform:translateX(104%)}}
 @media (max-width:999.98px){
-  .passi[data-chiave="cosa"]{display:flex;align-items:flex-end;background:rgba(6,4,8,.58);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .passi[data-chiave="cosa"]{display:flex;align-items:flex-end;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  /* il velo sta su un piano suo: si accende, e si spegne tirando giù il foglio, senza ridipingere la pagina */
+  .passi[data-chiave="cosa"]::before{content:"";position:absolute;inset:0;background:rgba(6,4,8,.58);opacity:var(--velo-o,1);animation:velo .3s ease-out;transition:opacity .26s}
+  .passi[data-chiave="cosa"]:has(.in-mano)::before{transition:none}
+  .passi[data-chiave="cosa"].via::before{opacity:0}
+  .passi[data-chiave="cosa"] .passi-scheda{transition:transform .32s cubic-bezier(.32,.72,0,1)}
+  .passi[data-chiave="cosa"] .passi-scheda.in-mano{transition:none;animation:none}
   .passi[data-chiave="cosa"][hidden]{display:none}
   .passi[data-chiave="cosa"] .passi-scheda{position:relative;width:100%;max-width:none;height:auto;max-height:86%;margin:0;border:0;border-radius:32px 32px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.4);animation:dal-basso .42s cubic-bezier(.32,.72,0,1)}
   .passi[data-chiave="cosa"] .passi-scheda::before{content:"";position:absolute;z-index:5;top:7px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(244,236,223,.3)}
@@ -71,11 +77,14 @@ body.master .app.isola{--alto:#171726}
   .passi[data-chiave="cosa"] .passi-tit{display:none}
   .passi[data-chiave="cosa"] :is(.passi-x,.passi-ind){position:relative;width:36px;height:36px;border-radius:18px;color:#cfc4b6;background:rgba(255,246,232,.12);box-shadow:none}
   .passi[data-chiave="cosa"] :is(.passi-x,.passi-ind)::after{content:"";position:absolute;inset:-5px}
-  .passi[data-chiave="cosa"] .passi-corpo{padding:26px 22px 0;overscroll-behavior:contain}
+  /* questo foglio è alto quanto quello che contiene: niente container-type:size (css/vetro.css lo mette alle finestre a tutto schermo), o resta solo il bordo */
+  .passi[data-chiave="cosa"] .passi-corpo{container-type:normal;flex:0 1 auto;min-height:0;padding:26px 22px 0;overscroll-behavior:contain}
+  .passi[data-chiave="cosa"] .passo{min-height:0}
   .passi[data-chiave="cosa"] .passo > .fondo{margin-inline:-22px;padding:10px 22px calc(20px + env(safe-area-inset-bottom,0px))}
   .passi[data-chiave="cosa"] .passo:not(:has(> .fondo)){padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
   .passi[data-chiave="cosa"] :is(.isola h2:first-child,.cosa-testa,.passo > h2){padding-right:88px}
 }
+@keyframes velo{from{opacity:0}}
 @keyframes dal-basso{from{transform:translateY(103%)}}
 .passi [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.passi .passi-scheda,.avviso-f{animation:none!important}}
@@ -89,22 +98,22 @@ body.master .app.isola{--alto:#171726}
 .app .sotto-l{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin-top:16px}
 .app .sotto-l > .poco:first-child{flex:1 1 200px}
 .app .sotto-l .poco button,.app p.poco button:not(.b){color:var(--ink-2)}
-.app .sotto-l .poco button:hover,.app p.poco button:not(.b):hover{color:var(--oro)}
+@media (hover:hover){.app .sotto-l .poco button:hover,.app p.poco button:not(.b):hover{color:var(--oro)}}
 .app .riposi{margin-top:18px;max-width:none}
 .app .tolti{color:var(--ink-3)}
 .app section > header.in-mezzo{align-items:center;min-height:36px}
 .app .ora-si{font-size:var(--t6);font-weight:700;color:var(--oro)}
 .app .car-t{display:flex;align-items:flex-end;gap:10px;width:100%}
-.app .car-t:hover :is(h2,.n){color:var(--oro)}
+@media (hover:hover){.app .car-t:hover :is(h2,.n){color:var(--oro)}}
 .app .riga.ferma{cursor:default}
 .app .riga .via{display:grid;place-items:center;width:36px;height:36px;margin-right:-8px;border-radius:18px;color:var(--ink-3)}
-.app .riga .via:hover{background:var(--velo-2);color:var(--ink)}
+@media (hover:hover){.app .riga .via:hover{background:var(--velo-2);color:var(--ink)}}
 .app .riga .via svg{width:17px;height:17px}
 .app .los.ferme button{pointer-events:none}
 .app .menu .spenta:not([aria-current]){opacity:.55}
 .app .riga .dopo .b,.app .riga > .b{position:relative;z-index:1}
 .app :is(h2,dd) > button{text-align:left}
-.app :is(h2,dd) > button:hover{color:var(--oro)}
+@media (hover:hover){.app :is(h2,dd) > button:hover{color:var(--oro)}}
 
 /* ---------- i fogli del master ---------- */
 .isola .stato{--col:2!important;margin-top:20px}
@@ -116,3 +125,21 @@ body.master .app.isola{--alto:#171726}
 .isola .poco + .chips{margin-top:18px}
 .isola .confronta tbody th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app.isola.argento{--fondo:#0c0c14;--alto:#171726}
+
+/* ---------- il telefono: leggero da dipingere, pronto al dito ---------- */
+@media (max-width:999.98px){
+  /* le sfumature calcolate a ogni movimento (ombre che seguono la sagoma, vetro sfocato) pesano sull'iPhone; sul fondo quasi nero non si vedevano */
+  .app .sten,.app .med{filter:none}
+  .app .pen.via{filter:saturate(.3) brightness(.86)}
+  .app .pen.via.su{filter:saturate(.6)}
+  .app .menu{background:var(--alto);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .app .stretta{filter:none;will-change:transform}
+  .app .stretta::after{content:"";position:absolute;z-index:-3;left:0;right:0;top:calc(100% - 13px);height:26px;background:linear-gradient(rgba(0,0,0,.46),transparent);pointer-events:none}
+  .veil .sheet,.vetro{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .passi:not([data-chiave="cosa"]){background:rgba(8,5,10,.95);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+/* sul telefono non c'è il mouse che passa sopra: il segno del tocco è questo, e finisce quando si alza il dito */
+@media (hover:none){
+  .app :is(button,summary,a,[role=button]):active:not(:disabled,.sten,.b,.int,.los button,.menu button,.scelta button){opacity:.6;transition-duration:0s}
+  .app .sten:active{scale:.985}
+}

@@ -60,8 +60,8 @@
   :is(.pc,.gp) .pips:where(:not(.app *)){gap:2px;padding:0;justify-content:flex-start}
   :is(.pc,.gp) .pip:where(:not(.app *)){width:26px;height:28px;border-radius:6px!important}
   :is(.pc,.gp) .pip:where(:not(.app *))::before{width:12px;height:12px;transition:background-color .15s,box-shadow .15s}
-  :is(.pc,.gp) .pip:hover:where(:not(.app *))::before{box-shadow:inset 0 0 0 1.6px var(--gold);background-color:var(--gold-soft)}
-  :is(.pc,.gp) .pip.on:hover:where(:not(.app *))::before{box-shadow:none;filter:brightness(1.1)}
+  @media (hover:hover){:is(.pc,.gp) .pip:hover:where(:not(.app *))::before{box-shadow:inset 0 0 0 1.6px var(--gold);background-color:var(--gold-soft)}}
+  @media (hover:hover){:is(.pc,.gp) .pip.on:hover:where(:not(.app *))::before{box-shadow:none;filter:brightness(1.1)}}
 
   .ab-riga:where(:not(.app *)){display:grid;grid-template-columns:16px minmax(0,1fr) auto 38px;align-items:center;width:100%;padding:0 10px;border:0;border-radius:7px;background:none;color:var(--pc-ink-2);font:inherit;font-size:15.5px;line-height:1.2;text-align:left;
     min-height:clamp(24px,calc((100dvh - var(--pc-barra) - var(--pc-banda) - var(--pc-avviso) - 132px) / 21),32px);transition:background-color .12s}
@@ -71,7 +71,7 @@
   .ab-riga b:where(:not(.app *)){font-family:var(--f-num);font-size:15px;font-weight:500;text-align:right}
   .ab-riga.p:where(:not(.app *)){color:var(--ink);font-weight:700}
   .ab-riga.p b:where(:not(.app *)){color:var(--gold);font-weight:600}
-  .ab-riga:hover:where(:not(.app *)){background:var(--pc-velo-2);color:var(--ink)}
+  @media (hover:hover){.ab-riga:hover:where(:not(.app *)){background:var(--pc-velo-2);color:var(--ink)}}
 
   .ab-riga[data-aperta]:where(:not(.app *)),.turno-v[data-aperta]:where(:not(.app *)){background:var(--gold-soft)!important}
 
@@ -79,14 +79,14 @@
   .turno-col h3:where(:not(.app *)){margin:0 0 4px;font-family:var(--f-body);font-size:15px;font-weight:700;color:var(--pc-ink-3)}
   .turno-v:where(:not(.app *)){display:flex;align-items:baseline;justify-content:space-between;gap:10px;width:calc(100% + 16px);min-height:29px;margin:0 -8px;padding:4px 8px;border:0;border-radius:7px;background:none;color:var(--ink);font:inherit;font-size:15.5px;line-height:1.3;text-align:left}
   .turno-v small:where(:not(.app *)){flex:none;font-size:13.5px;color:var(--pc-ink-3)}
-  button.turno-v:hover:where(:not(.app *)){background:var(--pc-velo-2)}
+  @media (hover:hover){button.turno-v:hover:where(:not(.app *)){background:var(--pc-velo-2)}}
   .turno-col p:where(:not(.app *)){margin:6px 0 0;font-size:14.5px;line-height:1.5;color:var(--pc-ink-3)}
   .turno-col p span:where(:not(.app *)){cursor:help}
 
   .ad + .ad:where(:not(.app *)){margin-top:22px}
   .ad .chips:where(:not(.app *)){gap:6px;margin:4px 0 12px}
   .ad .chip:where(:not(.app *)){min-height:30px;padding:0 11px;border:0;border-radius:8px;background:var(--pc-velo-2);color:var(--pc-ink-2);font-size:14.5px}
-  .ad .chip:hover:where(:not(.app *)){background:rgba(255,246,232,.15);color:var(--ink)}
+  @media (hover:hover){.ad .chip:hover:where(:not(.app *)){background:rgba(255,246,232,.15);color:var(--ink)}}
   .ad .chip.on:where(:not(.app *)){background:#a5283d;color:#fff}
 
   .ad .eff-riga:where(:not(.app *)){gap:10px;padding:6px 0;border:0}
@@ -100,28 +100,28 @@
 
   /* ---------- i pulsanti: piatti, bassi, uguali dappertutto ---------- */
   .btn:where(:not(.app *)),.bv:where(:not(.app *)),.bv.piccolo:where(:not(.app *)),.bv.largo:where(:not(.app *)){min-height:var(--pc-tasto);padding:0 14px;border-radius:9px;font-size:15px;background:var(--pc-velo-2);box-shadow:inset 0 0 0 1px var(--pc-linea);transition:background-color .15s,color .15s}
-  .btn:hover:not(:disabled):where(:not(.app *)),.bv:hover:not(:disabled):where(:not(.app *)){background:rgba(255,246,232,.16)}
+  @media (hover:hover){.btn:hover:not(:disabled):where(:not(.app *)),.bv:hover:not(:disabled):where(:not(.app *)){background:rgba(255,246,232,.16)}}
   .btn:active:where(:not(.app *)),.bv:active:where(:not(.app *)){transform:none}
   .btn:active:not(:disabled):where(:not(.app *)),.bv:active:not(:disabled):where(:not(.app *)){filter:brightness(.88)}
   .btn.up:where(:not(.app *)),.bv.oro:where(:not(.app *)),body.master .btn.up:where(:not(.app *)),body.master .bv.oro:where(:not(.app *)){color:#1f1408;background:var(--gold);box-shadow:none;font-weight:800;letter-spacing:0}
   body.master .btn.up:where(:not(.app *)),body.master .bv.oro:where(:not(.app *)){color:#12142e}
-  .btn.up:hover:not(:disabled):where(:not(.app *)),.bv.oro:hover:not(:disabled):where(:not(.app *)),body.master .btn.up:hover:not(:disabled):where(:not(.app *)),body.master .bv.oro:hover:not(:disabled):where(:not(.app *)){background:color-mix(in srgb,var(--gold) 80%,#fff)}
+  @media (hover:hover){.btn.up:hover:not(:disabled):where(:not(.app *)),.bv.oro:hover:not(:disabled):where(:not(.app *)),body.master .btn.up:hover:not(:disabled):where(:not(.app *)),body.master .bv.oro:hover:not(:disabled):where(:not(.app *)){background:color-mix(in srgb,var(--gold) 80%,#fff)}}
   .btn.dmg:where(:not(.app *)),.bv.cremisi:where(:not(.app *)){color:#fff;background:#b32c43;box-shadow:none}
-  .btn.dmg:hover:not(:disabled):where(:not(.app *)),.bv.cremisi:hover:not(:disabled):where(:not(.app *)){background:#c9374f}
+  @media (hover:hover){.btn.dmg:hover:not(:disabled):where(:not(.app *)),.bv.cremisi:hover:not(:disabled):where(:not(.app *)){background:#c9374f}}
   .btn.heal:where(:not(.app *)),.bv.verde:where(:not(.app *)){color:#08180e;background:var(--ok);box-shadow:none}
-  .btn.heal:hover:not(:disabled):where(:not(.app *)),.bv.verde:hover:not(:disabled):where(:not(.app *)){background:color-mix(in srgb,var(--ok) 82%,#fff)}
+  @media (hover:hover){.btn.heal:hover:not(:disabled):where(:not(.app *)),.bv.verde:hover:not(:disabled):where(:not(.app *)){background:color-mix(in srgb,var(--ok) 82%,#fff)}}
   
   .btn.rosso:where(:not(.app *)),.passo .fondo .btn.rosso:where(:not(.app *)),.passi-chiedi .btn.rosso:where(:not(.app *)){color:#ffb9c4;background:rgba(210,58,82,.14);box-shadow:inset 0 0 0 1px rgba(210,58,82,.45)}
-  .btn.rosso:hover:not(:disabled):where(:not(.app *)),.passo .fondo .btn.rosso:hover:not(:disabled):where(:not(.app *)){background:rgba(210,58,82,.28)}
+  @media (hover:hover){.btn.rosso:hover:not(:disabled):where(:not(.app *)),.passo .fondo .btn.rosso:hover:not(:disabled):where(:not(.app *)){background:rgba(210,58,82,.28)}}
   .btn.rosso.armed:where(:not(.app *)),.passo .fondo .btn.rosso.armed:where(:not(.app *)){color:#fff;background:#b32c43}
   .btn.link:where(:not(.app *)){min-height:32px;padding:0 4px;background:none;box-shadow:none;font-size:15px}
-  .btn.link:hover:not(:disabled):where(:not(.app *)){background:none;color:var(--gold);text-decoration-color:currentColor}
+  @media (hover:hover){.btn.link:hover:not(:disabled):where(:not(.app *)){background:none;color:var(--gold);text-decoration-color:currentColor}}
   .btn.step:where(:not(.app *)){min-width:var(--pc-tasto);min-height:var(--pc-tasto);padding:0;border-radius:9px}
   .btn.up kbd:where(:not(.app *)){margin-left:4px;color:inherit;background:rgba(10,8,20,.14);box-shadow:none}
   input:where(:not(.app *)),select:where(:not(.app *)),textarea:where(:not(.app *)){border-radius:9px}
   .sel-talento:where(:not(.app *)){border-color:var(--pc-linea-2);background-color:rgba(0,0,0,.3)}
   .seg button:where(:not(.app *)),.passo .seg button:where(:not(.app *)){min-height:var(--pc-tasto);padding:0 13px;border:0;border-radius:8px;background:var(--pc-velo-2);color:var(--pc-ink-2);font-size:15px;font-weight:700;transition:background-color .15s,color .15s}
-  .seg button:hover:not(:disabled):where(:not(.app *)){background:rgba(255,246,232,.16);color:var(--ink)}
+  @media (hover:hover){.seg button:hover:not(:disabled):where(:not(.app *)){background:rgba(255,246,232,.16);color:var(--ink)}}
   .seg button[aria-pressed="true"]:where(:not(.app *)),.passo .seg button[aria-pressed="true"]:where(:not(.app *)){background:var(--gold);color:#1f1408}
   body.master .seg button[aria-pressed="true"]:where(:not(.app *)){color:#12142e}
   .seg:has([data-n-grado]):where(:not(.app *)){display:grid;grid-template-columns:1fr 1fr} /* quattro gradi: due e due, non tre e uno */
@@ -132,7 +132,7 @@
   .passi-testa:where(:not(.app *)){display:flex;align-items:center;gap:8px;min-height:58px;padding:0 14px 0 24px}
   .passi-testa .passi-ind[hidden]:where(:not(.app *)){display:none!important}
   .passi-ind:where(:not(.app *)),.passi-x:where(:not(.app *)){flex:none;width:34px;height:34px;border-radius:9px;background:none;box-shadow:none;color:var(--pc-ink-3)}
-  .passi-ind:hover:where(:not(.app *)),.passi-x:hover:where(:not(.app *)){background:var(--pc-velo-2);color:var(--ink)}
+  @media (hover:hover){.passi-ind:hover:where(:not(.app *)),.passi-x:hover:where(:not(.app *)){background:var(--pc-velo-2);color:var(--ink)}}
   .passi-ind svg:where(:not(.app *)),.passi-x svg:where(:not(.app *)){width:19px;height:19px}
   .passi-ind:where(:not(.app *)){margin-left:-10px}
   .passi-tit:where(:not(.app *)){flex:1;flex-direction:row;align-items:center;gap:16px;padding:0}
@@ -148,10 +148,10 @@
   .passo .fondo.colonna:not(:has(.tre-btn)):where(:not(.app *)){flex-direction:row;align-items:center;justify-content:flex-end}
   .passo .fondo.colonna .gr-msg:where(:not(.app *)){flex:1 1 100%}
   .passo .fondo.colonna .btn.link:not(.rosso):where(:not(.app *)){background:var(--pc-velo-2);box-shadow:inset 0 0 0 1px var(--pc-linea);text-decoration:none}
-  .passo .fondo.colonna .btn.link:not(.rosso):hover:where(:not(.app *)){background:rgba(255,246,232,.16);color:var(--ink)}
+  @media (hover:hover){.passo .fondo.colonna .btn.link:not(.rosso):hover:where(:not(.app *)){background:rgba(255,246,232,.16);color:var(--ink)}}
   .passo .fondo.colonna .btn.link.rosso:where(:not(.app *)){min-height:40px;margin:0 auto 0 -10px;padding:0 10px}
   .passo .fondo.colonna [data-gr-chiusa]:where(:not(.app *)){margin-right:auto}
-  .passo .fondo.colonna .btn.link.rosso:hover:where(:not(.app *)){background:rgba(210,58,82,.2);color:#ffd0d8}
+  @media (hover:hover){.passo .fondo.colonna .btn.link.rosso:hover:where(:not(.app *)){background:rgba(210,58,82,.2);color:#ffd0d8}}
   .passo .hint:where(:not(.app *)){font-size:15px;line-height:1.45;color:var(--pc-ink-3)}
   .passo > .campo-m + .hint:where(:not(.app *)){margin-top:-8px}      /* la spiegazione è del campo sopra, non di quello dopo */
   .passo > .hint + .campo-m:where(:not(.app *)){margin-top:8px}
@@ -159,7 +159,7 @@
   .passo .aiuto:where(:not(.app *)){font-size:15.5px}
   .passo .lbl-sez:where(:not(.app *)){margin:8px 0 -8px}
   .carta:where(:not(.app *)){min-height:52px;padding:9px 16px;border-radius:11px;background:var(--pc-velo);transition:background-color .15s,border-color .15s}
-  button.carta:hover:not(:disabled):where(:not(.app *)){background:var(--pc-velo-2)}
+  @media (hover:hover){button.carta:hover:not(:disabled):where(:not(.app *)){background:var(--pc-velo-2)}}
   .carta .c-nome b:where(:not(.app *)){font-size:16.5px}
   .extra:where(:not(.app *)){min-height:48px;padding:8px 14px;border-radius:11px;background:var(--pc-velo)}
   .tasto:where(:not(.app *)),.casella:where(:not(.app *)),.totale:where(:not(.app *)){border-radius:11px}
@@ -186,7 +186,7 @@
   .passi[data-chiave="fine"] .passo > .fondo:where(:not(.app *)){justify-content:center}
   .tasto:where(:not(.app *)){min-height:44px;font-size:19px}
   .riga-danni:where(:not(.app *)),.riga-danni.ora:where(:not(.app *)){margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
-  .tasto:hover:not(.su):where(:not(.app *)){background:rgba(255,246,232,.15)}
+  @media (hover:hover){.tasto:hover:not(.su):where(:not(.app *)){background:rgba(255,246,232,.15)}}
   /* l'iniziativa: il dado che si sta scrivendo e, accanto, il totale che ne viene; la griglia sta sotto, per chi preferisce cliccare */
   .passi[data-chiave="iniziativa"]:not([data-fase="annuncio"]) .passo:where(:not(.app *)){display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;gap:14px 18px}
   .passi[data-chiave="iniziativa"] .passo > *:where(:not(.app *)){grid-column:1 / -1}
@@ -256,7 +256,7 @@
   .salita-az:where(:not(.app *)){flex-direction:row-reverse;justify-content:flex-start;gap:8px;margin-top:26px}
   .salita-az .bv:where(:not(.app *)){width:auto;min-height:40px;padding:0 18px;font-size:15.5px}
   .salita-az .btn.link:where(:not(.app *)){min-height:40px;padding:0 18px;border-radius:9px;background:var(--pc-velo-2);box-shadow:inset 0 0 0 1px var(--pc-linea);color:var(--ink);font-size:15.5px;text-decoration:none}
-  .salita-az .btn.link:hover:where(:not(.app *)){background:rgba(255,246,232,.16)}
+  @media (hover:hover){.salita-az .btn.link:hover:where(:not(.app *)){background:rgba(255,246,232,.16)}}
   /* il massimo ridotto: con il mouse c'è una tastiera vera, quindi al posto del tastierino il numero si scrive */
   @media (hover:hover) and (pointer:fine){
     .pf-tasti:where(:not(.app *)){display:none}
@@ -283,16 +283,16 @@
   .passo .mag-classi button[aria-pressed="true"]:where(:not(.app *)){color:#1f1408;background:var(--gold)}
   .mag-parti:where(:not(.app *)){display:flex;flex-direction:column;gap:2px;margin-top:14px}
   .mag-parti button:where(:not(.app *)){min-height:40px;padding:0 12px;border-radius:9px;background:none;box-shadow:none;color:var(--pc-ink-2);font-size:15.5px;align-items:center;transition:background-color .15s}
-  .mag-parti button:hover:where(:not(.app *)){background:var(--pc-velo)}
+  @media (hover:hover){.mag-parti button:hover:where(:not(.app *)){background:var(--pc-velo)}}
   .mag-parti button[aria-pressed="true"]:where(:not(.app *)){background:var(--pc-velo-2);box-shadow:none}
   .mag-parti b:where(:not(.app *)){font-size:15px}
   .mag > .mag-nota:where(:not(.app *)){margin:14px 26px 12px;font-size:14.5px;line-height:1.45;color:var(--pc-ink-3);text-wrap:pretty}
   .mag-nota .btn.link:where(:not(.app *)){display:block;min-height:28px;padding:0;font-size:14.5px}
   .mag > .mag-scelti:where(:not(.app *)){display:block;min-height:0;padding:10px 0 16px;overflow:hidden auto;border-top:1px solid var(--pc-linea);scrollbar-width:thin;scrollbar-color:var(--pc-linea-2) transparent}
   .mag-scelto:where(:not(.app *)){width:100%;justify-content:space-between;min-height:34px;padding:4px 12px;border-radius:8px;background:none;box-shadow:none;font-size:15px;line-height:1.3;text-align:left;white-space:normal;transition:background-color .15s}
-  .mag-scelto:hover:where(:not(.app *)){background:var(--pc-velo-2)}
+  @media (hover:hover){.mag-scelto:hover:where(:not(.app *)){background:var(--pc-velo-2)}}
   .mag-scelto svg:where(:not(.app *)){flex:none;width:14px;height:14px;color:var(--pc-ink-3)}
-  .mag-scelto:hover svg:where(:not(.app *)){color:var(--ink)}
+  @media (hover:hover){.mag-scelto:hover svg:where(:not(.app *)){color:var(--ink)}}
   .mag-vuoto:where(:not(.app *)){display:block;padding:4px 12px;font-size:14.5px;line-height:1.45;white-space:normal;color:var(--pc-ink-3)}
   .mag-cerca:where(:not(.app *)){grid-area:1 / 2 / 2 / 3;align-self:start;margin:16px 0 0 20px}
   .mag-cerca input:where(:not(.app *)){min-height:40px;padding-left:40px;border:0;border-radius:9px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--pc-linea);font-size:15.5px}
@@ -300,7 +300,7 @@
   .mag-cerca input:where(:not(.app *))::placeholder{color:var(--pc-ink-3)}
   .mag-da:where(:not(.app *)){grid-area:1 / 3 / 2 / 4;align-self:start;gap:2px;margin-top:16px;padding:3px;border:0;border-radius:9px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--pc-linea)}
   .mag-da button:where(:not(.app *)){min-height:34px;padding:0 12px;border:0;border-radius:7px;color:var(--pc-ink-3);transition:background-color .15s,color .15s}
-  .mag-da button:hover:where(:not(.app *)){color:var(--ink)}
+  @media (hover:hover){.mag-da button:hover:where(:not(.app *)){color:var(--ink)}}
   .mag-da button[aria-pressed="true"]:where(:not(.app *)){background:var(--pc-velo-2)}
   .mag-tuo:where(:not(.app *)){grid-area:1 / 4 / 2 / 5;align-self:start;min-height:40px;margin:16px 20px 0 0;gap:7px}
   .mag-tuo svg:where(:not(.app *)){width:15px;height:15px;color:var(--gold)}
@@ -310,9 +310,9 @@
   .mag-lista .sez small:where(:not(.app *)){font-family:var(--f-body);font-size:14.5px;font-weight:400;color:var(--pc-ink-3)}
   .mag-riga:where(:not(.app *)){position:relative;grid-template-columns:22px minmax(0,236px) minmax(0,1fr);column-gap:14px;align-items:start;padding:10px 12px;border-top:0;border-radius:9px;cursor:pointer;transition:background-color .15s}
   .mag-riga + .mag-riga:where(:not(.app *))::before{content:"";position:absolute;inset:0 12px auto;height:1px;background:var(--pc-linea)}
-  .mag-riga:hover:where(:not(.app *)){background:var(--pc-velo)}
+  @media (hover:hover){.mag-riga:hover:where(:not(.app *)){background:var(--pc-velo)}}
   .mag-tasto:where(:not(.app *)){grid-area:1/1;width:22px;height:22px;margin-top:1px;border-radius:6px;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1.5px var(--pc-linea-2);color:#1f1408}
-  .mag-riga:hover .mag-tasto[aria-pressed="false"]:where(:not(.app *)){box-shadow:inset 0 0 0 1.5px var(--gold)}
+  @media (hover:hover){.mag-riga:hover .mag-tasto[aria-pressed="false"]:where(:not(.app *)){box-shadow:inset 0 0 0 1.5px var(--gold)}}
   .mag-tasto svg:where(:not(.app *)){width:15px;height:15px}
   .mag-tasto .si-piu:where(:not(.app *)){display:none}
   .mag-apri:where(:not(.app *)){grid-area:1/2;min-height:0;padding:0;gap:1px}
@@ -332,7 +332,7 @@
   .mag-ogg .mag-cerca:where(:not(.app *)){grid-column:2/-1;margin-right:20px}
   .mag-ogg .mag-da:where(:not(.app *)){grid-area:1 / 1 / -1 / 2;align-self:stretch;flex-direction:column;gap:2px;margin:16px 12px;padding:0;border-radius:0;background:none;box-shadow:none;overflow:hidden auto}
   .mag-ogg .mag-da button:where(:not(.app *)){flex:none;min-height:38px;border-radius:9px;color:var(--pc-ink-2);font-size:15.5px;text-align:left}
-  .mag-ogg .mag-da button:hover:where(:not(.app *)){background:var(--pc-velo);color:var(--ink)}
+  @media (hover:hover){.mag-ogg .mag-da button:hover:where(:not(.app *)){background:var(--pc-velo);color:var(--ink)}}
   .mag-ogg .mag-da button[aria-pressed="true"]:where(:not(.app *)){background:var(--pc-velo-2);color:var(--ink)}
   .mag-ogg .mag-riga:where(:not(.app *)){grid-template-columns:minmax(0,240px) minmax(0,1fr) auto;align-items:center}
   .mag-ogg .mag-apri:where(:not(.app *)){grid-area:1/1}
@@ -340,8 +340,8 @@
   .mag-ogg .mag-testo p:where(:not(.app *)){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .mag-ogg .aperta .mag-testo p:where(:not(.app *)){display:block}
   .mag-ogg .mag-tasto:where(:not(.app *)){grid-area:1/3;width:34px;height:34px;margin:0;border-radius:9px;background:var(--pc-velo-2);box-shadow:inset 0 0 0 1px var(--pc-linea);color:var(--gold)}
-  .mag-ogg .mag-riga:hover .mag-tasto[aria-pressed="false"]:where(:not(.app *)){box-shadow:inset 0 0 0 1px var(--pc-linea-2)}
-  .mag-ogg .mag-tasto:hover:where(:not(.app *)){background:rgba(255,246,232,.16)}
+  @media (hover:hover){.mag-ogg .mag-riga:hover .mag-tasto[aria-pressed="false"]:where(:not(.app *)){box-shadow:inset 0 0 0 1px var(--pc-linea-2)}}
+  @media (hover:hover){.mag-ogg .mag-tasto:hover:where(:not(.app *)){background:rgba(255,246,232,.16)}}
   .mag-ogg .mag-tasto .si-piu:where(:not(.app *)){display:block}
   .mag-ogg .mag-tasto[aria-pressed="true"]:where(:not(.app *)){color:#1f1408;background:var(--gold)}
   .mag-ogg .mag-questo:where(:not(.app *)){grid-area:1/3}
@@ -353,7 +353,7 @@
   .passi[data-chiave="creazione"] .passo:where(:not(.app *)){display:grid;grid-template-columns:240px minmax(0,1fr);gap:0;height:100%;min-height:0;padding:0}
   .cg-passi:where(:not(.app *)){display:flex;flex-direction:column;gap:2px;padding:14px 12px;overflow:hidden auto;background:var(--pc-piano);scrollbar-width:thin;scrollbar-color:var(--pc-linea-2) transparent}
   .cg-passi button:where(:not(.app *)){display:flex;flex-direction:column;justify-content:center;flex:none;min-height:50px;padding:6px 14px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;text-align:left;transition:background-color .15s}
-  .cg-passi button:hover:not(:disabled):where(:not(.app *)){background:var(--pc-velo)}
+  @media (hover:hover){.cg-passi button:hover:not(:disabled):where(:not(.app *)){background:var(--pc-velo)}}
   .cg-passi button:disabled:where(:not(.app *)){opacity:1;color:var(--pc-ink-3)}
   .cg-passi button:disabled b:where(:not(.app *)){font-weight:400}
   .cg-passi [aria-current]:where(:not(.app *)){background:var(--pc-velo-2)}
@@ -398,8 +398,8 @@
   .opz-righe:where(:not(.app *)){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));grid-auto-flow:dense;gap:8px}
   .opz-riga:where(:not(.app *)),.passo .opz-riga:where(:not(.app *)){align-items:flex-start;gap:13px;min-height:52px;padding:11px 16px 12px 14px;border:1px solid var(--pc-linea);border-radius:11px;background:var(--pc-velo);transition:background-color .15s,border-color .15s}
   .opz-riga:first-child:where(:not(.app *)){border-top:1px solid var(--pc-linea)}
-  .opz-riga:hover:where(:not(.app *)){background:var(--pc-velo-2)}
-  .opz-riga:hover b:where(:not(.app *)){color:inherit}
+  @media (hover:hover){.opz-riga:hover:where(:not(.app *)){background:var(--pc-velo-2)}}
+  @media (hover:hover){.opz-riga:hover b:where(:not(.app *)){color:inherit}}
   .opz-riga[aria-pressed="true"]:where(:not(.app *)),.passo .opz-riga[aria-pressed="true"]:where(:not(.app *)){border-color:var(--gold);background:var(--gold-soft)}
   .opz-riga:where(:not(.app *))::before{margin-top:6px}
   .opz-riga b:where(:not(.app *)){font-size:16.5px;font-weight:700}
@@ -414,7 +414,7 @@
   .choice .opz-msg:where(:not(.app *)){color:#ffb3bf}
   .abpick:where(:not(.app *)){grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:14px}
   .abpick button:where(:not(.app *)){min-height:82px;padding:8px 4px;border:1px solid var(--pc-linea);border-radius:11px;background:var(--pc-velo);font-size:15.5px;line-height:1.35;transition:background-color .15s,border-color .15s}
-  .abpick button:hover:not(:disabled):where(:not(.app *)){background:var(--pc-velo-2)}
+  @media (hover:hover){.abpick button:hover:not(:disabled):where(:not(.app *)){background:var(--pc-velo-2)}}
   .abpick span:where(:not(.app *)),.abpick small:where(:not(.app *)){display:block}
   .abpick span:where(:not(.app *)){margin-bottom:2px;font-family:var(--f-body);font-size:15px;font-weight:700;color:var(--ink)}
   .abpick small:where(:not(.app *)){font-size:14px;font-weight:400;color:var(--pc-ink-3)}
@@ -495,8 +495,8 @@
   .fc-piu:where(:not(.app *)){min-height:44px;font-size:15.5px}
   .fc-piu svg:where(:not(.app *)){width:16px;height:16px;margin:0 9px}
   .fc-az:where(:not(.app *)){min-height:32px;padding:0 12px;border-radius:8px;background:var(--pc-velo-2);box-shadow:inset 0 0 0 1px var(--pc-linea);color:var(--pc-ink-2);font-size:14.5px;transition:background-color .15s,color .15s}
-  .fc-az:hover:where(:not(.app *)){background:rgba(255,246,232,.16)}
-  .fc-riga:not(.ferma):hover:where(:not(.app *)),.fc-piu:hover:where(:not(.app *)){background:var(--pc-velo)}
+  @media (hover:hover){.fc-az:hover:where(:not(.app *)){background:rgba(255,246,232,.16)}}
+  @media (hover:hover){.fc-riga:not(.ferma):hover:where(:not(.app *)),.fc-piu:hover:where(:not(.app *)){background:var(--pc-velo)}}
   .fc-fondo:where(:not(.app *)){display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 24px 18px;border-top:1px solid var(--pc-linea);background:none}
   .fc-scelte:where(:not(.app *)){order:2;display:flex;gap:8px}
   .fc-scelte .bv:where(:not(.app *)){min-height:40px;padding:0 18px;font-size:15.5px}
