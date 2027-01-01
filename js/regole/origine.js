@@ -34,7 +34,7 @@ const lancia = p => [p.cl, (p.sub || {}).lancia].find(da => da && da.magia && Ar
 const primoLivello = f => { for (let l = 1; l <= 20; l++) if (f(l)) return l; return 0; };
 /* i privilegi che la scheda chiama in un altro modo rispetto all'elenco dei livelli (o che lì stanno insieme a un altro) */
 const ALTROVE = { druido: { "druidico": 1, "corpo senza tempo": 18 }, mago: { "libro degli incantesimi": 1 }, monaco: { "raffica di colpi": 2, "difesa paziente": 2, "passo del vento": 2 },
-  paladino: { "punizione divina": 2, "voto di inimicizia": 3, "abiura nemico": 3 }, "seguace-guerriero": { "attaccante": 1, "difensore": 1, "recuperare energie": 2, "critico migliorato": 3 } };
+  paladino: { "punizione divina": 2, "voto di inimicizia": 3, "abiura nemico": 3 }, "seguace-guerriero": { "attaccante": 1, "difensore": 1, "recuperare energie": 2, "critico migliorato": 3 }, "seguace-incantatore": { mago: 1, guaritore: 1, prodigio: 1 } };
 const ARCANUM = { 6: 11, 7: 13, 8: 15, 9: 17 };
 /* da che livello la classe (o la sua sottoclasse) dà quel privilegio; 0 se non si sa */
 function livelloDi(C, p, da, nome) {
@@ -62,8 +62,8 @@ const rigaSub = (C, S, p) => C.percorso(S).find(r => r.classe === p.id && r.def.
 function diClasse(C, S, p, i, parti) {
   const nome = p.cl.nome, magia = lancia(p), dopo = i > 0, sa = saUsare(p.id, dopo), quale = p.sub && p.sub.nome;
   const base = { id: p.id, nome, livelli: livelliDi(C, p, p.cl, p.lv), riga: null };
-  if (p.cl.seguace) return { ...base, che: `Seguace · ${p.lv}° livello`, fonte: TASHA, testo: "Un compagno che viaggia con il gruppo. Sale di livello con una classe tutta sua, più semplice di quelle dei personaggi.",
-    note: [["Dado vita", `d${p.cl.dadoVita}`], ["Tiri salvezza", elencoNomi(p.cl.ts.map(k => ABL[k]))], ...(quale ? [["Ruolo marziale", quale]] : [])] };
+  if (p.cl.seguace) return { ...base, che: `Seguace · ${p.lv}° livello`, fonte: TASHA, testo: `Un compagno che viaggia con il gruppo. Sale di livello con una classe tutta sua, più semplice di quelle dei personaggi.${p.cl.testo ? ` ${p.cl.testo}` : ""}`,
+    note: [["Dado vita", `d${p.cl.dadoVita}`], ["Tiri salvezza", elencoNomi(p.cl.ts.map(k => ABL[k]))], ...(quale ? [[p.cl.nomeSottoclasse || "Ruolo marziale", quale]] : [])] };
   return { ...base, che: `Classe · ${p.lv}° livello`, fonte: manuale(p.cl.fonte) || PHB, testo: inBreveClasse(p.id), note: [
     ["Si sceglie", dopo ? `salendo di livello, dopo ${conArticolo(parti[0].cl.nome)}` : "creando il personaggio"], ["Dado vita", `d${p.cl.dadoVita}`],
     ["Tiri salvezza", dopo ? "restano quelli della prima classe" : elencoNomi(p.cl.ts.map(k => ABL[k]))],

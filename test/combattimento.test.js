@@ -52,3 +52,12 @@ test("fine turno: in fondo si torna in cima e sale il round", () => {
   assert.deepEqual(indietro({ turno: 0, round: 2 }, 3), { turno: 2, round: 1 });
   assert.deepEqual(indietro({ turno: 0, round: 1 }, 3), { turno: 0, round: 1 });
 });
+
+test("chi è uscito dal gioco si salta, avanti e indietro; se sono usciti tutti il turno fa un passo solo", () => {
+  const via = new Set([1]), salta = i => via.has(i);
+  assert.deepEqual(avanza({ turno: 0, round: 1 }, 3, salta), { turno: 2, round: 1 });
+  assert.deepEqual(indietro({ turno: 2, round: 1 }, 3, salta), { turno: 0, round: 1 });
+  via.add(2); assert.deepEqual(avanza({ turno: 0, round: 1 }, 3, salta), { turno: 0, round: 2 });
+  via.add(0); assert.deepEqual(avanza({ turno: 0, round: 1 }, 3, salta), { turno: 1, round: 1 });
+  assert.deepEqual(indietro({ turno: 0, round: 1 }, 2, i => i === 0), { turno: 0, round: 1 });
+});

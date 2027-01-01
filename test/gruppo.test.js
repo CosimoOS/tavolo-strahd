@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { normalizzaGruppo, eMaster, accessi, schedeDi, congedati, persona, conPersona, chiama, persone, conGiocatore, senzaGiocatore, assegna, conPersonaggio,
-  congeda, conRitratto, richiama, senzaPersonaggio, nuovoId, pulisciAccesso, conNome, conInizio, conChiusa, STORICO_GRUPPO, perArchivio, motivoCopia, differenza, puoCambiare } from "../js/regole/gruppo.js";
+  caduto, divisi, congeda, conRitratto, richiama, senzaPersonaggio, nuovoId, pulisciAccesso, conNome, conInizio, conChiusa, STORICO_GRUPPO, perArchivio, motivoCopia, differenza, puoCambiare } from "../js/regole/gruppo.js";
 import { CANCELLA, conCampi } from "../js/regole/campi.js";
 
 const BASE = { nome: "La maledizione di Strahd", master: "dm",
@@ -221,4 +221,11 @@ test("copia del gruppo: il motivo racconta la modifica, così nello storico le r
   assert.equal(motivoCopia("Tao: lo gioca Dario"), "prima di «Tao: lo gioca Dario»");
   assert.equal(motivoCopia(""), "prima di una modifica al gruppo");
   assert.equal(motivoCopia(), "prima di una modifica al gruppo");
+});
+
+test("chi è morto si tiene a parte da chi è solo via", () => {
+  const g = congeda(congeda(base(), "ireena", { motivo: "morta", dal: 5 }), "rex", { motivo: "rapito" });
+  assert.equal(caduto(g, "ireena"), true); assert.equal(caduto(g, "rex"), false); assert.equal(caduto(g, "petrus"), false); assert.equal(caduto(g, "nessuno"), false);
+  assert.equal(caduto(congeda(g, "rex", { motivo: "mortalmente stanco" }), "rex"), false);
+  assert.deepEqual(divisi(g, ["ireena", "rex"]), { via: ["rex"], caduti: ["ireena"] });
 });

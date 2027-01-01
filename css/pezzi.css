@@ -553,6 +553,11 @@ body,body *{font-variant-numeric:lining-nums!important}
 .app .confronta.tutta :is(td,th).primo{padding-left:26px}
 
 /* lo stemma da scegliere */
+/* i ritratti pronti: visi da scegliere, quello messo ha il filo d'oro */
+:where(.app) .pronti{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.app .pronti button{position:relative;display:block;aspect-ratio:1;padding:0;border-radius:14px;overflow:hidden;background:var(--velo-2)}
+:where(.app) .pronti img{display:block;width:100%;height:100%;object-fit:cover}
+.app .pronti button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px var(--oro)}
 :where(.app) .figure{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .app .figure button{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;transition:background-color .15s}
 @media (hover:hover){.app .figure button:hover{background:var(--velo-2)}}

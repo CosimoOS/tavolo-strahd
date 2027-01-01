@@ -27,6 +27,7 @@ import { cuore, medaglio, scudo, stemma, stemmaDi, tinte, vociStemma, COLORI_STE
 import { sceltaStemma, toccoStemma } from "./disegno/sceltaStemma.js";
 import { sten } from "./disegno/pezzi.js";
 import { figuraClasse } from "./regole/qualeFigura.js";
+import * as Seg from "./creazioneSeguace.js";
 
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 const $ = id => document.getElementById(id);
@@ -38,8 +39,8 @@ const elenco = v => v.length < 2 ? v.join("") : `${v.slice(0, -1).join(", ")} e 
 const articolo = nome => `${/^(s[^aeiou]|z|gn|ps|x)/i.test(nome) ? "uno" : "un"} ${nome.toLowerCase()}`;
 /* il passo del talento c'è solo per chi ne riceve uno dalla razza */
 const TUTTI = ["chi", "razza", "classe", "punteggi", "background", "abilita", "talento", "equip", "riepilogo"];
-const passi = z => TUTTI.filter(p => p !== "talento" || razza(z).talento), passo = z => passi(z)[z.passo];
-const TITOLI = { chi: "Nome e stemma", razza: "Razza", classe: "Classe", punteggi: "Caratteristiche", background: "Background", abilita: "Abilità", talento: "Talento", equip: "Equipaggiamento", riepilogo: "Riepilogo" };
+const seguace = z => z.tipo === "seguace", passi = z => seguace(z) ? Seg.PASSI : TUTTI.filter(p => p !== "talento" || razza(z).talento), passo = z => passi(z)[z.passo];
+const TITOLI = { ...Seg.TITOLI, chi: "Nome e stemma", razza: "Razza", classe: "Classe", punteggi: "Caratteristiche", background: "Background", abilita: "Abilità", talento: "Talento", equip: "Equipaggiamento", riepilogo: "Riepilogo" };
 
 /* le due caratteristiche che servono di più a ogni classe (i consigli delle regole libere) */
 const PRINCIPALI = { barbaro: ["for", "cos"], bardo: ["car", "des"], chierico: ["sag", "cos"], druido: ["sag", "cos"], guerriero: ["for", "cos"], ladro: ["des", "int"],
@@ -64,7 +65,7 @@ function stemmaLibero() {
 
 /* a che livello è il gruppo: si guardano le schede di chi gioca adesso */
 async function guardaGruppo(z) {
-  const g = gruppoAttuale(), ids = Object.keys(g.personaggi).filter(k => !g.personaggi[k].congedo && PERSONAGGI[k]);
+  const g = gruppoAttuale(), tutti = Object.keys(g.personaggi).filter(k => PERSONAGGI[k]), vivi = tutti.filter(k => !g.personaggi[k].congedo), ids = vivi.length ? vivi : tutti;   // se non gioca più nessuno vale il livello di chi c'era
   const livelli = await Promise.all(ids.map(k => D.archivio.leggi(`personaggi/${k}`).then(d => (d && d.level) || PERSONAGGI[k].def.level, () => PERSONAGGI[k].def.level)));
   if (Z !== z || !livelli.length) return;
   z.gruppo = livelloGruppo(livelli); if (!z.livelloToccato) z.livello = z.gruppo;
@@ -73,7 +74,7 @@ async function guardaGruppo(z) {
 /** Apre la creazione guidata. */
 export function apriCreazione(d) {
   D = { archivio: null, avvisa: () => {}, di: null, dopo: () => {}, ...d };
-  Z = { passo: 0, fin: 0, msg: "", salvo: false, nome: "", stemma: stemmaLibero(), di: D.di || "", femminile: false,
+  Z = { tipo: "pg", seg: Seg.nuovo(), passo: 0, fin: 0, msg: "", salvo: false, nome: "", stemma: stemmaLibero(), di: D.di || "", femminile: false,
     livello: 1, gruppo: 0, livelloToccato: false,
     razza: "", variante: "", altra: { nome: "", bonus: {}, vel: "9" }, liberi: [], liberiDue: [], abilitaRazza: [], talento: null, altri: false,
     classe: "", metodo: "serie", punteggi: null, toccati: false,
@@ -118,9 +119,10 @@ function ripulisci(z) {
 
 /* cosa manca per passare al passo dopo: una frase, vuota se si può andare avanti */
 function manca(z) {
+  if (seguace(z) && passo(z) !== "chi") return Seg.manca(z, passo(z));
   const r = razza(z), cl = CLASSI[z.classe];
   switch (passo(z)) {
-    case "chi": return z.nome.trim() ? "" : "Scrivi il nome del personaggio.";
+    case "chi": return z.nome.trim() ? "" : "Scrivi il nome.";
     case "razza": return !z.razza ? "Scegli una razza." : r.varianti && !z.variante ? `Manca una scelta: ${r.titoloVarianti.toLowerCase()}` : "";
     case "classe": return cl ? "" : "Scegli una classe.";
     case "punteggi":
@@ -141,6 +143,7 @@ function manca(z) {
 /* i valori di partenza del passo in cui si entra */
 function prepara(z) {
   const p = passo(z), cl = CLASSI[z.classe];
+  if (p === "base") Seg.carica(() => { if (Z === z && passo(z) === "base") disegna(); });
   if (p === "punteggi" && !z.punteggi) z.punteggi = conMetodo(z.metodo, null, principali(z));
   if (p === "talento" && !z.talento) z.talento = { ...statoAsi(), mode: "feat" };
   if (p === "equip" && !z.equip && cl) z.equip = clone(cl.creazione.equip);
@@ -155,6 +158,8 @@ const tutte = NOMI.map(n => [n, n]);
 function passoChi(z) {
   const g = gruppoAttuale();
   return `<p class="domanda">Chi è?</p>
+    <div class="seg">${tasti([["pg", "Personaggio"], ["seguace", "Seguace"]], "data-cg-tipo", [z.tipo])}</div>
+    <p class="aiuto">${seguace(z) ? "Un compagno di viaggio che qualcuno di voi muove, anche in combattimento. Ha una scheda più semplice e sale con il gruppo." : "Chi giochi tu: razza, classe e storia si scelgono nei prossimi passi."}</p>
     <div class="cg-chi"><span class="cg-stemma" id="cgStemma">${stemma(z.stemma, { piena: true })}</span>
       <label class="campo-m"><span class="lbl">Nome</span><input id="cgNome" data-cg="nome" type="text" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false" value="${esc(z.nome)}"></label></div>
     <p class="lbl-sez">Il suo stemma</p>
@@ -315,6 +320,7 @@ function selettore(el) {
 }
 /* a sinistra, sul computer: i passi, e sotto a quelli già fatti che cosa si è scelto */
 function deciso(z, passo) {
+  if (seguace(z) && passo !== "chi") return Seg.deciso(z, passo);
   const p = z.punteggi, r = razza(z);
   switch (passo) {
     case "chi": return z.nome.trim();
@@ -330,10 +336,12 @@ function deciso(z, passo) {
 }
 const indice = z => `<nav class="cg-passi" aria-label="I passi">${passi(z).map((p, i) => { const d = i <= z.fin ? deciso(z, p) : "";
   return `<button type="button" data-cg-vai="${i}"${i === z.passo ? ` aria-current="step"` : ""}${i > z.fin ? " disabled" : ""}><b>${TITOLI[p]}</b>${d ? `<small>${esc(d)}</small>` : ""}</button>`; }).join("")}</nav>`;
+/* i pezzi che servono anche ai passi di un seguace (js/creazioneSeguace.js) */
+const pezzi = () => ({ esc, fondo, carta, tasti, di: D.di });
 function disegna(nuovoPasso = false) {
   if (!Z) return;
   const su = document.activeElement, dove = !nuovoPasso && su && su.closest && su.closest("#passi .passi-corpo") ? selettore(su) : null;
-  const dentro = DISEGNI[passo(Z)](Z);
+  const p = passo(Z), dentro = seguace(Z) && p !== "chi" ? Seg.DISEGNI[p](Z, pezzi()) : DISEGNI[p](Z);
   if (suComputer()) {
     const era = document.querySelector("#passi .cg-pagina"), y = !nuovoPasso && era ? era.scrollTop : 0;
     Z.f.mostra(`${indice(Z)}<div class="cg-pagina">${dentro}</div>`, { nuovoPasso });
@@ -382,6 +390,8 @@ function clic(e) {
   if (ha("cgCrea")) return crea();
   z.msg = "";
   if (ha("figura") || ha("colore")) z.stemma = toccoStemma(z.stemma, b, z.nome);
+  else if (ha("cgTipo")) { if (z.tipo !== d.cgTipo) { z.tipo = d.cgTipo; z.fin = 0; z.f.chiama(seguace(z) ? "Nuovo seguace" : "Nuovo personaggio"); } }
+  else if (seguace(z) && Seg.tocco(z, d)) ;
   else if (ha("cgDi")) z.di = d.cgDi;
   else if (ha("cgLei")) z.femminile = d.cgLei === "1";
   else if (ha("cgLiv")) { z.livello = Math.max(1, Math.min(20, z.livello + +d.cgLiv)); z.livelloToccato = true; }
@@ -412,6 +422,7 @@ const nelPasso = e => !!Z && !!e.target.closest && !!e.target.closest("#passi .p
 document.addEventListener("input", e => {
   if (!nelPasso(e)) return;
   const t = e.target, d = t.dataset, z = Z;
+  if (seguace(z) && Seg.scritto(z, t, pezzi())) { if (z.msg) { z.msg = ""; z.f.pezzo("#cgMsg", ""); } return; }
   if (z.talento && asiScritto(z.talento, t)) return;
   if (d.cg === "nome") {
     z.nome = t.value;
@@ -427,7 +438,7 @@ document.addEventListener("input", e => {
   } else return;
   if (z.msg) { z.msg = ""; z.f.pezzo("#cgMsg", ""); }
 });
-document.addEventListener("toggle", e => { if (Z && e.target.matches && e.target.matches("#passi .cg-altri")) Z.altri = e.target.open; }, true);
+document.addEventListener("toggle", e => { if (Z && e.target.matches && e.target.matches("#passi .cg-altri")) { if (e.target.matches(".cs-altre")) Z.seg.altre = e.target.open; else Z.altri = e.target.open; } }, true);
 document.addEventListener("change", e => {
   if (!nelPasso(e)) return;
   const t = e.target, d = t.dataset, z = Z;
@@ -447,7 +458,7 @@ document.addEventListener("keydown", e => {
    e uno nuovo con lo stesso nome se la ritroverebbe addosso. */
 async function crea() {
   const z = Z, s = scelte(z);
-  if (z.salvo || problemi(s, CLASSI).length) return disegna();
+  if (z.salvo || (seguace(z) ? !Seg.completo(z) || !z.nome.trim() : problemi(s, CLASSI).length)) return disegna();
   z.salvo = true; z.msg = ""; z.f.pezzo("#cgMsg", "");
   const bottone = document.querySelector("#passi [data-cg-crea]");
   if (bottone) { bottone.disabled = true; bottone.textContent = "Lo creo…"; }
@@ -459,7 +470,7 @@ async function crea() {
       if (await D.archivio.leggi(`personaggi/${prova}`) == null) id = prova; else presi.push(prova);
     }
     if (id) {
-      const P = creaPersonaggio({ ...s, id }, CLASSI);
+      const P = seguace(z) ? Seg.nasce(z, id) : creaPersonaggio({ ...s, id }, CLASSI);
       fatto = await salvaGruppo(conPersonaggio(gruppoAttuale(), id, P, z.di), `${P.name} è nel gruppo`);
       if (!fatto) guaio = "Non creato: controlla la connessione e riprova.";
     } else guaio = "Non creato: prova con un altro nome.";

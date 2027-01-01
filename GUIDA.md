@@ -195,6 +195,8 @@ Le monete in cima, poi quello che porti **diviso per tipo**: armatura, armi, ogg
   cos'è e lo metti nell'inventario; un'arma va anche tra gli attacchi, con i suoi numeri. Quello che non c'è lo scrivi tu.
   In *Magici* ci sono tutti quelli delle regole libere e quelli della Guida del Dungeon Master, di Tasha e di Xanathar: gli oggetti
   meravigliosi sono divisi per rarità e gli **artefatti** stanno in fondo. Nella pagina di un oggetto c'è scritto da quale manuale viene.
+- **Il disegno:** lo sceglie l'app dal nome. Per cambiarlo apri l'oggetto, *Modifica*, **Disegno**: ce ne sono più di cinquanta, e vale
+  ovunque si veda quell'oggetto, anche tra gli attacchi. Se lo sceglie il master nel catalogo, lo vedono tutti quelli che ce l'hanno.
 - **Da descrivere:** dove c'è scritto così l'app non sa che cos'è: aprila e cercala nell'elenco (*È questo*), o scrivi tu che cosa fa. Se viene dalla vostra storia può descriverla il
   master, e da quel momento la leggono tutti.
 - **Che cosa ti dà:** il **+** nella sua pagina mette un bonus (CA, tiri salvezza, una resistenza…), un incantesimo o un potere, un attacco.
@@ -271,6 +273,14 @@ smettere di giocare per un po' senza che la persona sparisca.
 - **Congeda** (accanto al personaggio): per chi adesso non gioca. Scegli il perché, se vuoi: *Rapita*, *In viaggio*, *Morta*
   o *Altro*. Finché è congedato non compare tra le schede, sul Tavolo e nell'iniziativa; la scheda resta salvata com'è.
   Lo ritrovi nello stesso pannello, sotto *Congedati*, con **Richiama**.
+- **Quando qualcuno muore per davvero:** a tre fallimenti contro la morte la pagina Scheda scrive *Morto* (o *Morta*) e chiede che cosa
+  succede. *È tornato in vita* lo rialza con 1 PF, e si può annullare. *Dire addio* lo mette tra i **Caduti**: la scheda resta salvata, non
+  combatte più, e se era in uno scontro i suoi turni si saltano da soli. Poi *Nuovo personaggio* ne crea un altro, già al livello del
+  gruppo. Il master riceve un avviso in cima al Tavolo e può fare la stessa scelta da lì. Un caduto si può sempre *richiamare*.
+- **Un seguace** (un compagno che viaggia con voi e che qualcuno muove, come Ireena): *Nuovo personaggio*, poi **Seguace**. Scegli da chi
+  parte (una persona qualunque è un *Popolano*; ci sono anche animali e piccole creature), correggi i numeri se il master te ne ha dati
+  altri, e decidi che cosa sa fare: **Guerriero**, **Esperto** o **Incantatore** (gli ultimi due devono parlare almeno una lingua). Nasce
+  al livello del gruppo, ha la sua scheda e nello scontro il suo turno: l'iniziativa la tira l'app, il resto lo fai tu con i dadi veri.
 - **Nuova campagna:** nome, giorno d'inizio e chi gioca. Chi la crea ne è il master; schede, scontri e bestiario sono separati
   da quelli dell'altra. Si entra con lo stesso PIN. Per passare dall'una all'altra: *Chi sei* → *Campagna*.
 
@@ -515,6 +525,14 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 60 le icone del menu si muovono** quando le tocchi: lo scudo si alza, le spade si incrociano, i dadi rotolano. Dura meno di mezzo
+  secondo e la pagina cambia intanto, senza aspettare. Chi sul telefono ha acceso *Riduci movimento* non lo vede.
+  - L'app è pronta per i **ritratti già fatti**, uno o più per classe: quando ci saranno, si sceglieranno da *Ritratto e stemma*, accanto alla tua immagine.
+  - **L'app risponde prima:** sul telefono la voce del menu reagisce appena la tocchi, le pagine entrano scivolando, i fogli si possono riprendere col
+    dito anche mentre salgono, e l'elenco degli oggetti si apre subito.
+  - **Seguaci:** chiunque può creare un compagno da muovere anche in combattimento (capitolo 5).
+  - **Morte definitiva:** *Dire addio*, i *Caduti* e un personaggio nuovo al livello del gruppo (capitolo 5).
+  - **Il disegno di un oggetto** si può scegliere (capitolo 4, *Inventario*).
 - **Con la versione 59 cambia come si legge la scheda**, non quello che c'è scritto: le schede restano quelle di prima e non c'è niente da preparare.
   - I punti ferita sono un **cuore** che si svuota e la Classe Armatura uno **scudo**. *Danno* e *Cura* non sono più pulsanti a parte: si tocca il cuore.
   - I poteri, le armi, gli incantesimi e gli oggetti hanno un **medaglione** con la loro figura, che si svuota quando li usi.

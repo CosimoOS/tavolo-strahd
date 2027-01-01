@@ -46,10 +46,11 @@ import { rinfresca } from "./cose/pagina.js";
 import { impugna, indossa } from "./cose/usare.js";
 import { contaCatalogo, descrivi as descriviNelCatalogo, segretoDi, suCatalogo, svela } from "./oggettiCampagna.js";
 import { appenaNoti } from "./regole/catalogo.js";
-import { PAGINE, avviaTelaio, inCima, ripartiDallAlto, telaio } from "./telaio.js";
+import { PAGINE, avviaTelaio, entra, inCima, muoviVoce, ripartiDallAlto, telaio } from "./telaio.js";
 import { dati as datiPagina, impostaGioco, segnaAperta } from "./pagine/gioco.js";
 import { apriGruppo } from "./disegno/mosse.js";
 import { applicaPg } from "./pagine/gruppo.js";
+import { apriAddio } from "./gruppo.js";
 
 const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t; return e.innerHTML.replace(/"/g, "&quot;"); }
@@ -373,7 +374,7 @@ function vaiA(sez, chiudiScontro = true) {
     else if (sez === "oggetti") { v.classList.add("in-oggetti"); onOggetti(); }
     else v.dataset.pagina = sez;
   }
-  disegna(); if (sezione() !== era) inCima();
+  disegna(); if (sezione() !== era) { inCima(); entra(era, sezione()); }
 }
 /* il titolo della finestra: per il master è la sezione in cui si trova, non l'ultima scheda aperta */
 function segnaTitolo() { document.title = titoloFinestra({ master: perMaster, sezione: sezione(), nome: C ? C.name : "", titoli: TITOLI }); }
@@ -616,7 +617,7 @@ $("vistaScheda").addEventListener("click", e => {
   const gr = e.target.closest("[data-gruppo]");
   if (gr) { apriGruppo(gr.dataset.gruppo); return disegna(); }
   const fa = e.target.closest("[data-fa]");
-  if (fa) return ({ sali: () => openLevel(), primo: () => openLevel(true), scelte: primaScelta, annullaLiv: () => annullaLivello(fa) }[fa.dataset.fa] || (() => {}))();
+  if (fa) return ({ sali: () => openLevel(), primo: () => openLevel(true), scelte: primaScelta, annullaLiv: () => annullaLivello(fa), rivive: () => ctx.applicaPf("cura", 1), addio: () => apriAddio(cur) }[fa.dataset.fa] || (() => {}))();
   const po = e.target.closest("[data-pool]");
   if (po) { const k = po.dataset.pool; S[k] = Math.max(0, Math.min(+po.dataset.max, (S[k] || 0) - +po.dataset.n)); change(); return; }
   const ex = e.target.closest("[data-exh]");
@@ -642,10 +643,20 @@ $("vistaScheda").addEventListener("click", e => {
   const sco = e.target.closest("[data-scorda]");
   if (sco) { if (dueTocchi(sco)) { S.daParte = scorda(S, sco.dataset.scorda); change(); } return; }
 });
+/* col dito il menu risponde appena lo si tocca, non quando il dito si alza: è quel decimo di secondo che fa sembrare lenta un'app.
+   Il clic che arriva subito dopo è dello stesso tocco, e non conta */
+let giaToccata = null;
+$("vistaScheda").addEventListener("pointerdown", e => {
+  giaToccata = null; if (e.pointerType !== "touch" || !e.isPrimary) return;
+  const vai = e.target.closest("#barra [data-vai]:not(.spenta)"); if (!vai) return;
+  giaToccata = vai; vaiDalMenu(vai.dataset.vai); muoviVoce(vai.dataset.vai);
+});
+["pointerup", "pointercancel"].forEach(ev => window.addEventListener(ev, () => { if (giaToccata) setTimeout(() => { giaToccata = null; }, 350); }));
 /* la cornice: il menu, l'altro personaggio, chi sei, i punti ferita. Vale anche per il master senza schede */
 $("vistaScheda").addEventListener("click", e => {
   const vai = e.target.closest("[data-vai]");
-  if (vai) return vai.classList.contains("spenta") ? toast(`${C.name} non lancia incantesimi. Uno dato da un oggetto si mette da «Aggiungi», nella Scheda`, 4500) : vaiDalMenu(vai.dataset.vai);
+  if (vai && vai === giaToccata) return void (giaToccata = null);
+  if (vai) return vai.classList.contains("spenta") ? toast(`${C.name} non lancia incantesimi. Uno dato da un oggetto si mette da «Aggiungi», nella Scheda`, 4500) : (vaiDalMenu(vai.dataset.vai), muoviVoce(vai.dataset.vai));
   const pg = e.target.closest("#app [data-passa]"); if (pg) return passaA(pg.dataset.passa);
   if (e.target.closest("[data-conto]")) return apriChiSei();
   if (e.target.closest("[data-chiudi-pannello]")) return lasciando(chiudiPannello);

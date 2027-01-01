@@ -63,7 +63,7 @@ test("in tutte le classi, a ogni privilegio si sa dare il suo livello", () => {
   for (const [id, c] of Object.entries(CLASSI)) for (const s of Object.keys(c.sottoclassi || {})) {
     const P = crea(id, s), S = di(P);
     for (const g of P.gruppiPrivilegi(20, X(P, S), S).filter(g => g.id.startsWith(id))) for (const v of g.voci) {
-      const o = origineVoce(P, S, g, v); if (v[0] === "Parata") { assert.equal(o.fonte, ""); continue; }   // è del personaggio, non del manuale dei seguaci
+      const o = origineVoce(P, S, g, v);
       assert.match(o.sotto, /^Dal(l')? ?\d+° livello/, `${g.id}: ${v[0]}`);
     }
   }

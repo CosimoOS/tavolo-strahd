@@ -68,6 +68,14 @@ test("l'immagine di una creatura: prima il suo animale, poi la sua specie, e sol
   assert.equal(f("Orso bruno", ["bestia", "umanoide"]), "", "finché l'orso non c'è, non prende il lupo"); assert.equal(f("Ratto mannaro", ["umanoide"]), "umanoide"); assert.equal(f("Ragno-fase", ["mostruosita"]), "mostruosita");
   assert.equal(f("Goblin", []), ""); assert.equal(f("Un nome mai sentito"), ""); assert.equal(immagineDi(null, TUTTE), "");
 });
+test("i nemici più comuni hanno la loro immagine, e finché manca vale quella della specie", () => {
+  const NEMICI = ["goblin", "orco", "coboldo", "gnoll", "soldato", "cultista", "incantatore", "scheletro", "zombi", "fantasma", "vampiro", "licantropo"], TUTTE = ["umanoide", "nonmorto", "bestia", "ratto", "cavallo", ...NEMICI];
+  const f = (nome, ci = TUTTE, altro = {}) => immagineDi({ ...(MOSTRI.find(m => m.nome === nome) || { nome }), ...altro }, ci);
+  for (const [nome, k] of [["Goblin", "goblin"], ["Hobgoblin", "goblin"], ["Bugbear", "goblin"], ["Orco", "orco"], ["Coboldo", "coboldo"], ["Gnoll", "gnoll"], ["Guardia", "soldato"], ["Veterano", "soldato"], ["Cavaliere", "soldato"], ["Cultista", "cultista"], ["Fanatico del culto", "cultista"],
+    ["Mago", "incantatore"], ["Arcimago", "incantatore"], ["Scheletro", "scheletro"], ["Zombi", "zombi"], ["Ghoul", "zombi"], ["Fantasma", "fantasma"], ["Spettro", "fantasma"], ["Vampiro", "vampiro"], ["Progenie vampirica", "vampiro"], ["Lupo mannaro", "licantropo"]]) assert.equal(f(nome), k, nome);
+  assert.equal(f("Ratto mannaro"), "ratto", "un ratto mannaro resta un ratto"); assert.equal(f("Scheletro di cavallo da guerra"), "nonmorto", "non è uno scheletro con l'elmo"); assert.equal(f("Bandito"), "umanoide"); assert.equal(f("Mezzodrago rosso veterano"), "umanoide", "ha il muso di un drago");
+  assert.equal(f("Goblin", ["umanoide"]), "umanoide"); assert.equal(f("Zombi", ["nonmorto"]), "nonmorto"); assert.equal(f("Lupo mannaro", ["bestia", "umanoide"]), "bestia"); assert.equal(f("Goblin", []), "");
+});
 test("nel modulo la specie si sceglie, il resto del genere si scrive", () => {
   assert.deepEqual(dividiGenere("Non morto Medio, legale malvagio"), { specie: "Non morto", resto: "Medio, legale malvagio" });
   assert.deepEqual(dividiGenere("Bestia"), { specie: "Bestia", resto: "" });

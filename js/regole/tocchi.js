@@ -18,4 +18,6 @@ export function avvisoSpento({ perche, scelto, conferma }) {
 
 /** Le istruzioni scritte per il dito, dette per il mouse: «Tocca di nuovo» diventa «Clicca di nuovo», «Tocca un nome» «Clicca su un nome».
     «Tocca a te» (e a chiunque altro) resta com'è: non è un comando da premere. */
-export const perMouse = testo => testo.replace(/\b([Tt])occa(?:ne)?(?= (?!a\b)(di nuovo|per\b)?|$)/g, (_, t, senza) => (t === "T" ? "Clicca" : "clicca") + (senza ? "" : " su"));
+const SUL = { il: "sul", lo: "sullo", la: "sulla", i: "sui", gli: "sugli", le: "sulle" };
+export const perMouse = testo => testo.replace(/\b([Tt])occa (?:(l)(['’])|(il|lo|la|i|gli|le)(?= ))/g, (_, t, l, ap, art) => `${t === "T" ? "Clicca" : "clicca"} ${l ? `sull${ap}` : SUL[art]}`)
+  .replace(/\b([Tt])occa(?:ne)?(?= (?!a\b)(di nuovo|per\b)?|$)/g, (_, t, senza) => (t === "T" ? "Clicca" : "clicca") + (senza ? "" : " su"));

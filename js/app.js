@@ -19,7 +19,7 @@ import { aggiungiMostri, mostriGiaPresenti } from "./nemici.js";
 import { avviaScontro, fermaScontro, mostraVista, scontroPerMe, statoScontroBreve, mostraBestiario } from "./scontro.js";
 import { PERSONAGGI, profilo, impostaGruppo, gruppoAttuale, scegliCampagna } from "./personaggi/index.js";
 import { CAMPAGNA_BASE, ordina } from "./regole/campagne.js";
-import { eMaster, perArchivio } from "./regole/gruppo.js";
+import { caduto, elencoNomi, eMaster, perArchivio } from "./regole/gruppo.js";
 import { stemmaDi } from "./stemmi.js";
 import { esc, lista, riga, stemma, sten, tinte } from "./disegno/pezzi.js";
 import { impostaOggetti, impostaOpzioni, opzioni } from "./campagna.js";
@@ -132,7 +132,7 @@ const altreCampagne = () => ordina(carte(), { di: attivo.id }).filter(c => c.id 
 function attesaGiocatore(p) {
   const via = p.congedati.filter(k => PERSONAGGI[k]);
   mostraAttesa({ stemma: p.stemma, titolo: p.persona || p.nome, giocatore: true,
-    testo: via.length ? "Adesso nessuno dei tuoi personaggi gioca." : "Non hai ancora un personaggio. Crealo adesso, oppure aspetta che te lo dia il master.",
+    testo: via.length && via.every(k => caduto(gruppoAttuale(), k)) ? `${elencoNomi(via.map(k => PERSONAGGI[k].name))}: una storia finita. La prossima comincia da un personaggio nuovo, al livello del gruppo.` : via.length ? "Adesso nessuno dei tuoi personaggi gioca." : "Non hai ancora un personaggio. Crealo adesso, oppure aspetta che te lo dia il master.",
     azioni: (via.length ? lista(via.map(k => riga({ cl: "mossa", prima: stemma(PERSONAGGI[k].stemma), n: esc(PERSONAGGI[k].name), s: esc(motivoCongedo(k)), dopo: `<button type="button" class="b piccolo" data-attesa-richiama="${esc(k)}" aria-label="Richiama ${esc(PERSONAGGI[k].name)}">Richiama</button>` }))) : "")
       + tasto("data-attesa-crea", via.length ? "Crea un nuovo personaggio" : "Crea il tuo personaggio", true),
     altro: altreCampagne().length ? `<button type="button" data-attesa-campagna>Cambia campagna</button>` : "" });

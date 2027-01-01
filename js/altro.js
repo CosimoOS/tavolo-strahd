@@ -60,7 +60,7 @@ function consegne() {
 const ultima = p => p.entrate && p.entrate[0];
 function indice(D) {
   const accese = REGOLE.filter(([k]) => opzioni()[k]).length, gente = D.persone.filter(p => !p.master), u = accessi && D.persone.filter(ultima).sort((a, b) => ultima(b).t - ultima(a).t)[0];
-  return [["personaggi", "Personaggi", `${D.inGioco.length} in gioco${D.via.length ? `, ${D.via.length} in congedo` : ""}`],
+  return [["personaggi", "Personaggi", `${D.inGioco.length} in gioco${D.via.length ? `, ${D.via.length} in congedo` : ""}${D.caduti.length ? `, ${D.caduti.length} ${D.caduti.length === 1 ? "caduto" : "caduti"}` : ""}`],
     ["persone", "Giocatori", !gente.length ? "ancora nessuno" : gente.every(p => p.scritto) ? esc(gente.map(p => p.nome).join(", ")) : `${gente.length}, scrivi come si chiamano`],
     ["regole", "Regole del tavolo", `${accese} ${accese === 1 ? "accesa" : "accese"} su ${REGOLE.length}`],
     ["copie", "Copie di sicurezza", "un file con tutto, e le versioni di prima"],
@@ -74,7 +74,8 @@ const regola = (n, t, dopo = "") => `<div class="regola"><div><h3>${n}</h3><p>${
 const PARTI = {
   personaggi: D => `${testa("Personaggi", aggiungi(`data-gr="nuovo-pg"`, "Nuovo"))}
     ${D.inGioco.length ? elenco(D.inGioco.map(p => rigaPg(p, `${p.classe}, ${p.giocatore ? `gioca ${p.giocatore}` : p.senzaNome ? "manca il nome di chi gioca" : "senza giocatore"}`))) : `<p class="poco">Nessun personaggio in gioco. Li crei tu, oppure ognuno crea il suo la prima volta che entra.</p>`}
-    ${D.via.length ? `<section><h2>In congedo</h2><p class="poco">Adesso non giocano: la loro scheda resta com'era.</p>${elenco(D.via.map(p => rigaPg(p, p.motivo)))}</section>` : ""}`,
+    ${D.via.length ? `<section><h2>In congedo</h2><p class="poco">Adesso non giocano: la loro scheda resta com'era.</p>${elenco(D.via.map(p => rigaPg(p, p.motivo)))}</section>` : ""}
+    ${D.caduti.length ? `<section><h2>Caduti</h2><p class="poco">La loro storia è finita, la loro scheda resta.</p>${elenco(D.caduti.map(p => rigaPg(p, p.motivo)))}</section>` : ""}`,
   persone: D => `${testa("Giocatori", aggiungi(`data-gr="nuovo-giocatore"`, "Nuovo"))}
     ${elenco(D.persone.map(p => rigaPersona(D, p, `${p.master ? "fa il master" : p.gioca.length ? `gioca ${esc(elencoNomi(p.gioca))}` : "nessun personaggio in gioco"}${p.scritto ? "" : `, ${p.master ? "scrivi il tuo nome" : "scrivi come si chiama"}`}`)))}
     <p class="poco nota-f">All'ingresso ognuno tocca il suo personaggio e scrive il suo PIN. ${esc(D.nota)}</p>`,

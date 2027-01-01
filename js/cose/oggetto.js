@@ -23,7 +23,7 @@ import { apriArma } from "./attacco.js";
 import { apriEffetto, campiCosa, rigaEffetto, senzaEffetto } from "./effetto.js";
 import { mettiIn, nuovaSezione, sezioneDi } from "../regole/sezioni.js";
 import { doveSta } from "./stato.js";
-import { figuraIncantesimo, figuraOggetto, sagoma } from "../regole/qualeFigura.js";
+import { FIGURE_OGGETTI, figuraIncantesimo, figuraOggetto, sagoma } from "../regole/qualeFigura.js";
 import { apriPagina, esc, parte, testa, testaCon, testo } from "./pagina.js";
 import { cambiaQui, caricheHtml, frase, impugna, indossa, interruttorePronta, interruttori, parla, sintonia, spese } from "./usare.js";
 
@@ -39,6 +39,7 @@ const veste = v => v.tipo === "armatura" || v.tipo === "scudo", conta = v => v.m
 const CAMPI = [
   { id: "nome", tipo: "testo", etichetta: "Nome", max: 80, segnaposto: "Es. Corno del custode" },
   { id: "tipo", tipo: "scelta", etichetta: "Che cos'è", opzioni: Object.entries(CATEGORIE) },
+  { id: "fig", tipo: "figura", etichetta: "Disegno", opzioni: FIGURE_OGGETTI, ora: v => figuraOggetto(v.nome, { tipo: v.tipo, arma: { da: v.da }, fig: v.fig }) },
   { id: "raro", tipo: "scelta", etichetta: "Rarità", opzioni: [["", "Non è magico"], ...RARITA.map(r => [r, maiuscola(r)])] },
   { id: "t", tipo: "area", etichetta: "Descrizione", righe: 5, max: 2000, segnaposto: "Com'è fatto, che cosa fa, da dove viene…" },
   { id: "base", tipo: "numero", etichetta: v => v.tipo === "scudo" ? "Quanto dà alla CA" : "CA di base", mezza: true, min: 0, max: 30, se: veste },
@@ -56,7 +57,7 @@ const CAMPI = [
   { id: "torna", tipo: "testo", etichetta: "Quante ne tornano", max: 12, segnaposto: "Tutte", aiuto: "Un tiro o un numero: 1d6+1, oppure 2. Se tornano tutte lascialo vuoto.", se: v => conta(v) && v.riposo === "lungo" },
 ];
 /* nel catalogo del master ci sono due cose in più: come altro lo si chiama, e quello che non deve sapere nessuno */
-const CAMPI_MASTER = [...CAMPI.slice(0, 4), { id: "altri", tipo: "testo", etichetta: "Altri nomi", max: 400, segnaposto: "Es. corno di bronzo, il corno verde", aiuto: "Separati da una virgola. Chi ha nell'inventario una cosa che si chiama così è come se avesse questa." }, ...CAMPI.slice(4),
+const CAMPI_MASTER = [...CAMPI.slice(0, 5), { id: "altri", tipo: "testo", etichetta: "Altri nomi", max: 400, segnaposto: "Es. corno di bronzo, il corno verde", aiuto: "Separati da una virgola. Chi ha nell'inventario una cosa che si chiama così è come se avesse questa." }, ...CAMPI.slice(5),
   { id: "titNota", tipo: "titolo", etichetta: "Lo sai solo tu" }, { id: "nota", tipo: "area", etichetta: "Nota", righe: 3, max: 1200, segnaposto: "Dove si trova, chi lo cerca, che cosa succede se…", aiuto: "I giocatori non la leggono mai, nemmeno dopo che conoscono l'oggetto." }];
 const QUANTI = { id: "quanti", tipo: "numero", etichetta: "Quanti", min: 1, max: 999 };
 /* scelto che è uno scudo o un'armatura, i numeri partono da quelli giusti */
@@ -75,7 +76,7 @@ export function apriOggettoNuovo(ctx, { nome = "", da = null, indietro = null, f
   const N = v => { const r = nuovoOggetto(ctx.S, v, v.quanti, d); return r && conMassimo(ctx.S, r.S); };
   return apriPagina(ctx, { indietro, finito, modulo: { ...m,
     titolo: "Un oggetto", si: "Aggiungi", aiuto: ctx.catalogo ? "Lo vedi solo tu, finché non lo fai conoscere al gruppo." : "Scrivi quello che sai: il resto lo aggiungi quando lo scopri.",
-    campi: ctx.catalogo ? m.campi : [...CAMPI.slice(0, 4), QUANTI, ...CAMPI.slice(4)],
+    campi: ctx.catalogo ? m.campi : [...CAMPI.slice(0, 5), QUANTI, ...CAMPI.slice(5)],
     valori: () => ({ ...valoriDi(d, maiuscola(nome)), altri: "", quanti: 1 }), dopo: N, detto: v => `Nell'inventario: ${v.nome.trim()}` } });
 }
 

@@ -10,14 +10,15 @@ import { alCambioSchermo, invito, suComputer, tieniPosto } from "./schermo.js";
 import { finestra, finestraAperta, lasciando } from "./passi.js";
 import { avvisiMaster, inVista, numeriGruppo } from "./regole/tavolo.js";
 import { apriConsegna, daVedere } from "./consegne.js";
-import { apriCongedo } from "./gruppo.js";
+import { apriAddio, apriCongedo } from "./gruppo.js";
+import { caduto } from "./regole/gruppo.js";
 import { apriDi, ctxDi } from "./scheda.js";
 import { metti } from "./disegno/morph.js";
 import { cuore, esc, FR, ico, interr, lista, medaglio, riga, scudo, stemma, testa, tinte } from "./disegno/pezzi.js";
 import { rinfresca } from "./cose/pagina.js";
 import { apriDanni, apriIspirazione, apriRiposo, avviaInsieme } from "./insieme.js";
 import { inGriglia } from "./pagine/gioco.js";
-import { avviaGruppoMaster, chiGiocaPg, classeDi, comeStaPg, restanoPg, salvezze, tesi } from "./pagine/gruppo.js";
+import { applicaPg, avviaGruppoMaster, chiGiocaPg, classeDi, comeStaPg, restanoPg, salvezze, tesi } from "./pagine/gruppo.js";
 import { toccaScheda } from "./regole/losanghe.js";
 
 const $ = id => document.getElementById(id);
@@ -31,7 +32,7 @@ export function mostraTavolo() { metti($("vistaTavolo"), pagina()); }
 /** È cambiato qualcosa mentre la si guarda; se si è altrove ci pensa mostraTavolo quando si torna. */
 export const ridisegnaTavolo = () => disegna();
 const gruppo = () => D.schede().map(D.riepilogo).filter(Boolean);
-const congedati = () => { const g = gruppoAttuale(); return Object.keys(g.personaggi).filter(k => g.personaggi[k].congedo && PERSONAGGI[k]); };
+const congedati = () => { const g = gruppoAttuale(); return Object.keys(g.personaggi).filter(k => g.personaggi[k].congedo && !caduto(g, k) && PERSONAGGI[k]); };
 
 /* ---------- la pagina ---------- */
 /* quello che si fa a tutti insieme. Durante uno scontro non ci si riposa: il medaglione resta al suo posto, spento, e dice perché */
@@ -61,9 +62,9 @@ function banda(r) {
 const chiSono = () => suComputer() ? "" : `<button type="button" class="chi-sono" data-conto aria-label="Chi sei: cambia profilo o campagna">${stemma("dm", { piena: true })}</button>`;
 /* ciò che aspetta il master: lo stemma di chi riguarda, che cos'è, e il tocco lo apre. Senza niente la pagina comincia dagli stendardi */
 function avvisi(l) {
-  const v = avvisiMaster({ consegne: daVedere(), attesa: salgono(l).map(id => l.find(r => r.id === id)) }), { ora, altri } = inVista(v, tuttiAvvisi);
+  const v = avvisiMaster({ caduti: l.filter(r => r.morte === "morto"), consegne: daVedere(), attesa: salgono(l).map(id => l.find(r => r.id === id)) }), { ora, altri } = inVista(v, tuttiAvvisi);
   if (v.length <= 3) tuttiAvvisi = false;
-  return v.length ? `<ul class="avvisi" aria-label="Avvisi">${ora.map(a => `<li data-mk="${a.fa}-${esc(a.k)}"><button type="button" class="avviso-m" data-tav-avviso="${a.fa}" data-k="${esc(a.k)}">${stemma((D.riepilogo(a.k) || {}).stemma || "dm", { piatto: true })}<span><b>${a.fa === "livelli" ? esc(a.titolo) : a.titolo}</b><small>${esc(a.sotto)}</small></span>${FR}</button></li>`).join("")}${
+  return v.length ? `<ul class="avvisi" aria-label="Avvisi">${ora.map(a => `<li data-mk="${a.fa}-${esc(a.k)}"><button type="button" class="avviso-m" data-tav-avviso="${a.fa}" data-k="${esc(a.k)}">${stemma((D.riepilogo(a.k) || {}).stemma || "dm", { piatto: true })}<span><b>${a.fa === "consegna" ? a.titolo : esc(a.titolo)}</b><small>${esc(a.sotto)}</small></span>${FR}</button></li>`).join("")}${
     altri ? `<li data-mk="altri"><button type="button" class="avviso-m altri" data-tav-altri><b>Altri ${altri} avvisi</b>${ico("giu", "freccia")}</button></li>` : ""}</ul>` : "";
 }
 const vuoto = via => `${testa("Tavolo", chiSono())}${avvisi([])}<div class="vuota" style="padding-top:clamp(40px,14cqh,120px)"><h2>Il tavolo è vuoto</h2><p class="sotto">I personaggi li crei tu, oppure ognuno crea il suo: appena c'è, lo vedi steso qui.</p><button type="button" class="b pieno" data-tav-nuovo>Nuovo personaggio</button></div>${via.length ? tesi([], via, null) : ""}`;
@@ -117,7 +118,7 @@ function vediLivelli(nuovoPasso = true) {
   /* chi parte più in alto del 1° (deciso quando è nato) sta ancora salendo da sé: il via non si toglie da qui */
   const daSoli = schede.filter(s => !attesa.includes(s.id) && s.livello < viaFino(o.salite, s.id, s.finoAl)), dietro = indietro(schede, o.salite), torna = g.filter(r => r.tornaA != null);
   L.mostra(`${isola(`${cima("Livelli", "Accendi chi sale, poi dai il via")}
-    <div class="chi-fa">${lista(g.map(r => { const su = Math.min(20, viaFino(o.salite, r.id, r.livello) + 1); return riga({ cl: "mossa", prima: stemma(r.stemma, { piena: true }), n: esc(r.nome), s: r.livello >= 20 ? "è già al 20°" : `dal livello ${r.livello} al ${su}`, dopo: r.livello >= 20 ? "" : interr(`data-sal="${esc(r.id)}"`, sal.has(r.id), `${r.nome} sale di livello`) }); }))}</div><p class="cosa">Sul telefono di chi sale si apre il passaggio di livello.</p>
+    <div class="chi-fa">${lista(g.map(r => { const su = Math.min(20, viaFino(o.salite, r.id, r.livello) + 1); return riga({ cl: "mossa", prima: stemma(r.stemma, { piena: true }), n: esc(r.nome), s: r.livello >= 20 ? "è già al 20°" : `dal livello ${r.livello} ${su === 8 || su === 11 ? "all'" : "al "}${su}`, dopo: r.livello >= 20 ? "" : interr(`data-sal="${esc(r.id)}"`, sal.has(r.id), `${r.nome} sale di livello`) }); }))}</div><p class="cosa">Sul telefono di chi sale si apre il passaggio di livello.</p>
     ${attesa.length ? `<div class="d-voci"><h3>Devono ancora salire</h3><div class="chips">${attesa.map(id => `<button type="button" class="chip" data-liv-togli="${esc(id)}" aria-label="Togli il via a ${esc(nome(id))}">${esc(nome(id))}${ico("chiudi")}</button>`).join("")}</div><p class="cosa">${invito("Tocca un nome per togliergli il via.")}</p></div>` : ""}
     ${daSoli.map(s => `<p class="cosa">${esc(nome(s.id))} sta salendo fino al ${s.finoAl}: è il livello scelto quando è nato il personaggio.</p>`).join("")}
     ${dietro.chi.length ? `<p class="cosa">${esc(fraseIndietro(dietro.chi.map(id => ({ nome: nome(id), livello: g.find(r => r.id === id).livello })), dietro.gruppo))}</p><button type="button" class="b" style="margin-top:12px" data-liv-raggiungi>${dietro.chi.length === 1 ? "Portalo" : "Portali"} al ${dietro.gruppo}°</button>` : ""}
@@ -150,7 +151,7 @@ document.addEventListener("click", e => {
   if (pg) { const k = pg.dataset.tavPg; if (!suComputer()) return apriPersonaggio(k); if (!e.detail && scelto === k) return D.apriScheda(k); scelto = k; return disegna(); }
   if (via) return D.apriPg(via.dataset.congedato);
   const av = e.target.closest("[data-tav-avviso]");
-  if (av) return lasciando(() => av.dataset.tavAvviso === "consegna" ? apriConsegna(av.dataset.k) : apriLivelli());
+  if (av) return lasciando(() => av.dataset.tavAvviso === "consegna" ? apriConsegna(av.dataset.k) : av.dataset.tavAvviso === "caduto" ? apriAddio(av.dataset.k, () => applicaPg(av.dataset.k, "cura", 1)) : apriLivelli());
   if (e.target.closest("[data-tav-altri]")) { tuttiAvvisi = true; return disegna(); }
   if (e.target.closest("[data-tav-nuovo]")) return D.nuovoPersonaggio();
   const ins = e.target.closest("[data-tav-insieme]"); if (ins) return lasciando(INSIEME[ins.dataset.tavInsieme][2]);

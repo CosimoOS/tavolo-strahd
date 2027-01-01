@@ -7,7 +7,7 @@
 
    stato: "chiuso" → nessuno scontro · "tiri" → si tira l'iniziativa · "in corso" → si gioca a turni.
    Ogni scontro ha un id nuovo: i tiri rimasti da uno scontro vecchio non contano più. */
-import { PERSONAGGI, PROFILI, suGruppo } from "./personaggi/index.js";
+import { gruppoAttuale, PERSONAGGI, PROFILI, suGruppo } from "./personaggi/index.js";
 import { CONFIG } from "./config.js";
 import { gemma, rombo, stemma, stemmaDi, vociStemma } from "./stemmi.js";
 import { inCima } from "./telaio.js";
@@ -41,7 +41,7 @@ let ascolti = [], SC = null, TIRATI = {}, vista = false, rimandato = null, ultim
 let inizioTurno = () => [], pfDi = () => null, riepilogoDi = () => null, copiaFine = () => {}, passaScheda = () => {}, schedaAperta = () => null, alTavolo = () => {};
 /* il master cambia le regole del tavolo (scontro leggero o completo): la schermata si ridisegna */
 suOpzioni(() => { if (SC) { modoScontro(); if (SC.stato === "in corso") disegna(); } });
-[suGruppo, suCarte].forEach(quando => quando(() => { if (SC && SC.stato && SC.stato !== "chiuso") disegna(); }));   // uno stemma o un ritratto cambiato si vede subito nella fila dei turni
+[suGruppo, suCarte].forEach(quando => quando(() => { if (SC && SC.stato && SC.stato !== "chiuso") { saltaFuori(); disegna(); } }));   // uno stemma o un ritratto cambiato si vede subito nella fila dei turni
 /* la finestra si allarga o si stringe: lo scontro da telefono e quello da computer sono impaginati in modo diverso */
 alCambioSchermo(() => { if (SC) { modoScontro(); disegna(); } });
 /* la scheda cambia (PF, nome…): la banda in alto si aggiorna */
@@ -110,7 +110,7 @@ export function statoScontroBreve() {
 /** Per la versione per computer: c'è uno scontro per chi è entrato? Tocca a lui, o deve ancora tirare l'iniziativa? round: solo quando si gioca a turni. */
 export function scontroPerMe() {
   if (!SC || !SC.stato || SC.stato === "chiuso" || !(dm || (SC.partecipanti || []).some(p => mio(p.id)))) return null;
-  const a = attivo(), tocca = !!(a && mio(a.id)), tira = daTirare().length > 0, dopo = SC.stato === "in corso" ? dopoDi(SC).voce : null, chi = v => !v ? "" : mio(v.id) ? "te" : visibile(v) ? nomeConConta(v) : "il master";
+  const a = attivo(), tocca = !!(a && mio(a.id)), tira = daTirare().length > 0, dopo = SC.stato === "in corso" ? dopoDi(SC, fuoriGioco).voce : null, chi = v => !v ? "" : mio(v.id) ? "te" : visibile(v) ? nomeConConta(v) : "il master";
   if (SC.stato !== "in corso") return { tocca, tira, round: 0, tinta: "dm", segno: stemma("dm"), titolo: "Iniziativa", sotto: tira ? "tira il tuo d20" : "si aspettano i tiri" };
   return { tocca, tira, round: SC.round, ...segnoDi(a), titolo: tocca ? "Tocca a te" : `Tocca a ${chi(a) || "…"}`, sotto: dopo && dopo.id !== (a || {}).id ? `poi ${mio(dopo.id) ? "tocca a te" : chi(dopo)}` : `round ${SC.round}` };
 }
@@ -153,6 +153,16 @@ const tiroDi = id => { const t = TIRATI[id]; return t && SC && t.scontro === SC.
 const mio = id => miei.includes(id);
 const attivo = () => (SC && SC.stato === "in corso" && SC.ordine && SC.ordine[SC.turno]) || null;
 
+/* ---------- chi esce dal gioco a scontro aperto ---------- */
+/* un personaggio morto per davvero, o congedato: il suo stendardo lascia la fila e i suoi turni si saltano. Un giocatore può solo passare al
+   prossimo: se quello non c'è più, il passo in più lo fa il telefono del master */
+const fuoriGioco = v => !!(v && (gruppoAttuale().personaggi[v.id] || {}).congedo), saltati = i => fuoriGioco((SC.ordine || [])[i]);
+let saltato = "";
+function saltaFuori() {
+  if (!dm || !SC || SC.stato !== "in corso" || inVolo || !saltati(SC.turno) || saltato === chiaveTurno(SC)) return;
+  const dopo = avanza(SC, SC.ordine.length, saltati); if (saltati(dopo.turno)) return;
+  saltato = chiaveTurno(SC); arch.aggiorna(DOC, { ...dopo, ...timbro() }).catch(() => { saltato = ""; });
+}
 /* ---------- reazioni ai cambiamenti ---------- */
 function aggiorna() {
   if (!SC) return;
@@ -167,6 +177,7 @@ function aggiorna() {
   else if (SC.stato !== "chiuso" && congedo) { clearTimeout(congedo); congedo = null; }   // ne è già iniziato un altro
 
   controllaSconfitti();
+  saltaFuori();
   modoScontro();
   controllaVittoria();
   document.dispatchEvent(new Event("scontro:cambiato"));   // il Tavolo del master si aggiorna
@@ -461,7 +472,7 @@ const pfPg = id => dm ? pfDi(id) : null;   // i punti ferita dei compagni li ved
 /* di chi si vede il pannello: il master sul computer ne sceglie uno, altrimenti chi agisce */
 const davantiA = a => { const g = suComputer() && guardo && guardo.turno === chiaveTurno(SC) && (SC.ordine || []).find(v => v.id === guardo.id); return g || a; };
 function stendardi() {
-  const tiri = SC.stato === "tiri", l = (tiri ? SC.partecipanti || [] : SC.ordine || []).filter(visibile), a = attivo(), su = dm && suComputer() && !tiri ? (davantiA(a) || {}).id : null;
+  const tiri = SC.stato === "tiri", l = (tiri ? SC.partecipanti || [] : SC.ordine || []).filter(v => visibile(v) && !fuoriGioco(v)), a = attivo(), su = dm && suComputer() && !tiri ? (davantiA(a) || {}).id : null;
   const cr = l.filter(creature), sg2 = sigle(cr.map(nomeConConta)), sigla = new Map(cr.map((v, i) => [v.id, sg2[i]]));
   return `<ul class="turni" data-mk="turni">${l.map(v => {
     const crea = creature(v), t = tiri ? tiroDi(v.id) : null, ini = tiri ? (t ? t.tot : "") : v.tot, ora = !!a && a.id === v.id, nome = nomeConConta(v), { tinta } = segnoDi(v), volto = crea && dm ? ritrattoGruppo(v.id) : "";
@@ -485,7 +496,7 @@ function htmlTiri() {
 }
 
 /* ---------- i turni, per il master ---------- */
-const poi = () => { const d = dopoDi(SC); return `Round ${SC.round}${d.voce && d.voce.id !== (attivo() || {}).id ? `, poi ${visibile(d.voce) ? esc(nomeConConta(d.voce)) : "il master"}` : ""}`; };
+const poi = () => { const d = dopoDi(SC, fuoriGioco); return `Round ${SC.round}${d.voce && d.voce.id !== (attivo() || {}).id ? `, poi ${visibile(d.voce) ? esc(nomeConConta(d.voce)) : "il master"}` : ""}`; };
 const leggero = () => scontroLeggero(opzioni());
 /* chi si ha davanti: un personaggio con il cuore, lo scudo e come sta, o una creatura con quello che fa */
 function pannello(v, tocca) {
@@ -618,7 +629,7 @@ async function tocco(e) {
     } else if (az === "fine" || az === "indietro") {
       inVolo = true; disegna();
       const n = (SC.ordine || []).length;
-      const dopo = az === "fine" ? avanza(SC, n) : indietro(SC, n);
+      const dopo = (az === "fine" ? avanza : indietro)(SC, n, dm ? saltati : undefined);
       await arch.aggiorna(DOC, { ...dopo, ...timbro() });
       if (az === "fine" && !suComputer()) inCima();
       if (az === "indietro") toast(`Di nuovo il turno di ${(SC.ordine[dopo.turno] || {}).nome || "…"} (round ${dopo.round})`);

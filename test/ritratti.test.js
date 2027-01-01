@@ -1,8 +1,8 @@
 /* Test dei ritratti: quali immagini si accettano, dove restano e dove non devono finire, il ritaglio con il dito. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { INGRANDIMENTO, inizio, pezzo, posa, quadro, senzaRitratti, tieniRitratti, trascina, valido, zoom } from "../js/regole/ritratti.js";
-import { conChi, impostaRitratti, ritrattoDi } from "../js/disegno/ritratti.js";
+import { daPronto, INGRANDIMENTO, inizio, nomePronto, pezzo, posa, prontiPer, pronto, quadro, senzaRitratti, tieniRitratti, trascina, valido, zoom } from "../js/regole/ritratti.js";
+import { conChi, impostaRitratti, indirizzoPronto, ritrattoDi } from "../js/disegno/ritratti.js";
 
 const FOTO = `data:image/jpeg;base64,${"AbC9+/".repeat(20)}==`, ALTRA = `data:image/png;base64,${"zZ01".repeat(20)}`;
 
@@ -63,4 +63,22 @@ test("ogni elenco di ritratti sostituisce il suo, senza toccare gli altri", () =
   impostaRitratti("prova", { petrus: ALTRA });
   assert.equal(ritrattoDi("rex"), ""); assert.equal(ritrattoDi("petrus"), ALTRA); assert.equal(ritrattoDi("srd-lupo"), ALTRA);
   impostaRitratti("prova", null); impostaRitratti("mostri", undefined); assert.equal(ritrattoDi("petrus"), ""); assert.equal(ritrattoDi("srd-lupo"), "");
+});
+
+/* ---- i ritratti pronti: immagini uguali per tutti, una o più per classe ---- */
+test("un ritratto pronto si salva con il suo nome, non con l'immagine; tutto il resto non passa", () => {
+  assert.equal(daPronto("guerriero"), "pronto:guerriero"); assert.equal(pronto("pronto:guerriero"), "guerriero"); assert.equal(pronto("pronto:mago-2"), "mago-2");
+  assert.equal(valido("pronto:guerriero"), true); assert.equal(valido("pronto:mago-2"), true);
+  for (const t of ["pronto:", "pronto:../segreto", "pronto:Guerriero", 'pronto:mago"onload=', "pronto:mago-22", "guerriero", FOTO, null]) assert.equal(pronto(t), "", String(t).slice(0, 30));
+  assert.equal(valido("pronto:../segreto"), false);
+});
+test("un ritratto pronto che in questa versione non c'è non lascia un buco: resta lo stemma", () => {
+  assert.equal(indirizzoPronto("pronto:mago", ["mago"]), "img/classi/mago.jpg"); assert.equal(indirizzoPronto("pronto:ladro", ["mago"]), ""); assert.equal(indirizzoPronto(FOTO, ["mago"]), "");
+});
+test("tra i pronti viene prima la propria classe, poi le altre in ordine", () => {
+  const ci = ["barbaro", "druido", "guerriero", "guerriero-2", "ranger"];
+  assert.deepEqual(prontiPer("Guerriero 6", ci), ["guerriero", "guerriero-2", "barbaro", "druido", "ranger"]);
+  assert.deepEqual(prontiPer("Ranger 5 · Druido 1", ci), ["ranger", "druido", "barbaro", "guerriero", "guerriero-2"]);
+  assert.deepEqual(prontiPer("", ci), ci); assert.deepEqual(prontiPer("Mago 3", []), []);
+  assert.equal(nomePronto("guerriero"), "Guerriero"); assert.equal(nomePronto("guerriero-2"), "Guerriero 2");
 });

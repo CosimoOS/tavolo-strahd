@@ -1,8 +1,9 @@
 /* Quale figura sta nel medaglione di una cosa (js/regole/qualeFigura.js). */
 import { test } from "node:test";
+import { valoriOggetto, scriviOggetto } from "../js/regole/oggettoMio.js";
 import assert from "node:assert/strict";
 import { CLASSI } from "../js/classi/index.js";
-import { figuraArma, figuraClasse, figuraCondizione, figuraDi, figuraIncantesimo, figuraMossa, figuraOggetto } from "../js/regole/qualeFigura.js";
+import { figuraArma, figuraClasse, figuraCondizione, figuraDi, figuraIncantesimo, figuraMossa, figuraOggetto, sagoma, FIGURE_OGGETTI } from "../js/regole/qualeFigura.js";
 import { CONDS } from "../js/regole/base.js";
 import { MOSTRI } from "../js/mostri/srd.js";
 import { ELENCO } from "../js/classi/incantesimi.js";
@@ -97,4 +98,15 @@ test("tutte le mosse delle creature delle regole libere hanno una figura che esi
 test("ogni condizione ha la sua figura, diversa dalle altre", () => {
   const f = CONDS.map(figuraCondizione); f.forEach((x, i) => assert.ok(FIGURE[x], CONDS[i])); assert.equal(new Set(f).size, CONDS.length);
   assert.equal(figuraCondizione("Accecato"), "occhio chiuso"); assert.equal(figuraCondizione("che non esiste"), "stelle");
+});
+
+test("il disegno scelto a mano vale più del nome; uno che non esiste non conta", () => {
+  assert.equal(figuraOggetto("Mazza antica", { tipo: "arma", fig: "teschio" }), "teschio");
+  assert.equal(figuraOggetto("Anello", { tipo: "anello", fig: "boh" }), "anello");
+  const S = { inv: ["Mazza antica"], oggetti: { "mazza antica": { n: "Mazza antica", tipo: "arma", arma: { da: "Mazza" }, fig: "fiamma" } } };
+  assert.equal(sagoma(S, "Mazza antica"), "fiamma");
+  assert.ok(FIGURE_OGGETTI.every(f => FIGURE[f]), "ogni disegno che si può scegliere esiste");
+  const v = valoriOggetto(S, 0); assert.equal(v.fig, "fiamma");
+  const N = scriviOggetto(S, 0, { ...v, fig: "" }); assert.equal("fig" in N.oggetti["mazza antica"], false); assert.equal(sagoma(N, "Mazza antica"), "martello");
+  assert.equal(scriviOggetto(S, 0, { ...v, fig: "sole" }).oggetti["mazza antica"].fig, "sole");
 });

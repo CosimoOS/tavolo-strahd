@@ -2,6 +2,7 @@
    In cima la persona (il suo nome, non quello del personaggio); poi i suoi personaggi, quelli congedati, le campagne; in fondo «Cambia
    profilo». Il foglio sa solo disegnare e chiamare: che cosa succede lo decide chi lo apre (js/scheda.js, js/app.js). */
 import { PERSONAGGI, gruppoAttuale, profilo, suGruppo } from "./personaggi/index.js";
+import { divisi } from "./regole/gruppo.js";
 import { carte, suCarte } from "./campagne.js";
 import { dalGiorno, ordina } from "./regole/campagne.js";
 import { parolaPiuLunga } from "./regole/testo.js";
@@ -27,11 +28,11 @@ const pulsante = (att, k, nome) => `<button type="button" class="b piccolo" ${at
 
 function personaggi(p) {
   if (p.master) return "";
-  const ora = D.scheda(), vis = p.personaggi.filter(k => PERSONAGGI[k]), via = p.congedati.filter(k => PERSONAGGI[k]);
+  const ora = D.scheda(), vis = p.personaggi.filter(k => PERSONAGGI[k]), { via, caduti } = divisi(gruppoAttuale(), p.congedati.filter(k => PERSONAGGI[k])), fuori = (titolo, v) => parte(titolo, v.length ? `<div class="via-l">${lista(v.map(k => pg(k, { s: esc(motivoCongedo(k)) }, pulsante("data-fc-richiama", k, "Richiama"))))}</div>` : "");
   /* con un personaggio solo la riga non porta da nessuna parte: si legge e basta */
   return parte("I tuoi personaggi", lista(vis.map(k => pg(k, { apre: vis.length > 1 ? `data-fc-passa="${esc(k)}"${k === ora ? ' aria-current="true"' : ""}` : "", s: esc(D.classe(k)) },
       `<span class="dopo">${k === ora && vis.length > 1 ? QUESTO : ""}${pulsante("data-fc-congeda", k, "Congeda")}</span>`))) + aggiungi("data-fc-nuovo", "Nuovo personaggio"))
-    + parte("Congedati", via.length ? `<div class="via-l">${lista(via.map(k => pg(k, { s: esc(motivoCongedo(k)) }, pulsante("data-fc-richiama", k, "Richiama"))))}</div>` : "");
+    + fuori("Congedati", via) + fuori("Caduti", caduti);
 }
 function campagne(accesso) {
   const g = gruppoAttuale(), altre = ordina(carte(), { di: accesso }).filter(c => c.id !== D.campagna);

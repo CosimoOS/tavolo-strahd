@@ -1,11 +1,15 @@
 /* I ritratti che questo telefono conosce, per nome-chiave. Li mette qui chi legge il gruppo (js/personaggi/index.js) e, per il master, chi legge il bestiario
    (js/nemici.js). Lo stemma di chi ha un ritratto porta il suo nome-chiave in fondo alla parola («pesce@rombosogliola»): così ogni posto dell'app che
    disegna uno stemma mostra il ritratto senza saperlo (js/stemmi.js), e chi non ce l'ha resta com'era. */
-import { soloStemma, valido } from "../regole/ritratti.js";
+import { pronto, soloStemma, valido } from "../regole/ritratti.js";
+import { CLASSI_PRONTE } from "./immagini.js";
 
 const elenchi = new Map();
+/** Dove sta un ritratto pronto; "" se questa versione dell'app non ce l'ha: allora resta lo stemma. */
+export const indirizzoPronto = (testo, ci = CLASSI_PRONTE) => ci.includes(pronto(testo)) ? `img/classi/${pronto(testo)}.jpg` : "";
 /* nelle pagine si scrive un indirizzo corto, non le migliaia di lettere dell'immagine: si fa una volta sola per ogni immagine */
 function indirizzo(testo) {
+  if (pronto(testo)) return indirizzoPronto(testo);
   if (typeof document === "undefined") return testo;
   try {
     const p = testo.indexOf(","), b = atob(testo.slice(p + 1)), byte = new Uint8Array(b.length);

@@ -5,6 +5,7 @@ export default {
   femminile: true, tags: ["Umana", "Attaccante"], insp: false,
   png: true,   // seguace: l'iniziativa la tira l'app, come per i PNG del master
   skills: ["Atletica", "Inganno", "Intuizione", "Percezione", "Persuasione"],
+  privilegi: [["Parata", "Reazione, quando ti colpiscono in mischia e impugni un'arma da mischia: +2 alla CA contro quell'attacco."]],   // è sua, non del ruolo
   /* correzioni ai dati già salvati: l'ascia di Ezmerelda è un'ascia (accetta) leggera da lancio, 1d6 */
   correggi(S) {
     const ascia = { n: "Ascia di Ezmerelda", t: "Taglienti", note: "leggera, lancio 6/18 m", ab: "for", dice: [1, 6], magic: 0 };

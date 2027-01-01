@@ -164,6 +164,10 @@ export function congeda(g, id, { motivo = "", dal = 0 } = {}) {
   const v = g.personaggi[id]; if (!v) return g;
   return conVoce(g, id, { ...v, congedo: { motivo: pulito(motivo, 40), dal } });
 }
+/** È morto per davvero? Il perché del congedo lo dice: resta nella memoria del gruppo, a parte da chi è solo via. */
+export const caduto = (g, id) => /^mort[oa]\b/i.test(((g.personaggi[id] || {}).congedo || {}).motivo || "");
+/** I congedati, divisi: { via, caduti }. */
+export const divisi = (g, ids) => ({ via: ids.filter(id => !caduto(g, id)), caduti: ids.filter(id => caduto(g, id)) });
 /** Lo rimette in gioco, com'era. */
 export function richiama(g, id) {
   const v = g.personaggi[id]; if (!v || !v.congedo) return g;

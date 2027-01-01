@@ -5,8 +5,18 @@
 /** Quanto può essere lungo un ritratto: il gruppo li tiene tutti in un documento solo, e un documento dell'archivio arriva a un mega. */
 export const PESO = 120000;
 const FORMA = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]{40,}={0,2}$/;
+/* I ritratti pronti: immagini nostre, uguali per tutti, una o più per classe (img/classi). Nell'archivio va solo il nome: «pronto:guerriero», «pronto:guerriero-2». */
+export const daPronto = nome => `pronto:${nome}`;
+/** Il nome di un ritratto pronto, "" se non lo è. */
+export const pronto = t => (/^pronto:([a-z]{2,20}(?:-[2-9])?)$/.exec(typeof t === "string" ? t : "") || [])[1] || "";
+export const nomePronto = k => `${k[0].toUpperCase()}${k.slice(1)}`.replace("-", " ");
+/** I pronti da far scegliere a chi ha quelle classi («Ranger 5 · Druido 1»): prima i suoi, nell'ordine delle sue classi. */
+export function prontiPer(classi, ci) {
+  const sue = String(classi || "").toLowerCase().match(/[a-z]{2,}/g) || [], posto = k => { const i = sue.indexOf(k.replace(/-.*/, "")); return i < 0 ? sue.length : i; };
+  return [...ci].sort((a, b) => posto(a) - posto(b));
+}
 /** Un'immagine che si può mostrare: il testo arriva dall'archivio, e finisce dentro la pagina. */
-export const valido = t => typeof t === "string" && t.length <= PESO && FORMA.test(t);
+export const valido = t => typeof t === "string" && (!!pronto(t) || t.length <= PESO && FORMA.test(t));
 
 /** Il gruppo per una copia di sicurezza: senza ritratti, che pesano più di tutto il resto e cambiano di rado. */
 export function senzaRitratti(g) {

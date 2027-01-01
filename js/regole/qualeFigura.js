@@ -11,10 +11,14 @@ const ARMI = [
   [/pugnal|dard[oi]|coltell|stiletto|daga/, "pugnale"], [/martell|magli[oa]|mazz|randell|clava|baston|flagell|stella del mattino|piccone/, "martello"],
   [/senz'armi|disarmat|pugn|calci/, "pugno"], [/artigl|morso|zann|corn[ao]|zoccol/, "zampa"], [/fionda|cerbottan|rete/, "bersaglio"], [/spad|stocc|scimitarr|falcion|falcett|lama\b/, "spada"],
 ];
+/** I disegni che si possono scegliere a mano per un oggetto (d.fig), dalle armi alle cose da viaggio. */
+export const FIGURE_OGGETTI = ["spada", "spade", "pugnale", "ascia", "martello", "lancia", "arco", "balestra", "freccia", "pugno", "scudo", "corazza", "veste", "stivale", "mano", "corona", "anello", "amuleto", "bacchetta", "ampolla", "gemma", "pergamena", "libro", "chiave", "zaino", "forziere",
+  "corda", "catena", "liuto", "campana", "clessidra", "maschera", "teschio", "occhio", "fiamma", "goccia", "fulmine", "fiocco di neve", "sole", "luna", "stelle", "cuore", "rosa", "foglia", "piuma", "zampa", "artigli", "lupo", "drago", "serpe", "ragno", "demone", "mela"];
+const suaFigura = d => d && FIGURE_OGGETTI.includes(d.fig) ? d.fig : "";
 /** La sagoma di un'arma. Se il nome non dice che arma è: un arco se colpisce da lontano, altrimenti una spada. */
 export const figuraArma = (nome, { distanza = false } = {}) => cerca(ARMI, nudo(nome)) || (distanza ? "arco" : "spada");
 /** La sagoma di un attacco della scheda S: quella dell'arma che è, anche se si chiama con un nome suo. */
-export const sagoma = (S, nome, distanza = false) => { const d = definizione(S, nome); return figuraArma((d && d.arma && d.arma.da) || nome, { distanza: !!distanza }); };
+export const sagoma = (S, nome, distanza = false) => { const d = definizione(S, nome); return suaFigura(d) || figuraArma((d && d.arma && d.arma.da) || nome, { distanza: !!distanza }); };
 
 /* ---- poteri e risorse ---- */
 const PAROLE = [
@@ -42,7 +46,7 @@ export function figuraDi(nome, gruppo = "") {
 }
 
 /* ---- le classi, quando se ne sceglie una ---- */
-const CLASSE = { artefice: "ampolla", barbaro: "ascia", bardo: "liuto", chierico: "sole", druido: "foglia", guerriero: "spade", ladro: "pugnale", mago: "libro", monaco: "pugno", paladino: "scudo", ranger: "arco", stregone: "fiamma", warlock: "occhio" };
+const CLASSE = { artefice: "ampolla", barbaro: "ascia", bardo: "liuto", chierico: "sole", druido: "foglia", guerriero: "spade", ladro: "pugnale", mago: "libro", monaco: "pugno", paladino: "scudo", ranger: "arco", stregone: "fiamma", warlock: "occhio", "seguace-guerriero": "spade", "seguace-esperto": "chiave", "seguace-incantatore": "libro" };
 export const figuraClasse = id => CLASSE[id] || "stella";
 
 /* ---- le mosse di una creatura: attacchi e azioni del bestiario ---- */
@@ -93,7 +97,7 @@ const ROBA = [
 ];
 /** La figura di un oggetto: da ciò che è (d, la sua definizione), poi dal nome. Quello che non si riconosce sta in un forziere. */
 export function figuraOggetto(nome, d = null) {
-  const k = nudo(nome), t = (d && d.tipo) || "";
+  const k = nudo(nome), t = (d && d.tipo) || ""; if (suaFigura(d)) return d.fig;
   if (t === "arma") return cerca(ARMI, k) || figuraArma((d.arma && d.arma.da) || "", { distanza: !!(d.arma && d.arma.distanza) });
   return TIPI[t] || cerca(ROBA, k) || cerca(ARMI, k) || (t === "strumento" ? "martello" : t === "focus" ? "amuleto" : t === "tesoro" ? "gemma" : "forziere");
 }

@@ -17,12 +17,14 @@ import { apriOggettoNuovo } from "./cose/oggetto.js";
 import { esc } from "./cose/pagina.js";
 
 const MASSIMO = 80;   // cercando, le righe che si mostrano: di più non servono a nessuno
+const SUBITO = 24;    // le righe scritte aprendo: ne riempiono due schermi. Le altre arrivano dopo, a foglio già fermo, così non lo rallentano
 const attesa = ms => new Promise(r => setTimeout(r, ms));
 
 /** cerca: già scritto; scegli(o): con «È questo» (o ciò che dice questo) si torna a chi ha aperto la finestra; titolo: in cima, se non è il nome
     di chi ha lo zaino; prima: com'era quando la si è lasciata. */
 export function apriOggetti(ctx, { cerca = "", scegli = null, questo = "È questo", titolo = "", indietro = null, prima = null } = {}) {
   const tutti = reparti(), z = prima || { rep: tutti[0].id, cerca, aperti: new Set(), y: 0 };
+  let coda = [], sveglia = 0;                          // le righe ancora da scrivere: [oggetto, con la categoria, il titolo del gruppo se ne comincia uno]
   let mostrati = [];                                   // gli oggetti nelle righe, nell'ordine in cui si vedono: ogni pulsante dice il suo posto
   const corpo = () => document.querySelector(suComputer() ? "#passi .mag-lista" : "#passi .passi-corpo"), torna = () => apriOggetti(ctx, { scegli, questo, titolo, indietro, prima: z });
   /* quanti ne ha già, contando insieme «Torcia» e «Torce ×10» */
@@ -34,17 +36,30 @@ export function apriOggetti(ctx, { cerca = "", scegli = null, questo = "È quest
       ${scegli ? `<button type="button" class="btn mag-questo" data-ro-metti="${n}">${esc(questo)}</button>` : `<button type="button" class="mag-tasto" data-ro-metti="${n}" aria-pressed="false" aria-label="Metti nell'inventario: ${esc(o.n)}">${icona("piu", "si-piu")}${icona("fatto", "si-fatto")}</button>`}
       <div class="mag-testo"${aperta || suComputer() ? "" : " hidden"}><p>${esc(o.t || "Nessuna descrizione.")}</p></div></div>`;
   }
-  const gruppo = (titolo, v, categoria) => v.length ? `${titolo ? `<h2 class="sez">${esc(titolo)}</h2>` : ""}<div class="mag-gruppo">${v.map(o => riga(o, categoria)).join("")}</div>` : "";
+  const righe = v => v.map(([o, categoria, titolo]) => `${titolo === undefined ? "" : `</div>${titolo ? `<h2 class="sez">${esc(titolo)}</h2>` : ""}<div class="mag-gruppo">`}${riga(o, categoria)}`).join("");
+  /* i gruppi uno dopo l'altro: le prime righe adesso, le altre in coda. tutto: si torna a una lista già scorsa, e deve esserci fino in fondo */
+  function gruppi(v, categoria) {
+    const l = v.flatMap(g => g.lista.map((o, i) => i ? [o, categoria] : [o, categoria, g.nome])); coda = l.splice(intera ? l.length : SUBITO);
+    clearTimeout(sveglia); if (coda.length) sveglia = setTimeout(ilResto, 480);
+    return l.length ? `${righe(l).slice(6)}</div>` : "";   // il primo </div> non chiude niente
+  }
+  function ilResto() {
+    clearTimeout(sveglia); const ultimo = [...document.querySelectorAll("#passi .mag-ogg .mag-gruppo")].pop(); if (!coda.length || !ultimo || !d.aperta) return;
+    const nuove = document.createElement("div"); nuove.innerHTML = `<div>${righe(coda.splice(0, 60))}</div>`;
+    const [stesso, ...altri] = nuove.children; ultimo.append(...stesso.children); ultimo.after(...altri);
+    if (coda.length) sveglia = setTimeout(ilResto, 30);
+  }
+  let intera = !!prima;
   function lista() {
-    mostrati = []; const parola = z.cerca.trim();
+    mostrati = []; coda = []; const parola = z.cerca.trim();
     const scrivi = scegli ? "" : `<button type="button" class="bv mag-scrivi" data-ro-nuovo>${icona("piu")}${parola ? `Scrivi tu che cos'è «${esc(parola)}»` : "Scrivi un oggetto tuo"}</button>`;
-    if (!parola) return (tutti.find(r => r.id === z.rep) || tutti[0]).gruppi.map(g => gruppo(g.nome, g.lista)).join("") + scrivi;
+    if (!parola) return gruppi((tutti.find(r => r.id === z.rep) || tutti[0]).gruppi) + scrivi;
     const v = cercaOggetti(parola), uguale = v.some(o => o.n.toLowerCase() === parola.toLowerCase());
     /* un nome che l'app capisce anche se non è nell'elenco: «Spada lunga +1», «Pergamena di palla di fuoco» */
     const capito = !uguale && definizione({}, parola), suo = capito && !v.some(o => o.n === capito.n) ? [{ ...capito, n: nomeOggetto(parola) }] : [];
     const trovati = [...suo, ...v.slice(0, MASSIMO)];
     const com = !scegli && !uguale && !suo.length ? `<button type="button" class="bv mag-scrivi" data-ro-come>${icona("piu")}Metti «${esc(parola)}» così com'è</button>` : "";
-    return `${trovati.length ? gruppo("", trovati, true) : `<p class="mag-niente">Nessun oggetto con «${esc(parola)}». ${scegli ? "Prova con una parola sola, o torna indietro e scrivi tu che cos'è." : "Se è una cosa della vostra storia, scrivila tu."}</p>`}
+    return `${trovati.length ? gruppi([{ nome: "", lista: trovati }], true) : `<p class="mag-niente">Nessun oggetto con «${esc(parola)}». ${scegli ? "Prova con una parola sola, o torna indietro e scrivi tu che cos'è." : "Se è una cosa della vostra storia, scrivila tu."}</p>`}
       ${v.length > MASSIMO ? `<p class="mag-niente">Ce ne sono altri ${v.length - MASSIMO}: scrivi qualche lettera in più.</p>` : ""}${com}${scrivi}`;
   }
   /* sul computer i reparti restano in vista anche cercando: ci si torna con un clic */
@@ -65,7 +80,7 @@ export function apriOggetti(ctx, { cerca = "", scegli = null, questo = "È quest
 
   const d = finestra({
     chiave: "oggetti", titolo: titolo || (scegli || ctx.catalogo ? ctx.C.name : suComputer() ? `Inventario di ${ctx.C.name}` : "Inventario"), onIndietro: indietro,
-    rinfresca: () => { const y = corpo().scrollTop; d.pezzo(".mag-lista", lista()); corpo().scrollTop = y; },   // «ne hai 1» dopo «Annulla»
+    rinfresca: () => { const y = corpo().scrollTop; intera = true; d.pezzo(".mag-lista", lista()); intera = false; corpo().scrollTop = y; },   // «ne hai 1» dopo «Annulla»
     onInput: e => {
       if (!e.target.matches("[data-ro-cerca]")) return; z.cerca = e.target.value;
       if (suComputer()) d.pezzo(".mag-da", schede()); else document.querySelector("#passi .mag-da").hidden = cercando();
@@ -86,5 +101,5 @@ export function apriOggetti(ctx, { cerca = "", scegli = null, questo = "È quest
       b.setAttribute("aria-pressed", "true"); await attesa(1100); b.setAttribute("aria-pressed", "false");   // la spunta dice che è fatto, poi si può prenderne un altro
     },
   });
-  disegna(!prima); if (prima) corpo().scrollTop = z.y; else if (conMouse()) document.querySelector("#passi [data-ro-cerca]").focus();
+  disegna(!prima); intera = false; if (prima) corpo().scrollTop = z.y; else if (conMouse()) document.querySelector("#passi [data-ro-cerca]").focus();
 }

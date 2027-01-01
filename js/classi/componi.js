@@ -63,6 +63,8 @@ const unaVolta = correggi => S => { if (S.corretta) return false; const cambiata
 export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
   const base = P.classi || [{ classe: P.classe, sottoclasse: P.sottoclasse }];
   const opz = () => opzioni() || {};
+  /* un seguace tiene il dado vita e i tiri salvezza della creatura da cui è partito (regole/seguace.js) */
+  if (P.dadoVita && CLASSI[base[0].classe].seguace) CLASSI = { ...CLASSI, [base[0].classe]: { ...CLASSI[base[0].classe], dadoVita: P.dadoVita, pfMedia: P.dadoVita / 2 + 1, ts: P.tiriSalvezza || CLASSI[base[0].classe].ts } };
   let St = P.def;                                          // ultimo stato visto (lo aggiorna calcola)
   const livelli = S => (S && S.livelli) || { [base[0].classe]: (S || St).level };
   /* la sottoclasse di una classe: quella scelta sulla scheda (S.sottoclassi), se no quella scritta nel personaggio.

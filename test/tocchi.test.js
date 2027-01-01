@@ -43,6 +43,9 @@ test("con il mouse si clicca SU qualcosa", () => {
   assert.equal(perMouse("Tocca una scheda per vedere le sue copie."), "Clicca su una scheda per vedere le sue copie.");
   assert.equal(perMouse("Ne hai già scelte due: toccane una per toglierla."), "Ne hai già scelte due: clicca su una per toglierla.");
   assert.equal(perMouse("tocca"), "clicca su");   // il nome del comando segue a parte
+  assert.equal(perMouse("Tocca l'arma ogni volta che attacchi."), "Clicca sull'arma ogni volta che attacchi.");
+  assert.equal(perMouse("Tocca il nome"), "Clicca sul nome");
+  assert.equal(perMouse("tocca le voci"), "clicca sulle voci");
 });
 
 test("«tocca a te» non è un'istruzione: resta com'è", () => {

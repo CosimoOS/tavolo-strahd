@@ -58,6 +58,8 @@ export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => 
   const esci = fai => { if (!daSalvare()) return fai(); poi = fai; chiedi.hidden = false; chiedi.querySelector("[data-passi-resta]").focus(); };
   const d = {
     chiave, esci, daSalvare, rinfresca,
+    /* cambia il nome della finestra da qui in avanti (un personaggio che diventa un seguace) */
+    chiama(t) { titolo = t; },
     mostra(html, { passo = 0, di = 0, indietro = false, nuovoPasso = true, tono = "", fase = "" } = {}) {
       el.querySelector(".passi-tit b").textContent = titolo;
       el.querySelector(".passi-pallini").innerHTML = di ? Array.from({ length: di }, (_, i) => `<i class="${i < passo ? "fatto" : ""}${i === passo - 1 ? " ora" : ""}"></i>`).join("") : "";
@@ -65,7 +67,8 @@ export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => 
       const foglio = el.querySelector(".passi-scheda"), era = nuovoPasso && !el.hidden && daBasso(el) && !el.classList.contains("via") && !calmo() ? foglio.offsetHeight : 0;
       el.dataset.tono = tono; el.dataset.chiave = chiave; el.dataset.fase = fase;   // lo stile può allargare una finestra precisa (l'editor dei mostri su PC), o un suo momento
       corpo.innerHTML = `<div class="passo${nuovoPasso ? " entra" : ""}">${html}</div>`;
-      el.hidden = false; segnaPosto();
+      const nuovo = el.hidden; el.hidden = false; segnaPosto();
+      if (nuovo && daBasso(el) && !fase && !calmo() && foglio.animate) foglio.animate([{ transform: "translateY(103%)" }, { transform: "none" }], { duration: 400, easing: "cubic-bezier(.32,.72,0,1)", id: "sale" });
       /* un foglio già su che passa a dire di più cresce verso l'alto, invece di comparire più grande di colpo */
       const cresce = era && foglio.animate ? foglio.offsetHeight - era : 0;
       if (cresce > 8) foglio.animate([{ transform: `translateY(${cresce}px)` }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.32,.72,0,1)" });
@@ -110,14 +113,17 @@ export function finestra({ chiave, titolo, onChiudi = () => {}, onClick = () => 
   return d;
 }
 /* ---------- il foglio del telefono: scende da dove è salito, e si può tirare giù col dito ---------- */
+const fermaSalita = foglio => foglio.getAnimations && foglio.getAnimations().filter(a => a.id === "sale").forEach(a => a.cancel());
 const daBasso = el => el.classList.contains("dal-basso") && !suComputer();
 const calmo = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* di quanto il foglio è più giù del suo posto in questo momento: mentre sta ancora salendo lo si può già prendere, o chiudere */
+const dovE = el => { try { return Math.max(0, new DOMMatrix(getComputedStyle(el.querySelector(".passi-scheda")).transform).m42); } catch (_) { return 0; } };
 /** Chiude con un movimento, da dove il foglio si trova adesso; dove non serve, chiude e basta. */
-function congeda(el, d, da = 0) {
+function congeda(el, d, da = dovE(el)) {
   const foglio = el.querySelector(".passi-scheda");
   if (!daBasso(el) || calmo() || !foglio.animate || !foglio.offsetHeight) return d.chiudi();   // un foglio che non si vede non ha da dove scendere
   if (el.classList.contains("via")) return;
-  el.classList.add("via");   // da qui gli avvisi tornano in basso, e un colore che deve scendere aspetta che il foglio sia giù (css/telaio.css)
+  fermaSalita(foglio); el.classList.add("via");   // da qui gli avvisi tornano in basso, e un colore che deve scendere aspetta che il foglio sia giù (css/telaio.css)
   document.body.classList.remove("passi-aperta"); document.body.classList.add("foglio-via");
   const alto = foglio.offsetHeight, moto = foglio.animate([{ transform: `translateY(${da}px)` }, { transform: `translateY(${alto + 12}px)` }],
     { duration: 140 + 120 * (1 - Math.min(1, da / alto)), easing: "cubic-bezier(.4,0,.9,.6)", fill: "forwards" });
@@ -141,9 +147,9 @@ function tiraGiu(el, d, esci) {
   };
   foglio.addEventListener("touchmove", foglio._tira = (vecchio => { if (vecchio) foglio.removeEventListener("touchmove", vecchio); return e => {
     if (!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
-    if (!g.preso) { if (!e.cancelable || !afferra({ dx, dy, scorso: g.scorso, maniglia: g.maniglia })) { g = null; return; } g.preso = true; g.y = t.clientY; foglio.classList.add("in-mano"); return e.preventDefault(); }
+    if (!g.preso) { if (!e.cancelable || !afferra({ dx, dy, scorso: g.scorso, maniglia: g.maniglia })) { g = null; return; } g.preso = true; g.y = t.clientY - dovE(el); fermaSalita(foglio); foglio.classList.add("in-mano"); }
     e.preventDefault();
-    const giu = Math.max(0, dy), dt = Math.max(1, e.timeStamp - g.tempo);
+    const giu = Math.max(0, t.clientY - g.y), dt = Math.max(1, e.timeStamp - g.tempo);
     g.velocita = g.velocita * 0.4 + ((giu - g.giu) / dt) * 0.6; g.tempo = e.timeStamp; g.giu = giu;
     foglio.style.transform = `translateY(${giu}px)`; el.style.setProperty("--velo-o", String(1 - Math.min(1, giu / foglio.offsetHeight)));
   }; })(foglio._tira), { passive: false });

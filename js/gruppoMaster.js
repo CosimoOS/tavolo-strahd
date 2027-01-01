@@ -3,7 +3,7 @@
    Persona e personaggio sono due cose diverse: di qua «Ugo», di là «Rex». I conti stanno in js/regole/gruppo.js,
    il salvataggio e la finestra del congedo in js/gruppo.js; qui ci sono le righe e le finestre del master. */
 import { gruppoAttuale, nomeDi, suGruppo, PERSONAGGI } from "./personaggi/index.js";
-import { conNome, conInizio, conChiusa, conGiocatore, senzaGiocatore, assegna, senzaPersonaggio, elencoNomi, persona, persone, pulisciAccesso, schedeDi } from "./regole/gruppo.js";
+import { caduto, divisi, conNome, conInizio, conChiusa, conGiocatore, senzaGiocatore, assegna, senzaPersonaggio, elencoNomi, persona, persone, pulisciAccesso, schedeDi } from "./regole/gruppo.js";
 import { iniziata } from "./regole/campagne.js";
 import { apriCongedo, apriPersona, lo, motivoCongedo, oa, richiamaPg, salvaGruppo } from "./gruppo.js";
 import { finestra } from "./passi.js";
@@ -34,7 +34,7 @@ const notaAccesso = id => locale() ? `In prova chi aggiungi qui entra con il PIN
 export function datiGruppo(registro) {
   const g = gruppoAttuale(), ids = Object.keys(g.personaggi).filter(k => PERSONAGGI[k]);
   const pg = k => { const di = g.personaggi[k].di; return { k, nome: nomePg(k), stemma: PERSONAGGI[k].stemma, classe: classePg(k), motivo: motivoCongedo(k), giocatore: di ? persona(g, di) : "", senzaNome: !!di && !persona(g, di) }; };
-  return { g, inGioco: ids.filter(k => !g.personaggi[k].congedo).map(pg), via: ids.filter(k => g.personaggi[k].congedo).map(pg),
+  return { g, inGioco: ids.filter(k => !g.personaggi[k].congedo).map(pg), via: divisi(g, ids.filter(k => g.personaggi[k].congedo)).via.map(pg), caduti: ids.filter(k => caduto(g, k)).map(pg),
     persone: persone(g, k => PERSONAGGI[k] ? PERSONAGGI[k].name : "", registro), nota: notaAccesso("") };
 }
 /** Un tocco nella sezione Gruppo; vero se era per lei. */

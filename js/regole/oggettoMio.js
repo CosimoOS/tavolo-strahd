@@ -11,13 +11,13 @@ import { aggiungiAlloZaino, rinominaOggetto } from "./zaino.js";
 
 const pulito = (t, max) => String(t ?? "").replace(/[ \t]+/g, " ").trim().slice(0, max);
 const intero = (x, min, max) => { const n = Math.round(+x); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : min; };
-const VUOTO = { tipo: "altro", raro: "", sint: false, chi: "", t: "", su: false, base: 11, des: "si", bonus: 0, da: "", magic: 0, max: 0, riposo: "lungo", torna: "" };
+const VUOTO = { tipo: "altro", fig: "", raro: "", sint: false, chi: "", t: "", su: false, base: 11, des: "si", bonus: 0, da: "", magic: 0, max: 0, riposo: "lungo", torna: "" };
 const veste = tipo => tipo === "armatura" || tipo === "scudo";
 
 /** Una definizione come la vuole il modulo. difesa: i numeri dell'armatura o dello scudo, quando non sono scritti nella definizione. */
 export function valoriDi(d, nome, difesa = null) {
   const x = d || {}, dif = x.difesa || difesa || {}, scudo = x.tipo === "scudo";
-  return { ...VUOTO, nome, tipo: x.tipo || "altro", raro: x.raro || "", sint: !!x.sint, chi: x.sint && x.sint !== "sì" ? x.sint : "", t: x.t || "", su: !!x.su,
+  return { ...VUOTO, nome, tipo: x.tipo || "altro", fig: x.fig || "", raro: x.raro || "", sint: !!x.sint, chi: x.sint && x.sint !== "sì" ? x.sint : "", t: x.t || "", su: !!x.su,
     ...(veste(x.tipo) ? { base: +dif.base || (scudo ? 2 : 10), des: scudo ? "no" : dif.des || "no", bonus: +dif.bonus || 0 } : {}),
     da: (x.arma || {}).da || "", magic: +(x.arma || {}).magic || 0, max: (x.usi || {}).max || 0, riposo: x.usi ? x.usi.riposo ?? "lungo" : "lungo", torna: (x.usi || {}).torna || "",
     altri: (x.di || []).join(", "), nota: x.nota || "" };
@@ -27,10 +27,10 @@ export const valoriOggetto = (S, i) => { const t = S.inv[i], uso = usoDellOggett
 /** La definizione da ciò che c'è scritto nel modulo. d: quella di prima, per tenere anche ciò che il modulo non mostra (i bonus, gli
     incantesimi, i dadi in più di un'arma). Senza voci vuote: il database non le vuole. */
 export function definito(v, d) {
-  const { da, n, tipo, raro, sint, t, su, difesa, arma, usi, di, nota: _, ...altro } = d || {}, max = intero(v.max, 0, 200), torna = pulito(v.torna, 12).toLowerCase().replace(/\s/g, "");
+  const { da, n, tipo, fig, raro, sint, t, su, difesa, arma, usi, di, nota: _, ...altro } = d || {}, max = intero(v.max, 0, 200), torna = pulito(v.torna, 12).toLowerCase().replace(/\s/g, "");
   /* gli altri nomi con cui lo si chiama, e la nota che legge solo il master: si scrivono nel suo catalogo */
   const nomi = v.altri == null || v.altri === (di || []).join(", ") ? di || [] : String(v.altri).split(",").map(x => pulito(x, 80)).filter(Boolean), nota = String(v.nota ?? "").trim().slice(0, 1200);
-  return { ...altro, ...(nomi.length ? { di: nomi } : {}), ...(nota ? { nota } : {}), n: pulito(v.nome, 80), tipo: v.tipo, ...(v.raro ? { raro: v.raro } : {}), ...(v.sint ? { sint: pulito(v.chi, 80) || "sì" } : {}), ...(v.su && !veste(v.tipo) ? { su: true } : {}), t: String(v.t ?? "").trim().slice(0, 2000),
+  return { ...altro, ...(nomi.length ? { di: nomi } : {}), ...(nota ? { nota } : {}), n: pulito(v.nome, 80), tipo: v.tipo, ...(v.fig ? { fig: v.fig } : {}), ...(v.raro ? { raro: v.raro } : {}), ...(v.sint ? { sint: pulito(v.chi, 80) || "sì" } : {}), ...(v.su && !veste(v.tipo) ? { su: true } : {}), t: String(v.t ?? "").trim().slice(0, 2000),
     ...(veste(v.tipo) ? { difesa: { ...(difesa || {}), ...(v.tipo === "scudo" ? { tipo: "scudo" } : {}), base: intero(v.base, 0, 30), ...(v.tipo === "armatura" ? { des: v.des || "no" } : {}), bonus: intero(v.bonus, 0, 10) } } : {}),
     ...(v.tipo === "arma" && (v.da || v.magic) ? { arma: { ...(arma && arma.da === v.da ? arma : {}), ...(v.da ? { da: v.da } : {}), magic: intero(v.magic, 0, 10) } } : {}),
     ...(max ? { usi: { ...(usi && usi.k ? { k: usi.k } : {}), ...(usi && usi.nome ? { nome: usi.nome } : {}), max, riposo: ["breve", "lungo", ""].includes(v.riposo) ? v.riposo : "lungo", ...(torna && v.riposo === "lungo" ? { torna } : {}) } } : {}) };

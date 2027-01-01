@@ -184,6 +184,8 @@ body.master .passi .carta[aria-pressed="true"]:where(:not(.app *)),body.master .
 .passi .cg-car small:where(:not(.app *)){font-size:16px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted-2)}
 .passi .cg-car i:where(:not(.app *)){font-size:16px}
 /* il riepilogo: lo stendardo com'è sul Tavolo, e sotto le righe con nome e valore */
+.m-fig-ora{width:44px;height:44px;flex:none}.m-fig-ora .med{width:44px;height:44px;display:block}
+.m-fig summary{gap:12px}.m-fig .isola .figure{margin-top:0}.m-fig .figure{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}.app .m-fig .figure button.m-auto,.m-fig .app .figure button.m-auto{grid-column:1/-1;aspect-ratio:auto;min-height:44px;font-size:17px;color:var(--ink)}
 .passi .cg-voci{margin:0;font-size:17px;line-height:1.45}
 .cg-voci > div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 14px;padding:12px 0;border-top:1px solid var(--line)}
 .cg-voci > div:first-child{border-top:0}

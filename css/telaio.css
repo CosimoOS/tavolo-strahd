@@ -109,7 +109,7 @@ body.master .app.isola{--alto:#171726}
   .passi.dal-basso .passi-scheda.in-mano{transition:none;animation:none}
   .passi.dal-basso[hidden]{display:none}
   /* sticky e non relative: Safari colora la fascia dietro la sua barra con ciò che sta fermo in fondo */
-  .passi.dal-basso .passi-scheda{position:sticky;bottom:0;width:100%;max-width:none;height:auto;max-height:var(--alto-foglio,86%);margin:0;border:0;border-radius:32px 32px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.4);animation:dal-basso .42s cubic-bezier(.32,.72,0,1)}
+  .passi.dal-basso .passi-scheda{position:sticky;bottom:0;width:100%;max-width:none;height:auto;max-height:var(--alto-foglio,86%);margin:0;border:0;border-radius:32px 32px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.4)}
   .passi.dal-basso .passi-scheda::before{content:"";position:absolute;z-index:5;top:7px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(244,236,223,.3)}
   .passi.dal-basso .passi-testa{position:absolute;z-index:4;top:20px;right:18px;left:auto;display:flex;gap:8px;min-height:0;padding:0;border:0;background:none}
   .passi.dal-basso .passi-tit{display:none}
@@ -143,7 +143,6 @@ body.master .app.isola{--alto:#171726}
   .passi.dal-basso[data-fase="annuncio"] .passi-corpo{flex:1;display:grid;align-items:center;padding-bottom:14vh}
 }
 @media (min-width:1000px){.passi.dal-basso[data-fase="annuncio"] .passi-corpo{padding-block:44px 42px}}
-@keyframes dal-basso{from{transform:translateY(103%)}}
 .passi [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.passi .passi-scheda,.avviso-f{animation:none!important}}
 
@@ -151,6 +150,7 @@ body.master .app.isola{--alto:#171726}
 .foglio-via .app :is(.sangue,.smalto,.stoffa i),.foglio-via .app .stoffa::after{transition-delay:.24s}
 
 /* ---------- pezzi delle pagine che nel disegno non c'erano ---------- */
+.app .morte .due-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.app .morte .due-b .b{flex:1 1 auto}
 .app .morte{padding:16px 18px;border-radius:16px;background:color-mix(in srgb,var(--rosso) 16%,transparent)}
 .app .riga-m{display:flex;align-items:center;justify-content:space-between;min-height:42px}
 .app .sotto-l{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin-top:16px}

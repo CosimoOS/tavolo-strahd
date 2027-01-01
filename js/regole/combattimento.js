@@ -35,15 +35,20 @@ export function pariConPrecedente(ordine, i) {
   return a.des == null || b.des == null || a.des === b.des;
 }
 
-/** Turno successivo: in fondo alla lista si torna in cima e il round sale di uno. */
-export function avanza({ turno, round }, quanti) {
+/** Turno successivo, saltando chi è uscito dal gioco (salta(i)): in fondo alla lista si torna in cima e il round sale di uno. */
+export const avanza = (s, quanti, salta) => passa(s, quanti, unoAvanti, salta);
+const unoAvanti = ({ turno, round }, quanti) => turno + 1 >= quanti ? { turno: 0, round: round + 1 } : { turno: turno + 1, round };
+/* un passo, e ancora finché ci si trova su chi si salta (salta(i): è uscito dal gioco). Se non c'è nessun altro, un passo solo */
+function passa({ turno, round }, quanti, passo, salta = () => false) {
   if (!quanti) return { turno: 0, round };
-  return turno + 1 >= quanti ? { turno: 0, round: round + 1 } : { turno: turno + 1, round };
+  const primo = passo({ turno, round }, quanti); let s = primo;
+  for (let n = 0; n < quanti; n++) { if (!salta(s.turno)) return s; s = passo(s, quanti); }
+  return primo;
 }
 
 /** Turno precedente (per correggere un "Fine turno" premuto per sbaglio). Non scende sotto il round 1. */
-export function indietro({ turno, round }, quanti) {
-  if (!quanti) return { turno: 0, round };
+export const indietro = (s, quanti, salta) => passa(s, quanti, unoIndietro, salta);
+function unoIndietro({ turno, round }, quanti) {
   if (turno > 0) return { turno: turno - 1, round };
   return round > 1 ? { turno: quanti - 1, round: round - 1 } : { turno: 0, round: 1 };
 }

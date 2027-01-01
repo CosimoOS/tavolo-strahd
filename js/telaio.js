@@ -5,6 +5,7 @@
    modulo dentro il proprio <main>, che qui si accende e si spegne. Che cosa succede toccando lo decide js/scheda.js.
      F: { sezione(), master, davanti() c'è una scheda, dati(), altro(), io(), haMagia(), diretta(), lotta(), voceMagia } */
 import { alCambioSchermo, suComputer } from "./schermo.js";
+import { gesto } from "./disegno/gesti.js";
 import { metti } from "./disegno/morph.js";
 import { esc, ico, sten, stemma, tinte, FR } from "./disegno/pezzi.js";
 import { PAGINE_GIOCO, altro, grande, stretta } from "./pagine/gioco.js";
@@ -15,6 +16,7 @@ export const GIOCO = [["scheda", "Scheda", "scheda"], ["azioni", "Azioni", "scon
 export const MASTER = [["tavolo", "Tavolo", "tavolo"], ["scontro", "Scontro", "scontro"], ["bestiario", "Bestiario", "bestiario"], ["oggetti", "Oggetti", "boccetta"], ["altro", "Campagna", "campagna"]];
 export const PAGINE = GIOCO.map(v => v[0]);
 /* sul telefono queste due sono la metà di un'altra pagina: non hanno una voce loro nel menu, si accende quella */
+const verso = (da, a) => da < 0 || a < 0 || da === a ? 0 : a > da ? 1 : -1;
 const META = { magia: "azioni", privilegi: "abilita" };
 const VISTE = { scontro: "vistaScontro", tavolo: "vistaTavolo", bestiario: "vistaBestiario", oggetti: "vistaOggetti", altro: "vistaAltro" };
 let F = null, scorsa = false;
@@ -22,11 +24,21 @@ let F = null, scorsa = false;
 export const pagina = () => document.querySelector("#app > .corpo:not([hidden])");
 export const inCima = (piano = false) => { const p = pagina(); if (p) p.scrollTo({ top: 0, behavior: piano && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant" }); };
 
+/** La pagina nuova arriva dalla parte della sua voce nel menu, invece di comparire di scatto. Solo posizione e trasparenza: il telefono non ridisegna niente. */
+export function entra(da, a) {
+  const p = pagina(), l = voci().map(v => v[0]), posto = s => l.indexOf(!suComputer() && META[s] || s), v = verso(posto(da), posto(a)) * (suComputer() ? 8 : 22);
+  if (!p || !p.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  p.animate([{ opacity: 0, transform: suComputer() ? `translateY(${v}px)` : `translateX(${v}px)` }, { opacity: 1, offset: .55 }, { opacity: 1, transform: "none" }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
 /** Le voci del menu di adesso: per chi gioca le sue pagine, per il master le sue (o quelle della scheda che sta guardando). */
 export const voci = () => (F.master() && !F.davanti() ? MASTER : GIOCO).filter(([k]) => suComputer() || !META[k]);
 function menu(sez) {
   const l = voci(), tel = !suComputer(), ora = sez === "scontro" && F.davanti() ? "azioni" : tel && META[sez] || sez, i = l.findIndex(v => v[0] === ora), magia = F.haMagia();
   return `<nav class="menu${i < 0 ? " nessuna" : ""}" id="barra" data-mk="menu" style="--i:${Math.max(0, i)};--n:${l.length}" aria-label="Pagine">${l.map(([k, n, f]) => `<button type="button" data-vai="${k}"${k === ora ? ` aria-current="page"` : ""}${k === "magia" && !magia ? ` class="spenta"` : ""}>${ico(f)}<span>${n}</span></button>`).join("")}</nav>`;
+}
+/** L'icona di una voce fa il suo gesto: si chiama quando la si è toccata. */
+export function muoviVoce(k) {
+  const v = [...GIOCO, ...MASTER].find(x => x[0] === k); if (v) gesto(document.querySelector(`#barra [data-vai="${k}"]`), v[2]);
 }
 /* la striscia sopra il menu: uno scontro in corso, o il master che guarda una scheda e torna al suo tavolo */
 function diretta() {

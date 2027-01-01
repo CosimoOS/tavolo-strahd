@@ -18,10 +18,11 @@ import { conUnita, parolaPiuLunga } from "../regole/testo.js";
 import { maxSintonia, rigaZaino } from "../regole/zaino.js";
 import { magicoDi, nomeMagico } from "../disegno/mosse.js";
 import { esc, fatti, ico, interr, lista, medaglio, passi, riga, scelta, segno, stemma, tinte } from "../disegno/pezzi.js";
-import { ritrattoDi } from "../disegno/ritratti.js";
+import { CLASSI_PRONTE } from "../disegno/immagini.js";
+import { indirizzoPronto, ritrattoDi } from "../disegno/ritratti.js";
 import { sceltaStemma, toccoStemma } from "../disegno/sceltaStemma.js";
 import { puoCongedare as suo, salvaRitratto } from "../gruppo.js";
-import { soloStemma } from "../regole/ritratti.js";
+import { daPronto, nomePronto, prontiPer, soloStemma } from "../regole/ritratti.js";
 import { vociStemma } from "../stemmi.js";
 import { rigaEffetto, senzaEffetto, apriEffetto } from "./effetto.js";
 import { apriOggetto } from "./oggetto.js";
@@ -33,6 +34,9 @@ const voci = (t, l) => `<div class="d-voci">${t ? `<h3>${t}</h3>` : ""}<ul>${l.m
 const apri = (ctx, c) => apriPagina(ctx, { ...c, vedi: p => isola(ctx, c.vedi(p)) });
 /* chi legge è chi gioca, o il master che guarda la scheda di un altro */
 const tu = (ctx, a, b) => ctx.master ? b : a;
+/* i visi già fatti, uno o più per classe: si tocca quello che piace. Finché non ce ne sono non si vede niente */
+const ritrattiPronti = C => CLASSI_PRONTE.length ? `<div class="pronti" role="group" aria-label="Ritratti pronti">${prontiPer(C.classe, CLASSI_PRONTE).map(k => { const dove = indirizzoPronto(daPronto(k));
+  return `<button type="button" data-pronto="${k}" aria-pressed="${ritrattoDi(C.id) === dove}" aria-label="${nomePronto(k)}" title="${nomePronto(k)}"><img src="${dove}" alt="" loading="lazy" decoding="async" width="352" height="352"></button>`; }).join("")}</div>` : "";
 const coloreDi = ctx => vociStemma(ctx.C.stemma).colore;
 /* da zero a sei, con il cursore: lo stesso nel foglio dell'indebolimento e in quello delle condizioni */
 const quantoIndeb = ctx => scelta(k => `data-inde="${k}"`, [0, 1, 2, 3, 4, 5, 6].map(k => [k, k, k ? `Livello ${k}` : "Nessuno"]), ctx.S.exh || 0);
@@ -52,12 +56,13 @@ const FOGLI = {
     vedi() {
       const { C } = ctx, ha = !!ritrattoDi(C.id);
       return `<div class="ste-t"><div class="ste-g">${stemma(C.stemma, { piena: true })}</div><div><h2>Ritratto e stemma</h2><p class="poco">${esc(C.name)}</p></div></div>
-        ${suo(C.id) ? `<section><h3>Ritratto</h3><p class="poco">${ha ? "Lo vede tutto il gruppo, al posto dello stemma." : "Un'immagine al posto dello stemma: la vede tutto il gruppo."}</p>
-          <div class="azioni">${scegliImmagine(ha ? "Cambia immagine" : "Scegli un'immagine")}${ha ? `<button type="button" class="b" data-stato="senza">Togli</button>` : ""}</div></section>` : ""}
+        ${suo(C.id) ? `<section><h3>Ritratto</h3><p class="poco">${ha ? "Lo vede tutto il gruppo, al posto dello stemma." : `Un'immagine al posto dello stemma: la vede tutto il gruppo.${CLASSI_PRONTE.length ? " Tua, oppure una di queste." : ""}`}</p>
+          <div class="azioni">${scegliImmagine(ha ? "Cambia immagine" : "Scegli un'immagine")}${ha ? `<button type="button" class="b" data-stato="senza">Togli</button>` : ""}</div>${ritrattiPronti(C)}</section>` : ""}
         <section><h3>Stemma${ha ? stemma(soloStemma(C.stemma)) : ""}</h3>${ha ? `<p class="poco">Dà i colori alla scheda, e si vede all'ingresso, dove il ritratto non c'è.</p>` : ""}${sceltaStemma(C.stemma)}</section>`;
     },
     tocco(b, p) {
       if (b.dataset.stato === "senza") { salvaRitratto(ctx.C.id, "").then(() => p.disegna()); return true; }
+      if (b.dataset.pronto) { salvaRitratto(ctx.C.id, daPronto(b.dataset.pronto)).then(() => p.disegna()); return true; }
       const s = toccoStemma(ctx.C.stemma, b, ctx.C.name); if (!s) return false; ctx.salva({ chi: { ...(ctx.S.chi || {}), stemma: s } }); p.disegna(); return true;
     },
     cambio(el) { const f = el.dataset.immagine !== undefined && el.files[0]; el.value = ""; if (f) apriRitratto(ctx, f, { si: t => salvaRitratto(ctx.C.id, t), indietro: () => apriStato(ctx, "stemma", "", { indietro: () => apriStato(ctx, "io") }) }); },

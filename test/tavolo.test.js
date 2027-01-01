@@ -179,3 +179,8 @@ test("fino a tre avvisi si vedono tutti; oltre, i primi due e quanti ne restano:
   assert.deepEqual(inVista(n(5)), { ora: [0, 1], altri: 3 });
   assert.deepEqual(inVista(n(5), true), { ora: [0, 1, 2, 3, 4], altri: 0 });
 });
+
+test("gli avvisi: chi ha tre fallimenti contro la morte viene prima di tutto", () => {
+  const v = avvisiMaster({ consegne: [{ k: "a", titolo: "x", quando: "oggi" }], caduti: [{ id: "ada", nome: "Ada" }] });
+  assert.equal(v[0].fa, "caduto"); assert.equal(v[0].k, "ada"); assert.match(v[0].titolo, /^Ada/); assert.equal(v.length, 2);
+});

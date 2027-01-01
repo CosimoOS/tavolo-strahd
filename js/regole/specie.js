@@ -59,14 +59,19 @@ export function segnoDi(c) {
   return { specie: s, figura: sua ? sua[1] : figura, campo, filo };
 }
 
-/* Le immagini fatte per tipo (img/creature): una per specie, e alcune per animale. «bestia» è un lupo: vale per i lupi e per chi gli somiglia */
+/* Le immagini fatte per tipo (img/creature): una per specie, alcune per animale e per i nemici più comuni. «bestia» è un lupo: vale per i lupi e per chi gli somiglia */
 const VOLTI = [[/\bors[oi]\b/, "orso"], [/\bragn[oi]\b/, "ragno"], [/\b(?:serpent[ei]|viper[ae])\b/, "serpente"], [/\bcorv[oi]\b/, "corvo"], [/\b(?:aquil[ae]|avvolto[io]+|beccoaguzzo|civett[ae]|falc(?:o|hi)|guf[oi])\b/, "rapace"],
   [/\b(?:cavall[oi]|pony|mul[oi]|asin[oi]|pegaso|unicorno)\b/, "cavallo"], [/\b(?:ratt[oi]|top[oi])\b/, "ratto"], [/\b(?:gatt[oi]|leon[ei]|linc[ei]|panter[ae]|tigr[ei])\b/, "felino"], [/\b(?:lup[oi]|can[ei]|mastin[oi]|sciacall[oi]|ien[ae]|volp[ei]|worg)\b/, "bestia"]];
+/* I nemici che si incontrano più spesso. Chi non trova la sua tiene quella della specie; uno scheletro di cavallo non prende l'elmo di uno scheletro */
+const NEMICI = { Umanoide: [[/\blupo mannaro\b/, "licantropo"], [/\b(?:goblin|hobgoblin|bugbear)\b/, "goblin"], [/\b(?:orc[oh]i?|mezzorc[oh]i?)\b/, "orco"], [/\bcobold[oi]\b/, "coboldo"], [/\bgnoll\b/, "gnoll"], [/\b(?:cultist[aei]|culto|accolit[oaie]|sacerdot\w+)\b/, "cultista"],
+    [/\b(?:mag[oa]|maghi|arcimag[oa]|stregon[ei]|streg[ah]e?|incantat(?:ore|ori|rice))\b/, "incantatore"], [/^(?!mezzodrago).*\b(?:guardi[ae]|soldat[oaie]|veteran[oaie]|cavalier[ei]|gladiat\w+)\b/, "soldato"]],
+  "Non morto": [[/^scheletr[oi]$/, "scheletro"], [/^(?:zombi|ghoul|ghast)$/, "zombi"], [/\bvampir\w*\b/, "vampiro"], [/\b(?:fantasm[ai]|spettr[oi]|wraith|banshee)\b/, "fantasma"]] };
 const COME_ANIMALI = ["Bestia", "Sciame", "Mostruosità", "Celestiale", "Folletto"];
 /** Il nome dell'immagine di una creatura tra quelle che ci sono; "" se la sua manca: allora resta il segno. Un alce non prende il muso di un lupo. */
 export function immagineDi(c, ci) {
   const s = specie(c); if (!s) return "";
-  const n = piano(c.nome), animale = COME_ANIMALI.includes(s) || /\bmannar[oa]\b/.test(n) ? (VOLTI.find(([re]) => re.test(n)) || [])[1] : "";
+  const n = piano(c.nome).trim(), nemico = (NEMICI[s] || []).find(([re]) => re.test(n)); if (nemico && ci.includes(nemico[1])) return nemico[1];
+  const animale = COME_ANIMALI.includes(s) || /\bmannar[oa]\b/.test(n) ? (VOLTI.find(([re]) => re.test(n)) || [])[1] : "";
   if (animale && ci.includes(animale)) return animale;
   const sua = s === "Bestia" || s === "Sciame" ? "" : chiaveSpecie(s); return ci.includes(sua) ? sua : "";
 }

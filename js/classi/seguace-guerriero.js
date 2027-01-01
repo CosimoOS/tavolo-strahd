@@ -2,7 +2,11 @@
    Il ruolo marziale (Attaccante o Difensore) è la sottoclasse. */
 export default {
   id: "seguace-guerriero", seguace: true, nome: "Guerriero", dadoVita: 8, pfMedia: 5, ts: ["cos"],
+  testo: "Combatte al vostro fianco: colpisce spesso o protegge gli altri.",
   armature: ["leggera", "media", "pesante"], magia: () => false,
+  /* che cosa si sceglie quando nasce (js/regole/seguace.js) */
+  nascita: { ts: ["for", "des", "cos"], quante: 2, tra: ["Acrobazia", "Addestrare animali", "Atletica", "Intimidire", "Natura", "Percezione", "Sopravvivenza"], ruoli: ["attaccante", "difensore"],
+    kv: [["Armature", "Tutte, scudi"], ["Armi", "Tutte"]], kvBestia: [["Armature", "Tutte"]] },
   asi: [4, 8, 12, 14, 16, 19], stileAl: 0,
   attacchi: l => l >= 15 ? 3 : l >= 6 ? 2 : 1, recuperi: l => l >= 20 ? 2 : 1,
   indomito: l => l >= 18 ? 2 : l >= 11 ? 1 : 0, nomeIndomito: "Indomabile",
@@ -32,12 +36,11 @@ export default {
   },
   sottoclassi: {
     attaccante: {
-      nome: "Attaccante", bonusColpire: 2,
-      privilegi: () => [["Ruolo marziale: Attaccante", "+2 a tutti i tiri per colpire."],
-        ["Parata", "Reazione, quando ti colpiscono in mischia e impugni un'arma da mischia: +2 alla CA contro quell'attacco."]],
+      nome: "Attaccante", testo: "+2 a tutti i suoi tiri per colpire.", bonusColpire: 2,
+      privilegi: () => [["Ruolo marziale: Attaccante", "+2 a tutti i tiri per colpire."]],
     },
     difensore: {
-      nome: "Difensore",
+      nome: "Difensore", testo: "Con la reazione disturba chi attacca un altro lì vicino.",
       privilegi: () => [["Ruolo marziale: Difensore", "Reazione: dai svantaggio a un attacco contro un'altra creatura entro 1,5 m da te."]],
     },
   },

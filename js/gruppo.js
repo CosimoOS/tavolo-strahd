@@ -72,6 +72,14 @@ export function apriPersona() {
 }
 
 const MOTIVI = k => [["rapit" + oa(k), "Rapit" + oa(k)], ["in viaggio", "In viaggio"], ["mort" + oa(k), "Mort" + oa(k)], ["", "Altro"]];
+/** «Dire addio»: tre fallimenti contro la morte. Un passo solo: o torna in vita (rivive, se chi guarda può segnarlo), o esce dal gioco tra i caduti. */
+export function apriAddio(k, rivive) {
+  const C = PERSONAGGI[k]; if (!C || !puoCongedare(k)) return;
+  apri("congedo", "La morte", { k, motivo: "mort" + oa(k), scritto: "", rivive });
+  W.f.mostra(`${testaStemma(C.stemma, `Dire addio a ${C.name}?`, { argento: sonoMaster() })}
+    <p class="aiuto">La sua scheda resta salvata tra i caduti, con la storia e gli oggetti: si può sempre riaprire, se un giorno torna. Poi chi ${lo(k)} giocava può creare un personaggio nuovo, al livello del gruppo.</p>
+    <div class="fondo${rivive ? " colonna" : ""}"><button class="btn" type="button" ${rivive ? "data-gp-rivive" : "data-gp-no"}>${rivive ? `È tornat${oa(k)} in vita, con 1 PF` : "Annulla"}</button><button class="btn up" type="button" data-gp-congeda>Dire addio</button></div>`);
+}
 /** «Congeda»: un personaggio che adesso non gioca. Il perché è facoltativo, e si può scrivere a parole proprie. */
 export function apriCongedo(k) {
   if (!puoCongedare(k)) return;
@@ -98,10 +106,11 @@ async function clic(e) {
     const n = $("gpNome").value;
     if (await salvaGruppo(conPersona(gruppoAttuale(), D.accesso, n), n.trim() ? `Piacere, ${n.trim()}` : "Nome tolto")) chiudi();
   } else if (W.tipo === "congedo") {
+    if (ha("data-gp-rivive")) { const fai = W.rivive; chiudi(); return fai(); }
     if (ha("data-gp-motivo")) { W.motivo = b.dataset.gpMotivo; disegnaCongedo(false); if (W.motivo === "") $("gpAltro").focus(); }
     else if (ha("data-gp-congeda")) {
       const k = W.k, motivo = W.motivo === "" ? $("gpAltro").value : W.motivo || "";
-      if (await salvaGruppo(congeda(gruppoAttuale(), k, { motivo, dal: Date.now() }), `${nomePg(k)}: congedat${oa(k)}`)) chiudi();
+      if (await salvaGruppo(congeda(gruppoAttuale(), k, { motivo, dal: Date.now() }), /^mort[oa]$/.test(motivo) ? `${nomePg(k)} è tra i caduti` : `${nomePg(k)}: congedat${oa(k)}`)) chiudi();
     }
   }
 }

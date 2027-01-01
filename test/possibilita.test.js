@@ -33,8 +33,9 @@ test("Ogni privilegio di classe finisce nel momento giusto del turno", () => {
     colpisci: ["Colpo divino", "Attacco furtivo", "Colpo stordente", "Palmo tremante", "Tecnica della Mano Aperta", "Uccisore di colossi", "Avversario prescelto", "Scagliare all'inferno", "Colpo di fortuna"],
     bonus: ["Frenesia", "Ispirazione bardica", "Forma selvatica da combattimento", "Forma siderale", "Diffusione di spore", "Totem spirituale", "Recuperare energie", "Azione scaltra", "Mani veloci", "Arti marziali", "Raffica di colpi", "Difesa paziente", "Imbrigliare il potere divino", "Svanire", "Fonte di magia", "Ali di drago"],
     azione: ["Presenza intimidatoria", "Controfascino", "Scacciare non morti", "Intervento divino", "Forma selvatica", "Spirito della Fiamma", "Entità simbiotica", "Mente lucida", "Corpo vuoto", "Integrità del corpo", "Abiura nemico", "Tocco purificatore", "Presenza draconica", "Compagno del ranger"],
-    reazione: ["Ritorsione", "Parole taglienti", "Alone di spore", "Infestazione fungina", "Profezia cosmica", "Fiamme cauterizzanti", "Schivata prodigiosa", "Deviare proiettili", "Caduta lenta", "Vendicatore implacabile", "Anima della vendetta", "Parata"],
+    reazione: ["Ritorsione", "Parole taglienti", "Alone di spore", "Infestazione fungina", "Profezia cosmica", "Fiamme cauterizzanti", "Schivata prodigiosa", "Deviare proiettili", "Caduta lenta", "Vendicatore implacabile", "Anima della vendetta"],
   };
+  assert.equal(momento(...PERSONAGGI.ireena.gruppiPrivilegi(6, X20, PERSONAGGI.ireena.def).flatMap(g => g.voci).find(v => v[0] === "Parata").slice(0, 2)), "reazione", "è sua, non della classe");
   for (const [m, lista] of Object.entries(attesi)) for (const n of lista) assert.equal(tutti.get(n), m, n);
   for (const n of ["Attacco extra", "Azione impetuosa", "Critico superiore", "Evocatore possente", "Santuario della natura", "Aura di protezione", "Inafferrabile", "Gergo ladresco", "Tranquillità"]) assert.equal(tutti.get(n), null, n);
 });

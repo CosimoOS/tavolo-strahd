@@ -8,7 +8,7 @@ import { opzioni } from "../campagna.js";
 import { scorte } from "../regole/munizioni.js";
 import { maxIspirazione, nascosti } from "../regole/aMano.js";
 import { massimo } from "../regole/pf.js";
-import { avvisoMorte } from "../regole/morte.js";
+import { avvisoMorte, statoMorte } from "../regole/morte.js";
 import { posti } from "../regole/losanghe.js";
 import { diciCariche } from "../regole/attacchi.js";
 import { azioni as leAzioni } from "../regole/azioni.js";
@@ -68,8 +68,8 @@ export function stato({ C, S, X }, col = 3, chi = "") {
     ["conc", "Concentrazione", S.conc || "nessuna", S.conc ? "bene" : ""], ["temp", "PF temporanei", S.temp || 0, S.temp ? "bene" : ""], ["indeb", "Indebolimento", S.exh || 0, S.exh ? "male" : ""],
     ["res", "Resistenze", X.res.map(r => r.toLowerCase()).join(", ") || "nessuna", ""]].map(cella).join("")}${max ? `<div class="cella"><span class="che">Ispirazione</span><span class="val">${usi(S, "insp", max, { avere: true, detto: "Ispirazione" })}</span></div>` : ""}</div>`;
 }
-const morte = ({ S }) => { if (S.hp > 0 && !S.deathS && !S.deathF) return ""; const a = avvisoMorte(S), tre = (k, n) => `<div class="riga-m"><span>${n}</span><span class="los pips">${posti((S.segni || {})[k], S[k], 3, true).reduce((v, i) => (v[i] = 1, v), [0, 0, 0]).map((x, i) => `<button type="button" class="pip${x ? " on" : ""}" data-dk="${k}" data-i="${i}" aria-pressed="${!!x}" aria-label="${n}, tiro ${i + 1}"><i></i></button>`).join("")}</span></div>`;
-  return `<section class="morte" data-mk="morte"><header><h2>${esc(a.etichetta || "Tiri contro la morte")}</h2></header>${tre("deathS", "Successi")}${tre("deathF", "Fallimenti")}${a.nota ? `<p class="poco">${esc(a.nota)}</p>` : ""}</section>`; };
+const morte = ({ C, S }) => { if (S.hp > 0 && !S.deathS && !S.deathF) return ""; const a = avvisoMorte(S), morto = statoMorte(S) === "morto", f = C.femminile ? "a" : "o", tre = (k, n) => `<div class="riga-m"><span>${n}</span><span class="los pips">${posti((S.segni || {})[k], S[k], 3, true).reduce((v, i) => (v[i] = 1, v), [0, 0, 0]).map((x, i) => `<button type="button" class="pip${x ? " on" : ""}" data-dk="${k}" data-i="${i}" aria-pressed="${!!x}" aria-label="${n}, tiro ${i + 1}"><i></i></button>`).join("")}</span></div>`;
+  return `<section class="morte" data-mk="morte"><header><h2>${esc((morto ? `Mort${f}` : a.etichetta) || "Tiri contro la morte")}</h2></header>${tre("deathS", "Successi")}${tre("deathF", "Fallimenti")}${morto ? `<p class="poco">Se qualcuno può riportarl${f} in vita, si rialza con 1 PF. Altrimenti si dice addio, e si entra con un personaggio nuovo.</p><div class="due-b"><button type="button" class="b" data-fa="rivive">È tornat${f} in vita</button><button type="button" class="b" data-fa="addio">Dire addio</button></div>` : a.nota ? `<p class="poco">${esc(a.nota)}</p>` : ""}</section>`; };
 /* il livello concesso dal master, il 1° livello da completare, una scelta rimasta indietro: una cosa per volta */
 const ANNULLA_LIV = `<button type="button" class="b piccolo" data-fa="annullaLiv">Annulla l'ultimo livello</button>`;
 function daFare() {
