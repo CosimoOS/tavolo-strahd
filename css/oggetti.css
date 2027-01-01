@@ -1,7 +1,6 @@
 
 
 /* ---------- la pagina di un oggetto ---------- */
-.ogg-stato:where(:not(.app *)){display:flex;flex-direction:column;gap:10px}
 .ogg-tasti:where(:not(.app *)){display:flex;flex-wrap:wrap;gap:10px}
 .ogg-tasti > *:where(:not(.app *)){flex:1 1 40%;white-space:nowrap}
 .ogg-tasti svg:where(:not(.app *)){flex:none;width:18px;height:18px}

@@ -11,8 +11,11 @@ import { PAGINE_GIOCO, altro, grande, stretta } from "./pagine/gioco.js";
 import { htmlMonete } from "./regole/monete.js";
 
 const $ = id => document.getElementById(id);
-export const GIOCO = [["scheda", "Scheda", "scheda"], ["magia", "Incantesimi", "magia"], ["abilita", "Abilità", "dadi"], ["privilegi", "Privilegi", "abilita"], ["zaino", "Zaino", "zaino"], ["note", "Note", "penna"]];
+export const GIOCO = [["scheda", "Scheda", "scheda"], ["azioni", "Azioni", "scontro"], ["magia", "Incantesimi", "magia"], ["abilita", "Abilità", "dadi"], ["privilegi", "Privilegi", "abilita"], ["zaino", "Inventario", "zaino"], ["note", "Note", "penna"]];
 export const MASTER = [["tavolo", "Tavolo", "tavolo"], ["scontro", "Scontro", "scontro"], ["bestiario", "Bestiario", "bestiario"], ["oggetti", "Oggetti", "boccetta"], ["altro", "Campagna", "campagna"]];
+export const PAGINE = GIOCO.map(v => v[0]);
+/* sul telefono queste due sono la metà di un'altra pagina: non hanno una voce loro nel menu, si accende quella */
+const META = { magia: "azioni", privilegi: "abilita" };
 const VISTE = { scontro: "vistaScontro", tavolo: "vistaTavolo", bestiario: "vistaBestiario", oggetti: "vistaOggetti", altro: "vistaAltro" };
 let F = null, scorsa = false;
 /** Lo spazio che scorre adesso: la pagina davanti. */
@@ -20,22 +23,22 @@ export const pagina = () => document.querySelector("#app > .corpo:not([hidden])"
 export const inCima = (piano = false) => { const p = pagina(); if (p) p.scrollTo({ top: 0, behavior: piano && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant" }); };
 
 /** Le voci del menu di adesso: per chi gioca le sue pagine, per il master le sue (o quelle della scheda che sta guardando). */
-export const voci = () => (F.master() && !F.davanti() ? MASTER : GIOCO).filter(([k]) => !(k === "privilegi" && !suComputer()));
+export const voci = () => (F.master() && !F.davanti() ? MASTER : GIOCO).filter(([k]) => suComputer() || !META[k]);
 function menu(sez) {
-  const l = voci(), ora = !suComputer() && sez === "privilegi" ? "abilita" : sez, i = l.findIndex(v => v[0] === ora), magia = F.haMagia();
+  const l = voci(), tel = !suComputer(), ora = sez === "scontro" && F.davanti() ? "azioni" : tel && META[sez] || sez, i = l.findIndex(v => v[0] === ora), magia = F.haMagia();
   return `<nav class="menu${i < 0 ? " nessuna" : ""}" id="barra" data-mk="menu" style="--i:${Math.max(0, i)};--n:${l.length}" aria-label="Pagine">${l.map(([k, n, f]) => `<button type="button" data-vai="${k}"${k === ora ? ` aria-current="page"` : ""}${k === "magia" && !magia ? ` class="spenta"` : ""}>${ico(f)}<span>${n}</span></button>`).join("")}</nav>`;
 }
 /* la striscia sopra il menu: uno scontro in corso, o il master che guarda una scheda e torna al suo tavolo */
 function diretta() {
   const d = F.diretta(); if (!d) return "";
-  return `<button type="button" class="diretta" data-mk="diretta" data-vai="${d.vai}"${d.qui ? ` aria-current="page"` : ""} style="${tinte(d.tinta)}">${d.segno}<span><b>${esc(d.titolo)}</b><small>${esc(d.sotto)}</small></span>${d.qui ? "" : FR}</button>`;
+  return `<button type="button" class="diretta" data-mk="diretta" data-vai="${d.vai}" style="${tinte(d.tinta)}">${d.segno}<span><b>${esc(d.titolo)}</b><small>${esc(d.sotto)}</small></span>${FR}</button>`;
 }
 function classe(sez) {
   if (!suComputer()) return F.master() && !F.davanti() ? (sez === "scontro" && F.lotta() ? " appesa" : " sgombra") : sez === "scheda" ? " prima" : sez === "scontro" ? " turni-su" : "";
-  return sez === "tavolo" ? " larga" : sez === "scontro" ? " appesa" : ["bestiario", "oggetti", "altro"].includes(sez) && F.master() ? " piena" : "";
+  return ["tavolo", "azioni", "magia", "zaino"].includes(sez) ? " larga" : sez === "scontro" ? " appesa" : ["bestiario", "oggetti", "altro"].includes(sez) && F.master() ? " piena" : "";
 }
 function corpi(sez, D) {
-  const mia = D && PAGINE_GIOCO[sez], tel = !suComputer(), k = tel && ["abilita", "privilegi"].includes(sez) ? "abi" : sez, cl = classe(sez);
+  const mia = D && PAGINE_GIOCO[sez], tel = !suComputer(), k = tel && META[sez] || sez, cl = classe(sez);
   return (mia ? `<main class="corpo${cl}" id="corpo" data-mk="gioco-${k}-${esc(D.C.id || D.C.name)}"><div class="pag">${mia({ tel }, D)}</div></main>` : "")
     + Object.entries(VISTE).map(([s, id]) => `<main class="corpo${s === sez && !mia ? cl : ""}" id="${id}" data-mk="${id}" data-fermo${s === sez && !mia ? "" : " hidden"}></main>`).join("");
 }

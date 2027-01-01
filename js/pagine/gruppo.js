@@ -1,5 +1,6 @@
-/* Il gruppo davanti al master: gli stendardi del Tavolo e i pezzi di un personaggio (punti ferita da segnare, tiri salvezza, come sta), uguali
-   nel Tavolo e nello scontro. Ogni cosa segnata si vede subito anche sul telefono di chi gioca, e per qualche secondo si può annullare.
+/* Il gruppo davanti al master: gli stendardi del Tavolo e i pezzi di un personaggio (il cuore e lo scudo, tiri salvezza, come sta), uguali nel
+   Tavolo e nello scontro. Danni e cure si segnano toccando il cuore (js/cose/pf.js): si vedono subito anche sul telefono di chi gioca, e per
+   qualche secondo si possono annullare.
    Condizioni, concentrazione, temporanei e indebolimento si aprono toccandoli (js/cose/stato.js, passando da apriDi in js/scheda.js).
      F: riepilogo (i numeri di uno), stato (la sua scheda), colpisci, cura, modifica, avvisa, conAnnulla, apriScheda */
 import { PERSONAGGI, gruppoAttuale } from "../personaggi/index.js";
@@ -7,9 +8,10 @@ import { persona } from "../regole/gruppo.js";
 import { clone } from "../regole/base.js";
 import { differenze, rimetti } from "../regole/annulla.js";
 import { senzaConcentrazione } from "../regole/modifiche.js";
+import { dettoDivisi } from "../regole/insieme.js";
 import { comeSta, dettoPf, salvezze as datiTs } from "../regole/tavolo.js";
-import { conMouse, suComputer } from "../schermo.js";
-import { esc, sten, stemma } from "../disegno/pezzi.js";
+import { suComputer } from "../schermo.js";
+import { cuore, esc, scudo, sten, stemma } from "../disegno/pezzi.js";
 import { medaglioni, stato } from "./gioco.js";
 
 let F = null;
@@ -22,17 +24,23 @@ const maiuscola = t => t ? t[0].toUpperCase() + t.slice(1) : "";
 
 /* ---------- gli stendardi ---------- */
 /* stesi in orizzontale, da un'asta sola: così il Tavolo non si confonde con l'ingresso, dove pendono dall'alto. Il colore parte dall'asta e
-   arriva fin dove arrivano i punti ferita. Come sta prende il posto della classe: è la cosa che il master cerca */
-const teso = (r, su) => { const s = comeSta(r), primo = s[0] && (s[0].tono === "conc" ? "Concentrato" : maiuscola(s[0].testo)), chi = chiGiocaPg(r.id);
-  return sten({ el: "button", cl: `teso${su ? " su" : ""}`, tinta: r.stemma, quanto: quantoPf(r.hp, r.max), nome: r.nome, att: `data-tav-pg="${esc(r.id)}" data-mk="pg-${esc(r.id)}" ${suComputer() ? `aria-pressed="${su}" ` : ""}title="${esc(s.map(x => x.testo).join(", "))}" aria-label="${esc(r.nome)}, ${r.hp} punti ferita su ${r.max}${s.length ? `, ${esc(s.map(x => x.testo).join(", "))}` : ""}"`,
-    dentro: `${stemma(r.stemma, { piena: true })}<b class="nome">${esc(r.nome)}</b><span class="pf">${r.hp}<span>/${r.max}</span></span><span class="due-n"><span>CA <b>${r.ca}</b></span><span title="Percezione passiva">Perc. <b>${r.pp}</b></span></span>${primo ? `<span class="sta">${esc(primo)}${s.length > 1 ? ` +${s.length - 1}` : ""}</span>` : `<small>${esc(classeDi(r))}${chi ? `, gioca ${esc(chi)}` : ""}</small>`}` }); };
+   arriva fin dove arrivano i punti ferita. Come sta prende il posto della classe: è la cosa che il master cerca. In fondo il cuore e lo scudo,
+   come sullo stendardo di chi gioca: il cuore segna danni e cure, il resto apre il personaggio */
+const teso = (r, su) => { const s = comeSta(r), primo = s[0] && (s[0].tono === "conc" ? "Concentrato" : maiuscola(s[0].testo)), tutto = esc(s.map(x => x.testo).join(", "));
+  return sten({ cl: `teso${su ? " su" : ""}`, tinta: r.stemma, quanto: quantoPf(r.hp, r.max), nome: r.nome, att: `data-mk="pg-${esc(r.id)}"`,
+    dentro: `${stemma(r.stemma, { piena: true })}<button type="button" class="apre" data-tav-pg="${esc(r.id)}" ${suComputer() ? `aria-pressed="${su}" ` : ""}title="${tutto}" aria-label="${esc(r.nome)}, ${esc(classeDi(r))}${s.length ? `, ${tutto}` : ""}, percezione passiva ${r.pp}"><b class="nome">${esc(r.nome)}</b>${primo ? `<span class="sta">${esc(primo)}${s.length > 1 ? " e altro" : ""}</span>` : `<small>${esc(classeDi(r))}</small>`}<small class="perc">Percezione <b>${r.pp}</b></small></button>
+      <button type="button" class="due"${su ? " data-cuore" : ""} data-apri="pf@${esc(r.id)}" aria-label="${esc(r.nome)}: ${r.hp} punti ferita su ${r.max}${r.temp ? `, più ${r.temp} temporanei` : ""}. Segna danni e cure">${cuore(r.hp / Math.max(1, r.max), r.hp)}${r.temp ? `<span class="spalla n">+${r.temp}</span>` : ""}<small>su ${r.max}</small></button><span class="due" role="img" aria-label="Classe Armatura ${r.ca}">${scudo(r.ca)}<small>CA</small></span>` }); };
 const lontano = k => { const P = PERSONAGGI[k]; return sten({ el: "button", cl: "teso via", tinta: P.stemma, quanto: 0, att: `data-congedato="${esc(k)}" data-mk="via-${esc(k)}" aria-label="${esc(P.name)}, in congedo"`, dentro: `${stemma(P.stemma)}<b>${esc(P.name)}</b><small>in congedo</small>` }); };
 /** Tutti stesi, uno sotto l'altro; chi è in congedo resta in fondo, corto e senza colore. */
 export const tesi = (gruppo, via, scelto) => `<div class="tesi${scelto ? " scelto" : ""}">${gruppo.map(p => teso(p, p.id === scelto)).join("")}${via.map(lontano).join("")}</div>`;
 
 /* ---------- un personaggio ---------- */
-/** I punti ferita da segnare. chi: «pg:rex» per un personaggio, «cr:…» per le creature (le ascolta js/nemici.js). */
-export const campo = chi => `<form class="campo" data-campo="${esc(chi)}" autocomplete="off"><input inputmode="numeric" maxlength="3" placeholder="0" aria-label="Quanti punti ferita"><button type="submit" class="b">Danno</button><button type="button" class="b" data-cura>Cura</button></form>`;
+/** In testa a chi il master ha davanti nello scontro, personaggio o creatura: chi è, il cuore che segna danni e cure, lo scudo.
+    pf: { ora, max, temp, quanti }: con «quanti» è il cuore di un branco, che li colpisce insieme (il suo ognuno ce l'ha sotto, js/nemici.js)
+    segna, difesa: gli attributi dei due pulsanti; lo scudo può non esserlo */
+export const davanti = ({ segno, nome, sotto, pf, segna, ca, difesa = "" }) => `<header class="davanti"><div class="ste-t di-chi"><div class="ste-g">${segno}</div><div><h2>${esc(nome)}</h2><p class="poco">${sotto}</p></div></div>
+  <div class="due-f"><button type="button" data-cuore ${segna} aria-label="${esc(nome)}: ${pf.quanti ? `${pf.quanti} in campo, ` : ""}${pf.ora} punti ferita su ${pf.max}${pf.temp ? `, più ${pf.temp} temporanei` : ""}. Segna danni e cure${pf.quanti ? " a più d'uno insieme" : ""}">${cuore(pf.ora / Math.max(1, pf.max), pf.quanti ? `×${pf.quanti}` : pf.ora)}${pf.temp ? `<span class="spalla n">+${pf.temp}</span>` : ""}<small>${pf.quanti ? "insieme" : `su ${pf.max} PF`}</small></button>
+    ${difesa ? `<button type="button" ${difesa} aria-label="Classe Armatura: ${ca}">${scudo(ca)}<small>armatura</small></button>` : `<div role="img" aria-label="Classe Armatura ${ca}">${scudo(ca)}<small>armatura</small></div>`}</div></header>`;
 export const salvezze = r => { const v = datiTs(r); return `<h3 class="che-t">Tiri salvezza</h3><div class="salv">${v.map(x => `<div class="${x.forte ? "forte" : ""}" title="${esc(x.nome)}"><span class="n">${x.testo}</span><span>${x.sigla}</span></div>`).join("")}</div>`; };
 const di = k => ({ C: PERSONAGGI[k], S: F.stato(k), X: F.numeri(k) });
 export const comeStaPg = (k, col = 3) => `<div data-chi="${esc(k)}">${stato(di(k), col, k)}</div>`;
@@ -41,41 +49,31 @@ export const restanoPg = k => { const m = medaglioni(di(k), k); return m ? `<div
 
 /* ---------- segnare ---------- */
 const avvisaTutti = () => document.dispatchEvent(new Event("schede:cambiate"));
-/* cambia la scheda di k, avvisa, e per qualche secondo «Annulla» rimette solo le voci cambiate. fuori: quelle che non si rimettono */
-function cambia(k, fai, detto, fuori = []) {
-  const S = F.stato(k); if (!S) return;
-  const prima = clone(S); fai(); const d = differenze(prima, F.stato(k));
-  fuori.forEach(v => { delete d.era[v]; }); d.nuove = d.nuove.filter(v => !fuori.includes(v));
-  F.conAnnulla(detto(prima, F.stato(k)), () => { F.modifica(k, St => { rimetti(St, d); }); avvisaTutti(); });
+/** Cambia le schede di ks, avvisa, e per qualche secondo «Annulla» rimette solo le voci cambiate, di tutti insieme.
+    fai(k) · detto(prima, dopo): che cosa si dice, con le schede com'erano e come sono, nell'ordine di ks · fuori: le voci che non si rimettono */
+export function cambiaInsieme(ks, fai, detto, fuori = []) {
+  const prima = ks.map(k => clone(F.stato(k))); ks.forEach(k => fai(k));
+  const dopo = ks.map(k => F.stato(k)), d = prima.map((p, i) => { const x = differenze(p, dopo[i]); fuori.forEach(v => { delete x.era[v]; }); return { ...x, nuove: x.nuove.filter(v => !fuori.includes(v)) }; });
+  F.conAnnulla(detto(prima, dopo), () => { ks.forEach((k, i) => F.modifica(k, St => { rimetti(St, d[i]); })); avvisaTutti(); });
   avvisaTutti();
 }
-/** I PF: come un colpo o una cura qualunque, così sul telefono di chi gioca arriva l'avviso (e, se si concentra, il tiro da fare). */
+/* come un colpo o una cura qualunque: così sul telefono di chi gioca arriva l'avviso e, se si concentra, il tiro da fare */
+const AVVISI = ["colpito", "curato"];
+function segna(k, modo, n) {
+  if (modo === "cura") return F.cura(k, n, "");
+  const conc = F.stato(k).conc; F.colpisci(k, n, "");
+  if (F.stato(k).hp === 0 && conc) F.modifica(k, S => { S.conc = ""; S.effetti = senzaConcentrazione(S); });
+}
+const colpo = (modo, S) => { const c = modo === "danno" && S.colpito || {}; return { fallimenti: c.fallimenti || 0, morto: !!c.morto }; };
+/** I PF di uno. */
 export function applicaPg(k, modo, n) {
-  const nome = F.riepilogo(k).nome, conc = F.stato(k).conc, ora = F.stato(k).hp;
-  if (modo === "cura" && ora >= F.riepilogo(k).max) return F.avvisa(dettoPf({ nome, modo, n, prima: { hp: ora }, dopo: { hp: ora } }));   // niente da curare: a chi gioca non arriva niente
-  cambia(k, () => {
-    if (modo === "danno") { F.colpisci(k, n, ""); if (F.stato(k).hp === 0 && conc) F.modifica(k, S => { S.conc = ""; S.effetti = senzaConcentrazione(S); }); }
-    else F.cura(k, n, "");
-  }, (prima, dopo) => { const c = modo === "danno" && dopo.colpito || {}; return dettoPf({ nome, modo, n, prima, dopo, conc, fallimenti: c.fallimenti || 0, morto: !!c.morto }); }, ["colpito", "curato"]);
+  if (!F.stato(k)) return;
+  const { nome, hp, max } = F.riepilogo(k);
+  if (modo === "cura" && hp >= max) return F.avvisa(dettoPf({ nome, modo, n, prima: { hp }, dopo: { hp } }));   // niente da curare: a chi gioca non arriva niente
+  cambiaInsieme([k], () => segna(k, modo, n), ([prima], [dopo]) => dettoPf({ nome, modo, n, prima, dopo, conc: prima.conc, ...colpo(modo, dopo) }), AVVISI);
 }
-
-/* un campo dei PF, dovunque sia: chi lo riguarda si è iscritto con suCampo */
-const ascolta = { pg: applicaPg };
-export const suCampo = (tipo, f) => { ascolta[tipo] = f; };
-function manda(form, modo) {
-  const i = form.querySelector("input"), n = Math.min(999, parseInt(i.value, 10) || 0), [tipo, ...id] = form.dataset.campo.split(":");
-  if (!n) return i.focus({ preventScroll: true });
-  if (ascolta[tipo](id.join(":"), modo, n) === false) return;
-  i.value = ""; if (!conMouse()) i.blur();
+/** I PF di più d'uno, con un avviso e un «Annulla» soli. righe: [{ id, n }], quanti a ognuno. */
+export function applicaDivisi(modo, righe) {
+  cambiaInsieme(righe.map(r => r.id), k => segna(k, modo, righe.find(r => r.id === k).n),
+    (prima, dopo) => dettoDivisi(modo, righe.map((r, i) => ({ nome: F.riepilogo(r.id).nome, n: r.n, prima: prima[i], dopo: dopo[i], ...colpo(modo, dopo[i]) }))), AVVISI);
 }
-document.addEventListener("submit", e => { const f = e.target.closest("[data-campo]"); if (f) { e.preventDefault(); manda(f, "danno"); } });
-document.addEventListener("click", e => { const b = e.target.closest("[data-campo] [data-cura]"); if (b) manda(b.form, "cura"); });
-document.addEventListener("input", e => { if (e.target.closest && e.target.closest("[data-campo]")) e.target.value = e.target.value.replace(/\D/g, ""); });
-document.addEventListener("keydown", e => {
-  const f = e.target.closest && e.target.closest("[data-campo]"), modo = { d: "danno", c: "cura" }[e.key.toLowerCase()];
-  if (!f || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (modo) { e.preventDefault(); manda(f, modo); } else if (e.key === "Escape" && e.target.value) { e.preventDefault(); e.stopPropagation(); e.target.value = ""; }
-}, true);
-/** Il campo che si vede adesso, per i tasti D e C del computer. */
-export const campoVisibile = () => [...document.querySelectorAll("#app [data-campo]")].find(x => x.getClientRects().length) || null;
-export const armaCampo = () => { const f = campoVisibile(); if (f) f.querySelector("input").focus({ preventScroll: true }); };

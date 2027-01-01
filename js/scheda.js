@@ -1,53 +1,55 @@
 /* La scheda del personaggio. È la logica della scheda originale, quasi riga per riga:
    cambia solo da dove arrivano i dati (archivio.js) e quali personaggi mostra (dipende dal profilo). */
-import { COINS, SK, prof, sg, clone, calcola, normalizza, quantita, conQuantita, entro } from "./regole/base.js";
-import { talento } from "./regole/talenti.js";
-import { stiliPer } from "./regole/stili.js";
-import { vantaggioConcentrazione } from "./regole/magia.js";
+import { COINS, clone, calcola, normalizza, quantita, conQuantita, entro } from "./regole/base.js";
 import { opzioni, suOggetti, suOpzioni } from "./campagna.js";
 import { neRestano, usaMunizione } from "./regole/munizioni.js";
 import { maxIspirazione } from "./regole/aMano.js";
-import { conMassimo, massimo, danno, cura, riduci } from "./regole/pf.js";
-import { colpo, statoMorte, notaDanno, anteprimaPf } from "./regole/morte.js";
+import { conMassimo, massimo, cura } from "./regole/pf.js";
+import { colpo, statoMorte } from "./regole/morte.js";
+import { segnaPf } from "./regole/segnaPf.js";
 import { descrivi } from "./regole/modifiche.js";
-import { riposo } from "./regole/riposo.js";
+import { conCondizione, dettoConcentrazione } from "./regole/condizioni.js";
+import { dadiDelRiposo, riposo, riposoConDadi } from "./regole/riposo.js";
 import { neRestaAncora } from "./regole/testo.js";
 import { conAddosso } from "./regole/numeri.js";
 import { segniPuliti, toccaScheda } from "./regole/losanghe.js";
 import { confronta, inBreve } from "./regole/confronta.js";
-import { difesaDi, perOggetto, quantoCosta, spendiCariche } from "./regole/oggetti.js";
+import { difesaDi, nomeOggetto, perOggetto, quantoCosta, spendiCariche } from "./regole/oggetti.js";
 import { mettiDaParte, riprendi, scorda, maxSintonia } from "./regole/zaino.js";
 import { apri as apriMoneta, segnaMonete } from "./regole/monete.js";
 import { puoSalire, livelloPrima, viaFino } from "./regole/livelli.js";
-import { attive, aElenco, opzioniDi, quanteDi, tocca, raccogli, ripulisci } from "./regole/scelte.js";
-import { comeNovita, mancanti } from "./regole/percorso.js";
+import { mancanti } from "./regole/percorso.js";
 import { altriIncantesimi, conto } from "./regole/magieScelte.js";
-import { annuncio, cheArriva, completaPrimo, numeriCambiati, pfDelLivello, sali } from "./regole/salita.js";
-import { prontoAsi, riconosciAsi, statoAsi, voceAsi } from "./regole/aumenti.js";
+import { primoDaFare } from "./regole/salita.js";
+import { slotDi } from "./regole/tabelle.js";
 import { differenze, rimetti } from "./regole/annulla.js";
 import { datiTurno } from "./regole/datiTurno.js";
 import { appenaLibero } from "./regole/attesa.js";
 import { titoloFinestra } from "./regole/schermo.js";
-import { alCambioSchermo, conMouse, invito, suComputer, tieniPosto } from "./schermo.js";
+import { alCambioSchermo, invito, suComputer } from "./schermo.js";
 import { PERSONAGGI, gruppoAttuale, profilo as profiloDi, suGruppo } from "./personaggi/index.js";
 import { elencoNomi, persona } from "./regole/gruppo.js";
 import { CAMPAGNA_BASE } from "./regole/campagne.js";
 import { apriChiSei, chiudiChiSei } from "./chiSei.js";
-import { stemma } from "./stemmi.js";
+import { cuore, momento, stemma } from "./disegno/pezzi.js";
 import { versione } from "./copie.js";
-import { chiudiPannello, finestra, lasciando, occupata, rivelazione } from "./passi.js";
-import { asiHtml, asiScritto, asiTocco, talentoInVista } from "./aumento.js";
+import { chiudiPannello, finestra, lasciando, occupata } from "./passi.js";
 import { apriIncantesimi } from "./sceltaIncantesimi.js";
-import { apriScelta, chiaveRiga, giaTutte, portaHtml, rivelaLivello, sceltaHtml as disegnaScelta } from "./scelteFinestra.js";
+import { apriScelta, chiaveRiga } from "./scelteFinestra.js";
+import { annunciaLivello, apriLivello } from "./salita.js";
 import { testoColpito } from "./regole/battaglia.js";
-import { cdConcentrazione } from "./regole/tavolo.js";
 import { apriCosa } from "./cose/apri.js";
+import { apriConcentrazione } from "./cose/stato.js";
+import { apriArma } from "./cose/attacco.js";
 import { senzaEffetto } from "./cose/effetto.js";
 import { rinfresca } from "./cose/pagina.js";
+import { impugna, indossa } from "./cose/usare.js";
 import { contaCatalogo, descrivi as descriviNelCatalogo, segretoDi, suCatalogo, svela } from "./oggettiCampagna.js";
 import { appenaNoti } from "./regole/catalogo.js";
-import { avviaTelaio, inCima, ripartiDallAlto, telaio } from "./telaio.js";
-import { armaSegna, dati as datiPagina, impostaGioco, modoSegna, segnaAperta } from "./pagine/gioco.js";
+import { PAGINE, avviaTelaio, inCima, ripartiDallAlto, telaio } from "./telaio.js";
+import { dati as datiPagina, impostaGioco, segnaAperta } from "./pagine/gioco.js";
+import { apriGruppo } from "./disegno/mosse.js";
+import { applicaPg } from "./pagine/gruppo.js";
 
 const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t; return e.innerHTML.replace(/"/g, "&quot;"); }
@@ -107,7 +109,7 @@ function datiLivello() {
   const L = S.level, libera = opzioni().salitaLibera, concesso = viaFino(opzioni().salite, cur, C.finoAl), delMaster = !perMaster && !libera && L < concesso;
   const righe = C.percorso ? C.percorso(S) : [], daFare = mancanti(righe), mancano = concesso - L, daMaster = ((opzioni().salite || {})[cur] || 0) >= concesso;
   const sopra = daMaster ? (mancano > 1 ? `Il master ti ha concesso ${mancano} livelli` : "Il master ti ha concesso un livello") : `Parte dal ${concesso}°: ancora ${mancano} ${mancano === 1 ? "livello" : "livelli"}`;
-  const avvisi = primoDaFare() ? [{ fa: "primo", sopra: "Il 1° livello non è completo", testo: "Fai le scelte" }] : [
+  const avvisi = canWrite && primoDaFare(C, S) ? [{ fa: "primo", sopra: "Il 1° livello non è completo", testo: "Fai le scelte" }] : [
     delMaster && { fa: "sali", sopra, testo: `Sali al livello ${L + 1}` },
     daFare.length && canWrite && { fa: "scelte", sopra: daFare.length === 1 ? "Resta una scelta da fare" : `Restano ${daFare.length} scelte da fare`, testo: daFare[0].def.titolo }].filter(Boolean);
   return { righe, daFare, avvisi, puoSalire: !delMaster && puoSalire({ livello: L, concesso, libera, master: perMaster }),
@@ -115,8 +117,6 @@ function datiLivello() {
 }
 /* per il master: una cosa che ha già descritto nel suo catalogo, e che il gruppo non conosce ancora */
 const tenuto = r => !r.d && perMaster && !!segretoDi(r.t);
-/* gli slot di questo personaggio: [{ liv, max, usati }] */
-const slotDi = (L, X) => (C.risorse ? C.risorse(L, X, S) : []).filter(r => /^slot\d$/.test(r.k) && r.max > 0).map(r => ({ liv: +r.k.slice(4), max: r.max, usati: Math.min(r.max, S[r.k] || 0) }));
 
 /* ---------- salvataggio ----------
    Ogni modifica ridisegna subito la scheda; il salvataggio parte mezzo secondo dopo l'ultimo tocco,
@@ -165,25 +165,18 @@ suOggetti((ora, prima) => {
 });
 /* il master ha scritto o tolto qualcosa nel suo catalogo: lo zaino che sta guardando dice se il gruppo sa che cos'è */
 suCatalogo(() => { if (S && perMaster) render(); });
-/* una finestra che si è aperta da sola: con una tastiera davanti un Invio di troppo non deve rispondere al posto di chi legge, quindi sul
-   computer il fuoco va alla finestra e non al suo pulsante */
-function davantiA(finestra, pulsante) { (suComputer() ? $(finestra).firstElementChild : $(pulsante)).focus({ preventScroll: true }); }
-/* il master ha dato il via: il passaggio di livello si apre da solo, una volta; poi resta il pulsante "Sali al livello N" */
+/* il master ha dato il via: il passaggio di livello si annuncia da solo, una volta; poi resta la riga «Sali al livello N» sulla scheda. Se c'è
+   già una finestra davanti aspetta che si chiuda */
+const poiAnnuncio = appenaLibero({ libero: () => !occupata() });
 function avvisaSalita() {
   if (perMaster || !S || !LOADED[cur]) return;
-  const t = (opzioni().salite || {})[cur] || 0, chiave = `salita-vista:${arch.campagna && arch.campagna !== CAMPAGNA_BASE ? arch.campagna + ":" : ""}${cur}`;
+  const k = cur, fino = () => (opzioni().salite || {})[k] || 0, t = fino(), chiave = `salita-vista:${arch.campagna && arch.campagna !== CAMPAGNA_BASE ? arch.campagna + ":" : ""}${k}`;
   /* niente via (o già salito): si dimentica l'avviso visto, così un nuovo via riapre la finestra */
   if (S.level >= t || S.level >= 20) { try { localStorage.removeItem(chiave); } catch (_) {} return; }
   let vista = 0; try { vista = +localStorage.getItem(chiave) || 0; } catch (_) {}
   if (vista >= t) return;
-  if (!$("veil").hidden || !$("salitaVeil").hidden || occupata()) return;   // sta facendo altro: riprova al prossimo cambiamento
-  try { localStorage.setItem(chiave, t); } catch (_) {}
-  $("salitaTit").textContent = `${C.name} sale al livello ${S.level + 1}`; $("salitaOk").textContent = `Sali al livello ${S.level + 1}`;
-  $("salitaVeil").hidden = false; davantiA("salitaVeil", "salitaOk");
-  try { navigator.vibrate && navigator.vibrate([80, 60, 160]); } catch (_) {}
+  poiAnnuncio(() => { try { localStorage.setItem(chiave, t); } catch (_) {} annunciaLivello(ctx, () => openLevel()); }, () => cur === k && !!S && S.level < fino());
 }
-$("salitaOk").onclick = () => { $("salitaVeil").hidden = true; openLevel(); };
-$("salitaDopo").onclick = () => { $("salitaVeil").hidden = true; };
 
 const VISTO = {};   // prima lettura di ogni scheda: non è un colpo appena ricevuto
 
@@ -205,7 +198,7 @@ export function apriScheda({ archivio, personaggi, scontro, altro, tavolo, besti
     LOADED[k] = true; if (k === cur) clearTimeout(lento);
     if (timers[k] || saving[k]) return;                    // ho modifiche mie in arrivo: non le sovrascrivo
     const prima = STATE[k] && STATE[k].colpito && STATE[k].colpito.t, primaVolta = !VISTO[k]; VISTO[k] = true;
-    const prima2 = STATE[k] && STATE[k].curato && STATE[k].curato.t;
+    const prima2 = STATE[k] && STATE[k].curato && STATE[k].curato.t, prima3 = ((STATE[k] || {}).dalMaster || {}).t;
     if (dati) STATE[k] = normalizza(PERSONAGGI[k].def, dati);
     PERSONAGGI[k].vediStato(STATE[k]);                     // nome e tratti cambiati con "Modifica scheda" valgono subito, ovunque
     /* correzioni ai dati vecchi (es. un'arma sistemata): se cambiano qualcosa, la scheda si risalva da sola */
@@ -222,12 +215,13 @@ export function apriScheda({ archivio, personaggi, scontro, altro, tavolo, besti
       else {
         const t = testoColpito({ da: c.da, n: c.n, restano: STATE[k].hp, massimo: massimo(STATE[k]), nome: ids.length > 1 ? PERSONAGGI[k].name : "", fallimenti: c.fallimenti || 0, totFallimenti: STATE[k].deathF || 0, morto: !!c.morto });
         const f = finestra({ chiave: "colpito", titolo: "Colpito", onClick: e => { if (e.target.closest("[data-colpito-ok]")) f.chiudi(); } });
-        f.mostra(`${rivelazione("danno", t.numero, `<b>${esc(t.frase)}</b><br>${esc(t.sotto)}`)}<div class="fondo"><button class="btn up" data-colpito-ok data-invio>Ho capito</button></div>`, { tono: "rosso" });
+        f.mostra(`${momento(cuore(STATE[k].hp / massimo(STATE[k]), STATE[k].hp, { cl: "scende" }), t.numero, `<b>${esc(t.frase)}</b><br>${esc(t.sotto)}`)}<div class="fondo"><button class="btn up" data-colpito-ok data-invio>Ho capito</button></div>`, { tono: "rosso" });
       }
       try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (_) {}
       if (k === cur) { S = STATE[k]; controllaConcentrazione(c.n); }
     }
     if (k === cur) { S = STATE[k]; render(); rinfresca(); setSync("ok", dati ? "Sincronizzata" : "Pronta"); avvisaSalita(); }
+    const dm = STATE[k].dalMaster; if (!primaVolta && !perMaster && dm && dm.t !== prima3 && Date.now() - dm.t < 60000) dalMaster(k, dm);
     document.dispatchEvent(new Event("schede:cambiate"));   // il Tavolo del master si aggiorna
   }, () => {
     clearTimeout(lento); canWrite = false; setSync("err", "Non salvata");
@@ -236,6 +230,12 @@ export function apriScheda({ archivio, personaggi, scontro, altro, tavolo, besti
   /* il master parte dal suo Tavolo, i giocatori dalla scheda; chi rientra da solo (il gruppo è cambiato) resta dov'era */
   const valide = perMaster ? ["tavolo", "bestiario", "oggetti", "altro", ...PAGINE] : PAGINE;
   vaiA(valide.includes(daDove) ? daDove : perMaster ? "tavolo" : "scheda", false);
+}
+/* un riposo o l'ispirazione che il master ha dato a tutto il gruppo (js/insieme.js). Dopo un riposo breve, a chi è ferito si chiede se vuole
+   spendere dei dadi vita: è l'unica cosa che decide chi gioca */
+function dalMaster(k, { che, testo }) {
+  if (che === "breve" && k === cur && canWrite && !occupata() && S.hp < massimo(S) && dadiDelRiposo(C, S).restano) return apriDallaScheda("riposo:dadi");
+  toast(`${PERSONAGGI[k].name}: ${testo.replace(/^(Riposo \w+): /, (_, x) => `${x.toLowerCase()}, `)}`, 6000);
 }
 /** Dove si è adesso: la scheda aperta e la sezione che si vede (servono per rientrare nello stesso punto). */
 export const schedaAttuale = () => cur;
@@ -340,8 +340,7 @@ export function spendiSlot(k, liv) {
    Le voci e la cornice stanno in js/telaio.js. Chi gioca ha le pagine della sua scheda, e lo scontro quando il master lo chiama; il master ha
    Tavolo, Scontro, Bestiario, Oggetti e Campagna, e apre le schede dal Tavolo. */
 let perMaster = false, profiloAtt = null, onTavolo = () => {}, onBestiario = () => {}, onOggetti = () => {}, scontroAdesso = () => null;
-const PAGINE = ["scheda", "magia", "abilita", "privilegi", "zaino", "note"];
-const TITOLI = { scheda: "", magia: "Incantesimi", abilita: "Abilità", privilegi: "Privilegi", zaino: "Zaino", note: "Note", scontro: "Scontro", tavolo: "Tavolo", bestiario: "Bestiario", oggetti: "Oggetti", altro: "Campagna" };
+const TITOLI = { scheda: "", azioni: "Azioni", magia: "Incantesimi", abilita: "Abilità", privilegi: "Privilegi", zaino: "Inventario", note: "Note", scontro: "Scontro", tavolo: "Tavolo", bestiario: "Bestiario", oggetti: "Oggetti", altro: "Campagna" };
 /* la pagina Incantesimi serve a chi ne lancia: per la classe, per un oggetto o per un dono */
 const haMagia = () => !!(C && (altriIncantesimi(S).length || (C.magie && C.magie(S.level, D(), S).length)));
 /** La sezione che si vede adesso. */
@@ -355,7 +354,7 @@ const davanti = () => !!S && (!perMaster || PAGINE.includes(sezione()));
 function go(k) {
   if (!ids.includes(k)) k = ids[0];
   if (!k) { cur = null; C = null; S = null; disegna(); return; }   // il master di una campagna appena nata: nessuna scheda, solo il Tavolo
-  if (k !== cur) { chiudiPannello(); armaSegna(""); ripartiDallAlto(); }
+  if (k !== cur) { chiudiPannello(); ripartiDallAlto(); }
   cur = k; C = PERSONAGGI[k]; S = STATE[k]; viaAnnulla();
   render(); avvisaSalita();
   try { if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k); } catch (_) {}
@@ -364,7 +363,7 @@ function go(k) {
 function vaiA(sez, chiudiScontro = true) {
   const v = $("vistaScheda"), era = sezione();
   if (sez !== era && !(PAGINE.includes(sez) && PAGINE.includes(era))) chiudiPannello();   // la pagina di fianco era di un'altra cosa
-  v.classList.remove("in-altro", "in-tavolo", "in-bestiario", "in-oggetti"); if (sez !== era) { armaSegna(""); ripartiDallAlto(); }
+  v.classList.remove("in-altro", "in-tavolo", "in-bestiario", "in-oggetti"); if (sez !== era) ripartiDallAlto();
   if (sez === "scontro") onScontro();
   else {
     if (chiudiScontro) onScheda();
@@ -379,15 +378,17 @@ function vaiA(sez, chiudiScontro = true) {
 /* il titolo della finestra: per il master è la sezione in cui si trova, non l'ultima scheda aperta */
 function segnaTitolo() { document.title = titoloFinestra({ master: perMaster, sezione: sezione(), nome: C ? C.name : "", titoli: TITOLI }); }
 ["vista:cambiata", "scontro:cambiato", "schede:cambiate"].forEach(ev => document.addEventListener(ev, disegna));
+/* durante uno scontro le azioni sono quelle del turno: «Azioni» porta lì */
+const doveVa = sez => sez === "azioni" && !perMaster && scontroAdesso() ? "scontro" : sez;
 /* toccare la pagina in cui si è già riporta in cima, come nelle app del telefono */
-function vaiDalMenu(sez) { if (sez === sezione()) return inCima(true); lasciando(() => vaiA(sez)); }
+function vaiDalMenu(voce) { const sez = doveVa(voce); if (sez === sezione()) return inCima(true); lasciando(() => vaiA(sez)); }
 /* la finestra passa dal telefono al computer o al contrario (si allarga, l'iPad gira): ogni sezione si rimette com'è fatta lì */
 alCambioSchermo(() => { if (document.body.classList.contains("in-scheda") && !$("vistaScheda").hidden) { if (suComputer() === false && sezione() === "privilegi") disegna(); vaiA(sezione(), false); disegna(); } });
 window.addEventListener("hashchange", () => { if (S) go(location.hash.slice(1)); });
 /** Il master apre una scheda dal Tavolo. */
 export function apriSchedaMaster(k) { lasciando(() => { go(k); vaiA("scheda"); inCima(); }); }
-/** Per il Tavolo e la pagina Campagna: andare a una sezione. */
-export function vaiSezione(sez) { vaiA(sez); inCima(); }
+/** Per il Tavolo, la pagina Campagna e la ricerca: andare a una sezione. */
+export function vaiSezione(sez) { vaiA(doveVa(sez)); inCima(); }
 /** I numeri di un personaggio qualunque (js/regole/base.js, calcola). */
 export const numeriPg = k => STATE[k] && PERSONAGGI[k] ? calcola(PERSONAGGI[k], STATE[k]) : null;
 /** Per il Tavolo del master: come sta un personaggio (PF, CA, condizioni, concentrazione). */
@@ -404,13 +405,13 @@ export function riepilogoPg(k) {
 const io = () => (profiloAtt && profiloDi(profiloAtt.id)) || profiloAtt;
 /** Chi gioca il personaggio davanti (se ha scritto il suo nome). */
 export const chiGioca = () => { const g = gruppoAttuale(), di = cur && g.personaggi[cur] ? g.personaggi[cur].di : ""; return di ? persona(g, di) : ""; };
-suGruppo(disegna);
+/* un ritratto messo, tolto o rimesso con «Annulla» si vede anche nel foglio aperto */
+suGruppo(() => { disegna(); rinfresca(); });
 /** Passa a un'altra scheda restando sulla stessa pagina: chi gioca tra le sue (Rombosogliola ↔ Ireena), il master tra tutte. */
 export function passaA(k) { if (k === cur || !ids.includes(k)) return; lasciando(() => { const sez = sezione(); go(k); if (PAGINE.includes(sez)) vaiA(sez, false); }); }
 /** Comincia il turno di un altro dei propri personaggi e l'app ci passa da sola: ma non sotto una finestra aperta (un livello, un tiro, i PF, un
     oggetto da scegliere), che parla ancora di quello di prima. ancora(): vero finché ha senso passarci. */
-const FINESTRE = ["veil", "salitaVeil", "concVeil", "pfVeil"];
-const quandoSiPuo = appenaLibero({ libero: () => !occupata() && FINESTRE.every(id => $(id).hidden) });
+const quandoSiPuo = appenaLibero({ libero: () => !occupata() });
 export function passaDaSolo(k, ancora = () => true) { quandoSiPuo(() => passaA(k), () => !!S && k !== cur && ids.includes(k) && ancora()); }
 /* ---------- toccare una cosa ----------
    Ogni numero, attacco, risorsa, privilegio della scheda si apre toccandolo: prima che cos'è, poi si corregge o si toglie (js/cose/). */
@@ -442,6 +443,8 @@ export function ctxDi(k) {
     },
     conAnnulla(N, testo, motivo) { const prima = clone(STATE[k]); c.salva(N, motivo); c.ricorda(testo, prima); },
     ricorda(testo, prima) { const d = differenze(prima, STATE[k]); remember(`${PERSONAGGI[k].name}: ${testo}`, { fai: () => { modificaScheda(k, St => { rimetti(St, d); }); avvisaSchede(); rinfresca(); } }); },
+    /* un colpo o una cura segnati dal master arrivano anche sul telefono di chi gioca, con il suo avviso (js/pagine/gruppo.js) */
+    applicaPf(modo, n, opz) { if (perMaster && (modo === "danno" || modo === "cura")) return applicaPg(k, modo, n); const r = segnaPf(STATE[k], modo, n, opz); if (r) c.conAnnulla(r.cambia, r.detto); },
     avvisa: (t, ms) => toast(t, ms), segreto: t => perMaster ? segretoDi(t) : null, svela, apri: che => apriDi(k, che) };
   return c;
 }
@@ -454,99 +457,35 @@ export const schedaDavanti = () => S ? { C, S, X: D() } : null;
 function hideLast() { lastMove = null; $("float").hidden = true; }
 /* cambiando scheda si toglie solo l'avviso con «Annulla» (vale per la scheda di prima); un messaggio semplice finisce da solo */
 function viaAnnulla() { if (!$("float").hidden && !$("undoHp").hidden) hideLast(); else lastMove = null; }
-const snap = () => ({ who: cur, era: { hp: S.hp, temp: S.temp, riduzione: S.riduzione || 0, riduzioneFino: S.riduzioneFino || "", deathS: S.deathS, deathF: S.deathF }, nuove: [] });
 /* prima: { who, era: { voce: com'era }, nuove: [voci che non c'erano] } */
 function remember(label, prima) { lastMove = prima; showFloat(label, true); }
-/* Danno, Cura, Temporanei: si apre un tastierino grande (niente tastiera del telefono, niente numeri al contrario) */
-let pfModo = null, pfVal = "";
-const PF_TESTI = { danno: ["Danno", "Quanti PF in meno? Prima si tolgono i temporanei."], cura: ["Cura", "Quanti PF in più? Non si supera il massimo."], temp: ["Punti ferita temporanei", "Quanti PF temporanei ci sono adesso? Zero li toglie."],
-  massimo: ["Massimo ridotto", "Di quanto è ridotto il massimo dei PF (un morso, una maledizione)? Scegli se finisce al riposo lungo o resta finché non lo togli. Zero lo toglie."] };
-let pfFino = "";
-const mostraFino = () => document.querySelectorAll("#pfFino [data-pf-fino]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.pfFino === pfFino)));
-$("pfFino").addEventListener("click", e => { const b = e.target.closest("[data-pf-fino]"); if (!b) return; pfFino = b.dataset.pfFino; mostraFino(); });
-function apriPf(modo) {
-  if (!S) return;
-  pfModo = modo; pfVal = "";
-  $("pfTit").textContent = PF_TESTI[modo][0]; $("pfIntro").textContent = PF_TESTI[modo][1];
-  $("pfOk").className = `btn ${modo === "danno" ? "dmg" : modo === "cura" ? "heal" : "up"}`;
-  if (modo === "massimo" && S.riduzione) pfVal = String(S.riduzione);
-  $("pfFino").hidden = modo !== "massimo"; pfFino = S.riduzioneFino === "riposo" ? "riposo" : ""; mostraFino();
-  mostraPf(); $("pfVeil").hidden = false;
+/* danno, cura, temporanei e massimo ridotto, dal foglio dei PF (js/cose/pf.js): un avviso solo, con «Annulla» accanto, che dice anche se si è
+   finiti a terra, i fallimenti presi e la concentrazione persa */
+function applicaPf(modo, n, { con = null, ...opz } = {}) {
+  const r = segnaPf(S, modo, n, opz); if (!r) return;
+  ctx.conAnnulla({ ...r.cambia, ...(con ? con.cambia : {}) }, con ? `${con.nome}: ${r.detto}` : r.detto); if (r.tiro) controllaConcentrazione(n);
 }
-function mostraPf() {
-  $("pfNum").textContent = pfVal || "0"; $("pfOk").disabled = !pfVal && pfModo !== "temp" && pfModo !== "massimo";
-  /* sotto il numero: che cosa succede se confermi ("Da 52 a 45 PF", "a terra", "il massimo"…) */
-  const a = anteprimaPf(S, pfModo, parseInt(pfVal, 10) || 0);
-  $("pfDopo").textContent = a.testo; $("pfDopo").classList.toggle("male", a.tono === "male");
-}
-function applicaPf(modo, n) {
-  const prima = snap();
-  if (modo === "danno") {
-    if (!n) return;
-    /* un avviso solo, con "Annulla" sempre accanto: dice anche se sei finito a terra, i fallimenti presi e la concentrazione persa */
-    const r = colpo(S, n); Object.assign(S, r.cambia);
-    const persa = controllaConcentrazione(n, { muto: true }); if (persa) prima.era.conc = persa;   // con «Annulla» torna anche quella
-    change(); remember(notaDanno({ n, aTerra: S.hp === 0 && prima.era.hp > 0, fallimenti: r.fallimenti, totFallimenti: S.deathF || 0, morto: r.morto, concentrazione: persa }), prima);
-  } else if (modo === "cura") {
-    if (!n) return;
-    if (S.hp === 0) { S.deathS = 0; S.deathF = 0; } S.hp = cura(S, n).hp; change(); remember(`+${n} PF`, prima);
-  } else if (modo === "massimo") {
-    Object.assign(S, riduci(S, n)); S.riduzioneFino = S.riduzione ? pfFino : ""; change(); remember(S.riduzione ? `Massimo ridotto di ${S.riduzione}${S.riduzioneFino === "riposo" ? ", fino al riposo lungo" : ""}` : "Massimo tornato normale", prima);
-  } else { S.temp = n; change(); remember(S.temp ? `+${S.temp} PF temporanei` : "PF temporanei tolti", prima); }
-}
-/* Danno e Cura sullo stendardo: si tocca, si scrive quanto, si conferma. Con il dito (e nel foglio dei PF) si apre il tastierino grande */
-export function segnaPf(m) {
-  if (!S) return; if (!conMouse()) return apriPf(m);
-  armaSegna(m); disegna(); const i = document.querySelector("#app [data-quanti]"); if (i) i.focus({ preventScroll: true });
-}
-const lascia = () => { armaSegna(""); disegna(); };
-$("vistaScheda").addEventListener("submit", e => {
-  if (!e.target.closest("[data-segna-form]")) return; e.preventDefault();
-  const n = Math.max(0, Math.min(999, parseInt(e.target.querySelector("[data-quanti]")?.value, 10) || 0)), m = modoSegna(); armaSegna("");
-  if (n && m) applicaPf(m, n); else disegna();
-});
-$("vistaScheda").addEventListener("keydown", e => { if (e.key === "Escape" && e.target.closest("[data-segna-form]")) { e.stopPropagation(); lascia(); } });
-$("pfTasti").addEventListener("click", e => {
-  const b = e.target.closest("[data-pf]"); if (!b) return;
-  const v = b.dataset.pf;
-  if (v === "c") pfVal = ""; else if (v === "x") pfVal = pfVal.slice(0, -1); else if (pfVal.length < 3) pfVal = (pfVal === "0" ? "" : pfVal) + v;
-  mostraPf();
-});
-$("pfNo").onclick = () => { $("pfVeil").hidden = true; };
-$("pfOk").onclick = () => { const n = parseInt(pfVal, 10) || 0; $("pfVeil").hidden = true; applicaPf(pfModo, n); };
-$("pfVeil").addEventListener("click", e => { if (e.target === $("pfVeil")) $("pfVeil").hidden = true; });
-/* dal computer si può anche scrivere con la tastiera */
-document.addEventListener("keydown", e => {
-  if ($("pfVeil").hidden) return;
-  if (/^[0-9]$/.test(e.key) && pfVal.length < 3) { pfVal = (pfVal === "0" ? "" : pfVal) + e.key; mostraPf(); }
-  else if (e.key === "Backspace") { pfVal = pfVal.slice(0, -1); mostraPf(); }
-  else if (e.key === "Enter") { if (document.activeElement.closest("#pfVeil button")) return; e.preventDefault(); $("pfOk").click(); }   // il pulsante col fuoco si preme da solo
-  else if (e.key === "Escape") $("pfVeil").hidden = true;
-});
+/** Apre il foglio dei PF della scheda davanti: danno, cura o temp. */
+export function apriPf(modo) { if (!S) return; if (!canWrite) return toast("Archivio non raggiungibile: adesso non si può modificare", 5000); apriDallaScheda(`pf:${modo}`); }
 $("undoHp").onclick = () => {
   if (lastMove && lastMove.fai) { const { fai } = lastMove; hideLast(); fai(); return toast("Annullato"); }
   if (!lastMove || lastMove.who !== cur) return hideLast();
   clearTimeout(floatTimer); rimetti(S, lastMove);
-  $("concVeil").hidden = true;   // annullato il danno, non c'è più niente da tirare
+  daTirare = null;   // annullato il danno, non c'è più niente da tirare: il foglio, se è aperto, si chiude da sé
   hideLast(); change(); toast("Annullato");
 };
 
 /* ---------- concentrazione ----------
-   Chi si concentra su un incantesimo e subisce danni fa un tiro salvezza su Costituzione: CD 10 o metà dei danni, se di più.
-   A 0 PF la concentrazione finisce da sola: la funzione restituisce il nome dell'incantesimo perso (muto: senza avviso, lo dice chi chiama). */
-function controllaConcentrazione(n, { muto = false } = {}) {
-  if (!S || !S.conc || n <= 0) return "";
-  if (S.hp === 0) { const era = S.conc; S.conc = ""; change(); if (!muto) toast(`A 0 PF: concentrazione su ${era} persa`, 5000); return era; }
-  const X = D(), cd = cdConcentrazione(n);
-  const conVantaggio = vantaggioConcentrazione(S);
-  $("concTxt").textContent = `${C.name} ha subito ${n} danni mentre si concentra su ${S.conc}.`;
-  $("concCd").textContent = `CD ${cd}`;
-  $("concTs").textContent = `il tuo tiro: d20 ${sg(X.saves.cos)}${conVantaggio.length ? `, con vantaggio (${conVantaggio.join(", ")})` : ""}`;
-  $("concVeil").hidden = false; davantiA("concVeil", "concTenuta");
-  return "";
+   Chi si concentra su un incantesimo e subisce danni fa un tiro salvezza su Costituzione: CD 10 o metà dei danni, se di più. La domanda
+   arriva quando il foglio dei PF è sceso e il cuore si è mosso, e mai sopra a un'altra finestra. A 0 PF la concentrazione finisce da sola. */
+let daTirare = null;
+const poiConcentrazione = appenaLibero({ libero: () => !occupata() });
+function controllaConcentrazione(n) {
+  if (!S || !S.conc || n <= 0) return;
+  if (S.hp === 0) { const era = S.conc; S.conc = ""; change(); return toast(`A 0 PF: concentrazione su ${era} persa`, 5000); }
+  const k = cur, questo = daTirare = {}, vale = () => daTirare === questo && cur === k && !!S && !!S.conc;
+  setTimeout(() => poiConcentrazione(() => lasciando(() => apriConcentrazione(ctx, n, { vale })), vale), 750);
 }
-$("concTenuta").onclick = () => { $("concVeil").hidden = true; };
-$("concPersa").onclick = () => { $("concVeil").hidden = true; const era = S.conc; S.conc = ""; change(); toast(`Concentrazione su ${era} persa`); };
 
 /** Inizio del turno di un personaggio (lo chiama lo scontro sul telefono di chi lo gioca):
     le condizioni con una durata scendono di un round; quelle arrivate a zero finiscono. Restituisce i nomi finiti. */
@@ -566,150 +505,14 @@ export function inizioTurno(k, chiave) {
 /* ---------- riposi ----------
    Che cosa torna e che cosa finisce lo dice regole/riposo.js. L'avviso dice che cosa è successo e lascia «Annulla»: un riposo premuto per
    sbaglio cancellava slot spesi e punti ferita senza rimedio. */
-export function riposa(quale) { const era = clone(S), r = riposo(C, S, quale); Object.assign(S, r.campi); change(); ctx.ricorda(r.testo, era); }
+export function riposa(quale, dadi) { const era = clone(S), r = dadi && quale === "breve" ? riposoConDadi(C, S, dadi) : riposo(C, S, quale); Object.assign(S, r.campi); change(); ctx.ricorda(r.testo, era); }
 
 /* ---------- passaggio di livello ----------
-   Cosa arriva al nuovo livello (dalla classe) e cosa si sceglie: punteggi o talento, stile di combattimento,
-   opzioni della classe e della sottoclasse, e quelle del Calderone di Tasha se il master le usa.
-   La stessa finestra completa il 1° livello di un personaggio appena creato (pick.primo): lì entrano solo le scelte.
-   I conti stanno in regole/scelte.js (le scelte) e regole/salita.js (cosa cambia sulla scheda). */
-let pick = null;
-/* la scheda «a livello zero»: il passo che parte da lì è quello del 1° livello */
-const aZero = () => ({ ...S, level: 0, livelli: null });
-/* la scheda da cui si parte: quella vera, o quella a livello zero per il 1° livello da completare */
-const daDove = () => pick.primo ? aZero() : S;
-/* la sottoclasse che si sta scegliendo in questa finestra (una di quelle scritte): così si vede subito cosa porta */
-const sottoInCorso = () => { const v = pick.scelte.sottoclasse; return v && v !== "altra" ? v : undefined; };
-/* cosa porta il livello in più nella classe scelta (per chi ha una sola classe, sempre quella) */
-const passo = () => C.passo(daDove(), pick.classe, sottoInCorso());
-/* chi sceglie: tutte le abilità, quelle in cui ha competenza, quelle già con la maestria e quelle prese in questa stessa finestra */
-const chiSceglie = (scelte = pick.scelte) => ({ abilita: SK.map(s => s[0]), competenti: D().skills.filter(x => x.p).map(x => x.n), maestrie: C.maestrie(S),
-  appena: Object.keys(scelte).filter(id => /^abilita/.test(id)).flatMap(id => scelte[id] || []) });
-/* «Nuova classe…» toccata, e la classe ancora da dire: finché non si sa quale, non c'è niente da raccontare né da chiedere */
-const senzaClasse = () => !!pick.nuova && !pick.classe;
-/* un personaggio appena creato ha ancora da fare le scelte del 1° livello (stile, nemico prescelto, sottoclasse…)? */
-function primoDaFare() {
-  if (!S.daCompletare || !canWrite) return false;
-  const st = C.passo(aZero(), C.classeId);
-  return !!st.stile || attive(st.scelte, {}).some(c => c.tipo !== "cambio-stile");
-}
-/* le scelte ancora vuote per la classe che sale. L'aumento già scelto resta: vale per qualunque classe.
-   Uno stile aggiunto a mano prima del livello che lo dà si trova già scelto */
-function daCapo(classe, nuova = false) {
-  pick = { primo: pick.primo, asi: pick.asi, nuova, classe, style: null, scelte: {}, testi: {}, msg: {}, togli: "", metti: "" };
-  const st = passo(); pick.asi = st.asi ? pick.asi || statoAsi() : null; pick.style = (st.stile && st.stilePronto) || null;
-}
+   L'annuncio, le scelte e la carta finale sono una finestra sola (salita.js), i conti stanno in regole/salita.js: qui c'è quando si apre e dove
+   si va dopo. */
 function openLevel(primo) {
-  primo = primo === true;
-  pick = { primo }; daCapo(primo ? C.classeId : C.classiPerLivello(S)[0].id);
-  $("lvTitle").textContent = `${C.name}\u00a0· ${primo ? "1°\u00a0livello" : `livello\u00a0${S.level + 1}`}`;
-  $("lvIntro").textContent = primo ? "Mancano le scelte del 1° livello. Conferma e la scheda si aggiorna da sola." : "Ecco cosa cambia. Conferma e la scheda si aggiorna da sola.";
-  riepilogoLivello(); renderChoice(); $("veil").hidden = false;
-  $("veil").firstElementChild.scrollTop = $("lvChoice").scrollTop = 0; $("lvOk").focus({ preventScroll: true });   // si parte sempre dall'alto, anche se l'ultima volta era scorsa
-}
-/* che cosa darà il livello dopo questo, nella stessa classe: la scheda sale per finta, con la sottoclasse che si sta scegliendo */
-function prossimo(st) {
-  if (S.level + (pick.primo ? 0 : 1) >= 20) return null;
-  const sotto = sottoInCorso(), dopo = pick.primo ? { ...S, sottoclassi: { ...(S.sottoclassi || {}), ...(sotto ? { [st.id]: sotto } : {}) } } : sali(S, st, { sottoclasse: sotto }, C.livelliDopo(S, st.id)).stato;
-  return annuncio(C.passo(dopo, st.id));
-}
-function riepilogoLivello() {
-  if (senzaClasse()) { $("lvChanges").innerHTML = ""; $("lvChanges").hidden = true; return; }
-  const st = passo(), rows = [];
-  /* ciò che porta la sottoclasse scelta in questa finestra si legge sotto il suo nome, non una seconda volta in cima */
-  const senza = st.scelte.some(c => c.tipo === "sottoclasse") ? C.passo(daDove(), pick.classe) : st;
-  const nuove = pick.primo ? [] : st.novita.slice(0, senza.novita.length), poi = prossimo(st);
-  if (pick.primo) {
-    const pf = Math.max(0, st.pfExtra - senza.pfExtra);
-    if (pf) rows.push(["Punti ferita massimi", `${S.maxhp} → ${S.maxhp + pf}`]);
-  } else {
-    const L = S.level + 1, X = D(), P2 = prof(L), dopo = C.livelliDopo(S, st.id);
-    const dadi = dopo ? [C.dadiVita(S), C.dadiVita({ ...S, livelli: dopo })] : [`${S.level}d${st.dado}`, `${L}d${st.dado}`];
-    rows.push(["Punti ferita massimi", `${S.maxhp} → ${S.maxhp + pfDelLivello(S, st)}`], ["Dadi vita", `${dadi[0]} → ${dadi[1]}`]);
-    if (P2 !== X.P) rows.push(["Bonus di competenza", `${sg(X.P)} → ${sg(P2)}`]);
-  }
-  $("lvChanges").innerHTML = rows.map(([a, b]) => `<li><span>${a}</span><span>${b}</span></li>`).join("") +
-    nuove.map(([a, b]) => `<li class="new"><span>${esc(a)}</span><span class="nuovo-t">${esc(suComputer() ? b.replace("qui sotto", "qui accanto") : b)}</span></li>`).join("") +   // lì le scelte sono a destra
-    (poi ? `<li class="poi"><span>${esc(poi[0])}</span><span class="nuovo-t">${esc(poi[1])}</span></li>` : "");
-  $("lvChanges").hidden = !rows.length && !nuove.length && !poi;
-}
-/* una scelta della classe: lo stesso disegno della finestra delle scelte (scelteFinestra.js) */
-const sceltaHtml = (c, chi, st) => disegnaScelta(c, { opzioni: opzioniDi(c, chi), valore: pick.scelte[c.id], testo: pick.testi[c.id] || "", msg: pick.msg[c.id] || "",
-  sotto: v => c.tipo === "sottoclasse" ? portaHtml(C, S, st.id, v, st.livello) : "" });
-const seg = (attr, voci, attivo) => `<div class="seg">${voci.map(([v, t, dis]) => `<button ${attr}="${esc(v)}" aria-pressed="${attivo === v}"${dis ? " disabled" : ""}>${esc(t)}</button>`).join("")}</div>`;
-/* lo stile di combattimento: una riga per stile, con quello che fa. Quello già aggiunto a mano sta tra gli altri, scelto */
-const stileDef = st => ({ id: "stile", titolo: S.styles.some(x => x !== st.stilePronto) ? "Stile di combattimento aggiuntivo" : "Stile di combattimento" });
-const stiliDa = st => stiliPer(st.id, S.styles.filter(x => x !== st.stilePronto), opzioni().tasha).map(x => ({ id: x.nome, nome: x.nome, testo: x.testo }));
-function renderChoice() {
-  const opz = opzioni(), st = passo(); let h = "";
-  /* prima si sceglie quale classe sale: una delle proprie, oppure una nuova (multiclasse). Si possono prendere tutte: di quelle che il manuale
-     non darebbe si legge che cosa servirebbe, come per i talenti. Sul computer sono tutte in vista, con una riga che le presenta */
-  const nuove = pick.primo ? [] : C.classiNuove(S);
-  if (!pick.primo && (C.multiclasse || nuove.length)) {
-    h += `<div class="choice quale-classe"><div class="lbl">Quale classe sale di livello?</div>` +
-      seg("data-classe", [...C.classiPerLivello(S).map(c => [c.id, `${c.nome} ${c.livello} → ${c.livello + 1}`]), ...(nuove.length ? [["+", "Nuova classe…"]] : [])], pick.nuova ? "+" : pick.classe);
-    if (pick.nuova) {
-      const c = nuove.find(x => x.id === pick.classe), largo = suComputer();
-      if (!largo) h += `<select id="clNuova" class="sel-talento" aria-label="Classe nuova"><option value="">Scegli la classe…</option>${nuove.map(x =>
-        `<option value="${x.id}"${x.ok ? "" : " disabled"}${x === c ? " selected" : ""}>${esc(x.nome)}${x.inArrivo ? " (in arrivo)" : x.manca ? ` (servirebbe ${esc(x.manca)})` : ""}</option>`).join("")}</select>`;
-      h += `<div class="hint">${largo || !c ? "Parti dal 1° livello di una seconda classe. Il manuale chiede almeno 13 in certe caratteristiche: dove ti manca qualcosa c'è scritto, e decide il master."
-        : c.manca ? `Il manuale chiederebbe ${esc(c.manca)}: se il master è d'accordo, puoi prenderla lo stesso.` : `${esc(c.testo)} Parti dal suo 1° livello.`}</div>`;
-    }
-    h += `</div>`;
-    if (pick.nuova && suComputer()) h += disegnaScelta({ id: "classe-nuova", titolo: "Classe nuova" }, { valore: pick.classe || null,
-      opzioni: nuove.filter(x => x.ok).map(x => ({ id: x.id, nome: x.nome, testo: x.testo, nota: x.manca ? `Servirebbe ${x.manca}` : "" })) });
-  }
-  if (senzaClasse()) { tieniPosto($("veil"), () => { $("lvChoice").innerHTML = h; }); $("lvOk").disabled = true; return; }
-  if (st.asi) h += `<div class="choice"><div class="lbl">Aumento dei punteggi o talento</div>${asiHtml(pick.asi, { S, X: D(), magia: C.magiaDa(S.level + 1), armature: C.armature || [], etichette: C.tags, tasha: opz.tasha })}</div>`;
-  if (st.stile) h += disegnaScelta(stileDef(st), { opzioni: stiliDa(st), valore: pick.style });
-  const chi = chiSceglie();
-  attive(st.scelte, pick.scelte).forEach(c => {
-    if (c.tipo === "cambio-stile") {
-      h += disegnaScelta({ id: "stile-via", titolo: c.titolo }, { opzioni: [{ id: "", nome: "Non cambiare" }, ...S.styles.map(x => ({ id: x, nome: `Cambia ${x}` }))], valore: pick.togli || "" })
-        + (pick.togli ? disegnaScelta({ id: "stile-nuovo", titolo: `Al posto di ${pick.togli}` }, { opzioni: stiliPer(st.id, S.styles, opz.tasha).map(x => ({ id: x.nome, nome: x.nome, testo: x.testo })), valore: pick.metti || null }) : "");
-      return;
-    }
-    h += sceltaHtml(c, chi, st);
-  });
-  if (opz.tasha === false && st.asi) h += `<p class="hint">Le opzioni del Calderone di Tasha sono spente: le accende il master.</p>`;
-  tieniPosto($("veil"), () => { $("lvChoice").innerHTML = h; }); $("lvOk").disabled = !choiceDone();
-}
-function choiceDone() {
-  if (senzaClasse()) return false;
-  const st = passo();
-  if (st.asi && !prontoAsi(pick.asi)) return false;
-  if (st.stile && !pick.style) return false;
-  if (!raccogli(st.scelte, pick, chiSceglie()).completa) return false;
-  if (pick.togli && !pick.metti) return false;
-  return true;
-}
-function confirmLevel() {
-  if (pick.asi) pick.asi = riconosciAsi(pick.asi);   // scritto a mano il nome di un talento dell'elenco: diventa quello, e può chiedere altro
-  if (!choiceDone()) return renderChoice();
-  const st = passo(), r = raccogli(st.scelte, pick, chiSceglie());
-  const fatto = { stile: pick.style || null, cambio: { togli: pick.togli, metti: pick.metti }, voci: r.voci, sottoclasse: r.sottoclasse };
-  if (pick.primo) {
-    /* il 1° livello da completare: entrano le scelte (e i PF della sottoclasse), il livello resta quello */
-    versione(cur, clone(S), "prima di completare il 1° livello", true);
-    const era = fotografia(), { stato } = completaPrimo(S, st, fatto, C.passo(daDove(), pick.classe).pfExtra);
-    Object.assign(S, stato);
-    $("veil").hidden = true; change(); mostraLivello(era, st, "Il personaggio è pronto.");
-    return;
-  }
-  versione(cur, clone(S), "prima di salire di livello", true);
-  if (st.asi) fatto.asi = voceAsi(pick.asi);
-  const era = { ...fotografia(), stile: st.stilePronto }, { stato } = sali(S, st, fatto, C.livelliDopo(S, st.id));
-  Object.assign(S, stato);
-  $("veil").hidden = true; change(); mostraLivello(era, st, C.multiclasse ? `${st.nome} al ${st.livello}° livello: ecco cosa è cambiato.` : "Ecco cosa è cambiato.", fatto.cambio);
-}
-/* la carta di fine salita: i numeri di prima a confronto con quelli di adesso, i privilegi nuovi e gli incantesimi da scegliere */
-function fotografia() { const X = D(); return { maxhp: S.maxhp, P: X.P, ca: X.ca, perAzione: X.perAzione, ini: X.ini, vel: X.vel, scores: { ...S.scores }, slot: slotDi(X.L, X), talenti: (S.asi || []).length }; }
-function mostraLivello(era, st, sopra, cambio) {
-  const cose = numeriCambiati(era, fotografia()), nuovi = cheArriva(st, { cambio, gia: era.stile,
-    talenti: S.asi.slice(era.talenti).filter(a => a.feat).map(a => (talento(a.feat) || { nome: a.feat }).nome),
-    scelte: C.percorso(S).filter(r => r.classe === st.id && r.livello === st.livello && r.valore != null && r.valore !== r.def.predefinita).map(comeNovita) });
-  const ancora = !perMaster && S.level < viaFino(opzioni().salite, cur, C.finoAl);
-  rivelaLivello(ctx, { sopra, cose, nuovi, ancora: ancora ? () => openLevel() : null, scegliMagia: (classe, parte) => { vaiA("magia"); apriIncantesimi(ctx, classe, parte); } });
+  apriLivello(ctx, { primo: primo === true, ancora: () => !perMaster && S.level < viaFino(opzioni().salite, cur, C.finoAl),
+    allaMagia: (classe, parte) => { vaiA("magia"); apriIncantesimi(ctx, classe, parte); } });
 }
 /* tornare indietro di un livello: i conti stanno in regole/livelli.js; vale per la scheda aperta e, dal Tavolo, per il master */
 function applicaLivelloPrima(St) {
@@ -727,43 +530,11 @@ export function tornaIndietroPg(k) {
   const St = STATE[k]; if (!St || !applicaLivelloPrima(St)) return null;
   salvaDopo(k); return St.level;
 }
-$("lvCancel").onclick = () => { $("veil").hidden = true; };
-$("veil").addEventListener("click", e => { if (e.target === $("veil")) $("veil").hidden = true; });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("veil").hidden) $("veil").hidden = true; });
-$("lvOk").onclick = confirmLevel;
 function annullaLivello(u) {
   const b = S.history[S.history.length - 1]; if (!b) return;
   if (u.dataset.armed) { delete u.dataset.armed; u.textContent = "Annulla l'ultimo livello"; undoLevel(); }
   else { u.dataset.armed = "1"; u.textContent = invito(`Tocca di nuovo per tornare al ${b.level}`); setTimeout(() => { delete u.dataset.armed; u.textContent = "Annulla l'ultimo livello"; }, 4000); }
 }
-$("lvChoice").addEventListener("change", e => {
-  if (e.target.id === "clNuova") { daCapo(e.target.value, true); riepilogoLivello(); renderChoice(); }
-});
-$("lvChoice").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b || b.disabled) return;
-  if (b.dataset.classe) { const nuova = b.dataset.classe === "+"; daCapo(nuova ? "" : b.dataset.classe, nuova); riepilogoLivello(); }
-  else if (pick.asi && asiTocco(pick.asi, b)) { /* cambiato l'aumento o il talento */ }
-  else if (b.dataset.sc === "stile") pick.style = b.dataset.v;
-  else if (b.dataset.sc === "stile-via") Object.assign(pick, { togli: b.dataset.v, metti: "" });
-  else if (b.dataset.sc === "stile-nuovo") pick.metti = b.dataset.v;
-  else if (b.dataset.sc === "classe-nuova") { daCapo(b.dataset.v, true); riepilogoLivello(); }
-  else if (b.dataset.sc) {
-    const c = attive(passo().scelte, pick.scelte).find(x => x.id === b.dataset.sc); if (!c) return;
-    const o = opzioniDi(c, chiSceglie()), prima = pick.scelte[c.id], dopo = tocca(c, prima, b.dataset.v, o), n = quanteDi(c, o);
-    /* già scelte tutte: lo si dice, invece di non fare niente */
-    pick.msg = dopo === prima && aElenco(c) ? { [c.id]: giaTutte(n) } : {};
-    const fatte = { ...pick.scelte, [c.id]: dopo }; pick.scelte = ripulisci(passo().scelte, fatte, chiSceglie(fatte));   // cambiata un'abilità, la maestria su quella se ne va
-    if (c.tipo === "sottoclasse") riepilogoLivello();   /* la sottoclasse porta novità, scelte e a volte punti ferita */
-  }
-  else return;
-  renderChoice(); if (b.dataset.tal) talentoInVista($("lvChoice"));
-});
-/* ciò che si scrive a mano (il nome di una sottoclasse, un incantesimo): senza ridisegnare, o il cursore scapperebbe */
-$("lvChoice").addEventListener("input", e => {
-  if (pick.asi && asiScritto(pick.asi, e.target)) { $("lvOk").disabled = !choiceDone(); return; }
-  const id = e.target.dataset && e.target.dataset.scTesto; if (!id) return;
-  pick.testi = { ...pick.testi, [id]: e.target.value }; $("lvOk").disabled = !choiceDone();
-});
 
 /* ---------- da parte: un oggetto perso, rubato o prestato, che può tornare ---------- */
 /* che cosa è cambiato nei numeri rispetto a com'era la scheda, come frase a sé («CA da 21 a 12.») */
@@ -771,7 +542,7 @@ const cambiato = era => { const v = inBreve(confronta(C, era, S)); return v ? ` 
 function metti(quale) {
   const arma = quale.arma && S.weapons.find(w => w.id === quale.arma), t = arma ? arma.n : S.inv[quale.i], pezzo = difesaDi(S, t), era = clone(S), r = mettiDaParte(S, quale, Date.now());
   Object.assign(S, conMassimo(era, { ...S, ...r.campi })); change();
-  ctx.ricorda(`${r.nome}: da parte.${cambiato(era)} ${pezzo && !Array.isArray(S.indossati) ? "La CA è scritta a mano: correggila da «Modifica»." : "Quando torna, «Riprendi» è in fondo allo zaino."}`, era);
+  ctx.ricorda(`${r.nome}: da parte.${cambiato(era)} ${pezzo && !Array.isArray(S.indossati) ? "La CA è scritta a mano: si cambia dallo scudo." : "Quando torna, «Riprendi» è in fondo all'inventario."}`, era);
 }
 function riprendiOggetto(id) {
   const era = clone(S), r = riprendi(S, id, C); if (!r) return;
@@ -792,16 +563,16 @@ function dueTocchi(b) {
 function primaScelta() { const r = mancanti(C.percorso(S))[0]; if (r) apriScelta(ctx, chiaveRiga(r), { avanti: true }); }
 /* una condizione che finisce prima del tempo, dalla sua × (computer) */
 function togliCondizione(c) {
-  const durate = { ...(S.durate || {}) }; delete durate[c];
-  ctx.conAnnulla({ conds: S.conds.filter(x => x !== c), durate }, `Tolta: ${c}`);
+  ctx.conAnnulla(conCondizione(S, c), `Tolta: ${c}`);
 }
 /** Dalla ricerca: mette una condizione (e chiede per quanto dura, nella colonna di destra) o toglie quella che c'è. */
 export function segnaCondizione(c) {
   if (S.conds.includes(c)) return togliCondizione(c);
-  lasciando(() => { ctx.conAnnulla({ conds: [...S.conds, c] }, `Segnata: ${c}`); apriDallaScheda("cond"); });
+  lasciando(() => { const N = conCondizione(S, c); ctx.conAnnulla(N, dettoConcentrazione(S, N, c) || `Segnata: ${c}`); apriDallaScheda("cond"); });
 }
 
 /* ---------- tocchi sulla scheda ---------- */
+const SULLA_PAGINA = { disegna() {} };   // la pagina si ridisegna da sola quando la scheda cambia
 $("vistaScheda").addEventListener("click", e => {
   /* le losanghe di un altro (l'ispirazione, dal Tavolo e dallo scontro) */
   const pa = e.target.closest("[data-chi] .pip[data-k]");
@@ -815,10 +586,10 @@ $("vistaScheda").addEventListener("click", e => {
   /* "Lancia": lo slot si spende da solo (il più basso libero, dal livello dell'incantesimo in su) e la concentrazione si segna */
   const la = e.target.closest("[data-lancia]");
   if (la) {
-    const X = D(), liv = +la.dataset.liv, slot = slotDi(X.L, X).find(x => x.liv >= liv && x.usati < x.max);
-    if (!slot) { toast(slotDi(X.L, X).some(x => x.liv >= liv) ? "Slot finiti per questo livello: tornano col riposo lungo" : `Non hai ancora slot di ${liv}° livello`, 4000); return; }
+    const liv = +la.dataset.liv, tutti = slotDi(C, S, D()), slot = tutti.find(x => x.liv >= liv && x.restano > 0);
+    if (!slot) { toast(tutti.some(x => x.liv >= liv) ? "Slot finiti per questo livello: tornano col riposo lungo" : `Non hai ancora slot di ${liv}° livello`, 4000); return; }
     const era = clone(S), conc = la.hasAttribute("data-conc-l"), prima = S.conc;
-    S["slot" + slot.liv] = (S["slot" + slot.liv] || 0) + 1;
+    S[slot.k] = (S[slot.k] || 0) + 1;
     if (conc) S.conc = la.dataset.lancia;
     change();
     ctx.ricorda(`${la.dataset.lancia} · slot di ${slot.liv}°${conc ? (prima && prima !== S.conc ? ` · finisce ${prima}` : " · concentrazione") : ""}`, era);   // un tocco per sbaglio non costa uno slot
@@ -842,6 +613,8 @@ $("vistaScheda").addEventListener("click", e => {
   if (ic) { apriIncantesimi(ctx, ic.dataset.inc); return; }
   const sce = e.target.closest("[data-scelta]");
   if (sce) { apriScelta(ctx, sce.dataset.scelta); return; }
+  const gr = e.target.closest("[data-gruppo]");
+  if (gr) { apriGruppo(gr.dataset.gruppo); return disegna(); }
   const fa = e.target.closest("[data-fa]");
   if (fa) return ({ sali: () => openLevel(), primo: () => openLevel(true), scelte: primaScelta, annullaLiv: () => annullaLivello(fa) }[fa.dataset.fa] || (() => {}))();
   const po = e.target.closest("[data-pool]");
@@ -859,7 +632,11 @@ $("vistaScheda").addEventListener("click", e => {
   if (ca) { monetaAperta = apriMoneta(monetaAperta, ca.dataset.coinApri); segnaMonete($("purse"), S.coins, monetaAperta); return; }
   const co = e.target.closest("[data-coin]");
   if (co) { const k = co.dataset.coin; S.coins[k] = Math.max(0, (S.coins[k] || 0) + +co.dataset.step); change(); return; }
-  if (e.target.closest("[data-ca-mano]")) { delete S.indossati; delete S.caContata; change(); toast(`La CA torna quella scritta a mano: ${D().ca}`, 3600); return; }
+  /* gli interruttori dell'inventario: addosso, e pronta. Di un'arma che l'app non conosce si scrivono prima i numeri */
+  const ad = e.target.closest("[data-addosso]");
+  if (ad) return indossa(ctx, SULLA_PAGINA, +ad.dataset.addosso);
+  const pr = e.target.closest("[data-pronta]");
+  if (pr) { const t = pr.dataset.pronta; if (!impugna(ctx, SULLA_PAGINA, t)) apriArma(ctx, null, { daOggetto: t, nome: nomeOggetto(t) }); return; }
   const ri = e.target.closest("[data-riprendi]");
   if (ri) { riprendiOggetto(ri.dataset.riprendi); return; }
   const sco = e.target.closest("[data-scorda]");
@@ -868,9 +645,8 @@ $("vistaScheda").addEventListener("click", e => {
 /* la cornice: il menu, l'altro personaggio, chi sei, i punti ferita. Vale anche per il master senza schede */
 $("vistaScheda").addEventListener("click", e => {
   const vai = e.target.closest("[data-vai]");
-  if (vai) return vai.classList.contains("spenta") ? toast(`${C.name} non lancia incantesimi. Uno dato da un oggetto si mette da «Aggiungi», sotto il nome`, 4500) : vaiDalMenu(vai.dataset.vai);
+  if (vai) return vai.classList.contains("spenta") ? toast(`${C.name} non lancia incantesimi. Uno dato da un oggetto si mette da «Aggiungi», nella Scheda`, 4500) : vaiDalMenu(vai.dataset.vai);
   const pg = e.target.closest("#app [data-passa]"); if (pg) return passaA(pg.dataset.passa);
-  const se = e.target.closest("[data-segna]"); if (se) return se.dataset.segna ? segnaPf(se.dataset.segna) : lascia();
   if (e.target.closest("[data-conto]")) return apriChiSei();
   if (e.target.closest("[data-chiudi-pannello]")) return lasciando(chiudiPannello);
 });
@@ -881,14 +657,13 @@ $("vistaScheda").addEventListener("input", e => {
 });
 
 /* ---------- la cornice e le pagine ---------- */
-Object.assign(ctx, { applicaPf: (m, n) => applicaPf(m, n), apriMassimo: () => apriPf("massimo"), riposa: q => riposa(q), chiGioca, togliCondizione, apri: che => apriDallaScheda(che), conto: () => apriChiSei(), segnaPf: m => apriPf(m) });
-impostaGioco({ ctx, tenuto, livello: datiLivello, scrive: () => canWrite, altro: altroPg });
+Object.assign(ctx, { applicaPf, riposa, chiGioca, togliCondizione, apri: che => apriDallaScheda(che), conto: () => apriChiSei() });
+impostaGioco({ ctx, tenuto, livello: datiLivello, scrive: () => canWrite, altro: altroPg, haMagia });
 /* l'altro personaggio di chi gioca, se ne ha due in gioco */
 function altroPg() { const k = !perMaster && ids.length > 1 && ids.find(x => x !== cur); return k ? { k, ...pfDi(k) } : null; }
 avviaTelaio({ sezione, master: () => perMaster, davanti, dati: datiPagina, altro: altroPg, haMagia, lotta: () => { const q = scontroAdesso(); return !!(q && q.round); },
   io: () => { const p = io() || {}; return { nome: p.persona || p.nome || "" }; },
   diretta: () => {
     if (perMaster && davanti()) return { vai: "tavolo", tinta: "dm", segno: stemma("dm"), titolo: "Torna al tavolo", sotto: `Stai guardando ${C.name}` };
-    const q = scontroAdesso(), qui = sezione() === "scontro"; if (!q || (qui && (perMaster || !suComputer()))) return null;
-    return { vai: "scontro", qui, tinta: q.tinta, segno: q.segno, titolo: qui ? "Scontro" : q.titolo, sotto: qui && q.round ? `round ${q.round}` : q.sotto };
+    const q = scontroAdesso(); return !q || sezione() === "scontro" ? null : { vai: "scontro", tinta: q.tinta, segno: q.segno, titolo: q.titolo, sotto: q.sotto };
   } });

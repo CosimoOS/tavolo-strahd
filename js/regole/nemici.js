@@ -14,7 +14,7 @@ export function ferite(pf, max) {
 export const danno = (pf, n) => Math.max(0, pf - Math.max(0, n));
 export const cura = (pf, max, n) => Math.min(max, pf + Math.max(0, n));
 
-/** Nel campo dei PF di una creatura, prima di premere: che cosa succederà. Le stesse parole dei personaggi (anteprimaPf in js/regole/morte.js). */
+/** Nel foglio dei PF di una creatura, prima di confermare: che cosa succederà. Le stesse parole dei personaggi (anteprimaPf in js/regole/morte.js). */
 export function anteprimaCreatura({ pf, max }, modo, n) {
   if (!n) return { testo: "", tono: "" };
   if (modo === "cura") { const x = cura(pf, max, n); return { testo: pf >= max ? "È già al massimo" : `Da ${pf} a ${x} PF${x === max ? ": il massimo" : ""}`, tono: "" }; }
@@ -24,14 +24,11 @@ export function anteprimaCreatura({ pf, max }, modo, n) {
 /** Dopo averli segnati: che cosa è cambiato, per l'avviso con «Annulla». */
 export const dettoCreatura = ({ nome, prima, dopo }) => dopo === prima ? `${nome} è già al massimo` : dopo ? `${nome}: da ${prima} a ${dopo} PF` : `${nome} è a terra: aveva ${prima} PF`;
 
-/** Danni o cure uguali per più creature insieme: cambiano solo quelle in ids. */
-export const segnaPfMolti = (creature, ids, modo, n) => creature.map(c => !ids.includes(c.id) ? c : { ...c, pf: modo === "cura" ? cura(c.pf, c.max, n) : danno(c.pf, n) });
-/** Che cosa è successo, in una riga. lista: [{ nome, prima, dopo }]. */
-export function dettoMolti(lista) {
-  if (lista.length === 1) return dettoCreatura(lista[0]);
-  const v = lista.filter(x => x.prima !== x.dopo), giu = v.filter(x => x.dopo <= 0).length, su = v.some(x => x.dopo > x.prima);
-  return !v.length ? "Sono già tutte al massimo" : `${v.length} ${v.length === 1 ? "creatura" : "creature"} ${su ? (v.length === 1 ? "curata" : "curate") : v.length === 1 ? "colpita" : "colpite"}${giu ? `, ${giu} a terra` : ""}`;
-}
+/** Danni o cure a una o a più creature insieme. righe: [{ id, n }], quanti a ognuna; le altre restano com'erano. */
+export const segnaPfMolti = (creature, modo, righe) => creature.map(c => { const r = righe.find(x => x.id === c.id); return !r ? c : { ...c, pf: modo === "cura" ? cura(c.pf, c.max, r.n) : danno(c.pf, r.n) }; });
+/** Un branco ha una scheda sola, ma slot e reazioni sono di ognuno: di chi si guardano. scelto: quello toccato, se è ancora in piedi; se no il
+    primo che può ancora reagire. stanchi: chi ha già usato la reazione. */
+export const chiSiGuarda = (vivi, scelto, stanchi) => vivi.find(c => c.id === scelto) || vivi.find(c => !stanchi.includes(c)) || vivi[0];
 /** I danni di un attacco: i dadi da mettere in colonna, e le parole che vanno sotto il nome. */
 export function inDuePezzi(danni) {
   const t = String(danni || "").trim(), m = t.match(/^(\d+(?:d\d+)?(?:\s*[+−-]\s*\d+)?)(?!\s*[+d\d])\s*(.*)$/s);
@@ -268,10 +265,6 @@ export function daManuale(libere, mie) {
   const id = new Set(mie.map(c => c.id)), nomi = new Set(mie.map(c => piano(c.nome)));
   return libere.filter(c => !id.has(c.id) && !nomi.has(piano(c.nome))).map(c => ({ ...c, libera: true }));
 }
-/** Le specie dei mostri, al plurale: la prima parola del genere ("Non morto Medio, legale malvagio" → "Non morti"). */
-export const SPECIE = [["Aberrazione", "Aberrazioni"], ["Bestia", "Bestie"], ["Celestiale", "Celestiali"], ["Costrutto", "Costrutti"], ["Drago", "Draghi"], ["Elementale", "Elementali"],
-  ["Folletto", "Folletti"], ["Gigante", "Giganti"], ["Immondo", "Immondi"], ["Melma", "Melme"], ["Mostruosità", "Mostruosità"], ["Non morto", "Non morti"], ["Sciame", "Sciami"], ["Umanoide", "Umanoidi"], ["Vegetale", "Vegetali"]];
-export const specieDi = c => (SPECIE.find(([k]) => String((c && c.genere) || "").startsWith(k)) || [])[1] || "";
 
 /** Tutti i partecipanti hanno il loro tiro d'iniziativa? Allora lo scontro parte da solo. */
 export const tuttiHannoTirato = (partecipanti, haTirato) => partecipanti.length > 0 && partecipanti.every(p => haTirato(p.id));

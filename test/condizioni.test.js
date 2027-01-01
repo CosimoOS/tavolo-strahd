@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CONDS } from "../js/regole/base.js";
-import { COSA_FA, spiega } from "../js/regole/condizioni.js";
+import { COSA_FA, conCondizione, conDurata, dettoConcentrazione, spiega, vociDurata } from "../js/regole/condizioni.js";
 
 test("ogni condizione della scheda ha la sua spiegazione", () => {
   for (const c of CONDS) assert.ok((COSA_FA[c] || "").length > 10, `manca la spiegazione di ${c}`);
@@ -48,4 +48,37 @@ test("al quinto livello la velocità a 0 prende il posto di quella dimezzata; al
 test("le condizioni vengono prima, l'indebolimento in fondo", () => {
   const r = spiega({ conds: ["Avvelenato"], exh: 2 });
   assert.deepEqual(r.map(x => x.nome), ["Avvelenato", "Indebolimento 2"]);
+});
+
+test("accendere una condizione la segna senza durata; spegnerla toglie anche la durata", () => {
+  const S = { conds: ["Prono"], durate: { Prono: 1 } };
+  assert.deepEqual(conCondizione(S, "Accecato"), { conds: ["Prono", "Accecato"], durate: { Prono: 1 } });
+  assert.deepEqual(conCondizione(S, "Prono"), { conds: [], durate: {} });
+  assert.deepEqual(conCondizione({}, "Accecato"), { conds: ["Accecato"], durate: {} });
+  assert.deepEqual(S, { conds: ["Prono"], durate: { Prono: 1 } }, "la scheda di partenza non si tocca");
+});
+test("la durata si sceglie tra tre, e se ne sono passati dei round si legge quanti ne restano", () => {
+  assert.deepEqual(conDurata({ conds: ["Prono"], durate: {} }, "Prono", 10), { durate: { Prono: 10 } });
+  assert.deepEqual(conDurata({ conds: ["Prono"], durate: { Prono: 10 } }, "Prono", 0), { durate: {} });
+  assert.deepEqual(vociDurata(0).map(v => v[1]), ["Senza durata", "1 round", "1 minuto"]);
+  assert.deepEqual(vociDurata(10), vociDurata(0)); assert.deepEqual(vociDurata(1), vociDurata(0));
+  assert.deepEqual(vociDurata(7), [[0, "Senza durata"], [1, "1 round"], [7, "7 round"]]);
+});
+
+test("chi non può più agire perde la concentrazione, senza tirare niente", () => {
+  for (const c of ["Incapacitato", "Paralizzato", "Pietrificato", "Stordito"])
+    assert.deepEqual(conCondizione({ conds: ["Prono"], durate: {}, conc: "Benedizione" }, c), { conds: ["Prono", c], durate: {}, conc: "" }, c);
+  assert.match(COSA_FA.Incapacitato, /concentrazione/);
+});
+
+test("le altre condizioni la lasciano com'è, e togliere «Stordito» non la riaccende", () => {
+  assert.equal("conc" in conCondizione({ conds: [], conc: "Benedizione" }, "Prono"), false);
+  assert.equal("conc" in conCondizione({ conds: [], conc: "" }, "Stordito"), false);
+  assert.equal("conc" in conCondizione({ conds: ["Stordito"], conc: "Benedizione" }, "Stordito"), false);
+});
+
+test("quando la concentrazione finisce così, l'avviso dice quale incantesimo e perché", () => {
+  const S = { conds: [], conc: "Marchio del cacciatore" };
+  assert.equal(dettoConcentrazione(S, conCondizione(S, "Stordito"), "Stordito"), "Stordito: finisce la concentrazione su Marchio del cacciatore");
+  assert.equal(dettoConcentrazione(S, conCondizione(S, "Prono"), "Prono"), "");
 });

@@ -8,7 +8,7 @@ import { iniziata } from "./regole/campagne.js";
 import { apriCongedo, apriPersona, lo, motivoCongedo, oa, richiamaPg, salvaGruppo } from "./gruppo.js";
 import { finestra } from "./passi.js";
 import { invito, suComputer } from "./schermo.js";
-import { avatar } from "./stemmi.js";
+import { testaStemma } from "./disegno/pezzi.js";
 import { icona } from "./icone.js";
 
 const $ = id => document.getElementById(id);
@@ -23,7 +23,7 @@ const nomePg = k => PERSONAGGI[k] ? PERSONAGGI[k].name : k;
 const classePg = k => { const r = D.riepilogo(k), C = PERSONAGGI[k]; return r ? (/\d/.test(r.classe) ? r.classe : `${r.classe} ${r.livello}`) : C ? C.classe : ""; };
 function sottoPg(g, k) {
   const di = g.personaggi[k].di;
-  return [classePg(k), di ? (persona(g, di) ? `giocat${oa(k)} da ${persona(g, di)}` : "manca il nome di chi gioca") : "senza giocatore"].filter(Boolean).join(" · ");
+  return [classePg(k), di ? (persona(g, di) ? `gioca ${persona(g, di)}` : "manca il nome di chi gioca") : "senza giocatore"].filter(Boolean).join(", ");
 }
 const locale = () => D.archivio && D.archivio.modalita === "locale";
 const notaAccesso = id => locale() ? `In prova chi aggiungi qui entra con il PIN ${D.pinProva}.`
@@ -64,8 +64,9 @@ function arma(ridisegna) {
 function apriCampagna() {
   const g = gruppoAttuale();
   apri("campagna", "Campagna");
-  W.f.mostra(`<label class="campo-m"><span class="lbl">Nome</span><input id="grNome" type="text" maxlength="60" autocomplete="off" value="${esc(g.nome)}"></label>
-    <label class="campo-m"><span class="lbl">Iniziata il</span><input id="grInizio" type="date" value="${esc(g.inizio || "")}"></label>
+  W.f.mostra(`<p class="domanda">La campagna</p>
+    <label class="campo-m"><span class="lbl">Nome</span><input id="grNome" type="text" maxlength="60" autocomplete="off" value="${esc(g.nome)}"></label>
+    <label class="campo-m"><span class="lbl">Iniziata il</span><input id="grInizio" type="date" required aria-required="false" value="${esc(g.inizio || "")}"></label>
     <p class="hint">Si leggono all'ingresso, insieme ai nomi di chi gioca.</p>
     <p class="gr-msg" id="grMsg" role="alert"></p>
     <div class="fondo colonna"><button class="btn up" type="button" data-gr-ok>Salva</button>
@@ -80,7 +81,7 @@ export function apriPg(k) {
 function disegnaPg(nuovoPasso = true) {
   const g = gruppoAttuale(), v = g.personaggi[W.k], C = PERSONAGGI[W.k];
   if (!v || !C) return chiudi();
-  const testa = `<div class="gr-chi">${avatar(C.stemma, { classe: "av" })}<div><p class="domanda">${esc(C.name)}</p><p class="aiuto">${esc(sottoPg(g, W.k))}</p></div></div>`;
+  const testa = testaStemma(C.stemma, C.name, { sotto: sottoPg(g, W.k), argento: true });
   const k = W.k, elimina = v.P ? `<button class="btn link rosso" type="button" data-gr-elimina>${W.armato ? invito(`Tocca di nuovo per eliminar${lo(k)}`) : "Elimina"}</button>` : "";
   W.f.mostra(v.congedo
     ? `${testa}<p class="hint">Congedat${oa(k)}${v.congedo.motivo || !v.congedo.dal ? ":" : ""} ${esc(motivoCongedo(k))}. Non compare sul Tavolo, tra le schede di chi ${lo(k)} gioca e nell'iniziativa. La sua scheda resta salvata com'era.</p>
@@ -108,7 +109,8 @@ function apriGiocatore(k) {
 }
 function disegnaGiocatore(nome, accesso, nuovoPasso = true) {
   const k = W.k, g = gruppoAttuale(), suoi = k ? schedeDi(g, k).filter(x => PERSONAGGI[x]).map(nomePg) : [];
-  W.f.mostra(`<label class="campo-m"><span class="lbl">Come si chiama</span><input id="grNome" type="text" maxlength="30" autocomplete="off" autocapitalize="words" value="${esc(nome)}"></label>
+  W.f.mostra(`<p class="domanda">${k ? esc(nomeDi(k)) : "Un nuovo giocatore"}</p>
+    <label class="campo-m"><span class="lbl">Come si chiama</span><input id="grNome" type="text" maxlength="30" autocomplete="off" autocapitalize="words" value="${esc(nome)}"></label>
     <p class="hint">Il nome della persona, non del personaggio. Basta quello di battesimo: all'ingresso lo vede chiunque abbia il link. Se vuole, se lo cambia dal suo telefono.</p>
     ${k ? `<p class="aiuto">Entra come «${esc(k)}». ${suoi.length ? `Gioca ${esc(elencoNomi(suoi))}.` : "Non ha personaggi in gioco."}</p>`
       : `<label class="campo-m"><span class="lbl">Nome d'accesso</span><input id="grAccesso" type="text" maxlength="24" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(accesso)}"></label>

@@ -109,7 +109,7 @@ export function apriIncantesimi(ctx, classe, parte, prima = null) {
   }
 
   const d = finestra({
-    chiave: "incantesimi", titolo: suComputer() ? `Incantesimi di ${ctx.C.name}` : ctx.C.name, rinfresca: () => aggiorna(),
+    chiave: "incantesimi", titolo: suComputer() ? `Incantesimi di ${ctx.C.name}` : "Incantesimi", rinfresca: () => aggiorna(),
     onInput: e => { if (e.target.matches("[data-mag-cerca]")) { z.cerca = e.target.value; d.pezzo(".mag-lista", lista(m())); } },
     onClick: e => {
       const r = e.target.closest(".mag-riga"), b = e.target.closest("button") || (r && suComputer() && !String(getSelection()) ? r.querySelector(".mag-tasto") : null); if (!b) return;

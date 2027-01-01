@@ -18,10 +18,12 @@
      uso.insieme  { k, nome, restano, costo } un'altra risorsa che la voce spende nello stesso momento
      rende        [{ liv, … }] gli slot spesi tra cui sceglierne uno che torna libero (Imbrigliare il potere divino)
      interrompe   la concentrazione che finirebbe usandola · sposta: il Marchio passa a un altro bersaglio, senza slot
-     segna        usandola si scrive qualcosa sulla scheda (se no è solo un promemoria) */
+     segna        usandola si scrive qualcosa sulla scheda (se no è solo un promemoria)
+     disponibile, perche, poi   se adesso si può usare; se no perché, e se dal prossimo turno si potrà di nuovo */
 import { comeSiLancia } from "./magia.js";
 import { statoTurno, contoTurno, impetuosaPronta, dopoAttacco, dopoAzione, dopoBonus, puoIncantesimo } from "./turno.js";
 import { EFFETTI, attiva } from "./effetti.js";
+import { FERMO } from "./condizioni.js";
 import { dado, quantita } from "./base.js";
 import { posti, tocca } from "./losanghe.js";
 
@@ -140,7 +142,6 @@ export const tipi = parti => [...new Set(parti.map(p => p.t).filter(Boolean))].j
 const SUI_COLPI = { "Marchio del cacciatore": "+1d6", "Sortilegio": "+1d6", "Favore divino": "+1d4", "Sudario spirituale": "+1d8", "Manto del crociato": "+1d4", "Arma elementale": "+1d4" };
 /* le condizioni che non cambiano niente di ciò che si fa nel turno */
 const SENZA_PESO = ["Assordato"];
-const FERMO = ["Incapacitato", "Paralizzato", "Pietrificato", "Stordito"];
 const INCHIODATO = ["Afferrato", "Trattenuto", ...FERMO];
 
 /* le azioni che può fare chiunque (Manuale del giocatore, capitolo sul combattimento), con parole nostre */
@@ -185,8 +186,8 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
   const fermo = FERMO.find(c => d.conds.includes(c)) || null, genere = c => c.toLowerCase().replace(/o$/, d.femminile ? "a" : "o");
   const caduto = !!(d.effetto && (d.effetto.prima || (d.effetto.bersaglio && vivi && !vivi.includes(d.effetto.bersaglio))));   // prima: era in uno scontro finito (nelloScontro)
 
-  /* perché una voce adesso non si può usare; vuoto se si può */
-  const perche = v => {
+  /* perché una voce adesso non si può usare, vuoto se si può: per come sta andando il turno (dal prossimo si potrà di nuovo)… */
+  const nelTurno = v => {
     if (fermo) return `Sei ${genere(fermo)}`;
     if (v.costo === "reazione" && !reazione) return "Reazione già usata";
     if (v.costo === "bonus" && st.bonus) return "Azione bonus già usata";
@@ -194,19 +195,23 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
     if (v.costo === "azione" && !st.puoAzione && !(v.ancheBonus && !st.bonus)) return st.inAttacco ? "Stai già attaccando" : "Azione già usata";
     if (v.tipo === "incantesimo" && !v.sposta && ["azione", "bonus"].includes(v.costo) && !puoIncantesimo(d.az, chiave, { come: v.costo, livello: v.liv }))
       return v.costo === "bonus" ? "Hai già lanciato un incantesimo con l'azione" : "Dopo un incantesimo con l'azione bonus, con l'azione solo trucchetti";
+    return v.unaVolta && fatte.includes(v.id) ? "Già fatto in questo turno" : "";
+  };
+  /* …o perché è finito quello che spende */
+  const finito = v => {
     if (v.slot && !v.slot.some(s => s.liberi > 0)) return "Slot finiti";
     if (v.rende && !v.rende.length) return "Nessuno slot da recuperare";
     if (v.uso && v.uso.insieme && v.uso.insieme.restano < v.uso.insieme.costo) return `${v.uso.insieme.nome} finito`;
     if (v.uso && v.uso.cariche && v.uso.restano < (v.uso.costo || 1)) return !v.uso.restano ? "Cariche finite" : v.uso.restano === 1 ? "Resta 1 carica" : `Restano ${v.uso.restano} cariche`;
     if (v.uso && v.uso.restano < (v.uso.costo || 1)) return v.uso.k === "ki" ? "Ki finito" : v.uso.k === "stregoneria" ? "Punti stregoneria finiti" : "Usi finiti";
-    return v.unaVolta && fatte.includes(v.id) ? "Già fatto in questo turno" : "";
+    return "";
   };
   const presi = new Map();   // un privilegio può chiamarsi come un incantesimo (Legame protettivo): restano due voci diverse
   const chiudi = voce => {
     const n = (presi.get(voce.id) || 0) + 1, v = n > 1 ? { ...voce, id: `${voce.id}-${n}` } : voce; presi.set(voce.id, n);
-    const no = perche(v);
+    const manca = finito(v), no = manca || nelTurno(v);
     return { slot: null, uso: null, conc: false, liv: 0, ...v, segna: !!(v.costo || v.slot || v.uso || v.unaVolta || v.conc),
-      ...(v.conc && d.conc && d.conc !== v.nome ? { interrompe: d.conc } : {}), disponibile: !no, perche: no };
+      ...(v.conc && d.conc && d.conc !== v.nome ? { interrompe: d.conc } : {}), disponibile: !no, perche: no, poi: !!no && !manca };
   };
 
   const S = { prima: [], colpisci: [], incantesimi: [], altri: [], bonus: [], azioni: [], reazioni: [], sempre: [] };
@@ -353,21 +358,3 @@ export function differenze(prima, dopo) {
 }
 /** I campi da riscrivere per tornare com'era: solo quelli che nel frattempo nessun altro ha toccato. */
 export const annulla = (S, d) => Object.fromEntries(Object.keys(d.prima).filter(k => uguali(S[k], d.dopo[k])).map(k => [k, d.prima[k]]));
-
-/* ---------- la pagina ---------- */
-/** Che cosa si apre da solo a inizio turno: il Marchio (o il Sortilegio), da mettere o da spostare PRIMA di attaccare.
-    Niente se gli attacchi sono finiti o se farebbe perdere un'altra concentrazione. */
-export function daAprire(p) {
-  const v = p.prima[0];
-  if (!v || !v.disponibile || v.interrompe || p.attacchi.fatti >= p.attacchi.tot) return null;
-  return v.sposta || (v.vuole === "bersaglio" && !p.attivo) ? v.id : null;
-}
-/** Che cosa resta da fare prima di passare il turno: ["1 attacco", "azione bonus"]. L'azione bonus solo se c'è come usarla. */
-export function restaDaFare(p) {
-  if (p.fermo) return [];
-  const { restano, azioni, bonus } = p.stato, out = [];
-  if (restano) out.push(restano === 1 ? "1 attacco" : `${restano} attacchi`);
-  if (azioni) out.push(azioni === 1 ? "azione" : `${azioni} azioni`);
-  if (bonus && [...p.prima, ...p.bonus].some(v => v.costo === "bonus" && v.disponibile)) out.push("azione bonus");
-  return out;
-}

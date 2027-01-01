@@ -70,6 +70,11 @@ export function puntoTurno({ round, poi = "", nuovo = false, branco = null, nasc
 
 /** La CD del tiro salvezza su Costituzione per non perdere la concentrazione dopo n danni. */
 export const cdConcentrazione = n => Math.max(10, Math.floor(n / 2));
+/** Che cosa deve uscire sul d20, contato il bonus: { serve, detto }. In un tiro salvezza l'1 e il 20 non decidono da soli: conta solo la somma. */
+export function serveSulDado(cd, bonus) {
+  const serve = Math.max(1, cd - bonus);
+  return { serve, detto: serve === 1 ? "Basta qualunque tiro" : serve > 20 ? "Non basta nemmeno un 20" : `Serve ${serve}${serve < 20 ? " o più" : ""} sul d20` };
+}
 /** L'avviso dopo i PF segnati dal master a qualcuno. modo: "danno", "cura" o "temp" · prima e dopo: { hp, temp, deathF } della scheda
     · conc: l'incantesimo su cui si concentrava · fallimenti e morto: come li dà regole/morte.js. */
 export function dettoPf({ nome, modo, n, prima, dopo, conc = "", fallimenti = 0, morto = false }) {

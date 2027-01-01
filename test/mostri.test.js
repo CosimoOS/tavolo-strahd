@@ -2,7 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MOSTRI } from "../js/mostri/srd.js";
-import { sezioneBestiario, daManuale, specieDi, valoreGs, media, incantesimi, fonteChiara, schiera } from "../js/regole/nemici.js";
+import { sezioneBestiario, daManuale, valoreGs, media, incantesimi, fonteChiara, schiera } from "../js/regole/nemici.js";
+import { specieDi } from "../js/regole/specie.js";
 
 const uno = nome => MOSTRI.find(m => m.nome === nome);
 

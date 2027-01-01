@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { normalizzaGruppo, eMaster, accessi, schedeDi, congedati, persona, conPersona, chiama, persone, conGiocatore, senzaGiocatore, assegna, conPersonaggio,
-  congeda, richiama, senzaPersonaggio, nuovoId, pulisciAccesso, conNome, conInizio, conChiusa, STORICO_GRUPPO, perArchivio, motivoCopia, differenza, puoCambiare } from "../js/regole/gruppo.js";
+  congeda, conRitratto, richiama, senzaPersonaggio, nuovoId, pulisciAccesso, conNome, conInizio, conChiusa, STORICO_GRUPPO, perArchivio, motivoCopia, differenza, puoCambiare } from "../js/regole/gruppo.js";
 import { CANCELLA, conCampi } from "../js/regole/campi.js";
 
 const BASE = { nome: "La maledizione di Strahd", master: "dm",
@@ -170,6 +170,17 @@ test("gruppo per l'archivio: accanto ci va l'elenco degli accessi, il master per
   assert.deepEqual(salvato.personaggi, g.personaggi, "il resto del gruppo non cambia");
   assert.equal("accessi" in g, false, "il gruppo che l'app usa resta com'era");
   assert.deepEqual(perArchivio(conGiocatore(g, { id: "luca", nome: "Luca" })).accessi, ["dm", "rombosogliola", "petrus", "rex", "luca"]);
+});
+
+test("il ritratto di un personaggio sta accanto a di chi è: si mette, si toglie, e resta quando lo si congeda", () => {
+  const FOTO = `data:image/jpeg;base64,${"AbC9+/".repeat(20)}==`, g = conRitratto(base(), "ireena", FOTO);
+  assert.equal(g.personaggi.ireena.ritratto, FOTO); assert.equal(base().personaggi.ireena.ritratto, undefined);
+  assert.deepEqual(normalizzaGruppo(perArchivio(g), BASE), g, "e si rilegge com'era");
+  const via = congeda(g, "ireena", { motivo: "rapita", dal: 5 }); assert.equal(via.personaggi.ireena.ritratto, FOTO); assert.equal(richiama(via, "ireena").personaggi.ireena.ritratto, FOTO);
+  assert.equal(assegna(g, "ireena", "rex").personaggi.ireena.ritratto, FOTO);
+  assert.deepEqual(conRitratto(g, "ireena", ""), base()); assert.equal(conRitratto(g, "nessuno", FOTO), g); assert.equal(conRitratto(g, "ireena", FOTO), g, "lo stesso di prima: niente da salvare");
+  assert.equal(conRitratto(g, "ireena", "robaccia"), g); assert.equal("ritratto" in normalizzaGruppo({ personaggi: { ireena: { di: "rex", ritratto: "<script>" } } }, BASE).personaggi.ireena, false);
+  assert.deepEqual(differenza(base(), g), { "personaggi.ireena": { di: "rombosogliola", ritratto: FOTO }, tocca: "ireena" });
 });
 
 /* ---- si salva solo ciò che cambia: due telefoni che toccano cose diverse non si cancellano a vicenda ---- */

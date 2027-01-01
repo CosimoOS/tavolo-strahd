@@ -3,6 +3,7 @@
    I conti stanno in regole/numeri.js; la competenza a mano in regole/aMano.js. */
 import { clone, sg } from "../regole/base.js";
 import { AB, ABL, SERVE, SERVE_TS } from "../regole/abilita.js";
+import { caScritta } from "../regole/armature.js";
 import { conCompetenza, conMano, conTs, manoDi } from "../regole/aMano.js";
 import { caratteristicaDi, conNumero, numero, scriviMetri, senzaCorrezione } from "../regole/numeri.js";
 import { origineAbilita } from "../regole/origine.js";
@@ -33,6 +34,7 @@ export function apriNumero(ctx, cosa, { classe, indietro = null, prima = clone(c
   const scrivi = q => cosa === "vel" ? `${q < 0 ? "−" : "+"}${scriviMetri(Math.abs(q))}` : sg(q);
   const porta = (n1, p) => { ctx.salva(conNumero(ctx.C, ctx.S, cosa, n1, classe)); p.disegna(); };
 
+  const aMano = () => cosa === "ca" ? caScritta(ctx.S, ctx.X.voci) : null;   // la CA di prima, se da quando si è accesa l'armatura la conta l'app
   /* la competenza: un'abilità ha quattro gradi, un tiro salvezza due. Se è diversa da quella che la scheda sa da sola, si può riportare */
   function competenza(X) {
     if (ab) {
@@ -44,7 +46,7 @@ export function apriNumero(ctx, cosa, { classe, indietro = null, prima = clone(c
     const mia = manoDi(ctx.S, "ts", k) != null;
     return `<section class="cosa-parte"><h3>Tiro salvezza${carta ? ` <b class="num">${sg(X.saves[k])}</b>` : ""}</h3><label class="spunta"><input type="checkbox" data-n-ts${X.tsComp[k] ? " checked" : ""}><span>Competenza nel tiro salvezza su ${ABL[k]}</span></label>
       ${mia ? `<p class="cosa-nota">Scelta a mano. <button type="button" class="btn link" data-n-suo>Riporta com'era</button></p>` : ""}
-      ${carta ? `<button type="button" class="btn link cosa-vai" data-n-vai="ts:${k}">Da dove viene, e correggilo</button>` : ""}</section>`;
+      ${carta ? `<button type="button" class="bv piccolo" data-n-vai="ts:${k}">Da dove viene</button>` : ""}</section>`;
   }
   /* gli effetti in corso che toccano questo numero, più «tutti i tiri salvezza» per ognuno di loro */
   const suoi = () => (ctx.S.effetti || []).filter(e => !e.mano && (e.cosa === cosa || (ts && e.cosa === "ts")));
@@ -56,12 +58,13 @@ export function apriNumero(ctx, cosa, { classe, indietro = null, prima = clone(c
     vedi() {
       const v = n(), X = ctx.X, eff = suoi(), piu = carta && cosa === "cos" ? Math.floor((ctx.S.scores.cos - 10) / 2) - cosPrima : 0;
       const sotto = ts ? SERVE_TS[ts] : ab ? `${SERVE[ab]} Abilità di ${caratteristicaDi(cosa)}.` : carta ? `Modificatore ${sg(X.M[cosa])}` : CHE[cosa] || "";
-      return `<div class="cosa-testa"><div><h2 class="domanda">${esc(v.nome)}</h2>${sotto ? `<p class="aiuto">${esc(sotto)}</p>` : ""}</div></div>
-        <div class="cosa-num"><button type="button" class="btn step" data-n-d="-1" aria-label="Meno"${v.valore <= v.min ? " disabled" : ""}>−</button>
+      return `<div class="cosa-testa"><div><h2 class="domanda">${esc(cosa === "ca" ? "Classe Armatura" : v.nome)}</h2>${sotto ? `<p class="aiuto">${esc(sotto)}</p>` : ""}</div></div>
+        <div class="cosa-num" style="--car:${String(v.testo).length}"><button type="button" class="btn step" data-n-d="-1" aria-label="Meno"${v.valore <= v.min ? " disabled" : ""}>−</button>
           <input type="text" inputmode="decimal" data-n-scritto value="${esc(v.testo)}" aria-label="${esc(v.nome)}" autocomplete="off">
           <button type="button" class="btn step" data-n-d="1" aria-label="Più"${v.valore >= v.max ? " disabled" : ""}>+</button></div>
         <p class="cosa-nota centro" role="status">${v.corretto ? `Corretto a mano: ${scrivi(v.corretto)}. <button type="button" class="btn link" data-n-riporta>Riporta com'era</button>`
           : v.scritto ? "È scritto sulla scheda: se lo cambi resta così." : "Lo calcola l'app: se lo cambi, la differenza resta anche salendo di livello."}</p>
+        ${aMano() != null ? `<p class="cosa-nota centro">La conta da ciò che ${ctx.master ? "ha" : "hai"} addosso. Prima era&nbsp;${aMano()}, scritta a mano. <button type="button" class="btn link" data-n-scritta>Torna a quella</button></p>` : ""}
         ${piu ? `<div class="cosa-avviso"><p>Con la Costituzione cambiata, ai PF massimi ${piu > 0 ? "andrebbero aggiunti" : "andrebbero tolti"} ${Math.abs(piu) * X.L} punti, ${Math.abs(piu)} per livello.</p><button type="button" class="bv piccolo oro" data-n-cos="${piu * X.L}">${piu > 0 ? "Aggiungili" : "Toglili"}</button></div>` : ""}
         ${v.voci.length ? vociHtml(v, scrivi, carta ? COME_PUNTEGGIO : COME[cosa]) : ""}
         ${competenza(X)}
@@ -76,6 +79,7 @@ export function apriNumero(ctx, cosa, { classe, indietro = null, prima = clone(c
     tocco(b, p) {
       const d = b.dataset, qui = () => apriNumero(ctx, cosa, { classe, indietro, prima });
       if (d.nD) { const v = n(); porta(v.valore + +d.nD * v.passo, p); }
+      else if ("nScritta" in d) { ctx.salva({ indossati: null, caContata: false }); p.disegna(); ctx.avvisa(`La CA torna quella scritta a mano: ${n().valore}`, 3600); }
       else if ("nRiporta" in d) { ctx.salva(senzaCorrezione(ctx.S, cosa)); p.disegna(); }
       else if (d.nGrado) { ctx.salva(conCompetenza(ctx.C, ctx.S, ab, +d.nGrado)); p.disegna(); }
       else if ("nSuo" in d) { ctx.salva(ab ? conMano(ctx.S, "ab", ab, null) : conMano(ctx.S, "ts", ts || cosa, null)); p.disegna(); }

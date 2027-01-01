@@ -12,7 +12,8 @@ import { apriAggiunta, apriScelta } from "../scelteFinestra.js";
 import { gruppiCose } from "./effetto.js";
 import { daDoveHtml, toccoDaDove } from "./origine.js";
 import { RIPOSI } from "./risorsa.js";
-import { apriPagina, cheCambia, testa, testo } from "./pagina.js";
+import { figuraDi } from "../regole/qualeFigura.js";
+import { apriPagina, cheCambia, testaCon, testo } from "./pagina.js";
 
 /* «A che cosa appartiene»: il menu, il titolo nuovo quando lo si scrive, e come si legge ciò che si è scelto */
 const campiPosto = ctx => [
@@ -37,7 +38,7 @@ export function apriPrivilegio(ctx, quale = null, { indietro = null } = {}) {
     return `<p class="cosa-nota">${r.pronto ? "Nel manuale c'è già. Scritto a mano si legge e basta; con «Fallo contare» entra nei numeri, e le tue parole restano." : "Nel manuale c'è già, e chiede una scelta: finché non la fai si legge e basta."}</p><p class="cambia-num">${r.pronto ? cheCambia(ctx, conVero(r)) : ""}</p>`; };
   return apriPagina(ctx, {
     indietro,
-    vedi: () => { const [n, t, info] = trova(), g = gruppi().find(g => g.voci.some(v => v[2].chiave === info.chiave && v[2].i === info.i)) || G, o = origineVoce(ctx.C, ctx.S, g, trova()); return `${testa(n, o.gruppo === g.id ? "" : `Adesso sta sotto «${g.titolo}»`)}${testo(t) || `<p class="cosa-nota">Ancora nessuna descrizione: scrivila con «Modifica».</p>`}
+    vedi: () => { const [n, t, info] = trova(), g = gruppi().find(g => g.voci.some(v => v[2].chiave === info.chiave && v[2].i === info.i)) || G, o = origineVoce(ctx.C, ctx.S, g, trova()); return `${testaCon(ctx, figuraDi(n, g.id), n, { sotto: o.gruppo === g.id ? "" : `Adesso sta sotto «${g.titolo}»` })}${testo(t) || `<p class="cosa-nota">Ancora nessuna descrizione: scrivila con «Modifica».</p>`}
       ${delLibro()}${info.cambiata ? `<p class="cosa-nota">Cambiato a mano. <button type="button" class="btn link" data-p-suo>Riporta com'era</button></p>` : ""}${daDoveHtml(o)}`; },
     tocco(b, p) { if (toccoDaDove(ctx, b, () => apriPrivilegio(ctx, quale, { indietro }))) return true; if (!("pSuo" in b.dataset)) return false; const v = trova()[2]; ctx.salva(cambiaPrivilegio(ctx.S, v, { n: v.n0, t: v.t0, dove: v.d0 })); p.disegna(); return true; },
     comandi: () => [

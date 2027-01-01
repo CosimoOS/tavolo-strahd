@@ -1,95 +1,84 @@
-/* Il pannello «Chi sei», al centro dello schermo: si apre dall'avatar in alto a destra.
-   In cima la persona (il suo nome, non quello del personaggio); poi i suoi personaggi, quelli congedati, le campagne;
-   in fondo «Cambia profilo». Il pannello sa solo disegnare e chiamare: che cosa succede lo decide chi lo apre (js/scheda.js, js/app.js). */
+/* Il foglio «Chi sei»: si apre dall'avatar in alto a destra (sul computer in fondo al menu). È un foglio come tutti gli altri (js/passi.js).
+   In cima la persona (il suo nome, non quello del personaggio); poi i suoi personaggi, quelli congedati, le campagne; in fondo «Cambia
+   profilo». Il foglio sa solo disegnare e chiamare: che cosa succede lo decide chi lo apre (js/scheda.js, js/app.js). */
 import { PERSONAGGI, gruppoAttuale, profilo, suGruppo } from "./personaggi/index.js";
 import { carte, suCarte } from "./campagne.js";
 import { dalGiorno, ordina } from "./regole/campagne.js";
+import { parolaPiuLunga } from "./regole/testo.js";
 import { apriCongedo, apriPersona, motivoCongedo, richiamaPg } from "./gruppo.js";
-import { avatar } from "./stemmi.js";
-import { icona } from "./icone.js";
+import { aggiungi, esc, ico, lista, riga, stemma, tinte } from "./disegno/pezzi.js";
+import { metti } from "./disegno/morph.js";
 import { apriManda, puoMandare } from "./consegne.js";
+import { finestra, finestraAperta } from "./passi.js";
 import { misure } from "./schermo.js";
 
-const $ = id => document.getElementById(id);
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
-const SPUNTA = icona("fatto", "fc-spunta");
-/* il credito che la licenza delle regole libere chiede di mostrare: sta un livello sotto, in fondo al pannello */
+/* il credito che la licenza delle regole libere chiede di mostrare: sta un livello sotto, in fondo al foglio */
 const CREDITI = `Questo lavoro include materiale del <a href="https://dnd.wizards.com/it/resources/systems-reference-document" target="_blank" rel="noopener">System Reference Document 5.1</a> («SRD 5.1») di Wizards of the Coast LLC, concesso in licenza <a href="https://creativecommons.org/licenses/by/4.0/legalcode.it" target="_blank" rel="noopener">Creative Commons Attribuzione 4.0 Internazionale</a>.`;
 
-/* { accesso, campagna, scheda: () => id aperto, livello: id → n, passa: id →, esci, nuovoPersonaggio, cambiaCampagna: id →, nuovaCampagna } */
-let D = null, daDove = null;
+/* { accesso, campagna, scheda: () => id aperto, classe: id → «Guerriero 7», passa: id →, esci, nuovoPersonaggio, cambiaCampagna: id →, nuovaCampagna } */
+let D = null, giu = {};   // giu: che cosa si è aperto in fondo, i crediti e le misure dello schermo
 export function avviaChiSei(d) { D = d; }
-export const chiSeiAperto = () => $("contoFoglio").classList.contains("aperto");
+const aperto = () => { const f = finestraAperta(); return f && f.chiave === "chi" && f.aperta ? f : null; };
 
-const riga = (attr, testa, titolo, sotto, coda = "") => `<button class="fc-riga" ${attr} type="button">${testa}<span class="riga-t"><b>${esc(titolo)}</b>${sotto ? `<small>${esc(sotto)}</small>` : ""}</span>${coda}</button>`;
-const piu = (attr, testo, segno = "piu") => `<button class="fc-piu" ${attr} type="button">${icona(segno)}<span>${testo}</span></button>`;
+const QUESTO = `<span class="questo">${ico("fatto")}<span class="sr">quello di adesso</span></span>`;
+const parte = (titolo, dentro) => dentro ? `<section><h3>${titolo}</h3>${dentro}</section>` : "";
+const pg = (k, che, dopo) => riga({ ...che, cl: "mossa", prima: stemma(PERSONAGGI[k].stemma), n: esc(PERSONAGGI[k].name), dopo });
+const pulsante = (att, k, nome) => `<button type="button" class="b piccolo" ${att}="${esc(k)}" aria-label="${nome} ${esc(PERSONAGGI[k].name)}">${nome}</button>`;
 
-function htmlPersonaggi(p) {
+function personaggi(p) {
   if (p.master) return "";
   const ora = D.scheda(), vis = p.personaggi.filter(k => PERSONAGGI[k]), via = p.congedati.filter(k => PERSONAGGI[k]);
-  return `<h3 class="fc-tit">I tuoi personaggi</h3>
-    <div class="fc-lista">${vis.map(k => `<div class="fc-voce">${riga(`data-fc-passa="${esc(k)}"${k === ora ? ' aria-current="true"' : ""}`, avatar(PERSONAGGI[k].stemma, { classe: "av" }), PERSONAGGI[k].name, `livello ${D.livello(k)}`, k === ora && vis.length > 1 ? SPUNTA : "")}<button class="fc-az" data-fc-congeda="${esc(k)}" type="button" aria-label="Congeda ${esc(PERSONAGGI[k].name)}">Congeda</button></div>`).join("")}
-      ${piu("data-fc-nuovo", "Nuovo personaggio")}</div>
-    ${via.length ? `<h3 class="fc-tit">Congedati</h3><div class="fc-lista">${via.map(k => `<div class="fc-voce"><span class="fc-riga ferma">${avatar(PERSONAGGI[k].stemma, { classe: "av" })}<span class="riga-t"><b>${esc(PERSONAGGI[k].name)}</b><small>${esc(motivoCongedo(k))}</small></span></span><button class="fc-az oro" data-fc-richiama="${esc(k)}" type="button" aria-label="Richiama ${esc(PERSONAGGI[k].name)}">Richiama</button></div>`).join("")}</div>` : ""}`;
+  /* con un personaggio solo la riga non porta da nessuna parte: si legge e basta */
+  return parte("I tuoi personaggi", lista(vis.map(k => pg(k, { apre: vis.length > 1 ? `data-fc-passa="${esc(k)}"${k === ora ? ' aria-current="true"' : ""}` : "", s: esc(D.classe(k)) },
+      `<span class="dopo">${k === ora && vis.length > 1 ? QUESTO : ""}${pulsante("data-fc-congeda", k, "Congeda")}</span>`))) + aggiungi("data-fc-nuovo", "Nuovo personaggio"))
+    + parte("Congedati", via.length ? `<div class="via-l">${lista(via.map(k => pg(k, { s: esc(motivoCongedo(k)) }, pulsante("data-fc-richiama", k, "Richiama"))))}</div>` : "");
 }
-function htmlCampagne(accesso) {
+function campagne(accesso) {
   const g = gruppoAttuale(), altre = ordina(carte(), { di: accesso }).filter(c => c.id !== D.campagna);
-  const sotto = c => [c.chiusa ? "conclusa" : "", dalGiorno(c.inizio), c.master === accesso ? "sei il master" : ""].filter(Boolean).join(" · ");
-  return `<h3 class="fc-tit">Campagna</h3>
-    <div class="fc-lista"><span class="fc-riga ferma"><span class="riga-t"><b>${esc(g.nome)}</b><small>${esc(sotto(g)) || "quella di adesso"}</small></span>${altre.length ? SPUNTA : ""}</span>
-      ${altre.map(c => riga(`data-fc-campagna="${esc(c.id)}"`, "", c.nome, sotto(c))).join("")}
-      ${puoMandare() ? piu("data-fc-manda", "Manda un file al master", "file") : ""}
-      ${piu("data-fc-nuova-campagna", "Nuova campagna")}</div>`;
+  const sotto = c => esc([c.chiusa ? "conclusa" : "", dalGiorno(c.inizio), c.master === accesso ? "sei il master" : ""].filter(Boolean).join(", "));
+  return parte(altre.length ? "Le tue campagne" : "Campagna", lista([riga({ n: esc(g.nome), s: sotto(g), dopo: altre.length ? QUESTO : "" }),
+      ...altre.map(c => riga({ apre: `data-fc-campagna="${esc(c.id)}"`, n: esc(c.nome), s: sotto(c) })),
+      ...(puoMandare() ? [riga({ apre: "data-fc-manda", n: "Manda un file al master", s: "creature o oggetti" })] : [])]) + aggiungi("data-fc-nuova-campagna", "Nuova campagna"));
+}
+function html() {
+  const p = profilo(D.accesso); if (!p) return "";
+  const nome = p.persona || (p.master ? "Master" : "Chi sei?");
+  return `<div class="app isola chi-sei${p.master ? " argento" : ""}" style="${tinte(p.stemma)}">
+      <div class="ste-t"><div class="ste-g">${stemma(p.stemma, { piena: true })}</div><div><h2 style="--lettere:${Math.max(1, parolaPiuLunga(nome))}">${esc(nome)}</h2>
+        <p class="poco">${p.master && p.persona ? "Master, entri" : "Entri"} come «${esc(p.id)}»</p><button type="button" class="b piccolo${p.persona ? "" : " pieno"}" data-fc-nome>${p.persona ? "Cambia nome" : "Scrivi il tuo nome"}</button></div></div>
+      ${personaggi(p)}${campagne(p.id)}
+      <section class="in-calce"><p>Cambiando profilo, per rientrare servirà di nuovo il PIN.</p><button type="button" data-fc-crediti aria-expanded="${!!giu.crediti}">Crediti</button>
+        ${giu.crediti ? `<p>${CREDITI}</p><button type="button" data-fc-misure aria-expanded="${!!giu.misure}">Misure dello schermo</button>${giu.misure ? `<pre>${misure().map(esc).join("\n")}</pre>` : ""}` : ""}</section>
+    </div><div class="fondo"><button type="button" class="btn" data-fc-esci>Cambia profilo</button></div>`;
 }
 function disegna() {
-  const p = D && profilo(D.accesso), f = $("contoFoglio"); if (!p) return chiudiChiSei();
-  f.innerHTML = `<div class="fc-corpo">
-      <div class="fc-chi">${avatar(p.stemma)}<div><b>${esc(p.persona || (p.master ? "Master" : "Chi sei?"))}</b><small>${p.persona ? (p.master ? "Master" : "Giocatore") + ` · entri come «${esc(p.id)}»` : `entri come «${esc(p.id)}»`}</small></div>
-        <button class="fc-az${p.persona ? "" : " oro"}" data-fc-nome type="button">${p.persona ? "Cambia" : "Scrivi il tuo nome"}</button></div>
-      ${htmlPersonaggi(p)}${htmlCampagne(p.id)}
-    </div>
-    <div class="fc-fondo"><div class="fc-scelte"><button class="bv" data-fc-chiudi type="button">Resta</button><button class="bv cremisi" data-fc-esci type="button">Cambia profilo</button></div>
-      <p class="nota">Per rientrare servirà di nuovo il PIN. <button class="fc-link" data-fc-crediti type="button" aria-expanded="false">Crediti</button></p></div>`;
+  const f = aperto(), h = f && D && html(); if (!f) return;
+  if (h) metti(document.querySelector("#passi .passo"), h); else f.chiudi(true);
 }
 export function apriChiSei() {
   if (!D) return;
-  disegna(); daDove = document.activeElement;
-  const f = $("contoFoglio");
-  f.classList.add("aperto"); f.setAttribute("aria-hidden", "false"); f.scrollTop = 0; $("contoVeil").classList.add("aperto");
-  f.focus({ preventScroll: true });
+  giu = {};
+  finestra({ chiave: "chi", titolo: "Chi sei", onClick: tocco, rinfresca: disegna }).mostra(html());
 }
-export function chiudiChiSei() {
-  const f = $("contoFoglio"); if (!chiSeiAperto()) return;
-  f.classList.remove("aperto"); f.setAttribute("aria-hidden", "true"); $("contoVeil").classList.remove("aperto");
-  if (daDove && daDove.isConnected) daDove.focus({ preventScroll: true }); daDove = null;
-}
-/* il gruppo o le carte cambiano mentre il pannello è aperto: si vede subito */
-suGruppo(() => { if (chiSeiAperto()) disegna(); }); suCarte(() => { if (chiSeiAperto()) disegna(); });
+export function chiudiChiSei() { const f = aperto(); if (f) f.chiudi(true); }
+/* il gruppo o le carte cambiano mentre il foglio è aperto: si vede subito */
+suGruppo(disegna); suCarte(disegna);
 
-$("contoFoglio").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b || !D) return;
+/* chi apre un'altra finestra non chiude questa: la chiude lei, aprendosi */
+function tocco(e) {
+  const b = e.target.closest("button"), f = aperto(); if (!b || !D || !f) return;
   const d = b.dataset, ha = k => k in d;
-  if (ha("fcPassa")) { D.passa(d.fcPassa); return chiudiChiSei(); }
-  if (ha("fcCongeda")) { chiudiChiSei(); return apriCongedo(d.fcCongeda); }
-  if (ha("fcRichiama")) { b.disabled = true; return richiamaPg(d.fcRichiama).then(ok => { if (ok) chiudiChiSei(); else b.disabled = false; }); }
-  if (ha("fcNome")) { chiudiChiSei(); return apriPersona(); }
-  if (ha("fcNuovo")) { chiudiChiSei(); return D.nuovoPersonaggio(); }
-  if (ha("fcCampagna")) { chiudiChiSei(); return D.cambiaCampagna(d.fcCampagna); }
-  if (ha("fcManda")) { chiudiChiSei(); return apriManda(); }
-  if (ha("fcNuovaCampagna")) { chiudiChiSei(); return D.nuovaCampagna(); }
-  if (ha("fcChiudi")) return chiudiChiSei();
-  /* un tocco solo: il pannello dice già che servirà di nuovo il PIN, niente seconda conferma */
-  if (ha("fcEsci")) { chiudiChiSei(); return D.esci(); }
-  if (ha("fcCrediti")) {
-    const giu = $("contoFoglio").querySelector(".fc-crediti");
-    if (giu) giu.remove(); else b.closest("p").insertAdjacentHTML("afterend", `<p class="nota fc-crediti">${CREDITI} <button class="fc-link" data-fc-misure type="button">Misure dello schermo</button></p>`);
-    b.setAttribute("aria-expanded", String(!giu)); return;
-  }
-  /* le misure dello schermo: servono solo per capire, da una foto, un difetto che si vede su un telefono */
-  if (ha("fcMisure")) {
-    const giu = $("contoFoglio").querySelector(".fc-numeri");
-    if (giu) giu.remove(); else b.closest("p").insertAdjacentHTML("afterend", `<pre class="fc-numeri">${misure().map(esc).join("\n")}</pre>`);
-  }
-});
-$("contoVeil").addEventListener("click", chiudiChiSei);
-document.addEventListener("keydown", e => { if (e.key === "Escape" && chiSeiAperto()) chiudiChiSei(); });
+  if (ha("fcPassa")) { f.via(); return D.passa(d.fcPassa); }
+  if (ha("fcCongeda")) return apriCongedo(d.fcCongeda);
+  if (ha("fcRichiama")) { b.disabled = true; return richiamaPg(d.fcRichiama).then(ok => { if (ok) f.via(); else b.disabled = false; }); }
+  if (ha("fcNome")) return apriPersona();
+  if (ha("fcNuovo")) { f.chiudi(true); return D.nuovoPersonaggio(); }
+  if (ha("fcCampagna")) { f.chiudi(true); return D.cambiaCampagna(d.fcCampagna); }
+  if (ha("fcManda")) return apriManda();
+  if (ha("fcNuovaCampagna")) { f.chiudi(true); return D.nuovaCampagna(); }
+  /* un tocco solo: il foglio dice già che servirà di nuovo il PIN, niente seconda conferma */
+  if (ha("fcEsci")) { f.chiudi(true); return D.esci(); }
+  /* le misure dello schermo servono solo per capire, da una foto, un difetto che si vede su un telefono */
+  if (ha("fcCrediti")) { giu = { crediti: !giu.crediti }; return disegna(); }
+  if (ha("fcMisure")) { giu.misure = !giu.misure; return disegna(); }
+}

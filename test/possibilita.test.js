@@ -12,7 +12,7 @@ import { normalizza } from "../js/regole/base.js";
 import { comeSiLancia } from "../js/regole/magia.js";
 import { statoTurno, conImpetuosa } from "../js/regole/turno.js";
 import { datiTurno } from "../js/regole/datiTurno.js";
-import { momento, possibilita, usa, conAttacco, senzaAttacco, toccaAttacco, attacchiDelTurno, attacchiSegnati, senzaCosto, differenze, annulla, daAprire, restaDaFare, tettoPunti, prezzo, spendeAnche } from "../js/regole/possibilita.js";
+import { momento, possibilita, usa, conAttacco, senzaAttacco, toccaAttacco, attacchiDelTurno, attacchiSegnati, senzaCosto, differenze, annulla, tettoPunti, prezzo, spendeAnche } from "../js/regole/possibilita.js";
 
 const TASHA = { tasha: true, munizioniInfinite: true };
 const X20 = { L: 20, P: 6, M: { for: 4, des: 3, cos: 2, int: 1, sag: 2, car: 3 }, scores: { for: 18, des: 16, cos: 14, int: 12, sag: 14, car: 16 }, bonus: { colpire: 0 } };
@@ -110,7 +110,7 @@ test("Usare il Marchio: uno slot, l'azione bonus e la concentrazione, sul bersag
   assert.equal(dopo.attivo.nome, "Marchio del cacciatore"); assert.equal(dopo.attivo.su, "Lupo 2");
   assert.equal(dopo.armi[0].piu, "+1d6 Marchio del cacciatore");
   assert.ok(!nomi(dopo.prima).includes("Marchio del cacciatore"), "è già attivo: non si propone più");
-  assert.equal(voce(dopo, "Voto di inimicizia").disponibile, false); assert.match(voce(dopo, "Voto di inimicizia").perche, /azione bonus/i);
+  assert.equal(voce(dopo, "Voto di inimicizia").disponibile, false); assert.match(voce(dopo, "Voto di inimicizia").perche, /azione bonus/i); assert.equal(voce(dopo, "Voto di inimicizia").poi, true, "dal prossimo turno sì");
   assert.equal(voce(dopo, "Arma magica").interrompe, "Marchio del cacciatore", "due concentrazioni insieme non si tengono");
 });
 
@@ -132,7 +132,7 @@ test("Il Marchio di uno scontro finito: si propone di spostarlo, e i colpi non l
 test("Quello che non si può usare lo dice: slot finiti, usi finiti, azione già spesa", () => {
   const { p } = di("rex", { slot1: 4, slot2: 2, canale: 1 });
   assert.equal(p.prima.find(v => v.nome === "Marchio del cacciatore").perche, "Slot finiti");
-  assert.equal(voce(p, "Voto di inimicizia").perche, "Usi finiti");
+  assert.equal(voce(p, "Voto di inimicizia").perche, "Usi finiti"); assert.equal(!!voce(p, "Voto di inimicizia").poi, false, "non torna con il prossimo turno");
   const speso = di("rex", { az: { chiave: "s:1:0", azioni: 1, restano: 0, extra: 0, bonus: false } }).p;
   assert.equal(speso.attacchi.tot, 0); assert.equal(voce(speso, "Imposizione delle mani").disponibile, false);
 });
@@ -242,27 +242,7 @@ test("La reazione usata si segna con il momento, e finché non torna le reazioni
   assert.equal(di("rex", {}, { reazione: false }).p.reazioni.every(r => !r.disponibile), true);
 });
 
-/* ---------- la pagina: che cosa si apre da solo, che cosa resta, l'Annulla ---------- */
-test("Il Marchio si apre da solo a inizio turno, finché serve; mai se farebbe perdere un'altra concentrazione", () => {
-  assert.equal(daAprire(di("rex").p), "marchio-del-cacciatore");
-  const k = "s:1:0", conBonus = { az: { chiave: k, azioni: 0, restano: 0, extra: 0, bonus: true } }, finiti = { az: conAttacco(conAttacco(null, k, 2), k, 2) };
-  assert.equal(daAprire(di("rex", conBonus).p), null, "l'azione bonus è spesa");
-  assert.equal(daAprire(di("rex", finiti).p), null, "gli attacchi sono finiti: non è più il momento");
-  assert.equal(daAprire(di("rex", { conc: "Scudo della fede" }).p), null);
-  assert.equal(daAprire(di("rex", { conc: "Marchio del cacciatore", effetto: { id: "marchio", bersaglio: "a", nome: "Lupo 1" } }, { vivi: ["a"] }).p), null, "è già attivo");
-  assert.equal(daAprire(di("rex", { conc: "Marchio del cacciatore", effetto: { id: "marchio", bersaglio: "a", nome: "Lupo 1" } }, { vivi: ["b"] }).p), "sposta-marchio-del-cacciatore");
-  assert.equal(daAprire(di("rombosogliola").p), null, "chi non ha niente da preparare non trova niente aperto");
-});
-
-test("Prima di passare il turno: che cosa resta da fare", () => {
-  const k = "s:1:0";
-  assert.deepEqual(restaDaFare(di("rex").p), ["azione", "azione bonus"]);
-  assert.deepEqual(restaDaFare(di("rex", { az: conAttacco(null, k, 2) }).p), ["1 attacco", "azione bonus"]);
-  assert.deepEqual(restaDaFare(di("rex", { az: { ...conAttacco(conAttacco(null, k, 2), k, 2), bonus: true } }).p), []);
-  assert.deepEqual(restaDaFare(di("rex", { conds: ["Stordito"] }).p), [], "da stordito non resta niente");
-  assert.deepEqual(restaDaFare(di("rombosogliola", { re: 1 }).p), ["azione"], "senza niente da fare con l'azione bonus non si nomina");
-});
-
+/* ---------- l'Annulla ---------- */
 test("Annulla: rimette com'erano solo i campi cambiati, e solo se nel frattempo nessuno li ha toccati", () => {
   const prima = { slot1: 1, conc: "", effetto: null, hp: 30 };
   const dopo = { slot1: 2, conc: "Marchio del cacciatore", effetto: { id: "marchio" }, hp: 30, az: { chiave: "s:1:0", bonus: true } };

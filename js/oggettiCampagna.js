@@ -9,12 +9,14 @@ import { impostaOggetti } from "./campagna.js";
 import { icona } from "./icone.js";
 import { chiudiCosa } from "./passi.js";
 import { apriOggettoNuovo, cheDa, moduloOggetto, tornano } from "./cose/oggetto.js";
-import { apriPagina, esc, parte, rinfresca, testa, testo } from "./cose/pagina.js";
+import { apriPagina, esc, isola, rinfresca, testa, testaCon } from "./cose/pagina.js";
+import { aggiungi, interr, lista, riga } from "./disegno/pezzi.js";
 import { apriOggetti } from "./sceltaOggetti.js";
 import { differenze, rimetti } from "./regole/annulla.js";
 import { chiave } from "./regole/armature.js";
 import { clone } from "./regole/base.js";
 import { conAltroNome, conNomiDiPrima, conNoto, daDescrivere, daScheda, daiA, importaOggetti, perIlGruppo, righeCatalogo, schedaFinta, segreto, senzaVoce } from "./regole/catalogo.js";
+import { aiPunti } from "./regole/testo.js";
 import { elencoNomi } from "./regole/gruppo.js";
 import { cercaOggetti, sottoOggetto } from "./regole/oggetti.js";
 import { scriviOggetto, valoriOggetto } from "./regole/oggettoMio.js";
@@ -47,11 +49,10 @@ function cambia(N, detto) { const era = E; scrivi(N); D.conAnnulla(detto, () => 
 /* la scheda finta: le pagine degli oggetti la leggono e la salvano come quella di un personaggio */
 const salvata = N => conNomiDiPrima(E, daScheda({ ...S, ...N }), D.personaggi());
 const ctx = {
-  catalogo: true, C: { name: "Oggetti della campagna" }, X: null, get S() { return S; },
+  catalogo: true, C: { name: "Oggetti della campagna", stemma: "dm" }, X: null, get S() { return S; },
   salva(N) { scrivi(salvata(N)); }, conAnnulla(N, detto) { cambia(salvata(N), detto); },
   ricorda() {}, daParte() {}, avvisa: (t, ms) => D.avvisa(t, ms),
 };
-const chiCe = v => v.length ? `${v.length > 1 ? "ce l'hanno" : "ce l'ha"} ${elencoNomi(v)}` : "";
 
 /* ---------- per il resto dell'app ---------- */
 /** Quanti sono, per la pagina Campagna: { tutti, noti, mancano }; null finché non è arrivato. */
@@ -67,12 +68,23 @@ export const elencoCatalogo = parola => E && { righe: righeCatalogo(E, D.persona
 /** Quale oggetto è aperto lo decide la pagina, ma cambia anche da qui: un nome corretto, un oggetto appena scritto. */
 let aperta = () => {};
 export const suAperta = f => { aperta = f; };
-/** Un oggetto del catalogo, per la pagina che lo mostra accanto all'elenco: { d, chi: i nomi, righe: che cosa dà, tocco(b) }. */
-export function voceCatalogo(k) {
+/** Un oggetto del catalogo: { d, figura, chi: i nomi, righe: che cosa dà, tocco(b) }. indietro: dove si torna da ciò che si apre da lì. */
+export function voceCatalogo(k, indietro = null) {
   const d = E && E[k]; if (!d) return null;
-  const da = cheDa(ctx, () => S.inv.findIndex(t => chiave(t) === k), null);
-  return { d, sotto: sottoOggetto(d), chi: righeCatalogo(E, D.personaggi()).find(r => r.k === k).chi, righe: da.righe(), torna: d.usi && d.usi.max ? tornano(d, d.usi.max) : "", tocco: b => da.tocco(b, { disegna() {} }) };
+  const da = cheDa(ctx, () => S.inv.findIndex(t => chiave(t) === k), indietro), { figura, chi } = righeCatalogo(E, D.personaggi()).find(r => r.k === k);
+  return { d, figura, sotto: sottoOggetto(d), chi, righe: da.righe(), torna: d.usi && d.usi.max ? tornano(d, d.usi.max) : "", tocco: (b, p = { disegna() {} }) => da.tocco(b, p) };
 }
+const regola = (n, t, dopo) => `<div class="regola"><div><h3>${n}</h3><p>${t}</p></div>${dopo}</div>`;
+const testi = t => String(t || "").split(/\n+/).filter(x => x.trim()).map(x => `<p>${esc(aiPunti(x))}</p>`).join("");
+/** Quello che si legge di un oggetto sotto il suo nome, uguale accanto all'elenco e nel foglio del telefono. o: la sua voceCatalogo. */
+export const corpoVoce = ({ d, chi, righe, torna }) => `<div class="leggi">${testi(d.t) || `<p class="poco">Ancora nessuna descrizione: scrivila con «Modifica».</p>`}</div>
+    <div class="regole">${regola("Il gruppo lo conosce", d.noto ? "Chi ce l'ha legge questa pagina." : "Per ora se ne legge solo il nome.", interr(`data-og="noto"`, d.noto, "Il gruppo lo conosce"))}
+      ${regola("Ce l'ha", chi.length ? esc(elencoNomi(chi)) : "Nessuno.", `<button type="button" class="b piccolo" data-og="dai">Dallo a qualcuno</button>`)}
+      ${(d.di || []).length ? regola("Si riconosce anche come", esc(elencoNomi(d.di.map(x => `«${x}»`))), "") : ""}
+      ${torna ? regola("Quante volte si usa", esc(torna), "") : ""}</div>
+    ${d.nota ? `<section><h2>Lo sai solo tu</h2><div class="leggi">${testi(d.nota)}</div></section>` : ""}
+    <section><header class="capo"><h2>Che cosa dà a chi lo porta</h2>${aggiungi("data-o-piu")}</header>
+      ${righe.length ? lista(righe.map(([apre, n, s]) => riga({ apre, n: esc(n), s: esc(s) }))) : `<p class="poco">Niente che cambi i numeri della scheda.</p>`}</section>`;
 export const faiSapere = (k, sa) => sa ? svela(k) : cambia(conNoto(E, k, false), `Il gruppo non legge più che cos'è: ${E[k].n}`);
 export const elimina = k => cambia(senzaVoce(E, k), `Tolto dal catalogo: ${E[k].n}`);
 /** Il modulo per descrivere una cosa che qualcuno ha già nello zaino. poi: dove si va quando è scritta; se no alla sua pagina nel catalogo. */
@@ -111,33 +123,24 @@ export function aggiungiOggetti(dati) {
 
 /* ---------- un oggetto ---------- */
 export function apriVoce(k, { indietro = null, subito = false } = {}) {
-  const via = indietro || chiudiCosa, d = () => E[k], posto = () => S.inv.findIndex(t => chiave(t) === k), qui = () => apriVoce(k, { indietro }), da = cheDa(ctx, posto, qui), m = moduloOggetto(ctx, k);
-  const chi = () => righeCatalogo(E, D.personaggi()).find(r => r.k === k).chi;
+  const via = indietro || chiudiCosa, d = () => E[k], posto = () => S.inv.findIndex(t => chiave(t) === k), qui = () => apriVoce(k, { indietro }), m = moduloOggetto(ctx, k);
   if (!d()) return via();
   return apriPagina(ctx, {
     indietro, subito, finito: v => { if (!v) return via(); aperta(chiave(v.nome)); if (subito) via(); else apriVoce(chiave(v.nome), { indietro }); },
     vedi() {
-      const o = d(); if (!o) return `${testa("Non c'è più")}<p class="cosa-nota">Questo oggetto non è più nel catalogo.</p>`;
-      const v = chi(), usi = o.usi && o.usi.max;
-      return `${testa(o.n, sottoOggetto(o))}
-        ${testo(o.t) || `<p class="cosa-nota">Nessuna descrizione: scrivila con «Modifica».</p>`}
-        ${o.nota ? parte("Lo sai solo tu", testo(o.nota)) : ""}
-        <section class="cosa-parte"><h3>Il gruppo</h3><p class="cosa-nota cat-chi">${o.noto ? `Sa che cos'è: lo legge chi ce l'ha, e lo trova chi lo cerca. <button type="button" class="btn link" data-cat-nascondi>Nascondilo di nuovo</button>` : "Non sa che cos'è: chi ce l'ha nello zaino legge solo il nome."}</p>
-          <p class="cosa-nota">${v.length ? `${esc(chiCe(v).replace(/^c/, "C"))}.` : "Nessuno ce l'ha."}${(o.di || []).length ? ` Si riconosce anche come ${esc(elencoNomi(o.di.map(x => `«${x}»`)))}.` : ""}</p>
-          <button type="button" class="bv" data-cat-dai>Dallo a un personaggio</button></section>
-        ${usi ? parte("Quante volte si usa", `<p class="cosa-nota">${esc(tornano(o, usi))}</p>`) : ""}
-        ${da.html()}`;
+      const o = voceCatalogo(k); if (!o) return `${testa("Non c'è più")}<p class="cosa-nota">Questo oggetto non è più nel catalogo.</p>`;
+      return `${testaCon(ctx, o.figura, o.d.n, { sotto: o.sotto, usi: o.d.noto ? null : 0 })}${isola(ctx, corpoVoce(o))}`;
     },
     tocco(b, p) {
-      if ("catNascondi" in b.dataset) cambia(conNoto(E, k, false), `Il gruppo non legge più che cos'è: ${d().n}`);
-      else if ("catDai" in b.dataset) apriDai(k, { indietro: qui });
-      else return da.tocco(b, p);
+      const { og } = b.dataset;
+      if (og === "noto") { faiSapere(k, !d().noto); p.disegna(); }
+      else if (og === "dai") apriDai(k, { indietro: qui });
+      else return voceCatalogo(k, qui).tocco(b, p);
       return true;
     },
     comandi: () => !d() ? [] : [
       { id: "togli", nome: "Elimina", tono: "rosso", fai: () => { cambia(senzaVoce(E, k), `Tolto dal catalogo: ${d().n}`); via(); } },
-      { id: "modifica", nome: "Modifica", tono: d().noto ? "up" : "" },
-      !d().noto && { id: "svela", nome: "Fallo conoscere al gruppo", tono: "up", fai: () => svela(k) },
+      { id: "modifica", nome: "Modifica", tono: "up" },
     ],
     modulo: { ...m, titolo: () => d().n, aiuto: d().noto ? "Il gruppo lo conosce già: legge subito quello che cambi." : "", valori: () => valoriOggetto(S, posto()), dopo: v => scriviOggetto(S, posto(), v), detto: () => "" },
   });
@@ -151,16 +154,16 @@ export function apriDai(k, { indietro = null } = {}) {
     const p = pg.find(x => x.k === v.chi), nome = v.come.replace(/\s+/g, " ").trim(), era = E, sa = !!d.noto || v.noto, prima = clone(p.S); let com = null;
     const N = conNoto(conAltroNome(E, k, nome), k, sa); if (JSON.stringify(N) !== JSON.stringify(E)) scrivi(N);
     D.modifica(v.chi, St => { Object.assign(St, conMassimo(St, daiA(St, nome, sa ? d : null))); com = differenze(prima, St); });
-    (indietro || chiudiCosa)(); D.conAnnulla(`Nello zaino di ${p.nome}: ${nome}`, () => { D.modifica(v.chi, St => rimetti(St, com)); if (E !== era) scrivi(era); });
+    (indietro || chiudiCosa)(); D.conAnnulla(`Nell'inventario di ${p.nome}: ${nome}`, () => { D.modifica(v.chi, St => rimetti(St, com)); if (E !== era) scrivi(era); });
   }, modulo: {
-    titolo: `A chi va ${d.n}?`, si: "Mettilo nel suo zaino",
+    titolo: `A chi va ${d.n}?`, si: "Mettilo nel suo inventario",
     campi: [
       { id: "chi", tipo: "scelta", etichetta: "Personaggio", opzioni: pg.map(p => [p.k, `${p.nome}${hanno.includes(p.nome) ? " (ce l'ha già)" : ""}`]) },
-      { id: "noto", tipo: "si", etichetta: "Sa che cos'è", aiuto: v => v.noto ? "Il gruppo legge la descrizione, e nello zaino conta subito." : "Legge solo il nome che scrivi qui sotto. Quando lo farai conoscere, la descrizione arriva da sola.", se: () => !d.noto },
-      { id: "come", tipo: "testo", etichetta: "Che nome legge nello zaino", max: 80, segnaposto: "Es. un corno di bronzo", se: v => !d.noto && !v.noto },
+      { id: "noto", tipo: "si", etichetta: "Sa che cos'è", aiuto: v => v.noto ? "Il gruppo legge la descrizione, e sulla scheda conta subito." : "Legge solo il nome che scrivi qui sotto. Quando lo farai conoscere, la descrizione arriva da sola.", se: () => !d.noto },
+      { id: "come", tipo: "testo", etichetta: "Che nome legge nell'inventario", max: 80, segnaposto: "Es. un corno di bronzo", se: v => !d.noto && !v.noto },
     ],
     valori: () => ({ chi: (pg.find(p => !hanno.includes(p.nome)) || pg[0]).k, noto: !!d.noto, come: d.n }),
     cambia: (v, id) => { if (id === "noto" && v.noto) v.come = d.n; },
-    manca: v => v.come.trim() ? "" : "Scrivi il nome che leggerà nello zaino.", dopo: () => S, detto: () => "", anteprima: () => "",
+    manca: v => v.come.trim() ? "" : "Scrivi il nome che leggerà nell'inventario.", dopo: () => S, detto: () => "", anteprima: () => "",
   } });
 }

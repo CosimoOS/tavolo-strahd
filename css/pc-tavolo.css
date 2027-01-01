@@ -6,66 +6,29 @@
 
   /* ---------- l'ordine dei turni ----------
      Una riga per chi combatte: il totale d'iniziativa, la losanga del suo colore, il nome, come sta. Chi gioca adesso è su fondo oro */
-  .coda > li:where(:not(.app *)){grid-template-columns:28px minmax(0,1fr);column-gap:11px;padding:3px 12px 3px 6px;border:0;border-radius:9px}
-  .coda > li.ora:where(:not(.app *)){border:0;border-radius:9px;background:var(--gold-soft)}
 
   .conta:where(:not(.app *)){font-size:14px;color:var(--pc-ink-3)}
 
-  .coda > li.giro:where(:not(.app *)){gap:12px;padding:12px 12px 6px 6px;font-family:var(--f-body);font-size:13.5px;letter-spacing:0;text-transform:none;color:var(--pc-ink-3)}
-  .coda > li.giro:where(:not(.app *))::before{display:none}
-  .coda > li.giro:where(:not(.app *))::after{background:var(--pc-linea-2)}
-  .coda > li.nascosto:where(:not(.app *)){border:0}
-  
-  @media (max-width:1279.98px){.coda > li:where(:not(.app *)){grid-template-columns:24px minmax(0,1fr);column-gap:9px} }
-  .coda .scambia:where(:not(.app *)){flex:none;min-height:28px;padding:0 10px 0 4px;font-size:14px;font-weight:500;color:var(--pc-ink-3)}
-
   /* la testa del turno resta in vista mentre si scorre: di chi è, che cosa resta da usare, e a destra «Fine turno» */
-  .tt-testa:where(:not(.app *)){position:sticky;top:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 24px;margin:0 -28px;padding:20px 28px 14px;background:linear-gradient(180deg,var(--pc-fondo) 88%,transparent)}
-  .tt-testa h2:where(:not(.app *)){grid-column:1;font-size:24px}
-  .tt-testa .gettoni:where(:not(.app *)){grid-column:1;grid-row:2;gap:6px;margin:0}
-  .tt-testa .tt-mov:where(:not(.app *)){grid-column:1;grid-row:3}
-  @container turno (max-width:620px){.tt-testa h2:where(:not(.app *)){font-size:21px}}
-  .tt-testa .tt-fine:where(:not(.app *)){grid-column:2;grid-row:1 / span 2;place-self:center end;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:186px;min-height:52px;padding:0 20px;border-radius:11px;font-size:16.5px;font-weight:800;line-height:1.25}
-  .tt-fine small:where(:not(.app *)){font-size:13.5px;font-weight:500;color:inherit;opacity:.86}
-  .tt-fine.pronta:where(:not(.app *)){color:#fff;background:#b32c43;box-shadow:none}
-  @media (hover:hover){.tt-fine.pronta:hover:not(:disabled):where(:not(.app *)){background:#c9374f}}
   .gettone:where(:not(.app *)){flex:none;min-height:34px;gap:8px;padding:0 14px 0 12px;border:0;border-radius:9px;background:var(--pc-velo-2);box-shadow:none;font-size:15px}
   @media (hover:hover){.gettone:hover:where(:not(.app *)){background:rgba(255,246,232,.15)}}
   .gettone.usato:where(:not(.app *)){color:var(--pc-ink-3);background:var(--pc-velo)}
-  .tt-mov:where(:not(.app *)){font-size:15.5px;color:var(--pc-ink-3)}
   /* l'ultima cosa segnata, finché si può annullare: sotto «Fine turno», in un posto suo */
   .tt-ultimo:where(:not(.app *)){justify-content:flex-start;gap:12px;margin:0;padding:0;font-size:15.5px;color:var(--pc-ink-2)}
   .tt-ultimo .btn.link:where(:not(.app *)){min-height:26px;padding:0;font-size:15.5px}
-  .tt-testa .tt-ultimo:where(:not(.app *)){grid-column:2;grid-row:3;justify-self:end;max-width:min(400px,46cqw)}
   .tt-avvisi:where(:not(.app *)){margin:14px 0 0;padding:4px 14px;border-radius:11px}
   .tt-avvisi li:where(:not(.app *)){padding:7px 0;font-size:15.5px}
   .tt-fermo:where(:not(.app *)){margin:18px 0 0;max-width:62ch}
   .tt .conc-banner:where(:not(.app *)){margin:14px 0 0;padding:8px 10px 8px 14px;border-radius:11px;background:var(--gold-soft);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border:0}
   .tt .conc-banner .icona:where(:not(.app *)){width:24px;height:24px;border-radius:0;background:none}
   .tt .conc-banner .icona svg:where(:not(.app *)){width:19px;height:19px}
-
-  .tt-corpi:where(:not(.app *)){display:grid;grid-template-columns:minmax(0,1fr);gap:26px 40px;align-items:start;margin-top:18px}
-  @container turno (min-width:660px){.tt-corpi:where(:not(.app *)){grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}}
-  .tt .tt-sez .sez:where(:not(.app *)),.passo .tt-sez .sez:where(:not(.app *)){align-items:center;min-height:28px;margin:24px 0 4px;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--pc-ink-3)}
-  .tt .tt-col > :first-child > .sez:first-child:where(:not(.app *)){margin-top:0}
-  .tt .tt-sez .sez span:where(:not(.app *)){font-size:14.5px;font-weight:500;color:var(--pc-ink-3)}
   .tt .sez .pips:where(:not(.app *)){gap:0}
   .tt .sez .pip:where(:not(.app *)){width:26px;height:28px;border-radius:6px!important}
   .tt .sez .pip:where(:not(.app *))::before{width:12px;height:12px}
-  .tt-lista:where(:not(.app *)),.passo .tt-lista:where(:not(.app *)){padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}@media (hover:hover){.tt-lista:hover:where(:not(.app *)),.passo .tt-lista:hover:where(:not(.app *)){padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible}}
   /* il filo tra una riga e l'altra parte e finisce con il testo; il fondo della riga accesa è più largo e arrotondato */
-  .tt-lista > *:where(:not(.app *)),.tt-dentro > .tt-voce:where(:not(.app *)){position:relative;margin:0 -12px;border-radius:9px;transition:background-color .12s}
-  .tt-lista > * + *:where(:not(.app *)),.tt-dentro > .tt-voce + .tt-voce:where(:not(.app *)){border-top:0}
-  .tt-lista > * + *:where(:not(.app *))::before,.tt-dentro > .tt-voce + .tt-voce:where(:not(.app *))::before{content:"";position:absolute;top:0;left:12px;right:12px;height:1px;background:var(--pc-linea)}
-  @media (hover:hover){.tt-lista > .tt-voce:hover:where(:not(.app *)),.tt-lista > .tt-gruppo:not(.su):hover:where(:not(.app *)),.tt-dentro > .tt-voce:hover:where(:not(.app *)){background:var(--pc-velo)}}
-  .tt-lista > .tt-voce.su:where(:not(.app *)),.tt-dentro > .tt-voce.su:where(:not(.app *)){margin:0 -12px;padding:0;background:var(--pc-velo-2)}
-  .tt-riga:where(:not(.app *)),.tt-gruppo > .tt-riga:where(:not(.app *)){min-height:44px;gap:12px;padding:7px 12px}
   .tt .riga-t b:where(:not(.app *)){font-size:16px}
   .tt .riga-t small:where(:not(.app *)){font-size:14.5px;color:var(--pc-ink-3)}
   .tt .riga-t:where(:not(.app *)){gap:1px}
-  .tt .tt-num b:where(:not(.app *)),.tt .riga-t .tt-num b:where(:not(.app *)){font-size:15.5px}
-  .tt-num em:where(:not(.app *)){font-size:14.5px;color:var(--pc-ink-3)}
-  .tt-giu:where(:not(.app *)){width:16px;height:16px;color:var(--pc-ink-3)}
   .tt-corpo:where(:not(.app *)){gap:10px;padding:0 12px 14px}
   .tt-corpo p:where(:not(.app *)){font-size:15.5px;max-width:62ch}
   .tt-corpo .tt-dett:where(:not(.app *)){font-size:14.5px;color:var(--pc-ink-3)}
@@ -76,57 +39,22 @@
   .tt-corpo .chip:where(:not(.app *)){min-height:32px;padding:0 13px;border:0;border-radius:8px;background:var(--pc-velo-2);color:var(--pc-ink-2);font-size:15px}
   @media (hover:hover){.tt-corpo .chip:hover:where(:not(.app *)){background:rgba(255,246,232,.15);color:var(--ink)}}
   .tt-corpo .chip.on:where(:not(.app *)){background:var(--gold);color:#1f1408}
-  .tt-punti .btn.step:where(:not(.app *)){min-width:var(--pc-tasto);min-height:var(--pc-tasto);font-size:18px}
-  .tt-punti .btn[data-tt="piu5"]:where(:not(.app *)){font-size:15px}
   /* un'arma: nome e numeri a sinistra, «Fatto» a destra */
-  .tt-arma:where(:not(.app *)){gap:14px;min-height:52px;padding:8px 12px}
-  .tt-arma .riga-t:where(:not(.app *)){flex-flow:row wrap;align-items:baseline;gap:1px 10px}
-  .tt-arma .tt-num:where(:not(.app *)),.tt-arma .tt-piu:where(:not(.app *)){order:1;flex-basis:100%}
-  .tt-arma .btn:where(:not(.app *)){min-height:34px;padding:0 14px}
-  .tt-col > .btn.impetuosa:where(:not(.app *)){flex-direction:row;align-items:baseline;gap:12px;min-height:44px;margin:14px 0 0;padding:0 16px;border-radius:11px;line-height:44px}
   .impetuosa small:where(:not(.app *)){font-size:14.5px;color:inherit;opacity:.86}
-  /* prima di attaccare: l'unico riquadro acceso della pagina, e solo finché serve */
-  .tt .tt-evidenza .sez:where(:not(.app *)){color:var(--gold)}
-  .tt-evidenza .tt-lista:where(:not(.app *)){border-radius:11px;background:var(--gold-soft)}@media (hover:hover){.tt-evidenza .tt-lista:hover:where(:not(.app *)){border-radius:11px;background:var(--gold-soft)}}
-  .tt-evidenza .tt-lista > *:where(:not(.app *)){margin:0}
-  .tt-evidenza .tt-lista > .tt-voce.su:where(:not(.app *)){margin:0;background:none}
-  .tt-resto:where(:not(.app *)){margin-top:0}
-  .tt-dentro:where(:not(.app *)){padding:0 12px 8px 24px}
-  .tt-dentro h4:where(:not(.app *)){margin:10px 0 2px;font-size:14.5px;color:var(--pc-ink-3)}
-  .tt-dentro .tt-voce.su:where(:not(.app *)){margin-left:-12px;padding-left:0}
-
-  .tt-attesa .tt-corpi:where(:not(.app *)){margin-top:20px}
   /* la concentrazione è già nella colonna di destra: qui si vede solo nelle finestre in cui quella colonna diventa la linguetta «Stato» */
   .tt .conc-banner:where(:not(.app *)){display:none}
   @media (max-width:1209.98px){
     .tt .conc-banner:where(:not(.app *)){display:flex;margin:0;padding:7px 8px 7px 12px;border:0;border-radius:11px;background:var(--gold-soft);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
     .tt .conc-banner .icona:where(:not(.app *)){display:none}
   }
-  .tt-attesa .tt-poi:where(:not(.app *)){margin:0 0 -8px;font-family:var(--f-display);font-size:18px;font-weight:700;letter-spacing:.005em;text-transform:none;color:var(--ink)}
-  .tt-attesa .aiuto:where(:not(.app *)){margin:20px 0 0;font-size:15.5px;line-height:1.45;color:var(--pc-ink-2)}
-  .tt-attesa .tt-ultimo:where(:not(.app *)){margin-top:14px}
 
   /* a terra: il tiro contro la morte, e che cosa può uscire */
-  .mt-pc:where(:not(.app *)){max-width:62ch;margin-top:14px}
   .mt-stato:where(:not(.app *)){margin:0;font-size:18px;font-weight:700;color:var(--ink)}
-  .mt-pc .mt-aiuto:where(:not(.app *)){margin:4px 0 0;font-size:16px;line-height:1.45;color:var(--pc-ink-2)}
-  .mt-pc > .btn:where(:not(.app *)){min-height:44px;margin:18px 0 0;padding:0 24px;font-size:16.5px}
   .mt-esiti:where(:not(.app *)){margin:0}
   .mt-esiti > div:where(:not(.app *)){display:grid;grid-template-columns:64px minmax(0,1fr);align-items:baseline;padding:9px 0}
   .mt-esiti > div + div:where(:not(.app *)){border-top:1px solid var(--pc-linea)}
   .mt-esiti dt:where(:not(.app *)){font-family:var(--f-num);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--gold)}
   .mt-esiti dd:where(:not(.app *)){margin:0;font-size:16px;color:var(--ink)}
-
-  .tiri li:where(:not(.app *)){min-height:46px;padding:5px 0;border-top-color:var(--pc-linea)}
-  .tiri .nome:where(:not(.app *)){font-size:16px;font-weight:700}
-  .tiri li:not(.fatto) .nome:where(:not(.app *)){color:var(--pc-ink-2);font-weight:500}
-  .tiri .tot:where(:not(.app *)){font-size:20px}
-  .tiri .stato small:where(:not(.app *)){font-size:14.5px;color:var(--pc-ink-3)}
-  .tiri .btn:where(:not(.app *)){min-height:34px}
-
-  /* l'annuncio «sconfitto»: in alto al centro, sotto la barra */
-  .annuncio:where(:not(.app *)){top:64px;max-width:440px;padding:12px 18px;border:0;border-radius:12px;background:#4a1420;box-shadow:0 0 0 1px rgba(236,92,110,.45),0 16px 36px rgba(0,0,0,.5)}
-  .annuncio b:where(:not(.app *)){font-size:18px;letter-spacing:.01em}
 
   /* ======================================================================
      LE PAGINE DEL MASTER
@@ -136,152 +64,18 @@
   #vistaScheda > main:has(> .pag):not([hidden]):where(:not(.app *)){display:block;padding:0;overflow:hidden}
   .pag:where(:not(.app *)){display:grid;grid-template-rows:var(--pc-testa) minmax(0,1fr);height:100%}
 
-  .tm:where(:not(.app *)){display:grid;grid-template-columns:minmax(0,1fr) minmax(calc(var(--pc-des) + var(--pc-lato)),auto);height:var(--pc-testa);min-width:0;margin:0;padding:0}
-  .tm:not(:has(.sc-comandi)):where(:not(.app *)){grid-template-columns:minmax(0,1fr)}
-  .tm[data-filo=luna]:where(:not(.app *)){--st-filo-1:#8794d6;--st-filo-2:#dbe2ff}
-  .tm[data-filo=oro]:where(:not(.app *)){--st-filo-1:#cfa555;--st-filo-2:#f0d391}
-  .tm[data-filo=ferro]:where(:not(.app *)){--st-filo-1:#857b8d;--st-filo-2:#cdc6d3}
-  .tm[data-filo=verde]:where(:not(.app *)){--st-filo-1:#7fae90;--st-filo-2:#cfe9d8}
-
-  .pennone:where(:not(.app *)){--st-coda:15px;--st-orlo:2px;--st-trama:22px;display:flex;align-items:center;gap:11px;width:100%;height:62px;padding:0 24px 0 11px;border:0;background:none;font:inherit;text-align:left}
-  .pennone i:where(:not(.app *)){flex:none;display:block;width:34px;height:40px}
-  .pennone i svg:where(:not(.app *)){display:block;width:100%;height:100%}
-  .pennone span:where(:not(.app *)){min-width:0}
-  .pennone b:where(:not(.app *)){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--f-display);font-size:16.5px;font-weight:700;line-height:1.2;letter-spacing:.01em}
-  .pennone small:where(:not(.app *)){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.3;color:rgba(255,248,238,.84)}
-  .pennone:focus-visible:where(:not(.app *)){outline:none}
-
   .sta:where(:not(.app *)){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--pc-ink-2)}
   .sta.male:where(:not(.app *)){font-weight:700;color:#ffb3bf}
   .sta.conc:where(:not(.app *)){color:#bcd2f7}
   .sta i:where(:not(.app *)){font-style:normal;font-weight:500;color:var(--pc-ink-3)}
 
-  .pag :is(.tav-congedati,.tav-livelli) .chip:where(:not(.app *)){display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border:0;border-radius:8px;background:var(--pc-velo-2);color:var(--pc-ink-2);font-size:15px;transition:background-color .15s}
-  @media (hover:hover){.pag :is(.tav-congedati,.tav-livelli) .chip:hover:where(:not(.app *)){background:rgba(226,232,255,.16);color:var(--ink)}}
-
   /* ======================================================================
      LO SCONTRO DEL MASTER
      Tre colonne che scorrono ognuna per conto suo: a sinistra l'ordine dei turni con le creature e i loro PF, al centro la scheda della
-     creatura che gioca (o della prossima), a destra il gruppo. Lo stendardo in testa ha i colori di chi sta giocando. */
-  .tm[data-filo=ferro]:where(:not(.app *)){--st-segno:#c22d43}
-  .tm[data-filo=verde]:where(:not(.app *)){--st-segno:#5fb07f}
-
-  .coda :is(.q-riga,.m-testa) > .segno:where(:not(.app *)){margin:0 6px}          
-                            
-  @media (hover:hover){.coda > li:not(.ora):has(> .q-riga > button.q-nome:hover):where(:not(.app *)){background:var(--pc-velo)}}
-
-  .m-crea:where(:not(.app *)){position:relative;border-radius:9px;transition:background-color .15s}
-  .m-testa:where(:not(.app *)){min-height:34px;gap:10px;padding:0 10px 0 0;border-radius:9px;transition:background-color .12s}
-  .m-testa .nome:where(:not(.app *)){font-size:15.5px;color:var(--pc-ink-2)}
-  
-  .m-testa .nome small:where(:not(.app *)){font-size:14px;color:var(--pc-ink-3)}
-  @media (hover:hover){.coda > li:not(.ora):has(.q-solo > ul > .m-crea:not(.aperta) > .m-testa:hover):where(:not(.app *)){background:var(--pc-velo)}}
-
-  .m-crea.tocca > .m-testa .nome:where(:not(.app *)){font-weight:700;color:var(--ink)}
-  .m-crea.tocca > .m-testa:where(:not(.app *))::before{content:"";position:absolute;left:12px;top:13px;width:8px;height:8px;transform:rotate(45deg);background:var(--gold)}
-  .m-testa .ca:where(:not(.app *)){font-family:var(--f-body);font-size:14px;color:var(--pc-ink-3)}
-  .m-testa .pf:where(:not(.app *)){min-width:4.4em;font-size:14px;color:var(--pc-ink-3)}
-  .m-testa .pf b:where(:not(.app *)){font-size:16px;font-weight:600}
-  .m-testa .apri:where(:not(.app *)){width:16px;height:16px;color:var(--pc-ink-3)}
-  .m-tag:where(:not(.app *)){padding:0;border:0;font-size:13.5px;color:var(--pc-ink-3)}
-  .m-testa:has(.m-nota):where(:not(.app *)){flex-wrap:wrap;row-gap:0;padding-bottom:7px}
-  .m-testa:has(.m-nota) .nome:where(:not(.app *)){line-height:34px}              /* la prima riga resta alta come le altre: il numero dell'ordine sta accanto al nome */
-  .m-nota:where(:not(.app *)){flex:0 0 100%;margin-top:-6px;font-size:13.5px;line-height:1.3;color:var(--pc-ink-3);text-align:left}
-  
-  /* la vita si vede solo quando è calata, sul filo della riga: niente si sposta */
-  .m-barra:where(:not(.app *)){position:absolute;left:36px;right:36px;top:32px;height:3px;margin:0;background:rgba(255,246,232,.13)}
-  .m-crea:has(.m-nota) .m-barra:where(:not(.app *)){top:52px}
-  .m-barra:has(i[style="width:100%"]):where(:not(.app *)){display:none}
-  .m-crea.aperta:where(:not(.app *)){background:var(--pc-velo)}
-  .ora .m-crea.aperta:where(:not(.app *)){background:rgba(0,0,0,.22)}
-  .m-pannello:where(:not(.app *)){gap:0;margin:0;padding:8px 12px 12px}
-  
-  .m-dice:where(:not(.app *)){margin:7px 0 0;font-size:14.5px;line-height:1.4;color:var(--pc-ink-2)}
-  .m-dice.male:where(:not(.app *)){color:#ffb3bf}
-  .m-pannello .lbl-sez:where(:not(.app *)){margin:14px 0 6px}
-  .m-reaz .btn:where(:not(.app *)){gap:0;min-height:0;padding:8px 12px;border-radius:9px;font-size:15px;line-height:1.35}
-  .m-reaz .btn small:where(:not(.app *)){font-size:14px;line-height:1.4;color:var(--pc-ink-3)}
-  .m-altro:where(:not(.app *)){gap:0 16px;margin-top:8px}
-  .m-altro .btn.link:where(:not(.app *)){min-height:32px;padding:0}
-
-  .m-pannello .apribile:where(:not(.app *)){margin-top:2px;border:0;background:none}
-  .m-pannello .apribile > summary:where(:not(.app *)){justify-content:flex-start;min-height:32px;gap:6px;padding:0;border:0;border-radius:7px;background:none}
-  .m-pannello .apribile > summary .apri:where(:not(.app *)){width:16px;height:16px;color:var(--pc-ink-3)}
-  .m-pannello .apribile .ap-testo:where(:not(.app *)){flex:none}
-  .m-pannello .apribile .ap-testo b:where(:not(.app *)){font-size:15px}
-  .m-pannello .apribile .ap-testo small:where(:not(.app *)){display:none}
-  .m-pannello .apribile > .ap-corpo:where(:not(.app *)){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px 0 0}
-  .m-pannello .aggiungi :is(select,.btn):where(:not(.app *)){min-height:var(--pc-tasto);font-size:15px}
-  .m-pannello .aggiungi select:where(:not(.app *)){padding-left:12px;border:0;background-color:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px var(--pc-linea-2)}
-
-  .rinforzi .ap-corpo:where(:not(.app *)){gap:12px}
-  .rinforzi .campo-m:where(:not(.app *)){gap:5px}
-  .rinforzi .campo-m :is(select,input):where(:not(.app *)){min-height:38px;padding:0 12px;border:0;border-radius:9px;background-color:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px var(--pc-linea-2);font-size:15.5px}
-  .rinforzi .campo-m :is(select,input):focus:where(:not(.app *)){outline:2px solid var(--gold);outline-offset:0}
-  .rinforzi .spunta:where(:not(.app *)){align-items:flex-start;gap:10px;font-size:15px;line-height:1.4}
-  .rinforzi .spunta input:where(:not(.app *)){flex:none;width:18px;height:18px;margin:1px 0 0}
-  
-  .rinforzi .hint:where(:not(.app *)){font-size:14.5px}
+     creatura che gioca (o della prossima), a destra il gruppo. Lo stendardo in testa ha i colori di chi sta giocando. */              /* la prima riga resta alta come le altre: il numero dell'ordine sta accanto al nome */
 
   /* ---------- la scheda di una creatura ----------
-     Senza riquadri: i numeri in fila, le azioni in righe con i numeri in colonna, i tratti come in un manuale. Un solo fondo diverso: «Cosa fa» */
-  .modello:where(:not(.app *)),.rapida .modello:where(:not(.app *)){display:block}
-  .modello .cifre:where(:not(.app *)){display:flex;gap:0;margin:4px 0 0;padding:0;border:0;text-align:left}
-
-  .modello .dati:where(:not(.app *)){margin:10px 0 0;font-size:15px;color:var(--pc-ink-2)}
-
-  .modello .ts-ab:where(:not(.app *)){margin:14px 0 0;font-size:15.5px;line-height:1.45}
-  .modello .ts-ab > div:where(:not(.app *)){display:grid;grid-template-columns:108px minmax(0,1fr);gap:0 12px;padding:2px 0;border:0}
-  .modello .ts-ab dt:where(:not(.app *)){font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--pc-ink-3)}
-  .modello .ts-ab dd:where(:not(.app *)){margin:0;font-family:var(--f-body);font-size:15.5px;color:var(--ink)}
-  .modello .tattica:where(:not(.app *)){margin:20px 0 0;padding:12px 16px 14px;border:0;border-radius:11px;background:var(--pc-velo)}
-  .modello .tattica b:where(:not(.app *)){margin:0 0 2px;font-family:var(--f-body);font-size:15px;letter-spacing:0;text-transform:none}
-  .modello .tattica p:where(:not(.app *)){max-width:68ch;font-size:15.5px;line-height:1.5}
-
-  .modello .az:where(:not(.app *)){display:flex;flex-wrap:wrap;align-items:baseline;gap:0 20px;padding:9px 0 10px;border:0;border-top:1px solid var(--pc-linea);border-radius:0;background:none}
-  .modello .az:first-child:where(:not(.app *)){border-top:0}
-
-  .modello .az .portata:where(:not(.app *)){font-size:14.5px;color:var(--pc-ink-3)}
-  
-  .modello .az .num:where(:not(.app *)){position:relative;display:block;padding:0;border-radius:0;background:none}
-  .modello .az .num.danni:where(:not(.app *)){grid-column:auto}
-  .modello .az .num small:where(:not(.app *)){position:absolute;bottom:calc(100% + 1px);left:0;font-family:var(--f-body);font-size:13.5px;line-height:1.3;letter-spacing:0;text-transform:none;white-space:nowrap;color:var(--pc-ink-3)}
-  .modello .az:has(.az-numeri):not(.az:has(.az-numeri) ~ .az):where(:not(.app *)){padding-top:29px}      /* il posto per i titoli delle colonne, che si leggono una volta sola */
-  .modello .az .num b:where(:not(.app *)),.modello .az .num.danni b:where(:not(.app *)){font-size:15.5px;line-height:1.35}
-  .modello .az .num.danni i:where(:not(.app *)){font-family:var(--f-body);font-size:15px;font-weight:400}
-  .modello .az:has(.az-numeri) ~ .az .num small:where(:not(.app *)){width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  /* poco posto: i numeri vanno sotto il nome, e i titoli delle colonne stanno fra il primo nome e i suoi numeri */
-  @container (max-width:560px){
-    
-    .modello .az:has(.az-numeri):not(.az:has(.az-numeri) ~ .az):where(:not(.app *)){padding-top:9px}
-    
-  }
-  .modello .az .nota:where(:not(.app *)){flex:1 1 100%;margin:2px 0 0;max-width:68ch;font-size:15px;line-height:1.5;color:var(--pc-ink-2)}
-  .modello .testo:where(:not(.app *)){max-width:68ch;font-size:15.5px;color:var(--pc-ink-2)}
-  .modello .inc:where(:not(.app *)){margin-top:6px;border:0;border-radius:0}
-  .modello .inc li:where(:not(.app *)){grid-template-columns:92px 118px minmax(0,1fr);align-items:baseline;gap:0 12px;padding:7px 0;border-top:1px solid var(--pc-linea)}
-  .modello .inc li:first-child:where(:not(.app *)){border-top:0}
-  .modello .inc .liv:where(:not(.app *)){font-family:var(--f-body);font-size:15px;font-weight:700;letter-spacing:0;text-transform:none}
-  .modello .inc .pips:where(:not(.app *)){justify-content:flex-start;gap:0;padding:0}
-  .modello .inc .pip:where(:not(.app *)){width:26px;height:24px;border-radius:6px!important}
-  .modello .inc .pip:where(:not(.app *))::before{width:11px;height:11px}
-  .modello .inc .elenco:where(:not(.app *)){grid-column:3;font-size:15.5px}
-  .modello .tratti:where(:not(.app *)){gap:9px;margin-top:4px}
-  .modello .tratti li:where(:not(.app *)){display:block;max-width:70ch;font-size:15.5px;line-height:1.5}
-  .modello .tratti li b:where(:not(.app *))::after{content:". "}
-  .modello .tratti li span:where(:not(.app *)){color:var(--pc-ink-2)}
-  .modello .fonte:where(:not(.app *)){margin:24px 0 0;font-size:14px;color:var(--pc-ink-3)}
-
-  /* due parti: quello che si sceglie (numeri, azioni, incantesimi) e quello che si legge (che cosa fa, reazioni, tratti).
-     Dove c'è posto stanno accanto; altrimenti una colonna sola, con «Cosa fa» prima delle azioni */
-  .modello.due:where(:not(.app *)){display:flex;flex-direction:column;gap:0}
-  .modello.due > div:where(:not(.app *)){display:contents}
-
-  @container (min-width:880px){
-    .modello.due:where(:not(.app *)){display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,356px);align-items:start;gap:0 52px}
-    .modello.due > div:where(:not(.app *)){display:block}
-
-  }
+     Senza riquadri: i numeri in fila, le azioni in righe con i numeri in colonna, i tratti come in un manuale. Un solo fondo diverso: «Cosa fa» */      /* il posto per i titoli delle colonne, che si leggono una volta sola */
 
   /* ---------- gli oggetti della campagna: l'elenco al centro, la pagina di uno di fianco ---------- */
   html:has(#vistaScheda.in-oggetti):where(:not(.app *)){--pc-banda:var(--pc-testa)}       

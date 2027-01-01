@@ -1,11 +1,12 @@
 /* Gli oggetti della campagna, per il master: a sinistra l'elenco, accanto quello scelto. Sul telefono l'elenco è la pagina e l'oggetto si
    apre in un foglio. Il catalogo, i moduli e la pagina di un oggetto stanno in js/oggettiCampagna.js. */
 import { metti } from "../disegno/morph.js";
-import { aggiungi, cerca as campoCerca, esc, FR, ico, interr, lista, riga, scelta, testa } from "../disegno/pezzi.js";
-import { apriAggiungi, apriDai, apriVoce, contaCatalogo, descrivi, elencoCatalogo, elimina, faiSapere, suAperta, suCatalogo, voceCatalogo } from "../oggettiCampagna.js";
+import { aggiungi, cerca as campoCerca, esc, FR, ico, medaglio, scelta, testa } from "../disegno/pezzi.js";
+import { apriAggiungi, apriDai, apriVoce, contaCatalogo, corpoVoce, descrivi, elencoCatalogo, elimina, faiSapere, suAperta, suCatalogo, voceCatalogo } from "../oggettiCampagna.js";
 import { lasciando } from "../passi.js";
-import { elencoNomi } from "../regole/gruppo.js";
-import { aiPunti } from "../regole/testo.js";
+import { dettoChi } from "../regole/catalogo.js";
+import { figuraOggetto } from "../regole/qualeFigura.js";
+import { aiPunti, parolaPiuLunga } from "../regole/testo.js";
 import { alCambioSchermo, suComputer } from "../schermo.js";
 
 const el = document.getElementById("vistaOggetti");
@@ -14,45 +15,39 @@ let cerca = "", quali = "tutti", scelto = "", via = "";   // via: l'oggetto che 
 
 const seSiVede = () => { if (!el.hidden) mostraOggetti(); };
 const capo = t => `<li class="capo-e" data-mk="capo:${t}">${t}</li>`;
-const chiCe = v => v.length ? elencoNomi(v) : "";
-const voce = (att, nome, dopo, su) => `<button type="button" class="voce" ${att}${su ? ` aria-current="true"` : ""}><span>${esc(nome)}</span><span class="dopo">${dopo ? `<span>${esc(dopo)}</span>` : ""}${FR}</span></button>`;
+/* il medaglione è quello dell'inventario: pieno se il gruppo sa che cos'è, spento finché è un segreto, tratteggiato se è ancora da scrivere */
+const voce = (att, segno, nome, sotto, su) => `<button type="button" class="riga mossa" ${att}${su ? ` aria-current="true"` : ""}>${segno}<span><b>${esc(nome)}</b><small>${esc(sotto)}</small></span>${FR}</button>`;
 function righe() {
   const v = elencoCatalogo(cerca.trim()); if (!v) return null;
   return { mancano: quali === "noti" ? [] : v.mancano, sue: v.righe.filter(r => quali === "tutti" || r.noto === (quali === "noti")) };
 }
-const regola = (n, t, dopo) => `<div class="regola"><div><h3>${n}</h3><p>${t}</p></div>${dopo}</div>`;
-const testi = t => String(t || "").split(/\n+/).filter(x => x.trim()).map(x => `<p>${esc(aiPunti(x))}</p>`).join("");
 
 function foglio(k) {
   const o = k && voceCatalogo(k); if (!o) return "";
   const { d } = o;
-  return `<h1>${esc(d.n)}</h1>${o.sotto ? `<p class="sotto">${esc(aiPunti(o.sotto))}</p>` : ""}
-    <div class="leggi">${testi(d.t) || `<p class="poco">Ancora nessuna descrizione: scrivila con «Modifica».</p>`}</div>
-    <div class="regole">${regola("Il gruppo lo conosce", d.noto ? "Chi ce l'ha legge questa pagina." : "Per ora se ne legge solo il nome.", interr(`data-og="noto"`, d.noto, "Il gruppo lo conosce"))}
-      ${regola("Ce l'ha", o.chi.length ? esc(chiCe(o.chi)) : "Nessuno.", `<button type="button" class="b piccolo" data-og="dai">Dallo a qualcuno</button>`)}
-      ${(d.di || []).length ? regola("Si riconosce anche come", esc(elencoNomi(d.di.map(x => `«${x}»`))), "") : ""}
-      ${o.torna ? regola("Quante volte si usa", esc(o.torna), "") : ""}</div>
-    ${d.nota ? `<section><h2>Lo sai solo tu</h2><div class="leggi">${testi(d.nota)}</div></section>` : ""}
-    <section><header class="capo"><h2>Che cosa dà a chi lo porta</h2>${aggiungi("data-o-piu")}</header>
-      ${o.righe.length ? lista(o.righe.map(([apre, n, s]) => riga({ apre, n: esc(n), s: esc(s) }))) : `<p class="poco">Niente che cambi i numeri della scheda.</p>`}</section>
+  return `<div class="ste-t capo-c">${medaglio(o.figura, "luna", { usi: d.noto ? null : 0 })}<div><h1 style="--lettere:${Math.max(1, parolaPiuLunga(d.n))}">${esc(d.n)}</h1><p class="poco">${esc(aiPunti(o.sotto))}</p></div></div>
+    ${corpoVoce(o)}
     <div class="azioni"><button type="button" class="b" data-og="elimina">${via === k ? "Tocca ancora per eliminarlo" : "Elimina"}</button><button type="button" class="b pieno" data-og="modifica">Modifica</button></div>`;
 }
-const PRIMO = "Qui stanno gli oggetti della vostra storia: una spada con un nome, una reliquia, una lettera. Scrivi che cosa fanno: il gruppo lo legge solo quando decidi tu.";
+/* finché non c'è niente non c'è nemmeno da cercare o da dividere: si legge che cosa ci va, e il tasto per cominciare */
+const deserto = () => `<div class="pag deserta">${testa("Oggetti")}<div class="vuota" style="padding-top:clamp(40px,14cqh,120px)"><h2>Ancora nessun oggetto</h2>
+    <p class="sotto">Qui stanno gli oggetti della vostra storia: una spada con un nome, una reliquia, una lettera. Scrivi che cosa fanno: il gruppo lo legge solo quando decidi tu.</p>
+    <button type="button" class="b pieno" data-og="nuovo">Scrivi il primo</button></div></div>`;
 function aVuoto(conta) {
   if (!conta) return "Carico il catalogo…";
-  if (!conta.tutti && !conta.mancano) return PRIMO;
   if (cerca.trim()) return `Nessun oggetto con «${esc(cerca.trim())}».`;
   return quali === "noti" ? "Il gruppo non ne conosce ancora nessuno." : quali === "segreti" ? "Il gruppo li conosce tutti." : "Ancora niente nel catalogo.";
 }
 export function mostraOggetti() {
   const pc = suComputer(), conta = contaCatalogo(), v = righe() || { mancano: [], sue: [] };
+  if (conta && !conta.tutti && !conta.mancano) { cerca = scelto = ""; quali = "tutti"; return metti(el, deserto()); }
   if (pc && !v.sue.some(r => r.k === scelto)) scelto = (v.sue[0] || {}).k || "";
   const nuovo = `data-og="nuovo"${conta ? "" : " disabled"}`;
-  const elenco = `${v.mancano.length ? capo("Da descrivere") + v.mancano.map(o => `<li data-mk="manca:${esc(o.n)}">${voce(`data-og="descrivi" data-k="${esc(o.n)}"`, o.n, chiCe(o.chi))}</li>`).join("") + (v.sue.length ? capo("Nel catalogo") : "") : ""}
-    ${v.sue.map(r => `<li data-mk="${esc(r.k)}">${voce(`data-og="vedi" data-k="${esc(r.k)}"`, r.n, chiCe(r.chi), pc && r.k === scelto)}</li>`).join("")}
+  const elenco = `${v.mancano.length ? capo("Da descrivere") + v.mancano.map(o => `<li data-mk="manca:${esc(o.n)}">${voce(`data-og="descrivi" data-k="${esc(o.n)}"`, medaglio(figuraOggetto(o.n), "luna", { poi: true }), o.n, dettoChi(o.chi))}</li>`).join("") + (v.sue.length ? capo("Nel catalogo") : "") : ""}
+    ${v.sue.map(r => `<li data-mk="${esc(r.k)}">${voce(`data-og="vedi" data-k="${esc(r.k)}"`, medaglio(r.figura, "luna", { piatto: true, usi: r.noto ? null : 0 }), r.n, r.detto, pc && r.k === scelto)}</li>`).join("")}
     ${v.sue.length || v.mancano.length ? "" : `<li class="poco">${aVuoto(conta)}</li>`}`;
   metti(el, `<div class="pag"><div class="doppia"><div class="elenco">${testa("Oggetti", pc ? "" : aggiungi(nuovo, "Nuovo"))}${campoCerca("data-og-cerca", cerca, "Cerca un oggetto")}
-      ${scelta(k => `data-og="quali" data-k="${k}"`, QUALI, quali)}<ul data-mk="${quali}">${elenco}</ul>
+      ${scelta(k => `data-og="quali" data-k="${k}"`, QUALI, quali)}<ul class="bestie" data-mk="${quali}">${elenco}</ul>
       ${pc ? `<div class="sotto-e"><button type="button" class="b" ${nuovo}>${ico("piu")}Nuovo oggetto</button></div>` : ""}</div>
     ${pc ? `<div class="foglio" data-mk="${esc(scelto) || "nessuno"}"><div>${foglio(scelto)}</div></div>` : ""}</div></div>`);
 }

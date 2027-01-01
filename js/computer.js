@@ -4,9 +4,7 @@ import { suComputer } from "./schermo.js";
 import { elencoTasti, tasto } from "./regole/tastiera.js";
 import { apriRicerca } from "./ricerca.js";
 import { finestra } from "./passi.js";
-import { chiSeiAperto } from "./chiSei.js";
-import { segnaPf } from "./scheda.js";
-import { armaCampo, campoVisibile } from "./pagine/gruppo.js";
+import { apriPf } from "./scheda.js";
 
 /** Come si chiama il tasto dei comandi su questo computer. */
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -17,14 +15,19 @@ const ha = classe => document.body.classList.contains(classe);
 
 /* i numeri: le voci del menu, quelle che si vedono adesso */
 const voci = () => [...document.querySelectorAll("#barra [data-vai]")].filter(siVede);
-const stendardo = () => document.querySelector("#app .grande [data-segna-form]");   // c'è solo se quella scheda si può segnare
+const cuore = () => document.querySelector('#app .grande [data-apri="pf"]');   // c'è quando si ha davanti una scheda
+const suoCuore = () => [...document.querySelectorAll("#app [data-cuore]")].find(siVede) || null;   // per il master: quello di chi ha davanti
 const scrive = el => !!el && (el.isContentEditable || el.matches("textarea, select, input:not([type=checkbox], [type=radio], [type=file], [type=button])"));
-const cePopup = () => ha("passi-aperta") || chiSeiAperto() || !!document.querySelector("dialog[open]") || [...document.querySelectorAll(".veil")].some(v => !v.hidden);
+const cePopup = () => ha("passi-aperta") || !!document.querySelector("dialog[open]");
 const turni = az => document.querySelector(`#vistaScontro .turno-t ${az}`);
-const dove = () => ({ scrive: scrive(document.activeElement), finestra: cePopup(), pannello: ha("pannello-aperto"), sezioni: voci().length, scheda: siVede(stendardo()) || !!campoVisibile(),
+const dove = () => ({ scrive: scrive(document.activeElement), finestra: cePopup(), pannello: ha("pannello-aperto"), sezioni: voci().length, scheda: siVede(cuore()) || !!suoCuore(),
   turni: siVede(turni("[data-az=indietro]")) || siVede(turni("[data-az=fine]")), annullabile: siVede($("undoHp")) });
-/* D, C e T: i punti ferita della scheda aperta o, per il master, del personaggio o della creatura che ha davanti nel Tavolo e nello scontro */
-const arma = modo => siVede(stendardo()) ? segnaPf(modo) : modo === "temp" ? premi(document.querySelector("#app .corpo:not([hidden]) [data-apri^=\"temp@\"]")) : armaCampo();
+/* D, C e T: i punti ferita della scheda aperta o, per il master, del personaggio o della creatura che ha davanti nel Tavolo e nello scontro.
+   Il foglio si apre dal cuore, e dentro si sceglie che cosa segnare (di un branco il foglio è quello per più d'uno; le creature non hanno i temporanei) */
+function arma(modo) {
+  if (siVede(cuore())) return apriPf(modo);
+  premi(suoCuore()); premi(document.querySelector(`#passi [data-pf-modo="${modo}"], #passi [data-ins-modo="${modo}"]`));
+}
 const FAI = {
   sezione: ({ n }) => voci()[n - 1].click(),
   danno: () => arma("danno"), cura: () => arma("cura"), temp: () => arma("temp"), annulla: () => premi($("undoHp")),
@@ -41,7 +44,7 @@ document.addEventListener("keydown", e => {
   FAI[c.fa](c);
 });
 /* con una finestra davanti Tab gira lì dentro: nella pagina sotto non si vedrebbe dove si è. «Annulla» di un avviso resta raggiungibile */
-const davanti = () => chiSeiAperto() ? $("contoFoglio") : ha("passi-aperta") ? $("passi") : [...document.querySelectorAll(".veil")].filter(v => !v.hidden).pop();
+const davanti = () => ha("passi-aperta") ? $("passi") : null;
 document.addEventListener("keydown", e => {
   if (e.key !== "Tab" || !suComputer() || e.defaultPrevented || document.querySelector("dialog[open]")) return;
   const f = davanti(), a = document.activeElement; if (!f) return;

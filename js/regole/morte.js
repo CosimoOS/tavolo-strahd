@@ -98,10 +98,12 @@ export function anteprimaPf(S, modo, n, { altrui = false } = {}) {
     if (S.hp >= max) return dice(`${sei} già al massimo`);
     return dice(`Da ${S.hp} a ${dopo} PF${S.hp === 0 ? `: ${altrui ? "si rialza" : "ti rialzi"}` : dopo === max ? ": il massimo" : ""}`);
   }
-  if (modo === "temp") return dice(!temp || n === temp ? "" : n ? (temp === 1 ? `Al posto di quello che ${hai}` : `Prendono il posto dei ${temp} che ${hai}`) : `Toglie ${temp === 1 ? "quello" : `i ${temp}`} che ${hai}`);
+  if (modo === "temp" && !temp) return dice(!n ? "" : n === 1 ? "Assorbe il primo danno" : `Assorbono i primi ${n} danni`);
+  if (modo === "temp") return dice(n === temp ? `Ne ${hai} già ${n}` : n ? (temp === 1 ? `Al posto di quello che ${hai}` : `Prendono il posto dei ${temp} che ${hai}`) : `Toglie ${temp === 1 ? "quello" : `i ${temp}`} che ${hai}`);
   if (modo === "massimo") {
     const r = riduci(S, n), nuovo = massimoPieno(S) - r.riduzione;
     if (!r.riduzione) return dice(S.riduzione ? `Il massimo torna a ${nuovo} PF` : "");
+    if (r.riduzione === S.riduzione) return dice(`Adesso è ${nuovo} invece di ${massimoPieno(S)}`);
     return dice(r.hp < S.hp ? `Massimo e PF scendono a ${nuovo}` : `Massimo da ${massimo(S)} a ${nuovo} PF`);
   }
   return dice();

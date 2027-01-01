@@ -6,6 +6,7 @@
    Le persone sono le tessere dell'ingresso: si entra come persona, poi si apre uno dei propri personaggi. */
 import { accessi, elencoNomi, eMaster, normalizzaGruppo, nuovoId, persona, pulisciAccesso, pulisciData, schedeDi } from "./gruppo.js";
 import { stemmaDi } from "../stemmi.js";
+import { soloStemma } from "./ritratti.js";
 
 export const CAMPAGNA_BASE = "tavolo";
 /** Una campagna senza niente: la base di tutte quelle dopo la prima (i quattro personaggi scritti nel codice sono solo della prima). */
@@ -16,10 +17,10 @@ export const cartaDi = campagna => `pubblico/${campagna || CAMPAGNA_BASE}`;
 /** Dove il telefono ricorda le carte viste. La modalità di prova (?prova) ha il suo posto: quelle inventate per provare non compaiono all'ingresso vero. */
 export const chiaveRicordo = modalita => modalita === "locale" ? "tavolo-campagne-prova" : "tavolo-campagne";
 
-/* la voce di una persona: il suo nome e i personaggi che ha in gioco (prima quelli veri, poi i compagni) */
+/* la voce di una persona: il suo nome e i personaggi che ha in gioco (prima quelli veri, poi i compagni). La carta è pubblica: solo lo stemma, mai il ritratto */
 function voceDi(g, info, accesso) {
   const pg = eMaster(g, accesso) ? [] : schedeDi(g, accesso).map(id => info(id)).filter(i => i && i.nome);
-  return { nome: persona(g, accesso), personaggi: [...pg.filter(i => !i.png), ...pg.filter(i => i.png)].map(i => ({ nome: i.nome, stemma: i.stemma, sotto: i.sotto || "" })) };
+  return { nome: persona(g, accesso), personaggi: [...pg.filter(i => !i.png), ...pg.filter(i => i.png)].map(i => ({ nome: i.nome, stemma: soloStemma(i.stemma), sotto: i.sotto || "" })) };
 }
 /** La carta di una campagna. info(id) → { nome, stemma, sotto, png } di una scheda. */
 export const cartaCampagna = (g, info) => ({ nome: g.nome, inizio: g.inizio || "", master: g.master, ...(g.chiusa ? { chiusa: true } : {}), ordine: accessi(g),
@@ -32,6 +33,11 @@ export function conPersonaDi(carta, g, info, accesso) {
   /* i campi possono tornare dall'archivio in un altro ordine: si confrontano i valori, non il testo */
   const firma = x => JSON.stringify([x.nome || "", (x.personaggi || []).map(p => [p.nome, p.stemma, p.sotto || ""])]);
   return ora && firma(ora) === firma(v) ? null : { [`persone.${accesso}`]: v };
+}
+/** Lo stemma di un personaggio come l'ha scelto chi lo gioca, "" se la carta non lo dice. nome: per chi ne gioca più d'uno. */
+export function stemmaSullaCarta(carta, accesso, nome, unoSolo = true) {
+  const suoi = (((carta || {}).persone || {})[accesso] || {}).personaggi || [], p = suoi.find(x => x.nome === nome) || (unoSolo && suoi.length === 1 ? suoi[0] : null);
+  return p ? p.stemma || "" : "";
 }
 /** Le due carte dicono la stessa cosa? (l'archivio può restituire i campi in un altro ordine) */
 export function carteUguali(a, b) {

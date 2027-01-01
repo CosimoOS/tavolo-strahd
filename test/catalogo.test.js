@@ -36,6 +36,14 @@ test("le righe: in ordine di nome, che cos'è, chi ce l'ha (anche con un altro n
   assert.deepEqual(righeCatalogo(E, [], "zzz"), []); assert.deepEqual(righeCatalogo(null, []), []);
 });
 
+test("ogni riga ha la sua figura, e sotto il nome dice se è un segreto e chi ce l'ha", () => {
+  const schede = [{ nome: "Ada", S: scheda(["Idolo verde"]) }, { nome: "Bruno", S: scheda(["Lama di cenere"]) }, { nome: "Carla", S: scheda(["Lama di cenere"]) }];
+  const r = righeCatalogo(E, schede);
+  assert.deepEqual(r.map(x => x.figura), ["spada", "maschera"], "la stessa che ha nell'inventario di chi lo porta");
+  assert.deepEqual(r.map(x => x.detto), ["Ce l'hanno Bruno e Carla", "Segreto, ce l'ha Ada"]);
+  assert.deepEqual(righeCatalogo(E, []).map(x => x.detto), ["Arma", "Segreto, oggetto meraviglioso"], "se non ce l'ha nessuno dice almeno che cos'è");
+});
+
 test("quanti sono e quanti ne conosce il gruppo, in una riga", () => {
   assert.equal(dettoCatalogo({ tutti: 0, noti: 0, mancano: 0 }), "Ancora vuoto");
   assert.equal(dettoCatalogo({ tutti: 1, noti: 0, mancano: 0 }), "Un oggetto · il gruppo non lo conosce");

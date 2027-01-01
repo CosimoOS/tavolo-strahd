@@ -14,6 +14,7 @@ import { opzioni } from "../campagna.js";
 import { chiama, congedati, normalizzaGruppo, persona, schedeDi } from "../regole/gruppo.js";
 import { CAMPAGNA_BASE, VUOTA, cartaCampagna } from "../regole/campagne.js";
 import { stemmaDi } from "../stemmi.js";
+import { impostaRitratti } from "../disegno/ritratti.js";
 
 export const DATI = { rombosogliola, ireena, rex, petrus };
 /* il gruppo di partenza della prima campagna: quello di sempre, finché non lo si cambia dall'app.
@@ -63,7 +64,7 @@ export function impostaGruppo(doc) {
     const C = v.P ? nata(id, v.P) : SCRITTE[id];
     if (C) PERSONAGGI[id] = C; else delete g.personaggi[id];
   });
-  gruppo = g;
+  gruppo = g; impostaRitratti("personaggi", Object.fromEntries(Object.entries(g.personaggi).map(([id, v]) => [id, v.ritratto])));
   PROFILI.length = 0;
   PROFILI.push({ id: g.master, persona: persona(g, g.master), nome: persona(g, g.master) || "Master", sotto: "Dungeon Master", stemma: "dm", master: true,
     personaggi: schedeDi(g, g.master), congedati: congedati(g, g.master) });

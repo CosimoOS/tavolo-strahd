@@ -2,15 +2,13 @@
    Si carica dopo vetro.css e finestre.css. */
 
 /* ---------- sulla scheda: le righe che si toccano ---------- */
-.apre:where(:not(.app *)),.att-riga:where(:not(.app *)),#feats .feat:where(:not(.app *)),.via-riga:where(:not(.app *)){border:0;background:none;color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
+.apre:where(:not(.app *)){border:0;background:none;color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
 .apre:where(:not(.app *)){padding:0;min-height:44px}
 .riga-t.apre:where(:not(.app *)){justify-content:center}
-.att-riga:where(:not(.app *)),#feats .feat:where(:not(.app *)),.via-riga:where(:not(.app *)){width:100%;border-top:1px solid var(--line)}
-.att-riga:first-child:where(:not(.app *)){border-top:0}
 
-.apre:active:where(:not(.app *)),.att-riga:active:where(:not(.app *)),#feats .feat:active:where(:not(.app *)),.via-riga:active:where(:not(.app *)),.ab:active:where(:not(.app *)),.piu-sez:active:where(:not(.app *)){opacity:.6}
+.apre:active:where(:not(.app *)),.ab:active:where(:not(.app *)),.piu-sez:active:where(:not(.app *)){opacity:.6}
 @media (hover:hover){
-  .apre:hover b:where(:not(.app *)),.att-riga:hover .riga-t b:where(:not(.app *)),#feats .feat:hover b:where(:not(.app *)),.via-riga:hover:where(:not(.app *)){color:var(--gold)}
+  .apre:hover b:where(:not(.app *)){color:var(--gold)}
   .ab:hover:where(:not(.app *)){background-color:rgba(255,246,232,.06)}
 }
 
@@ -23,14 +21,6 @@
 .ab:where(:not(.app *)){position:relative;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ab:where(:not(.app *)){border:0}
 .ab .ts:where(:not(.app *)){display:block}
-.pf .resist button:where(:not(.app *)){font:inherit;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;color:#9fd0ff;border:1px solid rgba(130,180,255,.25);background:rgba(110,160,255,.07)}
-.tags:where(:not(.app *)){align-items:center}
-
-.res .di:where(:not(.app *)){font-family:var(--f-num);font-size:15px;font-weight:600;color:var(--gold);white-space:nowrap}
-.res.riserva .act:where(:not(.app *)){display:flex;gap:6px}
-#feats .feat span:where(:not(.app *)){display:block;margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
-
-.via-riga:where(:not(.app *)){display:block;padding:12px 18px 14px 0;font-size:14px;line-height:1.4;color:var(--muted);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
 .attacchi .ammo .riga-t:where(:not(.app *)){flex:1}
 .vuoto:where(:not(.app *)){margin:0;padding:14px 18px 14px 0;font-size:15px;line-height:1.45;color:var(--muted)}
 button.eff-riga:where(:not(.app *)){width:100%;border-bottom:0}
@@ -70,12 +60,6 @@ section.cosa-parte:where(:not(.app *)){margin:6px 0 0;padding:0;border:0;border-
 .cosa-num input:where(:not(.app *)){font-size:44px!important;width:4.6ch;padding:4px 0;border:0;border-bottom:2px solid var(--line);border-radius:0;background:none}
 .cosa-num input:focus:where(:not(.app *)){outline:0;border-bottom-color:var(--gold)}
 .cosa-num .btn.step:where(:not(.app *)){flex:none;width:56px;height:56px;font-size:24px}
-.cosa-due:where(:not(.app *)){display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.cosa-due > div:where(:not(.app *)){display:flex;flex-direction:column;gap:2px;min-width:0}
-.cosa-due > div + div:where(:not(.app *)){padding-left:18px;border-left:1px solid var(--line)}
-.cosa-due b:where(:not(.app *)){font-size:clamp(24px,7.4vw,32px);font-weight:600;line-height:1.2;white-space:nowrap}
-.cosa-due > div:first-child b:where(:not(.app *)){color:var(--gold)}
-.cosa-due small:where(:not(.app *)){font-size:14px;line-height:1.35;color:var(--muted)}
 .cosa-nota:where(:not(.app *)){margin:0;font-size:15px;line-height:1.45;color:var(--muted);text-wrap:pretty}
 .cosa-nota.centro:where(:not(.app *)){text-align:center}
 .cosa-nota .btn.link:where(:not(.app *)),.mag-nota .btn.link:where(:not(.app *)){display:inline;position:relative;min-height:0;padding:0;font-size:inherit;color:var(--gold)}
@@ -87,7 +71,6 @@ section.cosa-parte:where(:not(.app *)){margin:6px 0 0;padding:0;border:0;border-
 .cosa-parte .cosa-nota + .ogg-tasti:where(:not(.app *)){margin-top:14px}
 .cosa-parte > .bv:where(:not(.app *)){margin-top:12px;color:var(--ink)}
 .cosa-parte .spunta:where(:not(.app *)){gap:12px;font-size:16px}
-.passo .cosa-vai:where(:not(.app *)){justify-content:flex-start;padding:0;font-size:15px}
 .cosa-lista .riga:where(:not(.app *)),.cosa-menu .riga:where(:not(.app *)){padding-right:0}
 .cosa-lista .eff-riga:last-child:where(:not(.app *)){border-bottom:0}
 .cosa-menu:where(:not(.app *)){border-top:1px solid var(--line)}

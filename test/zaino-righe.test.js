@@ -30,7 +30,7 @@ test("una cosa che nessuno ha descritto lo dice già dalla riga; di quelle note 
 test("accanto alla descrizione la riga piccola non ripete i numeri che si leggono lì: resta che cos'è, quanto è raro e che cosa gli manca", () => {
   const S = vuota(["Cotta di maglia +1", "Scudo", "Pozione di guarigione ×2", "Anello di protezione", "Torcia", "Idolo di legno", "Bacchetta dei dardi incantati"]), accanto = n => riga(S, n).accanto;
   assert.deepEqual(["Scudo", "Torcia", "Idolo di legno"].map(accanto), ["", "", ""]);
-  assert.equal(accanto("Cotta di maglia +1"), "Armatura · raro"); assert.equal(accanto("Pozione di guarigione"), "Pozione · comune");
+  assert.equal(accanto("Cotta di maglia +1"), "Armatura · rara"); assert.equal(accanto("Pozione di guarigione"), "Pozione · comune");
   assert.equal(accanto("Anello di protezione"), riga(S, "Anello di protezione").sotto); assert.equal(accanto("Bacchetta dei dardi incantati"), "Bacchetta · non comune · 7 cariche su 7");
 });
 test("in sintonia non serve più ripeterlo; le cariche si leggono sulla riga", () => {

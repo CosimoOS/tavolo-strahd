@@ -2,12 +2,13 @@
    LA CORNICE DELL'APP VERA attorno ai pezzi: lo schermo intero, gli avvisi, e il foglio di una cosa (js/passi.js),
    che sul computer arriva da destra e sul telefono sale dal basso. Più i pezzi che esistono solo qui e non nel disegno.
    ===================================================================== */
+body:not(.in-scheda){max-width:none;margin:0;padding:0}
 body.in-scheda{overflow:hidden!important;padding:0!important;margin:0!important;max-width:none!important;overscroll-behavior:none}
 .disp[hidden],.app [hidden]{display:none!important}
 .app > .corpo:focus{outline:none}
 /* una cosa trovata con la ricerca si accende un momento */
-.app .trovato{animation:trovato 1.8s ease-out}
-@keyframes trovato{0%,45%{background-color:color-mix(in srgb,var(--oro) 26%,transparent)}}
+.app .trovato{border-radius:12px;animation:trovato 1.8s ease-out}
+@keyframes trovato{0%,45%{background-color:color-mix(in srgb,var(--oro) 20%,transparent);box-shadow:0 0 0 10px color-mix(in srgb,var(--oro) 20%,transparent)}}
 
 /* ---------- gli avvisi, con «Annulla» ---------- */
 .avviso-f{position:fixed;z-index:90;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));translate:-50% 0;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100vw - 32px);padding:13px 20px;border-radius:16px;background:#f6ecda;color:#2a1d14;font:700 17px/1.3 "Alegreya Sans","Segoe UI",system-ui,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.45);animation:avviso .34s cubic-bezier(.16,1,.3,1)}
@@ -16,37 +17,72 @@ body.in-scheda{overflow:hidden!important;padding:0!important;margin:0!important;
 @media (hover:hover){.avviso-f button:hover{background:rgba(60,35,15,.22)}}
 @keyframes avviso{from{opacity:0;transform:translateY(16px)}}
 body:where(:has(.app > .diretta)) .avviso-f{bottom:calc(164px + env(safe-area-inset-bottom,0px))}
-body:has(.veil:not([hidden])) .avviso-f,body:has(.veil-conto.aperto) .avviso-f,body.passi-aperta .avviso-f{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}
-@media (min-width:1000px){.avviso-f,body:has(.app > .lato .diretta) .avviso-f{bottom:28px;left:calc(50vw + 144px)}body.passi-aperta .avviso-f,body:has(.veil:not([hidden])) .avviso-f{left:50vw}body.pannello-aperto .avviso-f{left:calc(50vw - 56px)}}
+body.passi-aperta .avviso-f{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}
+@media (min-width:1000px){.avviso-f,body:has(.app > .lato .diretta) .avviso-f{bottom:28px;left:calc(50vw + 144px)}body.passi-aperta .avviso-f{left:50vw}body.pannello-aperto .avviso-f{left:calc(50vw - 56px)}}
 
 /* ---------- il foglio di una cosa: i caratteri e i colori delle pagine ---------- */
-.passi[data-chiave="cosa"]{--bg:#100c13;--panel:#1c1521;--panel2:#29212e;--ink:#f4ecdf;--muted:#cfc4b6;--muted-2:#ab9f92;--line:rgba(255,236,214,.14);--gold:#e3bd70;--pc-ink-2:#cfc4b6;--pc-ink-3:#ab9f92;--fondo-passi:#1c1521;font:400 18px/1.45 "Alegreya Sans","Segoe UI",system-ui,sans-serif;color:#f4ecdf}
-body.master .passi[data-chiave="cosa"]{--bg:#0c0c14;--panel:#171726;--panel2:#23233a;--muted:#c5c5d6;--muted-2:#a3a4bb;--line:rgba(218,225,255,.14);--gold:#c9d3f8;--pc-ink-2:#c5c5d6;--pc-ink-3:#a3a4bb;--fondo-passi:#171726}
-.passi[data-chiave="cosa"] .passi-scheda{background:var(--fondo-passi)}
+.passi:is([data-chiave="cosa"],.dal-basso){font:400 18px/1.45 "Alegreya Sans","Segoe UI",system-ui,sans-serif;color:#f4ecdf}
+.passi:is([data-chiave="cosa"],.dal-basso) .passi-scheda{--fondo-passi:#1c1521;background:var(--fondo-passi)}
+body.master .passi:is([data-chiave="cosa"],.dal-basso) .passi-scheda{--fondo-passi:#171726}
+.passi.dal-basso[data-tono="rosso"] .passi-scheda,body.master .passi.dal-basso[data-tono="rosso"] .passi-scheda{--fondo-passi:#2a1119}
 .app.isola{position:static;inset:auto;overflow:visible;background:none;--fondo:#100c13}
 body.master .app.isola{--alto:#171726}
 .isola > :first-child{margin-top:0}
-.isola h2:first-child,.isola .ste-t h2{font:700 var(--t2)/1.15 var(--display);text-wrap:balance}
+.isola h2:first-child:where(:not(section *)),.isola .ste-t h2{font:700 var(--t2)/1.15 var(--display);text-wrap:balance}
+.isola > section{margin-top:32px}
 .isola > .poco{margin-top:2px}
 .isola .fatti{margin-top:20px}
 .isola .coppia{margin-top:20px}
 .isola .largo{width:100%;margin-top:22px}
-.isola .svelti{display:flex;gap:8px;margin-top:14px}
 .isola .ste-g{width:78px}
 .isola .ste-g + h2{margin-top:14px}
 .isola .ste-t{display:grid;grid-template-columns:78px minmax(0,1fr);gap:18px;align-items:center}
+.isola .ste-t > div:not(.ste-g){container-type:inline-size}
+.isola .ste-t.volto{grid-template-columns:118px minmax(0,1fr)}   /* un ritratto merita di essere guardato: nel foglio di chi è sta più grande */
+.isola .volto > .ste-g{width:118px}
+/* accanto al medaglione: due parole stanno su una riga, e una parola lunga si stringe quanto basta (--lettere: quante ne ha) */
+.isola .ste-t h2,.isola .ste-t h2:first-child{font-size:min(26px,calc(100cqi/(var(--lettere,8)*.69)))}
+.isola .ste-t > .med{--med:78px;filter:none}
+.isola .ste-t > div:where(:not(.ste-g)){padding-right:42px}   /* il posto della croce */
+.isola .serve{margin-top:18px;font-size:var(--t3);font-weight:700;line-height:1.3}   /* il numero che serve sul dado */
+.isola .serve .n{font-size:34px;color:var(--oro)}
+.isola .ste-t + .fatti{margin-top:22px}
+/* il foglio di un personaggio, per il master: lo stemma più piccolo di un medaglione, e il cuore e lo scudo staccati dal nome */
+.isola .ste-t.di-chi{grid-template-columns:48px minmax(0,1fr);gap:14px}
+.isola .di-chi > .ste-g{width:48px}
+.isola .di-chi + .due-f{margin-top:20px}
+.isola .davanti{display:block}
+.isola .davanti > .due-f{width:100%;gap:24px;--fig:initial}
 .isola .figure{margin-top:22px}
+.isola > section > h3{display:flex;align-items:center;justify-content:space-between;gap:12px;font:700 20px/1.3 var(--testo)}
+.isola > section > h3 > .ste{width:34px;margin:-4px 0}
+.isola > section > h3 + .poco{margin-top:4px}
+.isola > section > .poco + .azioni{margin-top:14px}
 .isola .colori{margin-top:16px}
 .isola h2:first-child + .chips{margin-top:20px}
+.isola h2:first-child + ul{margin-top:14px}
+.isola :is(h2,.poco) + .scelta{margin-top:18px}
 .isola .d-voci > .chips{margin-top:8px}
+.isola .d-voci li{padding:4px 0}
+.isola .d-voci label .poco{display:block}
 .isola .chip .n{font-size:var(--t6)}
-.isola .indeb{display:grid;margin-top:22px}
+.isola .indeb{display:grid;margin-top:20px}
+.isola :is(h2,.poco) + .sint-l,.isola .sotto + .sint-l{margin-top:14px}
 .isola .indeb li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--linea);line-height:1.35;color:var(--ink-2)}
 .isola .indeb li:first-child{border-top:0}
 .isola .indeb .si{color:var(--male);font-weight:700}
 .isola.dove{margin-top:4px}
 
 @media (min-width:1000px){
+  /* i fogli che qui stanno al centro (chi sei, il PIN, un livello, il gruppo): come sul telefono il titolo è nel foglio, e in cima resta solo la croce */
+  .passi.dal-basso .passi-scheda{max-width:520px}
+  .passi.dal-basso .passi-testa{position:absolute;z-index:4;top:14px;right:14px;display:flex;gap:6px;min-height:0;padding:0;border:0}
+  .passi.dal-basso .passi-tit{display:none}
+  .passi.dal-basso .passi-ind{margin:0}
+  .passi.dal-basso .passi-corpo{padding:30px 28px 0}
+  .passi.dal-basso .passo > .fondo{margin-inline:-28px;padding:14px 28px 22px}
+  .passi.dal-basso .passo:not(:has(> .fondo)){padding-bottom:28px}
+  .passi.dal-basso .passo > .domanda:first-child{padding-right:44px}
   .passi.a-lato{position:fixed;inset:0 0 0 auto;z-index:30;width:400px;height:auto;display:flex;padding:0;background:none;pointer-events:auto}
   .passi.a-lato[hidden]{display:none}
   .passi.a-lato .passi-scheda{position:relative;flex:1;display:flex;flex-direction:column;width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;border-radius:0;box-shadow:-6px 0 22px rgba(0,0,0,.26);animation:da-destra .42s cubic-bezier(.32,.72,0,1)}
@@ -58,41 +94,63 @@ body.master .app.isola{--alto:#171726}
   .passi.a-lato .passo{min-height:100%;display:flex;flex-direction:column}
   .passi.a-lato .passo > .fondo{margin:auto -32px 0;padding:16px 32px 26px}
   .passi.a-lato :is(.isola h2:first-child,.cosa-testa,.passo > h2){padding-right:78px}
+  .passi.a-lato .ste-t :is(h2,h2:first-child){padding-right:0}   /* accanto al medaglione il posto della croce lo tiene già la testata */
   @media (max-width:1379px){.passi.a-lato{width:372px}.passi.a-lato .passi-corpo{padding-inline:28px}.passi.a-lato .passo > .fondo{margin-inline:-28px;padding-inline:28px}}
   @media (max-width:1240px){.passi.a-lato{width:350px}}
 }
 @keyframes da-destra{from{transform:translateX(104%)}}
 @media (max-width:999.98px){
-  .passi[data-chiave="cosa"]{display:flex;align-items:flex-end;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .passi.dal-basso{display:flex;align-items:flex-end;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
   /* il velo sta su un piano suo: si accende, e si spegne tirando giù il foglio, senza ridipingere la pagina */
-  .passi[data-chiave="cosa"]::before{content:"";position:absolute;inset:0;background:rgba(6,4,8,.58);opacity:var(--velo-o,1);animation:velo .3s ease-out;transition:opacity .26s}
-  .passi[data-chiave="cosa"]:has(.in-mano)::before{transition:none}
-  .passi[data-chiave="cosa"].via::before{opacity:0}
-  .passi[data-chiave="cosa"] .passi-scheda{transition:transform .32s cubic-bezier(.32,.72,0,1)}
-  .passi[data-chiave="cosa"] .passi-scheda.in-mano{transition:none;animation:none}
-  .passi[data-chiave="cosa"][hidden]{display:none}
-  .passi[data-chiave="cosa"] .passi-scheda{position:relative;width:100%;max-width:none;height:auto;max-height:86%;margin:0;border:0;border-radius:32px 32px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.4);animation:dal-basso .42s cubic-bezier(.32,.72,0,1)}
-  .passi[data-chiave="cosa"] .passi-scheda::before{content:"";position:absolute;z-index:5;top:7px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(244,236,223,.3)}
-  .passi[data-chiave="cosa"] .passi-testa{position:absolute;z-index:4;top:20px;right:18px;left:auto;display:flex;gap:8px;min-height:0;padding:0;border:0;background:none}
-  .passi[data-chiave="cosa"] .passi-tit{display:none}
-  .passi[data-chiave="cosa"] :is(.passi-x,.passi-ind){position:relative;width:36px;height:36px;border-radius:18px;color:#cfc4b6;background:rgba(255,246,232,.12);box-shadow:none}
-  .passi[data-chiave="cosa"] :is(.passi-x,.passi-ind)::after{content:"";position:absolute;inset:-5px}
+  .passi.dal-basso::before{content:"";position:absolute;inset:0;background:rgba(6,4,8,.58);opacity:var(--velo-o,1);animation:velo .3s ease-out;transition:opacity .26s}
+  .passi.dal-basso:has(.in-mano)::before{transition:none}
+  .passi.dal-basso.via::before{opacity:0}
+  .passi.dal-basso .passi-scheda{transition:transform .32s cubic-bezier(.32,.72,0,1)}
+  .passi.dal-basso .passi-scheda.in-mano{transition:none;animation:none}
+  .passi.dal-basso[hidden]{display:none}
+  /* sticky e non relative: Safari colora la fascia dietro la sua barra con ciò che sta fermo in fondo */
+  .passi.dal-basso .passi-scheda{position:sticky;bottom:0;width:100%;max-width:none;height:auto;max-height:var(--alto-foglio,86%);margin:0;border:0;border-radius:32px 32px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.4);animation:dal-basso .42s cubic-bezier(.32,.72,0,1)}
+  .passi.dal-basso .passi-scheda::before{content:"";position:absolute;z-index:5;top:7px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(244,236,223,.3)}
+  .passi.dal-basso .passi-testa{position:absolute;z-index:4;top:20px;right:18px;left:auto;display:flex;gap:8px;min-height:0;padding:0;border:0;background:none}
+  .passi.dal-basso .passi-tit{display:none}
+  /* scorrendo, ciò che passa in alto sfuma prima di arrivare sotto la croce */
+  .passi.dal-basso .passi-scheda::after{content:"";position:absolute;z-index:3;inset:0 0 auto;height:78px;border-radius:32px 32px 0 0;background:linear-gradient(180deg,var(--fondo-passi) 46%,transparent);opacity:0;pointer-events:none;transition:opacity .16s}
+  .passi.dal-basso.scorso .passi-scheda::after{opacity:1}
+  .passi.dal-basso :is(.passi-x,.passi-ind){position:relative;width:36px;height:36px;border-radius:18px;color:#cfc4b6;background:rgba(255,246,232,.12);box-shadow:none}
+  .passi.dal-basso :is(.passi-x,.passi-ind)::after{content:"";position:absolute;inset:-5px}
   /* questo foglio è alto quanto quello che contiene: niente container-type:size (css/vetro.css lo mette alle finestre a tutto schermo), o resta solo il bordo */
-  .passi[data-chiave="cosa"] .passi-corpo{container-type:normal;flex:0 1 auto;min-height:0;padding:26px 22px 0;overscroll-behavior:contain}
-  .passi[data-chiave="cosa"] .passo{min-height:0}
-  .passi[data-chiave="cosa"] .passo > .fondo{margin-inline:-22px;padding:10px 22px calc(20px + env(safe-area-inset-bottom,0px))}
-  .passi[data-chiave="cosa"] .passo:not(:has(> .fondo)){padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
-  .passi[data-chiave="cosa"] :is(.isola h2:first-child,.cosa-testa,.passo > h2){padding-right:88px}
+  .passi.dal-basso .passi-corpo{container-type:normal;flex:0 1 auto;min-height:0;padding:26px 22px 0;overscroll-behavior:contain}
+  .passi.dal-basso .passo{min-height:0}
+  .passi.dal-basso .passo > .fondo{margin-inline:-22px;padding:10px 22px calc(20px + env(safe-area-inset-bottom,0px))}
+  .passi.dal-basso .passo:not(:has(> .fondo)){padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+  /* i titoli lasciano il posto alla croce, e alla freccia per tornare indietro quando c'è */
+  .passi.dal-basso :is(.isola h2:first-child:not(.ste-t h2),.cosa-testa,.passo > :is(h2,.domanda:first-child)){padding-right:44px}
+  .passi.dal-basso:has(.passi-ind:not([hidden])) :is(.isola h2:first-child:not(.ste-t h2),.cosa-testa,.passo > :is(h2,.domanda:first-child)){padding-right:88px}
+  .passi.dal-basso:has(.passi-ind:not([hidden])) .ste-t h2{padding-right:46px}
 }
+/* su un telefono piccolo il foglio può salire quasi fino in cima: altrimenti i comandi in fondo resterebbero da cercare */
+@media (max-width:999.98px) and (max-height:700px){.passi.dal-basso{--alto-foglio:92%}}
+/* il foglio dei PF: in Safari, con la sua barra, «Massimo dei PF» restava sotto il bordo */
+@media (max-width:999.98px) and (max-height:760px){.passi.dal-basso:has(.pf-fai){--alto-foglio:92%}}
+@media (max-width:999.98px) and (max-height:600px){.passi.dal-basso .passi-corpo{padding-top:20px}.passi.dal-basso .passi-testa{top:14px}.isola h2 + .scelta{margin-top:10px}}
 @keyframes velo{from{opacity:0}}
+/* «È iniziato uno scontro!»: l'annuncio sta da solo, in mezzo allo schermo; poi sale il foglio del tiro */
+.passi[data-fase="annuncio"] .passi-testa:where(:not(.app *)){display:none}
+@media (max-width:999.98px){
+  .passi.dal-basso[data-fase="annuncio"]::before{background:rgba(11,7,14,.985)}
+  .passi.dal-basso[data-fase="annuncio"] .passi-scheda{height:100%;max-height:none;border-radius:0;background:none;box-shadow:none;animation:none}
+  .passi.dal-basso[data-fase="annuncio"] .passi-scheda::before,.passi.dal-basso[data-fase="annuncio"] .passi-testa{display:none}
+  .passi.dal-basso[data-fase="annuncio"] .passi-corpo{flex:1;display:grid;align-items:center;padding-bottom:14vh}
+}
+@media (min-width:1000px){.passi.dal-basso[data-fase="annuncio"] .passi-corpo{padding-block:44px 42px}}
 @keyframes dal-basso{from{transform:translateY(103%)}}
 .passi [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.passi .passi-scheda,.avviso-f{animation:none!important}}
 
+/* confermando un numero il foglio scende e solo dopo il colore si muove: se no succederebbe tutto lì dietro, senza vederlo */
+.foglio-via .app :is(.sangue,.smalto,.stoffa i),.foglio-via .app .stoffa::after{transition-delay:.24s}
+
 /* ---------- pezzi delle pagine che nel disegno non c'erano ---------- */
-.app .numeri i{font-style:normal}
-.app .grande .temp{margin-top:6px;font-weight:700;color:#ffe9b8}
-.app .grande.a-terra .numeri button:first-child b{color:#ffb3bf}
 .app .morte{padding:16px 18px;border-radius:16px;background:color-mix(in srgb,var(--rosso) 16%,transparent)}
 .app .riga-m{display:flex;align-items:center;justify-content:space-between;min-height:42px}
 .app .sotto-l{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin-top:16px}
@@ -103,8 +161,7 @@ body.master .app.isola{--alto:#171726}
 .app .tolti{color:var(--ink-3)}
 .app section > header.in-mezzo{align-items:center;min-height:36px}
 .app .ora-si{font-size:var(--t6);font-weight:700;color:var(--oro)}
-.app .car-t{display:flex;align-items:flex-end;gap:10px;width:100%}
-@media (hover:hover){.app .car-t:hover :is(h2,.n){color:var(--oro)}}
+@media (hover:hover){.app .abi-s .comp:hover{color:var(--oro-vivo)}}
 .app .riga.ferma{cursor:default}
 .app .riga .via{display:grid;place-items:center;width:36px;height:36px;margin-right:-8px;border-radius:18px;color:var(--ink-3)}
 @media (hover:hover){.app .riga .via:hover{background:var(--velo-2);color:var(--ink)}}
@@ -125,6 +182,8 @@ body.master .app.isola{--alto:#171726}
 .isola .poco + .chips{margin-top:18px}
 .isola .confronta tbody th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .app.isola.argento{--fondo:#0c0c14;--alto:#171726}
+/* un foglio che parla di un personaggio, aperto dal master: l'oro resta suo, i grigi sono quelli del master */
+body.master .passi .app.isola:not(.argento){--ink-2:#c5c5d6;--ink-3:#a3a4bb;--linea:rgba(218,225,255,.12);--velo:rgba(226,232,255,.055);--velo-2:rgba(226,232,255,.105);--pollice:#4c5074}
 
 /* ---------- il telefono: leggero da dipingere, pronto al dito ---------- */
 @media (max-width:999.98px){
@@ -134,11 +193,30 @@ body.master .app.isola{--alto:#171726}
   .app .menu{background:var(--alto);backdrop-filter:none;-webkit-backdrop-filter:none}
   .app .stretta{filter:none;will-change:transform}
   .app .stretta::after{content:"";position:absolute;z-index:-3;left:0;right:0;top:calc(100% - 13px);height:26px;background:linear-gradient(rgba(0,0,0,.46),transparent);pointer-events:none}
-  .veil .sheet,.vetro{backdrop-filter:none;-webkit-backdrop-filter:none}
-  .passi:not([data-chiave="cosa"]){background:rgba(8,5,10,.95);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .passi:not(.dal-basso):where(:not(.app *)){background:rgba(8,5,10,.95);backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 /* sul telefono non c'è il mouse che passa sopra: il segno del tocco è questo, e finisce quando si alza il dito */
 @media (hover:none){
   .app :is(button,summary,a,[role=button]):active:not(:disabled,.sten,.b,.int,.los button,.menu button,.scelta button){opacity:.6;transition-duration:0s}
   .app .sten:active{scale:.985}
 }
+/* il dito: ciò che è disegnato più piccolo di 44 punti (interruttori, capsule, selettori) ha intorno lo spazio che manca, invisibile */
+@media (hover:none),(max-width:999px){
+  .app :is(.b.piccolo,.chip,.abi-s .comp,h2 > button,dl.comp > div),.app .passi button,.app .sotto-l .poco button,.passi .bv.piccolo{position:relative}
+  .app :is(.b.piccolo,.chip,.abi-s .comp,.scelta button,h2 > button,dd > button)::after,.app .passi button::after,.app .sotto-l .poco button::after,.app .int::before,.passi .bv.piccolo::after{content:"";position:absolute;inset:-4px 0}
+  .app .chip::after{inset:-2px 0}
+  .app .scelta button::after,.passi .bv.piccolo::after{inset:-3px 0}
+  .app .int::before{inset:-8px}
+  .app .passi button::after{inset:-4px}
+  .app .sotto-l .poco:has(button){line-height:28px}.app .sotto-l .poco button::after{inset:-11px 0 -1px}.app .sotto-l .poco button + button::after{inset:-1px 0 -11px}   /* su due righe non si coprono */
+  .app .abi-s .comp::after{inset:-11px -8px}
+  .app h2 > button{z-index:1}.app h2 > button::after{inset:-9px -8px}
+  .app dd > button::after{inset:0}   /* la riga intera, titolo compreso */
+}
+
+/* ---------- l'orlo: chi apre l'app in Safari vede, dietro la barra dell'indirizzo, il colore di ciò che sta fermo in fondo allo schermo.
+   Chiuso un foglio restava il suo: questa striscia gli ridà quello della pagina. ---------- */
+.orlo,.orlo-f{display:none}
+@media (max-width:999px) and (display-mode:browser){.orlo{display:block;position:fixed;z-index:5;inset:auto 0 0;height:6px;background:#100c13;pointer-events:none}body.master .orlo{background:#0c0c14}}
+/* lo stesso in fondo a un foglio: se il foglio copre quasi tutto lo schermo Safari non guarda lui, guarda questa */
+@media (max-width:999px) and (display-mode:browser){.passi.dal-basso .orlo-f{display:block;position:sticky;z-index:6;bottom:0;flex:none;height:5px;margin-top:-5px;background:var(--fondo-passi);pointer-events:none}}

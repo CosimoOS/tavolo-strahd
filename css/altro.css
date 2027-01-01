@@ -2,15 +2,12 @@
 
 .al-versioni:where(:not(.app *)){list-style:none;margin:12px 0 0;padding:0}
 .al-versioni li:where(:not(.app *)){display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px;padding:10px 0;border-top:1px solid var(--line)}
+.al-versioni li:first-child:where(:not(.app *)){border-top:0}
 .al-versioni li > span:where(:not(.app *)){display:flex;flex-direction:column;gap:2px;min-width:0}
 .al-versioni b:where(:not(.app *)){font-size:15px}
 .al-versioni small:where(:not(.app *)){color:var(--muted);font-size:13px;line-height:1.4}
 .al-versioni .btn:where(:not(.app *)){min-height:44px;flex:none;max-width:11em;white-space:normal}
 
-.gr-chi:where(:not(.app *)){display:flex;align-items:center;gap:14px}
-.gr-chi svg.av:where(:not(.app *)){flex:none;width:56px;height:56px}
-.gr-chi .domanda:where(:not(.app *)){margin:0}
-.gr-chi .aiuto:where(:not(.app *)){margin:4px 0 0}
 .gr-msg:where(:not(.app *)){margin:0;color:#ffb3bf;font-size:15px;line-height:1.4;text-wrap:pretty}
 .gr-msg:empty:where(:not(.app *)){display:none}
 /* togliere o eliminare: un comando raro, quindi una scritta rossa discreta e non un pulsante pieno */
@@ -53,15 +50,10 @@
 .cg-aggiungi:where(:not(.app *)){display:flex;align-items:flex-end;gap:10px}
 .cg-aggiungi .campo-m:where(:not(.app *)){flex:1;min-width:0}
 .cg-aggiungi .btn:where(:not(.app *)){flex:none;min-height:48px}
-.cg-numeri:where(:not(.app *)),.cg-car:where(:not(.app *)){display:grid;gap:8px}
-.cg-numeri:where(:not(.app *)){grid-template-columns:repeat(3,minmax(0,1fr))}
-.cg-car:where(:not(.app *)){grid-template-columns:repeat(6,minmax(0,1fr))}
-.cg-numeri span:where(:not(.app *)),.cg-car span:where(:not(.app *)){display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px;border-radius:14px;background:rgba(255,240,220,.05);text-align:center}
-.cg-numeri small:where(:not(.app *)),.cg-car small:where(:not(.app *)){font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.cg-numeri b:where(:not(.app *)),.cg-car b:where(:not(.app *)){font-family:var(--f-num);font-size:22px;font-weight:600;color:var(--ink)}
-.cg-car b:where(:not(.app *)){font-size:19px}
+.cg-car:where(:not(.app *)){display:grid;gap:8px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.cg-car span:where(:not(.app *)){display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px;border-radius:14px;background:rgba(255,240,220,.05);text-align:center}
+.cg-car small:where(:not(.app *)){font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cg-car b:where(:not(.app *)){font-family:var(--f-num);font-size:19px;font-weight:600;color:var(--ink)}
 .cg-car i:where(:not(.app *)){font-style:normal;font-family:var(--f-num);font-size:13px;color:var(--gold)}
-.cg-voci:where(:not(.app *)){display:contents}
-.cg-testo:where(:not(.app *)){margin:0;line-height:1.5}
 .cg-problemi:where(:not(.app *)){margin:0;padding-left:20px;line-height:1.6}
 .passi[data-chiave="creazione"] .campo-m select:where(:not(.app *)){width:100%;min-height:48px}

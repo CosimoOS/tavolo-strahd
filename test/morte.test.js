@@ -185,7 +185,11 @@ test("anteprima della cura: il massimo è quello ridotto", () => {
 });
 
 test("anteprima dei temporanei: non si sommano, prendono il posto di quelli che hai", () => {
-  assert.deepEqual(anteprimaPf(inPiedi(), "temp", 5), { testo: "", tono: "" });
+  assert.deepEqual(anteprimaPf(inPiedi(), "temp", 5), { testo: "Assorbono i primi 5 danni", tono: "" });
+  assert.equal(anteprimaPf(inPiedi(), "temp", 1).testo, "Assorbe il primo danno");
+  assert.equal(anteprimaPf(inPiedi(), "temp", 0).testo, "");
+  assert.equal(anteprimaPf(inPiedi({ temp: 5 }), "temp", 5).testo, "Ne hai già 5");
+  assert.equal(anteprimaPf(inPiedi({ temp: 5 }), "temp", 5, { altrui: true }).testo, "Ne ha già 5");
   assert.deepEqual(anteprimaPf(inPiedi({ temp: 3 }), "temp", 5), { testo: "Prendono il posto dei 3 che hai", tono: "" });
   assert.deepEqual(anteprimaPf(inPiedi({ temp: 3 }), "temp", 0), { testo: "Toglie i 3 che hai", tono: "" });
 });
@@ -195,6 +199,7 @@ test("anteprima del massimo ridotto: il nuovo massimo, e i PF se scendono con lu
   assert.deepEqual(anteprimaPf(inPiedi(), "massimo", 5), { testo: "Massimo e PF scendono a 47", tono: "" });
   assert.deepEqual(anteprimaPf(inPiedi({ hp: 40, riduzione: 5 }), "massimo", 0), { testo: "Il massimo torna a 52 PF", tono: "" });
   assert.deepEqual(anteprimaPf(inPiedi(), "massimo", 0), { testo: "", tono: "" });
+  assert.equal(anteprimaPf(inPiedi({ hp: 40, riduzione: 5 }), "massimo", 5).testo, "Adesso è 47 invece di 52");
 });
 
 test("l'anteprima per chi segna i PF di un altro (il master): parla di lui, non a lui", () => {

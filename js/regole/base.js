@@ -103,7 +103,7 @@ export function calcola(C, S) {
      che non si vuole vedere si nasconde (S.mano.atk) */
   const nomeArma = a => (a.n || "").trim().toLowerCase(), via = mano.atk || {};
   const proprie = (C.armiProprie ? C.armiProprie(L, S) : []).filter(a => !(via[a.n] || {}).via && !S.weapons.some(w => nomeArma(w) === nomeArma(a)));
-  const atk = [...S.weapons, ...proprie.map(a => ({ ...a, propria: true }))].map(a0 => {
+  const leArmi = [...S.weapons, ...proprie.map(a => ({ ...a, propria: true }))].map(a0 => {
     const a = pugno(a0), sua = a.ab === "fin" ? (M.des > M.for ? "des" : "for") : a.ab,
       /* una classe può usare un'altra caratteristica, se conviene (l'Intelligenza del Fabbro da battaglia con le armi magiche) */
       car = (C.carArma ? C.carArma(a, L, S) : []).reduce((m, k) => M[k] > (M[m] || 0) ? k : m, sua), m = M[car] || 0, g = +a.magic || 0, stile = bonusStile(S.styles, a);
@@ -114,10 +114,12 @@ export function calcola(C, S) {
     const mod = somma(danni), parti = danniDi({ ...a, mod }), altri = a.altri || [];
     return { ...a, d: [!parti.length ? "Nessun danno" : parti.length > altri.length ? a.t : "", ...altri.map(x => `+${x.n}d${x.f} ${String(x.t || "").toLowerCase()}`), a.note].filter(Boolean).join(" · "), hit: somma(colpire), mod, da: { colpire, danni } };
   });
+  /* un'arma riposta (l'interruttore spento nell'inventario) non è tra gli attacchi, ma i suoi numeri si leggono lo stesso */
+  const atk = leArmi.filter(a => !a.riposta), riposte = leArmi.filter(a => a.riposta);
   /* quanti attacchi per azione, e da che numero il d20 è critico */
   const perAzione = Math.max(1, conto("attacchi", [[daChi("attacchi"), C.attacks ? C.attacks(L) : 1]]));
   const critMin = Math.max(2, Math.min(20, conto("critico", [[daChi("critico"), C.critMin ? C.critMin(L) : 20]])));
-  return { L, P, M, saves, tsComp, skills, ini, pp, passive, atk, perAzione, critMin, ca: E.ca, vel: E.vel, res: E.res, scores: E.scores, segni: E.segni,
+  return { L, P, M, saves, tsComp, skills, ini, pp, passive, atk, riposte, perAzione, critMin, ca: E.ca, vel: E.vel, res: E.res, scores: E.scores, segni: E.segni,
     bonus: { ...E.bonus, ini: somma(E.pezzi("ini")) }, voci: E.voci, da, pezzi: E.pezzi };
 }
 
@@ -144,11 +146,11 @@ export function normalizza(def, v) {
 }
 
 /* ---------- quantità degli oggetti ----------
-   Un oggetto si scrive "Lancia ×3" (o "10 torce", come nei dati vecchi). Le misure non sono quantità: "15 metri di corda" resta com'è. */
+   Un oggetto si scrive "Lancia ×3" (o "10 torce", come nei dati vecchi; a mano anche "Pozione (2)"). Le misure non sono quantità: "15 metri di corda" resta com'è. */
 const MISURE = /^(metri|m|cm|kg|g|litri|l|piedi|libbre)\b/i;
 export function quantita(t) {
   const s = String(t || "").trim();
-  let m = s.match(/^(.+?)\s*[×x]\s*(\d+)$/);
+  let m = s.match(/^(.+?)\s*[×x]\s*(\d+)$/) || s.match(/^(.+?)\s*\([×x]?\s*(\d+)\)$/);
   if (m) return { nome: m[1].trim(), n: +m[2] };
   m = s.match(/^(\d+)\s+(.+)$/);
   if (m && !MISURE.test(m[2])) return { nome: m[2].trim(), n: +m[1] };

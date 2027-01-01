@@ -1,11 +1,25 @@
-/* Una cosa che si conta: quante volte, quando torna, che cosa fa. Quella di una classe si corregge o si nasconde; se ne scrivono di nuove.
-   E gli slot degli incantesimi, tutti insieme. I conti stanno in regole/aMano.js. */
+/* Una cosa che si conta: quante volte, quando torna, che cosa fa. Qui le losanghe sono grandi e si toccano una per una; «Usa» ne segna una,
+   e se è un potere che cura porta dritto al cuore. Le riserve di punti si spendono a numeri.
+   Quella di una classe si corregge o si nasconde; se ne scrivono di nuove. E gli slot degli incantesimi, tutti insieme.
+   I conti stanno in regole/aMano.js e regole/losanghe.js. */
 import { cambiaRisorsa, conSlot, manoDi, nuovaRisorsa, quandoTorna, senzaRiposo, togliRisorsa } from "../regole/aMano.js";
+import { posti, toccaScheda } from "../regole/losanghe.js";
 import { origineRisorsa } from "../regole/origine.js";
+import { massimo } from "../regole/pf.js";
+import { figuraDi } from "../regole/qualeFigura.js";
+import { dadoDiCura } from "../regole/segnaPf.js";
+import { tabellaRisorse } from "../regole/tabelle.js";
+import { esc, los, medaglio } from "../disegno/pezzi.js";
+import { suComputer } from "../schermo.js";
+import { vociStemma } from "../stemmi.js";
 import { daDoveHtml, toccoDaDove } from "./origine.js";
-import { apriPagina, parte, testa, testo, voci } from "./pagina.js";
+import { apriPagina, isola, titolo } from "./pagina.js";
+import { apriPf } from "./pf.js";
+import { apriStato } from "./stato.js";
 
 export const TORNA = { breve: "con ogni riposo", lungo: "con il riposo lungo", "": "quando li rimetti tu" };
+/* le losanghe grandi stanno in file che non lasciano un avanzo storto: fino a sei su una riga, sette e otto a quattro, poi a cinque */
+const fila = n => n <= 6 ? n : n <= 8 ? 4 : 5;
 export const RIPOSI = [["breve", "Riposo breve"], ["lungo", "Riposo lungo"], ["", "Li rimetto io"]];
 
 /** k: quale risorsa (S[k] sono gli usi spesi); null per una nuova. */
@@ -28,25 +42,47 @@ export function apriRisorsa(ctx, k = null, { indietro = null } = {}) {
     anteprima: () => "",
   };
   if (nuova) return apriPagina(ctx, { indietro, modulo });
+  const qui = () => apriRisorsa(ctx, k, { indietro });
+  let quanti = 1;                                                  // quanti punti alla volta, per le riserve
+  /* n sopra zero ne segna di usati, sotto zero ne rimette. Sul telefono prima il foglio scende: così il medaglione si vede vuotarsi */
+  function segna(n, p) {
+    const r = trova(), era = ctx.S[k] || 0, ora = Math.max(0, Math.min(r.max, era + n)), q = Math.abs(ora - era); if (!q) return;
+    if (!suComputer()) p.via();
+    ctx.conAnnulla({ [k]: ora }, r.punti || q > 1 ? `${r.nome}: ${n > 0 ? "spesi" : "rimessi"} ${q}` : `Segnato un uso: ${r.nome}`);
+  }
+  function usa(p) {
+    const cura = !ctx.master && ctx.S.hp < massimo(ctx.S) && dadoDiCura(ctx.C, ctx.S, k); if (!cura) return segna(1, p);
+    const { nome } = trova(); apriPf(ctx, "cura", { indietro: qui, con: { nome, nota: cura.detto, cambia: { [k]: (ctx.S[k] || 0) + 1 } } });
+  }
   return apriPagina(ctx, {
-    indietro, modulo,
+    indietro, modulo, sulPosto: true,
     vedi() {
-      const r = trova(), resto = Math.max(0, r.max - (ctx.S[k] || 0));
-      return `${testa(r.nome)}${testo(senzaRiposo(r.testo))}
-        <div class="cosa-num"><button type="button" class="btn step" data-r-usa="1" aria-label="Usane una"${resto ? "" : " disabled"}>−</button><b class="num" aria-live="polite">${resto}<small> di ${r.max}</small></b><button type="button" class="btn step" data-r-usa="-1" aria-label="Rimettine una"${resto < r.max ? "" : " disabled"}>+</button></div>
-        ${voci([["Tornano", dv ? "metà con il riposo lungo" : (r.ogg && quandoTorna(r)) || TORNA[r.riposo] || TORNA[""]]])}
-        ${manoDi(ctx.S, "ris", k) ? `<p class="cosa-nota">Corretta a mano. <button type="button" class="btn link" data-r-suo>Riporta com'era</button></p>` : ""}${daDoveHtml(origineRisorsa(ctx.C, ctx.S, ctx.X, r))}`;
+      const { C, S, X } = ctx, r = trova(), { restano, numeri } = tabellaRisorse(C, S, X).find(x => x.k === k), n = Math.min(quanti, r.max);
+      const torna = dv ? "per metà con il riposo lungo" : (r.ogg && quandoTorna(r)) || TORNA[r.riposo] || TORNA[""];
+      const conto = `<p class="n" role="status">${restano}<small> su ${r.max}</small></p>`;
+      const usi = `<div class="conta-g" style="--fila:${fila(r.max)};--l:${r.max === 6 ? 46 : 52}px">${los(k, r.max, posti((S.segni || {})[k], S[k], r.max))}${conto}</div>
+        ${dv && ctx.riposa ? `<button type="button" class="b pieno largo" data-r-riposo${restano ? "" : " disabled"}>${restano ? "Fai un riposo breve" : "Finiti"}</button>` : `<button type="button" class="b pieno largo" data-r-usa="1"${restano ? "" : " disabled"}>${restano ? "Usa" : r.max > 1 ? "Finiti" : "Già usato"}</button>`}`;
+      const punti = () => `<div class="conta-g">${conto}<div class="passi grandi"><button type="button" data-r-piu="-1" aria-label="Uno in meno"${quanti > 1 ? "" : " disabled"}>−</button><input class="n" inputmode="numeric" maxlength="3" aria-label="Quanti alla volta" data-r-quanti value="${quanti || ""}"><button type="button" data-r-piu="1" aria-label="Uno in più"${quanti < r.max ? "" : " disabled"}>+</button></div></div>
+        <div class="coppia"><button type="button" class="b" data-r-usa="-1"${n && restano < r.max ? "" : " disabled"}>Rimetti ${n || ""}</button><button type="button" class="b pieno" data-r-usa="1"${n && n <= restano ? "" : " disabled"}>Spendi ${n || ""}</button></div>`;
+      return `${isola(ctx, `<div class="ste-t">${medaglio(figuraDi(r.nome, "altro"), vociStemma(C.stemma).colore, { usi: restano / Math.max(1, r.max) })}<div>${titolo(ctx, esc(r.nome))}<p class="poco">${r.max > 1 ? "Tornano" : "Torna"} ${esc(torna)}</p></div></div>
+        ${numeri ? punti() : usi}${senzaRiposo(r.testo).split(/\n+/).filter(x => x.trim()).map(x => `<p class="cosa">${esc(x)}</p>`).join("")}
+        ${manoDi(S, "ris", k) ? `<div class="sotto-l"><p class="poco">Corretta a mano.</p><button type="button" class="b piccolo" data-r-suo>Riporta com'era</button></div>` : ""}`)}${daDoveHtml(origineRisorsa(C, S, X, r))}`;
     },
+    scritto(el, p) { if (!("rQuanti" in el.dataset)) return; quanti = Math.min(trova().max, +el.value.replace(/\D/g, "") || 0); el.value = quanti || ""; p.disegna(); },
     tocco(b, p) {
-      if (toccoDaDove(ctx, b, () => apriRisorsa(ctx, k, { indietro }))) return true;
-      if (b.dataset.rUsa) { const r = trova(); ctx.salva({ [k]: Math.max(0, Math.min(r.max, (ctx.S[k] || 0) + +b.dataset.rUsa)) }); }
-      else if ("rSuo" in b.dataset) ctx.salva(cambiaRisorsa(ctx.C, ctx.S, k, null));
+      const d = b.dataset;
+      if (toccoDaDove(ctx, b, qui)) return true;
+      if (b.classList.contains("pip")) ctx.salva(toccaScheda(ctx.S, k, trova().max, +d.i));
+      else if (d.rPiu) { quanti = Math.max(1, Math.min(trova().max, quanti + +d.rPiu)); const i = document.querySelector("#passi [data-r-quanti]"); if (i) i.value = quanti; }
+      else if (d.rUsa) { if (tabellaRisorse(ctx.C, ctx.S, ctx.X).find(x => x.k === k).numeri) segna(+d.rUsa * quanti, p); else usa(p); return true; }
+      else if ("rRiposo" in d) { apriStato(ctx, "riposo", "breve", { indietro: qui }); return true; }
+      else if ("rSuo" in d) ctx.salva(cambiaRisorsa(ctx.C, ctx.S, k, null));
       else return false;
       p.disegna(); return true;
     },
     comandi: () => [
       { id: "togli", nome: "Togli", tono: "rosso", fai: p => p.fatto(togliRisorsa(ctx.S, k), prima.mia ? `Tolta: ${prima.nome}` : `Tolta: ${prima.nome}. La rimetti da «Aggiungi»`) },
-      { id: "modifica", nome: "Modifica", tono: "up" },
+      { id: "modifica", nome: "Modifica" },   // d'oro è già «Usa»
     ],
   });
 }

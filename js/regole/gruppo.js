@@ -6,11 +6,13 @@
      personaggi: { rex: { di: "rex" },                              una scheda scritta nel codice: solo di chi è
                    ireena: { di: "rex", congedo: { motivo: "rapita", dal: 1766… } },   adesso non gioca
                    lia: { di: "rex", P: { …la scheda… } } },        una scheda nata nell'app: c'è tutta
+                   (accanto, ritratto: un'immagine piccola scritta come testo, per chi ne ha una: js/regole/ritratti.js)
      chiusa: true }                                                 la campagna è finita
    di: "" = di nessun giocatore (la apre solo il master).
    Persona e personaggio sono due cose diverse: una persona può avere più personaggi, e un personaggio può passare a un'altra.
    Ogni funzione che cambia qualcosa restituisce un gruppo nuovo; se non c'è niente da cambiare, lo stesso di prima. */
 import { CANCELLA } from "./campi.js";
+import { valido } from "./ritratti.js";
 
 const copia = o => JSON.parse(JSON.stringify(o));
 const uguali = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -51,7 +53,7 @@ export function normalizzaGruppo(doc, base) {
   [master, ...giocatori.map(x => x.id)].forEach(a => { const n = pulito(scritti[a], 30); if (n) nomi[a] = n; });
   const salvati = (doc.personaggi && typeof doc.personaggi === "object") ? doc.personaggi : {}, personaggi = {};
   const voce = (v, P) => ({ di: typeof v.di === "string" ? v.di : "", ...(P ? { P: copia(P) } : {}),
-    ...(v.congedo && typeof v.congedo === "object" ? { congedo: { motivo: pulito(v.congedo.motivo, 40), dal: +v.congedo.dal || 0 } } : {}) });
+    ...(v.congedo && typeof v.congedo === "object" ? { congedo: { motivo: pulito(v.congedo.motivo, 40), dal: +v.congedo.dal || 0 } } : {}), ...(valido(v.ritratto) ? { ritratto: v.ritratto } : {}) });
   Object.keys(base.personaggi).forEach(id => { personaggi[id] = salvati[id] ? voce(salvati[id]) : copia(base.personaggi[id]); });
   Object.keys(salvati).forEach(id => { const v = salvati[id]; if (!personaggi[id] && v && v.P && typeof v.P === "object") personaggi[id] = voce(v, v.P); });
   const inizio = pulisciData(doc.inizio);
@@ -144,6 +146,12 @@ export function senzaGiocatore(g, id) {
   return { ...g, giocatori: g.giocatori.filter(x => x.id !== id), nomi, personaggi };
 }
 const conVoce = (g, id, v) => ({ ...g, personaggi: { ...g.personaggi, [id]: v } });
+/** Il ritratto di un personaggio, da un'immagine piccola scritta come testo; "" lo toglie, e torna lo stemma. */
+export function conRitratto(g, id, t) {
+  const v = g.personaggi[id]; if (!v || (t && !valido(t)) || (v.ritratto || "") === (t || "")) return g;
+  const { ritratto, ...resto } = v;
+  return conVoce(g, id, t ? { ...resto, ritratto: t } : resto);
+}
 /** Dà una scheda a un giocatore ("" o un giocatore che non c'è = a nessuno). */
 export function assegna(g, scheda, accesso) {
   const v = g.personaggi[scheda]; if (!v) return g;

@@ -3,11 +3,12 @@
    Le carte viste si tengono sul telefono: la prossima volta l'ingresso è giusto anche se l'archivio non risponde. */
 import { CONFIG } from "./config.js";
 import { nellaCampagna } from "./archivio.js";
-import { GRUPPO_BASE, cartaAttuale, gruppoAttuale, infoScheda } from "./personaggi/index.js";
-import { CAMPAGNA_BASE, cartaCampagna, cartaDi, cartaValida, carteUguali, chiaveRicordo, conPersonaDi, nuovaCampagna, nuovoIdCampagna, tessere } from "./regole/campagne.js";
+import { GRUPPO_BASE, PERSONAGGI, cartaAttuale, gruppoAttuale, infoScheda } from "./personaggi/index.js";
+import { CAMPAGNA_BASE, cartaCampagna, cartaDi, cartaValida, carteUguali, chiaveRicordo, conPersonaDi, nuovaCampagna, nuovoIdCampagna, stemmaSullaCarta, tessere } from "./regole/campagne.js";
 import { eMaster, normalizzaGruppo, perArchivio } from "./regole/gruppo.js";
 import { finestra } from "./passi.js";
 import { avatar } from "./stemmi.js";
+import { conChi } from "./disegno/ritratti.js";
 
 const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
@@ -41,6 +42,13 @@ export function ricordaCampagna(id) { scelta = id; scriviTelefono(SCELTA, id); }
 /** Chiama f a ogni cambio delle carte; restituisce la funzione per smettere. */
 export const suCarte = f => { ascoltatori.add(f); return () => ascoltatori.delete(f); };
 
+/** Lo stemma di un personaggio di un altro. Il telefono di un giocatore legge solo le schede sue: quello che gli altri hanno scelto lo trova sulla carta. */
+export function stemmaAltrui(id, nome) {
+  const P = PERSONAGGI[id], tutti = gruppoAttuale().personaggi, v = tutti[id]; if (!P) return "";
+  // Sulla carta chi è in congedo non c'è: se ne ha più d'uno, quello rimasto non è per forza lui.
+  const s = stemmaSullaCarta(CARTE[scelta || CAMPAGNA_BASE], v.di, nome || P.name, Object.values(tutti).filter(x => x.di === v.di).length === 1); return s ? conChi(s, id) : P.stemma;
+}
+
 /** La carta segue il gruppo: il telefono del master la tiene giusta tutta, quello di un giocatore solo la sua voce.
     Un salvataggio non riuscito non si ripete uguale: si riprova quando cambia qualcosa, o alla prossima apertura. */
 let provata = "";
@@ -62,7 +70,7 @@ export function apriNuovaCampagna({ accesso, avvisa, dopo }) {
   N.f = finestra({ chiave: "gruppo", titolo: "Nuova campagna", onClick: clic, onChiudi: () => { N = null; }, modificata: () => !!N && !N.salvo && !!($("ncNome") && $("ncNome").value.trim()) });
   N.f.mostra(`<p class="domanda">Una nuova avventura</p><p class="aiuto">Il master sei tu. Schede, scontri e bestiario sono separati da quelli della campagna di adesso, che resta com'è.</p>
     <label class="campo-m"><span class="lbl">Nome</span><input id="ncNome" type="text" maxlength="60" autocomplete="off" autocapitalize="sentences"></label>
-    <label class="campo-m"><span class="lbl">Si inizia il</span><input id="ncInizio" type="date" value="${oggi()}"></label>
+    <label class="campo-m"><span class="lbl">Si inizia il</span><input id="ncInizio" type="date" required aria-required="false" value="${oggi()}"></label>
     ${persone.length ? `<p class="lbl-sez">Chi gioca</p><div class="nc-chi">${persone.map(t => `<button type="button" data-nc-chi="${esc(t.accesso)}" aria-pressed="false">${avatar(t.stemma, { classe: "av" })}<span>${esc(t.titolo)}</span></button>`).join("")}</div>
     <p class="hint">Entrano con lo stesso PIN di adesso. Chi non c'è lo aggiungi dopo, dalla pagina Campagna.</p>` : ""}
     <p class="gr-msg" id="ncMsg" role="alert"></p>

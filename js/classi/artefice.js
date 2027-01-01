@@ -38,7 +38,7 @@ const REPLICHE = {
     "Guanti del nuotare e scalare", "Guanti del potere orchesco", "Lenti dell'aquila", "Mantello della protezione", "Medaglione dei pensieri", "Pantofole del ragno", "Stivali alati", "Stivali dell'inverno", "Stivali molleggiati", "Talismano della rimarginazione"],
   14: ["Amuleto della salute", "Anello della libertà di azione", "Anello dell'ariete", "Anello di protezione", "Bracciali della difesa", "Cintura della forza dei giganti delle colline", "Corno della distruzione", "Gemma della visione", "Manette dimensionali", "Mantello del pipistrello", "Stivali della levitazione", "Stivali della velocità"],
 };
-const METTILO = "Mettilo nello zaino con questo nome: la scheda sa già che cosa fa.";
+const METTILO = "Mettilo nell'inventario con questo nome: la scheda sa già che cosa fa.";
 const TUTTE = [...INFUSIONI, ["replica-comune", "Replicare: un oggetto magico comune", 0, "un oggetto dello stesso tipo", "Un oggetto magico comune a tua scelta, tranne pozioni e pergamene."],
   ...Object.entries(REPLICHE).flatMap(([l, nomi]) => nomi.map(n => [`replica:${n}`, `Replicare: ${n}`, +l === 2 ? 0 : +l, "un oggetto dello stesso tipo", METTILO]))];
 const testoDi = (i, L, X) => `Su ${i[3]}. ${typeof i[4] === "function" ? i[4](L, X) : i[4]}`;

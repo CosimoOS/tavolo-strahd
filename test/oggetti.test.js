@@ -57,6 +57,9 @@ test("vale prima quello che si è scritto a mano, poi la campagna, poi il dizion
 });
 test("la riga sotto il nome dice che cos'è: tipo, rarità, sintonia", () => {
   assert.equal(sottoOggetto(definizione(scheda(), "Anello di protezione")), "Anello · raro · richiede sintonia");
+  const dice = (tipo, raro) => sottoOggetto({ n: "X", tipo, raro });
+  assert.deepEqual([dice("pozione", "raro"), dice("arma", "molto raro"), dice("armatura", "leggendario"), dice("bacchetta", "non comune"), dice("munizioni", "non comune"), dice("munizioni", "molto raro"), dice("arma", "artefatto"), dice("bastone", "raro")],
+    ["Pozione · rara", "Arma · molto rara", "Armatura · leggendaria", "Bacchetta · non comune", "Munizioni · non comuni", "Munizioni · molto rare", "Arma · artefatto", "Bastone · raro"], "la rarità va d'accordo con la parola che la precede");
   assert.equal(sottoOggetto({ n: "X", tipo: "meraviglioso", raro: "leggendario", sint: "una creatura buona" }), "Oggetto meraviglioso · leggendario · richiede sintonia (una creatura buona)");
   assert.equal(sottoOggetto(definizione(scheda(), "Torcia")), "Equipaggiamento da avventura"); assert.equal(sottoOggetto(null), "");
 });

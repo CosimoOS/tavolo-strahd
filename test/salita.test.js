@@ -1,7 +1,7 @@
 /* Salire di livello e completare il 1° livello (js/regole/salita.js): cosa cambia sulla scheda. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { annuncio, cheArriva, completaPrimo, numeriCambiati, pfDelLivello, sali } from "../js/regole/salita.js";
+import { aZero, annuncio, cheArriva, completaPrimo, conTesto, numeriCambiati, pfDelLivello, primoDaFare, sali } from "../js/regole/salita.js";
 import { livelloPrima } from "../js/regole/livelli.js";
 import { normalizza } from "../js/regole/base.js";
 import { PERSONAGGI } from "../js/personaggi/index.js";
@@ -152,4 +152,26 @@ test("chi prende il paladino legge che lo stile arriva al livello dopo", () => {
   assert.ok(!primo.stile, "al 1° livello il paladino non ha ancora lo stile");
   const poi = C.passo(sali(S, primo, {}, C.livelliDopo(S, "paladino")).stato, "paladino");
   assert.deepEqual(annuncio(poi), ["Al 2° livello da paladino", "Stile di combattimento, Incantesimi e Punizione divina"]);
+});
+
+test("ciò che è arrivato si dice con che cosa fa: vale la prima fonte che lo conosce", () => {
+  const livello = [["Attacco extra", "due attacchi con un'azione"], ["Stile di combattimento", "ne scegli uno"]], scheda = [["Duellare", "+2 ai danni con un'arma sola", { da: "scheda" }], ["Attacco extra", "un testo di prima"]];
+  assert.deepEqual(conTesto(["Attacco extra", "Duellare", "Competenza in Furtività"], livello, scheda),
+    [{ nome: "Attacco extra", testo: "due attacchi con un'azione" }, { nome: "Duellare", testo: "+2 ai danni con un'arma sola" }, { nome: "Competenza in Furtività", testo: "" }]);
+});
+test("un potere si riconosce anche se il nome porta una parentesi o il gruppo davanti", () => {
+  assert.equal(conTesto(["Stile di combattimento: Duellare"], [["Duellare", "+2 ai danni"]])[0].testo, "+2 ai danni");
+  assert.equal(conTesto(["Azione impetuosa"], [["Azione impetuosa (1/riposo)", "un'azione in più"]])[0].testo, "un'azione in più");
+  assert.equal(conTesto(["Azione impetuosa"], [["Azione impetuosa", ""]], [["Azione impetuosa", "un'azione in più"]])[0].testo, "un'azione in più", "un testo vuoto non conta");
+});
+
+test("il 1° livello resta da completare finché c'è qualcosa da scegliere", () => {
+  const C = (st = {}) => ({ classeId: "stregone", passo: (S, id) => { assert.equal(S.level, 0, "si parte da zero"); assert.equal(id, "stregone"); return passo({ stile: false, scelte: [], ...st }); } });
+  const S = { level: 1, livelli: { stregone: 1 }, daCompletare: true }, scelta = { id: "antenato", titolo: "Antenato draconico", opzioni: [] };
+  assert.equal(primoDaFare(C({ scelte: [scelta] }), S), true);
+  assert.equal(primoDaFare(C({ stile: true }), S), true, "lo stile di combattimento è una scelta");
+  assert.equal(primoDaFare(C(), S), false, "una classe che al 1° non chiede niente è già completa");
+  assert.equal(primoDaFare(C({ scelte: [{ ...scelta, tipo: "cambio-stile" }] }), S), false, "cambiare uno stile si può sempre rimandare");
+  assert.equal(primoDaFare(C({ scelte: [scelta] }), { ...S, daCompletare: false }), false);
+  assert.deepEqual(aZero(S), { level: 0, livelli: null, daCompletare: true });
 });

@@ -20,8 +20,8 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
 - All'ingresso ci sono gli **stendardi dei personaggi**: tocca il tuo e scrivi il **PIN a 6 cifre** (sul computer, con la tastiera). Il PIN è tuo, uno solo anche se giochi più personaggi.
 - Se le **campagne** sono più di una, prima l'app chiede *A quale campagna giochi?* e mostra per ognuna quando è iniziata,
   chi è il master e chi gioca. Il telefono si ricorda la tua: la volta dopo si parte da *Chi sei?*
-- Se il tuo stendardo non c'è ancora, aspetta un momento: appena il master ti aggiunge al gruppo **compare da sola**,
-  senza ricaricare la pagina. In alternativa *Non trovi il tuo nome?* ti fa scrivere il **nome d'accesso**
+- Se il tuo stendardo non c'è ancora, aspetta un momento: appena il master ti aggiunge al gruppo **compare da solo**,
+  senza ricaricare la pagina. In alternativa *Non trovi il tuo?* ti fa scrivere il **nome d'accesso**
   che ti ha dato il master.
 - Il telefono **resta dentro**: il PIN serve solo la prima volta.
 - **La prima volta, scrivi come ti chiami:** apri *Chi sei* (capitolo 3), poi *Scrivi il tuo nome*. Basta il nome di
@@ -31,25 +31,38 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
 
 ## 3. Come ci si muove
 
-L'app è **la stessa sul telefono e sul computer**: stesse pagine, stessi nomi, stessi stendardi. Cambia solo dove stanno le cose:
+L'app è **la stessa sul telefono e sul computer**: stesse pagine, stessi nomi, stessi disegni. Cambia solo dove stanno le cose:
 sul telefono il menu è in basso, con le sole icone; sul computer è a sinistra, con le parole (capitolo 8).
 
-- **Chi gioca** ha: *Scheda · Incantesimi · Abilità · Privilegi · Zaino · Note*. Sul telefono *Privilegi* sta in cima alla pagina
-  *Abilità*. *Incantesimi* resta spenta per chi non ne lancia.
-- **Il master** ha: *Tavolo · Scontro · Bestiario · Oggetti · Campagna*. Il **Tavolo** è la sua casa: gli stendardi del gruppo stesi uno sotto l'altro, con PF, CA,
-  Percezione passiva e condizioni. In cima, solo quando ci sono, gli **avvisi**: un file mandato da un giocatore, chi deve ancora salire di livello; un tocco li apre.
-  Tocca uno stendardo per segnare danni, cure e condizioni e vedere quali poteri gli restano; *Apri la scheda* la apre intera, con le
-  stesse pagine di chi gioca.
-- **Lo stendardo** porta i colori e lo stemma del personaggio, e **si svuota con i punti ferita**. Tocca il nome o lo stemma per vedere chi è il
-  personaggio e cambiargli stemma; tocca i numeri per punti ferita e CA. Scorrendo, sul telefono lo stendardo si arrotola in cima.
+- **Chi gioca** ha: *Scheda · Azioni · Incantesimi · Abilità · Privilegi · Inventario · Note*. Sul telefono le icone sono cinque:
+  *Incantesimi* sta dentro *Azioni* e *Privilegi* dentro *Abilità*, con due linguette in cima alla pagina.
+  La linguetta *Incantesimi* non c'è per chi non ne lancia.
+- **Il master** ha: *Tavolo · Scontro · Bestiario · Oggetti · Campagna*. Il **Tavolo** è la sua casa:
+  - in cima, solo quando ci sono, gli **avvisi**: un file mandato da un giocatore, chi deve ancora salire di livello. Un tocco li apre;
+  - poi gli **stendardi** del gruppo, ognuno con il **cuore** dei punti ferita e lo **scudo** dell'armatura. Tocca il cuore per segnare
+    danni e cure, il nome per vedere come sta e che cosa gli resta da usare; *Apri la scheda* la apre intera, con le stesse pagine di chi gioca;
+  - sotto, **Tutto il gruppo**: cinque medaglioni d'argento per fare una cosa sola a più persone. *Riposo breve*, *Riposo lungo*,
+    *Ispirazione*, *Danni e cure* (a ognuno tutto, metà o niente: la palla di fuoco si segna una volta), *Livelli*;
+  - **I numeri del gruppo** a confronto: armatura, iniziativa, prove passive e tiri salvezza di tutti, in chiaro il più alto.
+    Sul telefono si aprono da *Numeri a confronto*.
+- **Lo stendardo** porta i colori e lo stemma del personaggio. Il **cuore si svuota con i punti ferita**: toccalo per danni, cure e
+  temporanei. Nello **scudo** c'è la Classe Armatura: toccalo per vedere da dove viene. Tocca il nome per sapere chi è il personaggio.
+  Scorrendo, sul telefono lo stendardo si arrotola in cima e resta una striscia con PF e armatura: anche lei si tocca.
+- **I medaglioni** sono i poteri, gli incantesimi, le armi e gli oggetti: ognuno ha la sua figura. Quelli che si usano un certo numero di volte **si svuotano man
+  mano** che li spendi, e si riempiono di nuovo con il riposo. Spenti sono di pietra grigia.
+- **Il ritratto:** al posto dello stemma puoi mettere un'immagine. Tocca il nome sullo stendardo, poi *Ritratto e stemma → Cambia → Scegli un'immagine*, sposta la
+  foto finché il viso sta nello scudo e tocca *Usa questa*. La vede tutto il gruppo; **non compare nella pagina d'ingresso**, che si apre
+  anche senza PIN. *Togli* rimette lo stemma. Il master può metterla a chiunque.
 - **Chi gioca due personaggi** vede accanto al suo stendardo quello piccolo dell'altro: toccandolo si passa alla sua scheda.
-- **Durante uno scontro** c'è una **striscia** che dice a chi tocca (*Tocca a te*, *Tocca a Rex*): toccala per andare allo scontro.
-- **Chi sei** (personaggi, campagne, uscire): sul telefono tocca il tuo stendardo, poi *Personaggi e campagne*; il master tocca l'occhio in alto a destra
+- **Durante uno scontro** la pagina *Azioni* diventa quella del turno, e dalle altre pagine una **striscia** dice a chi tocca
+  (*Tocca a te*, *Tocca a Rex*): toccala per andarci.
+- **Chi sei** (personaggi, campagne, uscire): sul telefono tocca il nome sul tuo stendardo, poi *Personaggi e campagne*; il master tocca l'occhio in alto a destra
   sul Tavolo, o *Campagna → Cambia profilo o campagna*. Sul computer è *Esci*, in basso a sinistra.
 - Toccare la pagina **in cui sei già** riporta in cima.
 - **Ogni tocco ha una risposta.** I pulsanti si attenuano mentre li premi; se tocchi un comando spento
   un avviso dice che cosa manca. Gli avvisi stanno in basso, sopra il menu;
   con una finestra aperta salgono in alto, così non coprono i pulsanti.
+- **I fogli che salgono dal basso** (sul telefono) si chiudono tirandoli giù col dito, toccando la pagina dietro, o con la **×**.
 - **I comandi che tolgono qualcosa chiedono due tocchi:** il primo cambia la scritta, il secondo, entro pochi secondi, lo fa.
 
 ## 4. La scheda
@@ -59,150 +72,181 @@ una competenza: toccandolo si apre la **sua pagina**, che dice che cos'è, **da 
 completa 18, Scudo +2, Stile Difesa +1*) e ha tre comandi:
 - *Modifica* per riscriverlo; sui numeri bastano **−** e **+**, o scriverci sopra. Un numero corretto a mano ha un **segno d'oro**
   e *Riporta com'era*: la differenza resta anche salendo di livello.
-- *Togli* per farlo sparire. Se lo dà la classe, in fondo a quell'elenco resta *Tolto dalla scheda*: da lì si rimette.
+- *Togli* per farlo sparire. Se lo dà la classe, in fondo a quell'elenco resta scritto *Tolto* con il suo nome: toccandolo si rimette.
 - *Annulla*, nell'avviso in basso, subito dopo ogni cambiamento.
 
-**E tutto si può aggiungere**, con *+ Aggiungi*: accanto al titolo di ogni elenco (attacchi, risorse, privilegi, competenze…)
-per quella cosa, oppure sotto il nome del personaggio per il menu intero. Dal manuale: uno **stile di combattimento** in più, un talento,
+**E tutto si può aggiungere**, con il **+**: accanto al titolo di ogni elenco (attacchi, risorse, privilegi, competenze…)
+per quella cosa, oppure *Aggiungi alla scheda* per il menu intero. Dal manuale: uno **stile di combattimento** in più, un talento,
 una manovra, un aumento dei punteggi. Scritto da te: un privilegio, un bonus, una risorsa con gli usi, un attacco, munizioni,
 un incantesimo (anche di un oggetto, con la sua CD e i suoi usi), una lingua, una resistenza. Quello che aggiungi **conta nei numeri**
 come il resto: lo stile *Duellare* messo a mano dà +2 ai danni delle armi a una mano, in scheda e nello scontro.
 L'app avvisa se qualcosa non torna con le regole, ma non te lo impedisce mai: al tavolo decide il master.
 
-- **Punti ferita:** tocca *Danno*, *Cura* o *Temporanei*, scrivi il numero sul tastierino e conferma.
-  Mentre scrivi, **sotto il numero l'app dice che cosa succederà** (*Da 39 a 27 PF*, *a terra*, *ti rialzi*, *il massimo*…):
+### La pagina Scheda
+Com'è il personaggio adesso: iniziativa, velocità e percezione passiva; **sei riquadri** con quello che cambia di continuo (*Condizioni ed effetti,
+Concentrazione, PF temporanei, Indebolimento, Resistenze, Ispirazione*), sempre tutti in vista anche quando sono a zero; le **Risorse** e i due riposi.
+
+- **Punti ferita:** tocca il **cuore** (o la striscia in cima). Scegli *Danno*, *Cura* o *Temporanei*, scrivi il numero sul tastierino e conferma.
+  Mentre scrivi **il cuore mostra già come finisci**, e sotto lo dice a parole (*Da 39 a 27 PF*, *a terra*, *ti rialzi*…):
   così vedi l'errore prima di confermare. Subito dopo compare comunque *Annulla* per correggere.
-  - I **PF temporanei** si leggono sullo stendardo, sotto i PF; il danno li toglie per primi.
-  - **Massimo ridotto** (*Riduci il massimo dei PF*, sotto i tre pulsanti; lo può segnare il giocatore, o il master aprendo la scheda dal Tavolo):
-    per i morsi e le maledizioni che abbassano il massimo dei PF. Sulla barra diventa un pezzo grigio in fondo.
-    Scegli se **finisce al riposo lungo** o se **resta finché non lo togli** (come la maledizione delle megere). Per toglierlo scrivi 0.
-- **A terra (0 PF):** il numero diventa rosso e accanto a *Punti ferita* compare **A terra**. Sotto la barra trovi i
-  **tiri contro la morte** (successi e fallimenti: tocca una losanga per segnarla) e due righe che ricordano la regola.
+  Se il colpo è di un tipo a cui resisti, *Dimezza* fa il conto.
+  - I **PF temporanei** si leggono nel loro riquadro; il danno li toglie per primi.
+  - **Massimo ridotto:** in fondo allo stesso foglio, *Massimo dei PF → Riduci*. Serve per i morsi e le maledizioni che abbassano il massimo;
+    lo può segnare chi gioca, o il master dal Tavolo.
+    Scegli se dura *Fino al riposo lungo* o *Finché non lo togli* (come la maledizione delle megere). Per toglierlo scrivi 0.
+- **A terra (0 PF):** il cuore si svuota e sulla Scheda compare **A terra**, con i **tiri contro la morte** (successi e
+  fallimenti: tocca una losanga per segnarla) e due righe che ricordano la regola.
   Con tre successi diventi **Stabile**, con tre fallimenti **Morto**; una cura ti rimette in piedi e azzera i tiri.
-  Se segni un danno mentre sei a terra, l'app aggiunge da sola il fallimento. L'avviso in basso dice tutto in una riga
-  (per esempio *−12 PF · sei a terra*) e tiene accanto *Annulla*.
-- **Condizioni:** tocca quelle attive (avvelenato, prono…); se hanno una durata, scendono da sole a ogni tuo turno.
-  Sul telefono si vedono solo quelle che hai: *Aggiungi* apre l'elenco intero, e scelta una condizione l'elenco si richiude.
-  Sotto compare, per ogni condizione che hai, **che cosa comporta** (svantaggi, velocità, tiri salvezza…);
-  lo stesso vale per i livelli di *Indebolimento*.
-- **Modifica** (la scritta dorata sotto il nome): qui stanno **chi è il personaggio** e i numeri di partenza: nome, etichette
-  (razza, background…), **classi e livelli**, caratteristiche, PF massimi, velocità, CA, quanti oggetti in sintonia, quante ispirazioni.
-  Tutto il resto si corregge toccandolo dov'è. Ognuno cambia liberamente la sua scheda; il master può cambiarle tutte.
-  Se tocchi la **×** dopo aver cambiato qualcosa, l'app chiede prima: *Continua a modificare* oppure *Esci senza salvare*.
-- **Abilità e tiri salvezza:** toccane uno: la pagina dice **a che cosa serve**, da dove viene il numero, e con *Modifica* scegli
-  *Niente*, *Metà*, *Competenza* o *Doppia* (la maestria). Quelle che arrivano dalla
-  classe si possono cambiare lo stesso, e *Riporta com'era* le rimette a posto.
-- **Effetti in corso** (*+ Aggiungi*): per tutto ciò che **va e viene**, cioè un incantesimo, una pozione, un
+  Se segni un danno mentre sei a terra, l'app aggiunge da sola il fallimento.
+- **Condizioni:** tocca il riquadro *Condizioni ed effetti*. C'è un medaglione per ogni condizione: toccalo per accenderla o spegnerla. Sotto compare **che cosa comporta**
+  (svantaggi, velocità, tiri salvezza…) e quanto dura: se le dai dei round, scende da sola a ogni tuo turno.
+  Lo stesso vale per i livelli di *Indebolimento*, da 0 a 6.
+- **Effetti in corso** (nello stesso foglio, *Aggiungi un effetto*): per tutto ciò che **va e viene**, cioè un incantesimo, una pozione, un
   malus. Scegli cosa cambia (CA, velocità, una caratteristica, una resistenza), di quanto, e quanto dura:
   *Finché lo tolgo*, *Fino al riposo lungo*, finché dura la concentrazione, oppure *Finché porto un oggetto*
   (si spegne da solo se lo togli e torna quando lo riprendi). Tolto l'effetto, la scheda torna com'era.
   Si arriva allo stesso modulo dalla pagina di un numero, con *Aggiungi un bonus*.
-- **Resistenze:** tocca *Resiste a…* (o *+ Aggiungi → Resistenza a un danno*) e accendi i tipi di danno. Si dimezzano da soli,
-  anche quando il master ti colpisce dall'app.
-- **Losanghe:** le losanghe **vuote sono gli usi che hai ancora**, quelle **piene li hai già spesi**; toccane una per spenderla
-  (o riaverla). Cambia **solo quella che tocchi**, in qualunque ordine. Vale per tutto: slot, risorse, **dadi vita**, usi degli oggetti (il Dardo caotico…), azione, bonus e reazione
-  nello scontro. *Riposo breve* e *Riposo lungo* le ricaricano, e se hai toccato per sbaglio c'è *Annulla*.
-- **Ispirazione:** fino a 4 losanghe sotto le statistiche. È l'unica al contrario: piena = ce l'hai e la puoi spendere.
-- **Privilegi:** ognuno sta sotto ciò a cui appartiene: sottoclasse, classe, *Stile di combattimento*, *Talenti*, *Razza*,
+- **Resistenze:** tocca il riquadro e accendi i tipi di danno. Si dimezzano anche quando il master ti colpisce dall'app.
+- **Losanghe:** le losanghe **vuote sono gli usi che hai ancora**, quelle **piene li hai già spesi**. Ogni risorsa ha il suo medaglione, che si svuota insieme a loro.
+  Toccare una losanga la segna subito; se preferisci un bersaglio più grande, **tocca il medaglione o il nome**: si apre la sua pagina, con le losanghe grandi
+  e il pulsante *Usa*. Cambia **solo quella che tocchi**, in qualunque ordine. Vale per tutto: slot, risorse, usi degli oggetti (il Dardo caotico…), azione, bonus e reazione
+  nello scontro. Se hai toccato per sbaglio c'è *Annulla*.
+- **Ispirazione:** le losanghe del suo riquadro, di solito quattro. È l'unica al contrario: piena = ce l'hai e la puoi spendere.
+- **Riposo breve e Riposo lungo:** prima di farlo, il foglio dice **che cosa torna** (e con quello lungo che cosa finisce). Nel riposo breve si spendono i
+  **dadi vita**: di' quanti, tirali al tavolo e scrivi quanti PF hanno fatto in tutto.
+- **Chi è il personaggio:** tocca il nome sullo stendardo. *Modifica* cambia nome, etichette
+  (razza, background…), **classi e livelli**, caratteristiche, PF massimi, velocità, CA, quanti oggetti in sintonia, quante ispirazioni.
+  Tutto il resto si corregge toccandolo dov'è. Ognuno cambia liberamente la sua scheda; il master può cambiarle tutte.
+  Se tocchi la **×** dopo aver cambiato qualcosa, l'app chiede prima: *Continua a modificare* oppure *Esci senza salvare*.
+
+### Azioni
+Tutto quello che il personaggio può fare, **nell'ordine in cui si fa al tavolo**: *Prima di attaccare, Attacchi, Quando colpisci, Azione bonus, Azione, Reazione*.
+L'ordine è lo stesso dentro e fuori da uno scontro. In cima ci sono gli slot degli incantesimi, e sotto ogni nome una riga dice che cosa fa: toccandolo leggi il resto.
+*Le azioni di tutti* (scatto, schivata, aiutare…) stanno chiuse in un gruppo: toccalo per aprirlo.
+
+- **Attacchi:** due colonne, il numero per colpire e i danni. Ci sono solo le armi **pronte**: quelle riposte si tirano fuori dall'*Inventario*, con il loro interruttore.
+  I trucchetti che attaccano stanno insieme alle armi.
+- **Attacchi scritti a mano** (*Un attacco*, sotto l'elenco): se il nome è quello di un'arma del manuale arrivano da soli dadi, tipo di
+  danno e caratteristica; il resto lo decidi tu, anche un danno fisso (*1 fisso*) o nessun danno. *Metti anche nell'inventario* è già
+  acceso quando è un'arma che si porta, e spento per un morso o un colpo senz'armi.
+- **Cariche accanto all'attacco:** se attacchi con un oggetto che ne ha, come la *Mazza del terrore*, le trovi sotto i suoi numeri
+  (vuote = disponibili), e nella sua pagina. È lo stesso conto dell'inventario e delle risorse: spese da una
+  parte, spese dappertutto. Se ancora non contano la riga dice perché (*3 cariche, ma non è nell'inventario*): aprila e tocca quello
+  che manca (*Metti nell'inventario*, *In sintonia*, *Addosso*).
+- **Munizioni:** con la regola del tavolo *Munizioni comuni infinite* (accesa) le frecce normali non si contano.
+  Si contano solo le **munizioni speciali**, ognuna con il suo nome (es. *Frecce d'argento*), sotto gli attacchi.
+  Ognuna è legata alla sua arma: nello scontro ogni tiro con quell'arma ne toglie una e l'app dice quante ne restano.
+  Se le hai anche nell'inventario il numero è uno solo: cambia in tutti e due i posti.
+  Per un'arma nuova a distanza scegli le munizioni nel modulo *Un attacco* (anche nuove, con nome e quantità).
+
+### Incantesimi
+Sul telefono è la seconda linguetta di *Azioni*. Divisi per livello, con gli **slot accanto al titolo di ogni livello**; sotto il nome, in una riga, **tempo, distanza ed effetto**.
+
+- *Lancia* spende lo slot libero più basso di quel livello (o superiore) e, se serve, segna la concentrazione;
+  *Concentrati* per i trucchetti, *Termina* quando smetti. Se hai sbagliato, *Annulla* nell'avviso rimette slot e concentrazione.
+  Se prendi danni mentre ti concentri, l'app apre il promemoria con il numero da fare, e chiede se l'hai *Persa* o *Mantenuta*.
+  Finisce da sola quando vai a 0 PF e quando diventi incapacitato, paralizzato, pietrificato o stordito: se non era così, *Annulla*.
+- **Scegliere trucchetti e incantesimi:** in cima c'è quanti ne hai e quanti te ne spettano, classe per classe.
+  Tocca *Cambia* (o *Scegli*, se ne mancano): *Trucchetti* e *Preparati* (o *Conosciuti*) sono due linguette, e il **+**
+  accanto a un nome lo aggiunge. Si cerca per nome o per effetto. *Tutte le classi* mostra anche quelli fuori dal tuo elenco
+  (per un talento o un dono del master) e *Scrivi un incantesimo tuo* ne aggiunge uno che l'app non conosce.
+  Quelli che arrivano dalla sottoclasse sono *sempre pronti* e non occupano posto.
+  *Cambia quanti* corregge il numero di trucchetti o di incantesimi che ti spettano.
+- **Da oggetti e doni:** quelli degli oggetti che hai in uso stanno in fondo, sotto il nome dell'oggetto, con le sue cariche. Per un
+  dono o un talento: *A mano* e poi *Da un oggetto o da un dono*. Hanno i loro usi e, se vuoi, la loro CD; non spendono gli slot.
+  Ce li ha anche chi non lancia incantesimi: la pagina *Incantesimi* compare da sola.
+- **Warlock:** gli slot del patto sono tutti dello stesso livello e tornano con il **riposo breve**; l'Arcanum mistico
+  è una losanga a parte, una volta per riposo lungo.
+
+### Abilità
+Le sei caratteristiche, i tiri salvezza, le diciotto abilità e i sensi passivi. Toccane uno: la pagina dice **a che cosa serve**, da dove viene il numero, e con *Modifica* scegli
+*Niente*, *Metà*, *Competenza* o *Doppia* (la maestria). Quelle che arrivano dalla
+classe si possono cambiare lo stesso, e *Riporta com'era* le rimette a posto.
+
+### Privilegi
+Sul telefono è la seconda linguetta di *Abilità*. È **il cammino** del personaggio: per ogni classe i privilegi in fila, livello per livello, e in fondo **quello che arriverà** al prossimo.
+
+- **Ognuno sta sotto ciò a cui appartiene:** classe, *Stile di combattimento*, *Talenti*, *Razza*,
   *Background*. Quando ne aggiungi uno l'app chiede **a che cosa appartiene**; puoi anche scrivere un titolo tuo (*Doni oscuri*).
-  *Altro* sta in fondo e si vede solo se c'è qualcosa dentro. Con *Modifica* si sposta anche una voce che dà la classe.
+  Con *Modifica* si sposta anche una voce che dà la classe.
   Se scrivi il nome di uno stile, di un talento o di un'opzione della tua classe che è nel manuale, l'app lo riconosce e i suoi
   bonus entrano nei numeri. Uno scritto a mano prima della versione 44 si apre e si tocca **Fallo contare**.
 - **Da dove viene ogni cosa:** tocca il **titolo** di un gruppo (*Campione*, *Guerriero*, *Nobile*, *Umano*…) e leggi che cos'è, quando si
   sceglie, in quale manuale sta, che cosa ti dà già e che cosa arriverà, livello per livello. Anche la pagina di un privilegio, di una
   risorsa, di un incantesimo e di una competenza finisce con *Da dove viene*: toccando quella riga si arriva a chi te la dà.
-- **Allineamento, tratti caratteriali, ideali, legami e difetti** si scrivono in *Competenze → + Aggiungi*: i titoli sono già pronti.
-- **Salire di livello:** lo decide il **master**. Quando dà il via, sul telefono compare una finestra grande
-  (*Il master ti ha concesso un livello*); se scegli *Più tardi*, in cima alla scheda resta la fascia dorata *Sali al livello N*. Mostra cosa cambia e le scelte da fare
-  (classe, punteggi o talento, stile, opzioni). Ogni scelta è una **riga con la sua spiegazione**: la sottoclasse
-  (il dominio del chierico, il circolo del druido, il patrono del warlock…), le maestrie, le suppliche, le abilità in più.
-  *Conferma* resta sempre in vista e si accende quando non manca niente. *Annulla l'ultimo livello* torna indietro di uno.
-  Sotto le cose che arrivano adesso, in grigio, c'è che cosa darà **il livello dopo** nella stessa classe: per esempio, a chi prende
-  il paladino l'app dice subito che lo *Stile di combattimento* arriva *al 2° livello da paladino*. Se il vostro master lo dà prima,
-  lo aggiungi a mano da *Rivedi le scelte*, e a quel livello lo trovi già scelto.
-  Alla fine una pagina riassume che cosa è cambiato davvero: PF, CA, iniziativa, usi in più, e che cosa ha preso il posto di che cosa.
-  - **I talenti** si leggono tutti con quello che fanno, e si cercano per nome o per effetto (*arco*, *iniziativa*, *armi pesanti*).
-    Se il manuale chiederebbe qualcosa che non hai, c'è scritto, ma puoi prenderli lo stesso. *Scrivine uno tuo* per quello che manca.
-  - **Se resta qualcosa da scegliere** (lo stile, il dominio, il circolo, un trucchetto…) l'app lo dice: in cima alla scheda
-    con la fascia *Resta una scelta da fare*, e nella finestra del livello con *Ti resta da scegliere: 1 trucchetto e 4 incantesimi*.
-  - **Master:** *Tavolo → Fai salire di livello*, spunta chi sale e *Dai il via*. Vedi chi deve ancora salire;
-    toccando un nome gli togli il via. Se qualcuno è rimasto indietro, *Portalo al 7* gli dà il via fino al livello del gruppo.
-    **Un errore?** *Nome: torna al N* (due tocchi) fa tornare indietro di un livello,
-    anche più volte. Dalla scheda di un personaggio puoi sempre farlo salire tu.
-    In *Campagna → Regole del tavolo* c'è *I giocatori salgono di livello da soli* (spenta).
-  - **Multiclasse:** nel passaggio di livello scegli *Nuova classe…* invece della tua. Si possono prendere tutte: se il manuale
-    chiederebbe un punteggio che non hai (di solito 13) l'app te lo dice, e decide il master. Le competenze che una seconda classe
-    porta con sé arrivano da sole.
-  - **Le classi:** ci sono le dodici del *Manuale del Giocatore* e l'Artefice di Tasha (Artefice, Barbaro, Bardo, Chierico, Druido, Guerriero, Ladro, Mago, Monaco, Paladino,
-    Ranger, Stregone, Warlock). I privilegi con **usi contati**
-    (Ira, Ki, Ispirazione bardica, Incanalare divinità, il Soffio del dragonide…) hanno la loro losanga tra le *Risorse*.
-  - **L'artefice:** le infusioni che conosce si scelgono salendo di livello, come gli incantesimi. Quando ne metti una su un'arma, un'armatura o
-    uno scudo, scrivi *+1* in fondo al nome dell'oggetto (*Spada lunga +1*): i numeri si aggiornano. Gli oggetti replicati e quelli che esistono
-    solo come infusione (*Scudo della repulsione*, *Mente affilata*…) si mettono nello zaino con il loro nome, e l'app li riconosce.
-  - **Le sottoclassi:** ci sono tutte quelle del *Manuale del Giocatore* e del *Calderone di Tasha*, le due della *Guida del Dungeon Master*
-    (Dominio della Morte e Paladino spergiuro, da scegliere solo se il master è d'accordo), e tutte quelle della
-    *Guida di Xanathar*, con i nomi del manuale italiano (quello inglese sta nella descrizione). Toccandone una leggi che cosa porta subito e, in *Più avanti*,
-    che cosa arriva dopo e a che livello. Sono **riassunti** scritti per l'app: per la regola intera si apre il manuale.
-    Se quella che vuoi non c'è, *Un'altra* la aggiunge con il suo nome, e i privilegi li scrivi tu con *+ Aggiungi*.
-  - **Le scelte fatte:** se ne manca una, in cima alla pagina *Privilegi* compare *Da scegliere*, che sparisce appena hai scelto.
-    Per correggerne una, in fondo ai privilegi tocca *Rivedi le scelte*: si apre tutto quello che hai scelto salendo, livello per livello.
-    *Cambia* corregge una scelta senza dover tornare indietro di livello; ***Aggiungi una scelta*** ne mette una **in più** rispetto a quelle che
-    ti danno i livelli (compare con scritto *a mano*, e *Togli* la leva). In fondo, *Alternative facoltative* raccoglie le opzioni di
-    Tasha che prendono il posto di un privilegio (per il ranger: *Avversario prescelto*, *Esploratore esperto*, *Consapevolezza primitiva*…)
-    e gli incantesimi della sottoclasse che si possono scambiare.
-- **Incantesimi** (pagina a parte): divisi per livello, con gli **slot accanto al titolo di ogni livello**.
-  *Lancia* spende lo slot libero più basso di quel livello (o superiore) e, se serve, segna la concentrazione;
-  *Concentrati* per i trucchetti, *Termina* quando smetti. Se hai sbagliato, *Annulla* nell'avviso rimette slot e concentrazione.
-  Se prendi danni mentre ti concentri, l'app ti ricorda il tiro.
-  - **Scegliere trucchetti e incantesimi:** in cima alla pagina c'è una riga per ogni classe che ne lancia, con quanti ne hai
-    (*Trucchetti 2 di 2 · Preparati 0 di 3*). Toccala: *Trucchetti* e *Preparati* (o *Conosciuti*) sono due linguette, e il **+**
-    accanto a un nome lo aggiunge. Si cerca per nome o per effetto. *Tutte le classi* mostra anche quelli fuori dal tuo elenco
-    (per un talento o un dono del master) e *Scrivi un incantesimo tuo* ne aggiunge uno che l'app non conosce.
-    Quelli che arrivano dalla sottoclasse sono *sempre pronti* e non occupano posto.
-    *Cambia quanti* corregge il numero di trucchetti o di incantesimi che ti spettano.
-  - **Da oggetti e doni:** quelli degli oggetti che hai in uso stanno in fondo, sotto il nome dell'oggetto, con le sue cariche. Per un
-    dono o un talento: *+ Aggiungi* e poi *Da un oggetto o da un dono*. Hanno i loro usi e, se vuoi, la loro CD; non spendono gli slot.
-    Ce li ha anche chi non lancia incantesimi: la pagina *Incantesimi* compare da sola.
-  - **Warlock:** gli slot del patto sono tutti dello stesso livello e tornano con il **riposo breve**; l'Arcanum mistico
-    è una losanga a parte, una volta per riposo lungo.
-- **Zaino:** una lista, con le cose che porti addosso in cima. Tocca un oggetto e si apre la **sua pagina**: che cos'è, che cosa ti dà,
-  che cosa gli manca per contare (*Metti in sintonia*, *Indossa*), quante cariche gli restano, e i comandi *Modifica*,
+- **Competenze**, in fondo: armature, armi, strumenti, lingue. Anche **allineamento, tratti caratteriali, ideali, legami e difetti** si scrivono lì, con *Una competenza*:
+  i titoli sono già pronti.
+- **Le scelte fatte:** se ne manca una, in cima alla pagina compare *Da scegliere*, che sparisce appena hai scelto.
+  Per correggerne una, in fondo tocca *Le scelte dei livelli*: si apre tutto quello che hai scelto salendo.
+  *Cambia* corregge una scelta senza dover tornare indietro di livello; ***Aggiungi una scelta*** ne mette una **in più** rispetto a quelle che
+  ti danno i livelli (compare con scritto *a mano*, e *Togli* la leva). In fondo, *Alternative facoltative* raccoglie le opzioni di
+  Tasha che prendono il posto di un privilegio (per il ranger: *Avversario prescelto*, *Esploratore esperto*, *Consapevolezza primitiva*…)
+  e gli incantesimi della sottoclasse che si possono scambiare.
+
+### Inventario
+Le monete in cima, poi quello che porti **diviso per tipo**: armatura, armi, oggetti, munizioni. *Sistema le sezioni*, in fondo, cambia l'ordine e i nomi, e ne aggiunge di tue.
+
+- **Gli interruttori** dicono come sta ogni cosa, senza aprirla: **addosso** per armature, scudi e quello che si indossa, **pronta** per le armi.
+  Un'arma riposta resta nell'inventario ma non compare tra gli attacchi.
+- **In sintonia:** la riga in alto fa vedere i posti, di solito tre. Toccala: un interruttore per ogni oggetto che la chiede, e *Quanti posti* se il master te ne dà di più.
+- **Tocca un oggetto** e si apre la sua pagina: che cos'è, che cosa ti dà, quante cariche gli restano, gli interruttori e i comandi *Modifica*,
   *Metti da parte* e *Togli*.
-  - **L'app conosce già circa 700 oggetti**, dalla torcia agli artefatti. *+ Aggiungi* apre l'elenco: cerchi per nome, leggi che
-    cos'è e lo metti nello zaino; un'arma va anche tra gli attacchi, con i suoi numeri. Quello che non c'è lo scrivi tu.
-    In *Magici* ci sono tutti quelli delle regole libere e quelli della Guida del Dungeon Master, di Tasha e di Xanathar: gli oggetti
-    meravigliosi sono divisi per rarità e gli **artefatti** stanno in fondo. Nella pagina di un oggetto c'è scritto da quale manuale viene.
-  - **Già dall'elenco leggi che cos'è ogni cosa** (sul computer nella colonna *Che cos'è*). Dove c'è scritto *da descrivere* l'app
-    non lo sa: aprila e cercala nell'elenco (*È questo*), o scrivi tu che cosa fa. Se viene dalla vostra storia può descriverla il
-    master, e da quel momento la leggono tutti.
-  - **Che cosa ti dà:** *+ Aggiungi* mette un bonus (CA, tiri salvezza, una resistenza…), un incantesimo o un potere, un attacco.
-    Contano solo mentre l'oggetto è in uso: in sintonia, se la richiede; addosso, se si indossa.
-  - **Cariche:** − e + nella pagina dell'oggetto, oppure *Lancia* e *Usa* nella pagina *Incantesimi* e in *Tocca a te*. All'alba
-    (riposo lungo) quelle che tornano a caso le tira l'app, e te lo dice; il numero si corregge a mano.
-  - **Pozioni e pergamene:** *Bevi* chiede che cosa è uscito sui dadi, cura e toglie la pozione dallo zaino.
-  - **Metti da parte** è per ciò che adesso non hai ma può tornare: rubato, sequestrato, prestato. L'oggetto esce dai conti
-    (CA, sintonia, attacco) e finisce in fondo allo zaino, in *Da parte*, con la data. **Riprendi** lo rimette com'era: addosso,
-    in sintonia, tra gli attacchi. Se non tornerà più, la **×** (due tocchi) lo toglie per sempre.
-  - **Armature e scudi:** *Indossa* e la **CA la calcola l'app** da ciò che porti: sotto *Addosso e in sintonia* c'è scritto di che
-    cosa è fatta. Se la CA era scritta a mano ed è proprio quella dell'armatura e dello scudo che hai nello zaino, l'app lo capisce
-    da sola: il numero non cambia, ma da lì in poi segue la scheda (togli lo scudo, cambi stile, sale la Destrezza). Per un altro
-    numero tocca la CA, o scrivila in *Modifica*: la differenza resta come correzione a mano. Se invece il tuo numero non torna con
-    lo zaino, l'app non tocca niente finché non indossi qualcosa, e *Torna alla CA scritta a mano* lo rimette.
-  - Il nome dorato con la losanga vuol dire **in sintonia** (di solito al massimo tre oggetti: il numero si cambia in *Modifica*).
-  - **Le monete** (oro, argento, rame, electrum, platino) sono cinque tessere con il numero. Toccane una: sotto compaiono
-    i pulsanti − e + e il campo per scrivere il numero a mano; ritoccala per chiudere.
-- **Attacchi scritti a mano** (*+ Aggiungi → Un attacco*): se il nome è quello di un'arma del manuale arrivano da soli dadi, tipo di
-  danno e caratteristica; il resto lo decidi tu, anche un danno fisso (*1 fisso*) o nessun danno. *Metti anche nello zaino* è già
-  acceso quando è un'arma che si porta, e spento per un morso o un colpo senz'armi.
-- **Cariche accanto all'attacco:** se attacchi con un oggetto che ne ha, come la *Mazza del terrore*, le trovi sotto i suoi numeri come
-  losanghe da toccare (vuote = disponibili), e nella sua pagina con − e +. È lo stesso conto dello zaino e delle risorse: spese da una
-  parte, spese dappertutto. Se ancora non contano la riga dice perché (*3 cariche, ma non è nello zaino*): aprila e tocca il
-  pulsante che manca (*Metti nello zaino*, *Metti in sintonia*, *Indossa*).
-- **Munizioni:** con la regola del tavolo *Munizioni comuni infinite* (accesa) le frecce normali non si contano.
-  Si contano solo le **munizioni speciali**, ognuna con il suo nome (es. *Frecce d'argento*), sotto gli attacchi.
-  Ognuna è legata alla sua arma: nello scontro ogni tiro con quell'arma ne toglie una e l'app dice quante ne restano.
-  Se le hai anche nello zaino il numero è uno solo: cambia in tutti e due i posti.
-  Per un'arma nuova a distanza scegli le munizioni nel modulo *Un attacco* (anche nuove, con nome e quantità).
+- **L'app conosce già circa 700 oggetti**, dalla torcia agli artefatti. *Aggiungi* apre l'elenco: cerchi per nome, leggi che
+  cos'è e lo metti nell'inventario; un'arma va anche tra gli attacchi, con i suoi numeri. Quello che non c'è lo scrivi tu.
+  In *Magici* ci sono tutti quelli delle regole libere e quelli della Guida del Dungeon Master, di Tasha e di Xanathar: gli oggetti
+  meravigliosi sono divisi per rarità e gli **artefatti** stanno in fondo. Nella pagina di un oggetto c'è scritto da quale manuale viene.
+- **Da descrivere:** dove c'è scritto così l'app non sa che cos'è: aprila e cercala nell'elenco (*È questo*), o scrivi tu che cosa fa. Se viene dalla vostra storia può descriverla il
+  master, e da quel momento la leggono tutti.
+- **Che cosa ti dà:** il **+** nella sua pagina mette un bonus (CA, tiri salvezza, una resistenza…), un incantesimo o un potere, un attacco.
+  Contano solo mentre l'oggetto è in uso: in sintonia, se la richiede; addosso, se si indossa.
+- **Cariche:** − e + nella pagina dell'oggetto, oppure *Lancia* e *Usa* tra gli *Incantesimi* e nel tuo turno. All'alba
+  (riposo lungo) quelle che tornano a caso le tira l'app, e te lo dice; il numero si corregge a mano.
+- **Pozioni e pergamene:** *Bevi* chiede che cosa è uscito sui dadi, cura e toglie la pozione dall'inventario.
+- **Metti da parte** è per ciò che adesso non hai ma può tornare: rubato, sequestrato, prestato. L'oggetto esce dai conti
+  (CA, sintonia, attacco) e finisce in fondo, in *Da parte*, con la data. **Riprendi** lo rimette com'era: addosso,
+  in sintonia, tra gli attacchi. Se non tornerà più, la **×** (due tocchi) lo toglie per sempre.
+- **Armature e scudi:** accendi *Addosso* e la **CA la calcola l'app** da ciò che porti: tocca lo scudo sullo stendardo per leggere di che
+  cosa è fatta. Se la CA era scritta a mano ed è proprio quella dell'armatura e dello scudo che hai, l'app lo capisce
+  da sola: il numero non cambia, ma da lì in poi segue la scheda (togli lo scudo, cambi stile, sale la Destrezza). Per un altro
+  numero tocca lo scudo sullo stendardo: la differenza resta come correzione a mano. Se invece il tuo numero non torna con
+  quello che hai, l'app non tocca niente finché non indossi qualcosa; anche dopo, nella pagina della CA, *Torna a quella* rimette il tuo.
+- **Le monete** (oro, argento, rame, electrum, platino) sono cinque tessere con il numero. Toccane una: sotto compaiono
+  i pulsanti − e + e il campo per scrivere il numero a mano; ritoccala per chiudere.
+
+### Salire di livello
+Lo decide il **master**. Quando dà il via, sul telefono compare una finestra grande
+(*Il master ti ha concesso un livello*); se scegli *Più tardi*, in cima alla Scheda resta la riga *Sali al livello N*. Mostra cosa cambia e le scelte da fare
+(classe, punteggi o talento, stile, opzioni). Ogni scelta è una **riga con la sua spiegazione**: la sottoclasse
+(il dominio del chierico, il circolo del druido, il patrono del warlock…), le maestrie, le suppliche, le abilità in più.
+*Conferma* resta sempre in vista e si accende quando non manca niente. *Annulla l'ultimo livello*, in fondo ai *Privilegi*, torna indietro di uno.
+Sotto le cose che arrivano adesso, in grigio, c'è che cosa darà **il livello dopo** nella stessa classe: per esempio, a chi prende
+il paladino l'app dice subito che lo *Stile di combattimento* arriva *al 2° livello da paladino*. Se il vostro master lo dà prima,
+lo aggiungi a mano da *Le scelte dei livelli*, e a quel livello lo trovi già scelto.
+Alla fine una pagina riassume che cosa è cambiato davvero: PF, CA, iniziativa, usi in più, e che cosa ha preso il posto di che cosa.
+
+- **I talenti** si leggono tutti con quello che fanno, e si cercano per nome o per effetto (*arco*, *iniziativa*, *armi pesanti*).
+  Se il manuale chiederebbe qualcosa che non hai, c'è scritto, ma puoi prenderli lo stesso. *Scrivine uno tuo* per quello che manca.
+- **Se resta qualcosa da scegliere** (lo stile, il dominio, il circolo, un trucchetto…) l'app lo dice: in cima alla Scheda
+  con la riga *Resta una scelta da fare*, e nella finestra del livello con *Ti resta da scegliere: 1 trucchetto e 4 incantesimi*.
+- **Master:** *Tavolo → Livelli*, accendi chi sale e *Dai il via*. Vedi chi deve ancora salire;
+  toccando un nome gli togli il via. Se qualcuno è rimasto indietro, *Portalo al 7°* gli dà il via fino al livello del gruppo.
+  **Un errore?** In fondo allo stesso foglio tocca il suo nome (due tocchi): torna indietro di un livello,
+  anche più volte. Dalla scheda di un personaggio puoi sempre farlo salire tu.
+  In *Campagna → Regole del tavolo* c'è *I giocatori salgono di livello da soli* (spenta).
+- **Multiclasse:** nel passaggio di livello scegli *Nuova classe…* invece della tua. Si possono prendere tutte: se il manuale
+  chiederebbe un punteggio che non hai (di solito 13) l'app te lo dice, e decide il master. Le competenze che una seconda classe
+  porta con sé arrivano da sole.
+- **Le classi:** ci sono le dodici del *Manuale del Giocatore* e l'Artefice di Tasha (Artefice, Barbaro, Bardo, Chierico, Druido, Guerriero, Ladro, Mago, Monaco, Paladino,
+  Ranger, Stregone, Warlock). I privilegi con **usi contati**
+  (Ira, Ki, Ispirazione bardica, Incanalare divinità, il Soffio del dragonide…) hanno il loro medaglione tra le *Risorse*.
+- **L'artefice:** le infusioni che conosce si scelgono salendo di livello, come gli incantesimi. Quando ne metti una su un'arma, un'armatura o
+  uno scudo, scrivi *+1* in fondo al nome dell'oggetto (*Spada lunga +1*): i numeri si aggiornano. Gli oggetti replicati e quelli che esistono
+  solo come infusione (*Scudo della repulsione*, *Stivali del sentiero tortuoso*…) si mettono nell'inventario con il loro nome, e l'app li riconosce.
+- **Le sottoclassi:** ci sono tutte quelle del *Manuale del Giocatore* e del *Calderone di Tasha*, le due della *Guida del Dungeon Master*
+  (Dominio della Morte e Paladino spergiuro, da scegliere solo se il master è d'accordo), e tutte quelle della
+  *Guida di Xanathar*, con i nomi del manuale italiano (quello inglese sta nella descrizione). Toccandone una leggi che cosa porta subito e, in *Più avanti*,
+  che cosa arriva dopo e a che livello. Sono **riassunti** scritti per l'app: per la regola intera si apre il manuale.
+  Se quella che vuoi non c'è, *Un'altra* la aggiunge con il suo nome, e i privilegi li scrivi tu.
 
 ## 5. Persone, personaggi e campagne
 
@@ -215,13 +259,13 @@ smettere di giocare per un po' senza che la persona sparisca.
   1. *Chi è*: nome, stemma, e se nei messaggi l'app ne parla al maschile o al femminile.
   2. *Razza*: tutte quelle del Manuale del Giocatore (con l'*Umano variante*, per il dragonide anche il drago da cui discende). Sotto *Da altri manuali*
      ce ne sono altre diciannove: la stirpe personalizzata di Tasha, i lignaggi di Ravenloft, aasimar, tabaxi, genasi… Oppure *Un'altra* scritta a mano.
-  3. *Classe*: una delle dodici del Manuale del Giocatore, oppure l'artefice.
+  3. *Classe*: una delle dodici del Manuale del Giocatore, oppure l'artefice. Ognuna ha la sua figura.
   4. *Caratteristiche*: la serie fissa (15, 14, 13, 12, 10, 8), i 27 punti, oppure i numeri scritti a mano. I bonus della razza li aggiunge l'app.
   5. *Background*: i tredici del Manuale del Giocatore, il *Tormentato* di Curse of Strahd, oppure *Un altro* con il nome e due abilità a scelta.
      Se la razza dà un talento, dopo le abilità c'è un passo in più per sceglierlo.
   6. *Abilità*: quelle che la classe fa scegliere.
   7. *Equipaggiamento*: la dotazione di partenza della classe, da togliere o completare.
-  8. *Riepilogo*: PF, CA, attacchi, e *Parte dal livello*, già sul livello del gruppo. *Crea il personaggio* lo mette in gioco.
+  8. *Riepilogo*: il suo stendardo con cuore e scudo, gli attacchi, e *Parte dal livello*, già sul livello del gruppo. *Crea il personaggio* lo mette in gioco.
 - Il personaggio nasce al **1° livello** e, se deve partire più in alto, sale subito dalla sua scheda: a ogni livello si
   sceglie che cosa prendere. Nome, numeri e competenze si correggono quando vuoi da *Modifica*.
 - **Congeda** (accanto al personaggio): per chi adesso non gioca. Scegli il perché, se vuoi: *Rapita*, *In viaggio*, *Morta*
@@ -235,19 +279,20 @@ smettere di giocare per un po' senza che la persona sparisca.
   tutta salvata e la riapri quando vuoi.
 - **Il tuo nome:** scrivilo, i giocatori lo leggono all'ingresso.
 - **Personaggi:** tocca un nome per decidere **chi lo gioca** (*Nessuno*: lo apri solo tu, dal Tavolo), aprire la scheda,
-  congedarlo o richiamarlo. Un personaggio nato nell'app si può anche **eliminare** (due tocchi).
-- **Giocatori:** *Aggiungi un giocatore* e scrivi come si chiama. L'app gli dà un **nome d'accesso** (per esempio «luca»,
-  si legge sotto il suo nome: *entra come «luca»*). Perché possa entrare, chi gestisce l'app deve creare anche il suo
+  congedarlo o richiamarlo. *Nuovo* ne crea un altro. Un personaggio nato nell'app si può anche **eliminare** (due tocchi).
+- **Giocatori:** *Nuovo* e scrivi come si chiama. L'app gli dà un **nome d'accesso** (per esempio «luca»,
+  si legge toccando il suo nome: *Entra come «luca»*). Perché possa entrare, chi gestisce l'app deve creare anche il suo
   accesso in Firebase (capitolo 11). Togliere un giocatore non cancella i suoi personaggi: restano senza giocatore.
 - **Oggetti della campagna** (la pagina *Oggetti*): le cose che appartengono alla vostra storia (una spada con un nome, una reliquia) le scrivi qui, e **decidi tu quando
   il gruppo le conosce**.
-  - In cima, in *Da descrivere*, trovi quello che qualcuno ha nello zaino e di cui nessuno sa ancora niente. Ci arrivi anche dal suo
-    zaino: tocca la cosa e poi *Descrivila nel catalogo*.
-  - *Aggiungi un oggetto*: da zero, partendo da uno dell'app (tiene i suoi numeri, cambi il nome e la storia) o da un file.
-  - *Dallo a un personaggio*: scegli chi, e **con che nome lo legge** (*un corno di bronzo*). Finché non lo sveli vede solo quello.
-  - *Fallo conoscere al gruppo*: sui telefoni compare un avviso, chi ce l'ha legge la descrizione e i numeri contano. *Nascondilo di
-    nuovo* torna indietro. *Lo sai solo tu* è una nota che i giocatori non leggono mai.
-- **Se sbagli:** prima di ogni tua modifica il gruppo com'era finisce nello storico (*Campagna → Versioni salvate → Gruppo*).
+  - In cima, in *Da descrivere*, trovi quello che qualcuno ha nell'inventario e di cui nessuno sa ancora niente. Ci arrivi anche dal suo
+    inventario: tocca la cosa e poi *Descrivila nel catalogo*.
+  - *Nuovo*: da zero, partendo da uno dell'app (tiene i suoi numeri, cambi il nome e la storia) o da un file.
+  - *Dallo a qualcuno*: scegli chi, e **con che nome lo legge** (*un corno di bronzo*). Finché non lo sveli vede solo quello.
+  - L'interruttore **Il gruppo lo conosce**: quando lo accendi sui telefoni compare un avviso, chi ce l'ha legge la descrizione e i numeri contano.
+    Spegnendolo torna segreto. Nell'elenco il medaglione d'argento è di quelli che il gruppo conosce, quello di pietra degli altri.
+    *Lo sai solo tu* è una nota che i giocatori non leggono mai.
+- **Se sbagli:** prima di ogni tua modifica il gruppo com'era finisce nello storico (*Campagna → Copie di sicurezza → Gruppo*).
   Ogni riga dice che cosa stava per cambiare (per esempio *prima di «Tao: eliminato»*): un personaggio eliminato
   per errore si riprende da lì, con *Rimetti* (due tocchi).
 
@@ -257,47 +302,49 @@ smettere di giocare per un po' senza che la persona sparisca.
 scheda; l'app tiene l'iniziativa, l'ordine dei turni e i PF dei nemici, e **a chi tocca mostra tutto quello che può fare**.
 
 ### Il master: preparare
-1. **Scontro** nella barra in basso (sul computer *Prepara uno scontro*, dal Tavolo).
-2. **Il gruppo:** spunta chi partecipa, poi *Avanti: chi combatte*. Chi è congedato non c'è.
-3. **Chi combatte:** scrivi un nome nella **ricerca** (lupo, guardia…) e tocca *Aggiungi*; ogni tocco ne
-   aggiunge uno. Oppure usa un **gruppo pronto** (Mostri o Persone). Se non c'è, *Crea un mostro*: entra subito nello scontro.
-4. In *In campo*, per ognuno: quanti sono (− e +), **con noi / contro**, **in branco / uno per uno**, **visibili / nascosti**.
+1. Apri **Scontro** dal menu e tocca *Comincia uno scontro*.
+2. **Il gruppo:** ci sono già tutti; tocca chi non partecipa per lasciarlo fuori. Chi è congedato non c'è.
+3. **Le creature:** *Aggiungi* apre il bestiario. Scrivi un nome nella **ricerca** (lupo, guardia…) e toccalo: ogni tocco ne
+   aggiunge uno. Ci sono anche i **gruppi pronti**. Se non c'è, la crei lì: entra subito nello scontro.
+4. Accanto a ognuna, − e + dicono quante sono. Toccandola scegli **da che parte sta**, se giocano **tutte insieme o una per una**, e se **i giocatori la vedono**.
 5. **Tirate l'iniziativa** si accende solo con **almeno un nemico** in campo. Sui telefoni dei giocatori si apre da sola la
-   schermata del tiro. I PNG (alleati, mostri) **tirano da soli**.
+   schermata del tiro. Le creature del master **tirano da sole**.
 6. Quando hanno tirato tutti **lo scontro parte da solo**. Se qualcuno non può tirare, il master tocca *Tira* accanto al suo nome
-   e tira al suo posto.
+   e scrive il numero al suo posto.
 
 ### Il master: durante i turni
-- **La coda:** in cima chi agisce adesso, sotto chi viene dopo; la riga *Round N+1* separa chi ha già giocato.
-  A sinistra di ogni riga c'è il **totale d'iniziativa**. Se due sono pari, *Scambia* li inverte.
-- **I PF dei nemici:** tocca una creatura, scrivi quanti PF e premi **Danno** o **Cura**. Nello stesso pannello ci sono le sue
-  reazioni, la *Scheda*, *Rivela* (se era nascosta) e **Trasforma** (il popolano che si rivela lupo mannaro).
-- **Turno di un mostro:** in alto c'è la sua scheda con le azioni. **Un branco** si gioca un membro alla volta: *Avanti: Lupo 2*,
-  e dopo l'ultimo *Fine turno del branco*.
-- **Sconfitti:** quando una creatura cade, su tutti i telefoni compare l'avviso e la riga esce dalla coda.
-  Il pannello **Sconfitti** in fondo serve a rimediare a un errore: *Rimetti in campo* (torna con 1 PF).
-- **Arrivano rinforzi:** creature nuove a scontro iniziato; **l'iniziativa la tira l'app**. Se sono **evocate**
+- **La fila dei turni** sta in cima: uno stendardo per i personaggi, un rombo per le creature, con il **totale d'iniziativa** e i PF.
+  Chi gioca adesso è il più grande. Toccane un altro per vedere come sta senza cambiare turno; se due sono pari, lì c'è *Passa prima di…*
+- **Sotto c'è chi sta giocando**, con il suo **cuore** e il suo **scudo**: di una creatura attacchi, capacità, incantesimi e reazioni; di un personaggio
+  come sta e che cosa gli resta da usare.
+- **I PF delle creature:** tocca il **cuore**, scrivi quanti e conferma: è lo stesso foglio dei personaggi, e dice prima come finisce.
+  In un **branco** il cuore grande li colpisce insieme (a ognuno tutto, metà o niente), quelli piccoli uno per uno.
+- **Gli altri comandi** sono in fondo alla sua scheda: *Fallo vedere ai giocatori* (se era nascosta), *Passa con il gruppo*, e **Trasforma**
+  (il popolano che si rivela lupo mannaro).
+- **Chi cade:** quando una creatura arriva a zero, su tutti i telefoni compare l'avviso ed esce dalla fila.
+  In fondo resta *A terra*, per rimediare a un errore: *Rimetti in campo* (torna con 1 PF).
+- **Fai entrare qualcuno:** creature nuove a scontro iniziato; **l'iniziativa la tira l'app**. Se sono **evocate**
   giocano subito dopo chi le ha evocate.
-- **Chi è a terra:** sul Tavolo leggi quanti tiri contro la morte ha già segnato (*a terra: 1 successo, 2 fallimenti*).
-- **Turno precedente** se qualcuno ha toccato *Fine turno* per sbaglio.
+- **Chi è a terra:** sul Tavolo leggi quanti tiri contro la morte ha già segnato.
+- **Indietro** se qualcuno ha toccato *Fine turno* per sbaglio.
 - **La fine:** quando tutti i nemici sono a terra parte un conto alla rovescia: *Chiudi ora* oppure **Non è finito**
   (se stanno arrivando rinforzi). *Chiudi lo scontro* lo chiude a mano, con due tocchi perché si chiude per tutti.
 
 ### Chi gioca: l'iniziativa
-- Tocca il numero uscito sul d20: l'app aggiunge il modificatore. *Usa l'ispirazione* fa tirare due dadi e ne spende una.
+- Tocca il numero uscito sul d20: l'app lo disegna sul dado e aggiunge il modificatore. *Usa l'ispirazione* fa tirare due dadi e ne spende una.
 - Se giochi due personaggi le finestre sono due, una dopo l'altra: in testa c'è scritto **per chi** stai tirando.
 
 ### Chi gioca: «Tocca a te»
 Quando è il tuo turno si apre da sola (sugli Android il telefono vibra) la pagina con **tutto quello che puoi fare, nell'ordine in cui si fa**:
-1. In cima i gettoni *Azione · Bonus · Reazione*, il **movimento** (già ridotto se una condizione lo riduce), le condizioni che
+1. In cima i gettoni *Azione · Bonus · Reazione*, il **movimento** (già ridotto se una condizione lo riduce), gli slot, le condizioni che
    contano adesso e l'incantesimo su cui ti stai concentrando.
 2. **Prima di attaccare:** quello che va fatto *prima*, come il **Marchio del cacciatore**. Scegli su chi, e *Lancia*.
    Se è già attivo ma il bersaglio è caduto, o era di uno scontro finito, al suo posto c'è *Sposta*.
-3. **Attacchi:** ogni arma con il numero per colpire e i danni. Hai attaccato? Tocca *Fatto*: l'app conta gli attacchi
-   (*1 di 2*) e toglie la munizione speciale. Sotto ci sono i trucchetti e gli incantesimi d'attacco.
+3. **Attacchi:** ogni arma pronta con il numero per colpire e i danni, e con loro i trucchetti che attaccano. **Tocca l'arma ogni volta che attacchi**: l'app conta gli attacchi
+   (*1 di 2 fatti*) e toglie la munizione speciale.
 4. **Quando colpisci:** quello che si decide a colpo riuscito (Punizione divina, Uccisore di colossi…).
-5. **Azione bonus**, poi **Altro con l'azione**, **Reazioni**, **Quando vuoi**.
-6. **Non adesso:** quello che in questo momento non puoi fare, **con il perché** (slot finiti, concentrazione, già usato…).
+5. **Azione bonus**, **Azione**, **Reazione**, **Quando vuoi**: lo stesso ordine della pagina *Azioni*.
+6. Quello che in questo momento **non puoi fare** si chiude in una riga in fondo alla sua parte: toccala e leggi **il perché** (slot finiti, concentrazione, già usato…).
 
 Tocca una voce per leggere che cosa fa; il pulsante **segna quello che spendi** (azione, slot, usi, concentrazione) sulla scheda.
 Quando si paga a **punti** (ki, stregoneria, imposizione delle mani) scegli quanti con − e +: il prezzo è scritto sul pulsante.
@@ -306,8 +353,9 @@ da usare. Se il master concede un'eccezione, tocca il gettone usato e torna libe
 
 ### Chi gioca: quando non tocca a te
 - La pagina dice **di chi è il turno** e **fra quanti turni tocca a te**.
-- **Che cosa puoi fare** apre le **reazioni** (con i numeri dell'attacco di opportunità) e, sotto, il tuo prossimo turno:
+- Sotto trovi subito la tua **reazione** (con i numeri dell'attacco di opportunità) e, in *Nel tuo turno*, tutto il resto:
   così lo prepari mentre giocano gli altri. La reazione torna all'inizio del tuo turno.
+- **Come stanno** dice, delle creature che avete già ferito, quanti danni hanno preso e come sembrano.
 - Se giochi due personaggi, scegli in alto di quale stai guardando le possibilità; al turno di ognuno l'app passa da sola alla
   scheda giusta.
 - **Se sei a 0 PF**, al posto delle azioni c'è il **Tiro contro la morte**: tocca il numero uscito sul d20 e l'app segna
@@ -317,21 +365,21 @@ da usare. Se il master concede un'eccezione, tocca il gettone usato e torna libe
 
 - **«Manuale»**, accanto a *Mostri, Persone, Alleati*: più di trecento creature delle regole libere (SRD), già in italiano e pronte per lo
   scontro, con attacchi, incantesimi, azioni leggendarie e difese. Si cercano per nome o si sfogliano per specie. Le vede solo il master.
-- Se la campagna ha già una creatura con lo stesso nome, vale quella della campagna. *Modifica* su una creatura del manuale ne crea la
+- Se la campagna ha già una creatura con lo stesso nome, vale quella della campagna. *Fanne una tua* su una creatura del manuale ne crea la
   **vostra versione**; se poi la elimini, torna quella del manuale.
 - Diviso in quattro parti (la quarta è il **Manuale**, qui sopra): **Mostri** (partono contro il gruppo), **Persone** (abitanti e PNG: la parte si sceglie quando entrano
-  in campo) e **Alleati** (combattono con il gruppo e ricordano ferite e slot). La losanga accanto al nome dice la parte:
-  rossa contro, dorata persona, verde alleato. I nomi sono solo in italiano.
-- Ogni modello ha il suo **grado di sfida (GS)** accanto al nome; la lista si può mettere *in ordine di* Nome o Grado di sfida.
+  in campo) e **Alleati** (combattono con il gruppo e ricordano ferite e slot). I nomi sono solo in italiano.
+- **Ogni specie ha il suo segno** nel rombo: la zampa delle bestie, il teschio dei non morti, il drago, il ragno… L'app la capisce dalla scheda; se resta il
+  rombo con le iniziali, sceglila in *Modifica → Specie*.
+- **I ritratti:** *Metti un ritratto*, nella pagina della creatura, mette una tua immagine al posto del segno. **La vedi solo tu**, mai i giocatori.
+- Accanto al nome ci sono il **grado di sfida**, i PF e la CA; la lista va *Per nome* o *Per grado di sfida*.
 - La scheda di un mostro mostra anche i **sei punteggi di caratteristica** con il modificatore, i **tiri salvezza** e le
-  **abilità**. Si modificano dall'editor del modello. Se chiudi l'editor con la **×** dopo aver scritto qualcosa,
+  **abilità**. Si cambiano con *Modifica*. Se chiudi con la **×** dopo aver scritto qualcosa,
   l'app chiede prima: *Continua a modificare* oppure *Esci senza salvare*.
-- Quando metti qualcuno in campo scegli con due pulsanti: *Contro di voi / Con voi*, *Tutti insieme / Uno per uno*,
-  *Li vedono / Nascosti*.
 
 ## 7. Lo scontro completo
 
-Con *Scontro leggero* spento l'app fa anche i conti: colpito o mancato, danni, tiri salvezza. Preparazione, coda, rinforzi e
+Con *Scontro leggero* spento l'app fa anche i conti: colpito o mancato, danni, tiri salvezza. Preparazione, fila dei turni, rinforzi e
 fine sono come nel capitolo 6; cambia questo.
 
 ### Il master
@@ -359,7 +407,7 @@ fine sono come nel capitolo 6; cambia questo.
   bersaglio. Gli **incantesimi di livello** (Palla di fuoco, Dardo incantato…) si lanciano dalla pagina
   *Incantesimi* con *Lancia*, e i danni li applica il master.
 - **Ispirazione**: nel tiro del d20 compare *Usa l'ispirazione*: vantaggio, e ne spendi una.
-- **Oggetto**: compare solo se nello zaino hai qualcosa da usare in combattimento (pozioni, olio, pergamene, acqua santa…).
+- **Oggetto**: compare solo se nell'inventario hai qualcosa da usare in combattimento (pozioni, olio, pergamene, acqua santa…).
   Gli incantesimi dell'Armatura Cremesi stanno tra gli attacchi, come *incantesimi*.
 - **Reazione** (quando non è il tuo turno): *attacco di opportunità* con un'arma da mischia,
   oppure le reazioni della tua scheda (Parata, Protezione…). Torna all'inizio del tuo turno.
@@ -394,14 +442,13 @@ nomi e gli stessi disegni, e i dati si aggiornano da soli: puoi avere la scheda 
 **Quello che apri arriva da destra**, accanto alla pagina, senza coprirla: si legge, si modifica e si toglie, e intanto vedi cambiare i numeri.
 
 ### Chi gioca
-- **Danno e Cura** stanno sullo stendardo: clicca, scrivi il numero, *Invio*.
+- **Danni e cure:** clicca il cuore sullo stendardo (o premi **D** o **C**), scrivi il numero, *Invio*.
 - **Clicca qualsiasi cosa** (un numero, un attacco, un privilegio) e la sua pagina si apre di fianco (capitolo 4).
 
 ### Il master
-- **Tavolo:** clicca lo stendardo di un personaggio e accanto trovi danni e cure, condizioni, ispirazione, indebolimento, i poteri che gli restano e i tiri salvezza.
-- **Scontro, prima:** cerchi le creature e le metti in campo; accanto vedi chi c'è già.
-- **Scontro, durante:** gli stendardi in fila nell'ordine dei turni, e sotto la scheda di chi sta giocando o di chi hai scelto.
-  Le creature nascoste hanno *Rivela*.
+- **Tavolo:** clicca lo stendardo di un personaggio e accanto trovi come sta e i poteri che gli restano; sul cuore e sullo scudo si clicca direttamente.
+  Sotto gli stendardi, i medaglioni di *Tutto il gruppo* e i numeri di tutti a confronto.
+- **Scontro:** gli stendardi in fila nell'ordine dei turni, e sotto la scheda di chi sta giocando o di chi hai scelto.
 - **Bestiario** e **Oggetti:** a sinistra l'elenco con la ricerca, a destra la scheda di quello che hai scelto. *Modifica* cambia tutto:
   i numeri, i tratti, gli attacchi con la portata e i danni.
 - **Campagna:** a sinistra le parti (personaggi, giocatori, regole del tavolo, copie di sicurezza, ultimi accessi), a destra quella aperta.
@@ -420,8 +467,8 @@ che tu la chiuda prima di cambiare pagina.
 
 | Tasto | Che cosa fa |
 |---|---|
-| **1 2 3 4 5** | le sezioni, nell'ordine in cui sono scritte |
-| **D** · **C** · **T** | danno, cura, PF temporanei di chi hai davanti: poi il numero e *Invio* |
+| **1 2 3**… | le pagine del menu, nell'ordine in cui sono scritte |
+| **D** · **C** · **T** | aprono il foglio dei punti ferita su *Danno*, *Cura* o *Temporanei*: poi il numero e *Invio* |
 | **⌘Z** / Ctrl+Z | annulla l'ultimo movimento di PF |
 | **↑** · **↓** | da una riga all'altra di un elenco; **Invio** la apre |
 | **N** · **P** | master, nello scontro: turno successivo e turno precedente |
@@ -433,9 +480,9 @@ che tu la chiuda prima di cambiare pagina.
 - **Storico automatico:** ogni scheda si copia da sola ogni mezz'ora mentre si gioca, prima di salire di livello
   e a fine scontro (anche il bestiario del master). Il **gruppo** si copia prima di ogni modifica del master.
   **Nessuno può cancellare le copie**, nemmeno con il PIN giusto.
-- **Rimettere una versione** (master): *Campagna → Versioni salvate* → scegli la scheda (o *Bestiario*, o *Gruppo*) → *Rimetti*
+- **Rimettere una versione** (master): *Campagna → Copie di sicurezza*, sotto *Le versioni di prima* → scegli la scheda (o *Bestiario*, o *Gruppo*) → *Rimetti*
   (due tocchi). Lo stato di prima finisce a sua volta nello storico, quindi si può sempre tornare indietro.
-- **Copia su file** (master): *Campagna → Scarica una copia su file*. Tieni il file sul computer o su iCloud,
+- **Copia su file** (master): *Campagna → Copie di sicurezza → Scarica una copia*. Tieni il file sul computer o su iCloud,
   per esempio a fine sessione. *Ripristina da un file* rimette schede, bestiario, gruppo e regole (non lo scontro in corso).
 - **Ultimi accessi** (master): chi è entrato, quando e da che telefono. Se qualcosa non torna,
   cambia il PIN di quel profilo dalla console di Firebase.
@@ -453,13 +500,13 @@ che tu la chiuda prima di cambiare pagina.
 ### Copia dei dati veri prima di un aggiornamento
 - Sul computer: `npm start`, poi apri **http://localhost:8080/?sololettura** (senza `?prova`). Compare una fascia dorata
   "Sola lettura": l'app legge i dati veri ma **non salva niente**, nemmeno le correzioni automatiche.
-- Entra come master con il PIN vero e fai *Campagna → Scarica una copia su file*. Poi chiudi la pagina.
+- Entra come master con il PIN vero e fai *Campagna → Copie di sicurezza → Scarica una copia*. Poi chiudi la pagina.
 
 ## 10. Provare senza toccare i dati veri
 
 - Sul computer: nel terminale, nella cartella del progetto, `npm start`, poi apri **http://localhost:8080/?prova**.
 - In prova i PIN sono finti: master `111111`, Rombosogliola `222222`, Petrus `333333`, Rex `444444`.
-  I giocatori che aggiungi tu in prova (*Campagna → Gruppo*) entrano con `000000`.
+  I giocatori che aggiungi tu in prova (*Campagna → Giocatori*) entrano con `000000`.
 - Quello che crei in prova (personaggi, giocatori, scontri) resta solo in quel browser e **non tocca i dati veri**;
   anche le tessere d'ingresso di prova restano separate da quelle vere.
 - Due schede del browser fanno da due telefoni: in prova **ogni scheda ha il suo profilo** (metti il PIN in ognuna)
@@ -468,6 +515,14 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 59 cambia come si legge la scheda**, non quello che c'è scritto: le schede restano quelle di prima e non c'è niente da preparare.
+  - I punti ferita sono un **cuore** che si svuota e la Classe Armatura uno **scudo**. *Danno* e *Cura* non sono più pulsanti a parte: si tocca il cuore.
+  - I poteri, le armi, gli incantesimi e gli oggetti hanno un **medaglione** con la loro figura, che si svuota quando li usi.
+  - C'è una pagina nuova, **Azioni**: attacchi, azioni, azioni bonus e reazioni nell'ordine in cui si fanno. Sul telefono dentro ci sono anche gli *Incantesimi*.
+  - Lo *Zaino* si chiama **Inventario**, con gli interruttori *pronta* e *addosso* accanto alle cose.
+  - Il master, dal *Tavolo*, può far riposare, colpire o curare **tutto il gruppo** in una volta, e ha i numeri di tutti a confronto.
+  - Chi vuole può mettere un **ritratto** al posto dello stemma (capitolo 3).
+  - Chi diventa incapacitato, paralizzato, pietrificato o stordito **perde da solo la concentrazione**, come dice il manuale.
 - **Con la versione 58 il Tavolo del master è cambiato**: gli stendardi sono stesi in orizzontale, uno sotto l'altro, e il colore si ritira verso
   sinistra con i punti ferita. In cima compaiono gli avvisi: i file mandati dai giocatori e chi deve ancora salire di livello. Di chi si sceglie si vedono anche i poteri che gli restano da usare. Sul telefono il master ora riesce a uscire:
   dall'occhio in alto a destra sul Tavolo, o da *Campagna → Cambia profilo o campagna*. Corretti anche due errori: tornando sul
@@ -479,7 +534,7 @@ che tu la chiuda prima di cambiare pagina.
   le stesse voci, gli Oggetti e la Campagna in pagine loro. Le schede restano quelle di prima, non c'è niente da preparare.
   All'ingresso si tocca lo stendardo del proprio personaggio; il PIN è lo stesso. Che cosa si trova dove: capitoli 3 e 8.
 - **Con la versione 55** le cariche di un oggetto si vedono e si spendono anche accanto al suo attacco. Se la tua arma magica è scritta solo tra
-  gli attacchi, la prima volta aprila e tocca *Metti nello zaino*, poi *Metti in sintonia*: da lì in poi le cariche si contano.
+  gli attacchi, la prima volta aprila e tocca *Metti nell'inventario*, poi accendi *In sintonia*: da lì in poi le cariche si contano.
 - **Con la versione 54**, sul telefono del master, toccare una creatura del bestiario la apre **da leggere**: attacchi, capacità, incantesimi. Da lì
   *Aggiungi allo scontro* oppure *Modifica*. Prima quelle della campagna aprivano subito il modulo per modificarle.
   Accanto ai livelli degli incantesimi si vedono le losanghe con il numero di slot.
@@ -495,8 +550,8 @@ che tu la chiuda prima di cambiare pagina.
 - **Con la versione 50** ci sono anche i 95 incantesimi della *Guida di Xanathar*: cercandoli si trovano anche
   con il nome inglese (*toll the dead*, *shadow blade*…).
 - **Con la versione 49**: le pozioni di guarigione *maggiore* e *superiore* erano scambiate rispetto al testo italiano. Adesso la
-  maggiore cura 4d4 + 4 e la superiore 8d4 + 8: chi ne ha una nello zaino controlli con il master quale intendeva.
-- **Con la versione 45 non c'è niente da preparare**: *Le tue scelte* non è più una sezione, si apre da *Rivedi le scelte* in fondo ai privilegi.
+  maggiore cura 4d4 + 4 e la superiore 8d4 + 8: chi ne ha una nell'inventario controlli con il master quale intendeva.
+- **Con la versione 45 non c'è niente da preparare**: *Le tue scelte* non è più una sezione, si apre da *Le scelte dei livelli* in fondo ai privilegi.
 - **Con la versione 44**: chi aveva scritto a mano uno stile o un talento del manuale (per esempio *Duellare*) lo trova già al suo
   posto; per farlo contare nei numeri lo apre e tocca *Fallo contare*.
 - **Con la versione 43 non c'è niente da preparare**: ogni losanga si segna da sola, e la pagina che sul telefono si chiamava
@@ -506,13 +561,13 @@ che tu la chiuda prima di cambiare pagina.
 - **Con la versione 41 entra prima il master**, una volta sola: il suo telefono prepara il gruppo (persone, personaggi, chi gioca
   chi). Fino a quel momento chi gioca usa la sua scheda come sempre, ma se prova a creare o congedare un personaggio legge
   *Prima deve entrare il master*. Poi ognuno scrive il suo nome (*Chi sei* → *Scrivi il tuo nome*) e il master il giorno d'inizio della campagna.
-- Il master **reimporta il bestiario** quando ci sono mostri o PNG nuovi: *Bestiario* (barra in basso) → *Importa dal file*
+- Il master **reimporta il bestiario** quando ci sono mostri o PNG nuovi: *Bestiario* → *Importa*
   (`privato/bestiario.json`, che resta solo sul computer). Oppure glielo manda dall'app chi ha il file (qui sopra, versione 53).
-- **Gli oggetti della campagna** si leggono da un file allo stesso modo: *Oggetti → Aggiungi un oggetto → Leggili da un file* sul
-  computer, *Campagna → Oggetti della campagna → Aggiungi un oggetto → Leggili da un file* sul telefono (`privato/oggetti.json`). Arrivano tutti nascosti: il master fa conoscere quelli che vuole.
+- **Gli oggetti della campagna** si leggono da un file allo stesso modo: *Oggetti → Nuovo → Leggili da un file*
+  (`privato/oggetti.json`). Arrivano tutti nascosti: il master fa conoscere quelli che vuole.
 - Se l'aggiornamento cambia le **regole di sicurezza** (`firestore.rules`), vanno pubblicate nella console di Firebase:
   *Firestore Database → Regole*, si incolla il contenuto del file e *Pubblica*.
-- **Un giocatore nuovo** (aggiunto dal master in *Campagna → Gruppo*) ha bisogno del suo accesso. Lo crea chi gestisce
+- **Un giocatore nuovo** (aggiunto dal master in *Campagna → Giocatori*) ha bisogno del suo accesso. Lo crea chi gestisce
   l'app, nella console di Firebase: *Authentication → Users → Add user*, con email `<nome d'accesso>@example.com`
   (il nome d'accesso è quello che l'app mostra: *entra come «luca»* → `luca@example.com`) e, come password, il suo PIN
   di sei cifre. Finché l'accesso non c'è, quel giocatore non può entrare.

@@ -1,7 +1,7 @@
 /* Test delle campagne: la carta che si legge all'ingresso (nome, inizio, persone, personaggi), la scelta e una campagna nuova. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { stendardiIngresso, CAMPAGNA_BASE, percorso, cartaCampagna, cartaValida, tessere, chiGioca, dataEstesa, iniziata, dalGiorno, ordina, daScegliere, nuovaCampagna, nuovoIdCampagna, conPersonaDi, chiaveRicordo } from "../js/regole/campagne.js";
+import { stendardiIngresso, CAMPAGNA_BASE, percorso, cartaCampagna, cartaValida, tessere, chiGioca, dataEstesa, iniziata, dalGiorno, ordina, daScegliere, nuovaCampagna, nuovoIdCampagna, conPersonaDi, chiaveRicordo, stemmaSullaCarta } from "../js/regole/campagne.js";
 import { normalizzaGruppo, conPersona, conPersonaggio, congeda, conInizio, conChiusa, accessi, schedeDi, eMaster } from "../js/regole/gruppo.js";
 
 const BASE = { nome: "La maledizione di Strahd", master: "dm",
@@ -22,6 +22,17 @@ test("la carta della campagna: nomi e stemmi, mai le schede", () => {
   assert.equal(JSON.stringify(c).includes('"def"'), false);
   assert.equal(cartaValida(c), true);
   assert.equal(cartaCampagna(conChiusa(g, true), info).chiusa, true);
+});
+test("la carta è pubblica: del ritratto non dice niente, nemmeno che c'è", () => {
+  const conFoto = id => ({ ...info(id), stemma: `${INFO[id].stemma}@${id}` }), c = cartaCampagna(base(), conFoto);
+  assert.deepEqual(c, cartaCampagna(base(), info)); assert.equal(conPersonaDi(c, base(), conFoto, "rex"), null, "e non si riscrive per quello");
+});
+test("lo stemma di un altro, come l'ha scelto chi lo gioca: il telefono di un giocatore lo trova sulla carta", () => {
+  const c = cartaCampagna(base(), id => id === "petrus" ? { ...INFO.petrus, stemma: "F-lupo-viola" } : info(id));
+  assert.equal(stemmaSullaCarta(c, "petrus", "Petrus"), "F-lupo-viola"); assert.equal(stemmaSullaCarta(c, "rombosogliola", "Ireena"), "I", "tra due, si guarda il nome");
+  assert.equal(stemmaSullaCarta(c, "petrus", "Petrus il Vecchio"), "F-lupo-viola", "ha cambiato nome, ma ne gioca uno solo"); assert.equal(stemmaSullaCarta(c, "rombosogliola", "Un altro"), "");
+  assert.equal(stemmaSullaCarta(c, "petrus", "Elvira", false), "", "chi ne ha un altro in congedo: quello sulla carta non è lui");
+  for (const carta of [null, undefined, {}, { persone: {} }]) assert.equal(stemmaSullaCarta(carta, "petrus", "Petrus"), ""); assert.equal(stemmaSullaCarta(c, "dm", "Petrus"), "");
 });
 test("un personaggio congedato non sta sulla carta", () => {
   const c = cartaCampagna(congeda(base(), "ireena", { motivo: "rapita", dal: 1 }), info);

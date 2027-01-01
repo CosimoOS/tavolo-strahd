@@ -249,7 +249,7 @@ test("Un gruppo tutto a terra si salta; se non resta nessuno, niente", () => {
   assert.equal(prossimoGruppo({}, branchi, vive), null);
 });
 
-/* ---------- il campo dei PF di una creatura, sul computer ---------- */
+/* ---------- i PF di una creatura, dal suo cuore ---------- */
 import { anteprimaCreatura, dettoCreatura } from "../js/regole/nemici.js";
 
 test("prima di premere si legge che cosa succederà alla creatura", () => {
@@ -318,19 +318,20 @@ test("un testo su più righe si scrive su una sola, così rileggendolo resta una
 });
 
 /* ---------- più creature insieme, e i danni in due pezzi ---------- */
-import { dettoMolti, inDuePezzi, segnaPfMolti, sigle } from "../js/regole/nemici.js";
-test("segnare danni o cure a più creature cambia solo quelle, senza uscire dai limiti", () => {
+import { chiSiGuarda, inDuePezzi, segnaPfMolti, sigle } from "../js/regole/nemici.js";
+test("segnare danni o cure a più creature cambia solo quelle, a ognuna i suoi, senza uscire dai limiti", () => {
   const c = [{ id: "a", pf: 5, max: 11 }, { id: "b", pf: 11, max: 11 }, { id: "d", pf: 2, max: 11 }];
-  assert.deepEqual(segnaPfMolti(c, ["a", "d"], "danno", 4).map(x => x.pf), [1, 11, 0]);
-  assert.deepEqual(segnaPfMolti(c, ["a", "b"], "cura", 8).map(x => x.pf), [11, 11, 2]);
+  assert.deepEqual(segnaPfMolti(c, "danno", [{ id: "a", n: 4 }, { id: "d", n: 9 }]).map(x => x.pf), [1, 11, 0]);
+  assert.deepEqual(segnaPfMolti(c, "cura", [{ id: "a", n: 3 }, { id: "b", n: 8 }]).map(x => x.pf), [8, 11, 2]);
+  assert.equal(segnaPfMolti(c, "danno", [{ id: "a", n: 4 }])[1], c[1], "le altre restano com'erano");
 });
-test("l'avviso dice che cosa è successo a una o a molte", () => {
-  const l = [{ nome: "Lupo 1", prima: 11, dopo: 4 }, { nome: "Lupo 2", prima: 5, dopo: 0 }, { nome: "Lupo 3", prima: 7, dopo: 0 }];
-  assert.equal(dettoMolti(l.slice(0, 1)), "Lupo 1: da 11 a 4 PF");
-  assert.equal(dettoMolti(l.slice(0, 1).concat({ nome: "Lupo 4", prima: 11, dopo: 4 })), "2 creature colpite");
-  assert.equal(dettoMolti(l), "3 creature colpite, 2 a terra");
-  assert.equal(dettoMolti([{ nome: "A", prima: 1, dopo: 4 }, { nome: "B", prima: 1, dopo: 4 }]), "2 creature curate");
-  assert.equal(dettoMolti([{ nome: "A", prima: 4, dopo: 4 }, { nome: "B", prima: 4, dopo: 4 }]), "Sono già tutte al massimo");
+test("in un branco si guarda chi si è scelto; se no il primo che può ancora reagire, e se hanno reagito tutti il primo", () => {
+  const v = [{ id: "a" }, { id: "b" }, { id: "d" }];
+  assert.equal(chiSiGuarda(v, "d", []).id, "d");
+  assert.equal(chiSiGuarda(v, "", [v[0]]).id, "b");
+  assert.equal(chiSiGuarda(v, "caduto", []).id, "a", "chi si era scelto non è più in piedi");
+  assert.equal(chiSiGuarda(v, "a", [v[0]]).id, "a", "quello scelto resta, anche se ha già reagito");
+  assert.equal(chiSiGuarda(v, "", v).id, "a");
 });
 test("i danni di un attacco: i dadi da una parte, le parole dall'altra", () => {
   assert.deepEqual(inDuePezzi("2d4 + 2 perforanti"), ["2d4+2", "perforanti"]);

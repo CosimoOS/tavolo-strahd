@@ -3,11 +3,12 @@
         segue  i PF massimi seguono i livelli
         for…car, maxhp, ca, vel (metri), sintonia, insp (quante al massimo) } */
 import { AB } from "./abilita.js";
-import { conLimite, conMano, maxIspirazione } from "./aMano.js";
+import { conLimite, maxIspirazione } from "./aMano.js";
 import { calcola } from "./base.js";
 import { conClassi } from "./classiAMano.js";
 import { pulisciIdentita, pulisciNumeri } from "./identita.js";
 import { conNumero } from "./numeri.js";
+import { conPosti } from "./inventario.js";
 import { maxSintonia } from "./zaino.js";
 
 /** I posti per le classi nel modulo: più di così non ne ha nessuno. */
@@ -44,7 +45,7 @@ export function conChi(C, S, v) {
   if (v.ca != null && v.ca !== "" && v.ca !== prima.ca) N = conNumero(C, N, "ca", +v.ca + calcola(C, N).ca - caFerma(C, N));
   const chi = pulisciIdentita({ ...(v.nome.trim() !== prima.nome ? { name: v.nome } : {}), ...(v.tags !== prima.tags ? { tags: v.tags } : {}) });
   if (Object.keys(chi).length) N = { ...N, chi: { ...(N.chi || {}), ...chi } };
-  if (v.sintonia !== prima.sintonia) N = conMano(N, "sintonia", "max", v.sintonia === maxSintonia({ ...N, mano: null }, C) ? null : v.sintonia);
+  if (v.sintonia !== prima.sintonia) N = conPosti(N, C, v.sintonia);
   if (v.insp !== prima.insp) N = conLimite(N, "insp", v.insp === maxIspirazione(C, conLimite(N, "insp", null)) ? null : v.insp);
   if (C.vediStato) C.vediStato(S);                                // le regole tornano a guardare la scheda vera
   return N;

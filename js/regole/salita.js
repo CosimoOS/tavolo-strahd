@@ -7,7 +7,18 @@
 import { AB, ABL } from "./abilita.js";
 import { mod, clone, sg } from "./base.js";
 import { mettiAsi, pfTalenti } from "./aumenti.js";
+import { attive } from "./scelte.js";
+import { nudo } from "./origine.js";
 export { pfTalenti };
+
+/** La scheda «a livello zero»: il passo che parte da lì è quello del 1° livello. */
+export const aZero = S => ({ ...S, level: 0, livelli: null });
+/** Un personaggio appena creato ha ancora da fare le scelte del 1° livello (stile, nemico prescelto, sottoclasse…)? */
+export function primoDaFare(C, S) {
+  if (!S.daCompletare) return false;
+  const st = C.passo(aZero(S), C.classeId);
+  return !!st.stile || attive(st.scelte, {}).some(c => c.tipo !== "cambio-stile");
+}
 
 /** I PF massimi che porta il livello, prima di ogni scelta: per l'anteprima nella finestra. */
 export const pfDelLivello = (S, st) => st.pfMedia + (st.pfExtra || 0) + mod(S.scores.cos) + pfTalenti(S);
@@ -37,6 +48,12 @@ export function cheArriva(st, { talenti = [], scelte = [], cambio = {}, gia = nu
   const domande = new Set((st.scelte || []).filter(c => c.tipo === "sottoclasse").map(c => c.titolo)); if (scelte.some(t => /^Maestria in /.test(t))) domande.add("Maestria");
   const privilegi = st.novita.map(n => n[0]).filter(n => !/^(Aumento dei punteggi|Versatilità marziale)/.test(n) && !domande.has(n));
   return [...new Set([...privilegi, ...talenti, ...scelte.filter(x => x !== gia), ...(cambio.togli && cambio.metti ? [`${cambio.metti} al posto di ${cambio.togli}`] : [])])];
+}
+/** Gli stessi nomi con che cosa fanno: [{ nome, testo }]. fonti: elenchi di [nome, testo], dal più preciso (ciò che dà il livello, i talenti,
+    la scheda com'è adesso): vale il primo che lo conosce. Di quello che nessuno racconta («Competenza in Furtività») resta il nome. */
+export function conTesto(nomi, ...fonti) {
+  const noti = new Map(); fonti.flat().forEach(([n, t]) => { const k = nudo(n); if (t && !noti.has(k)) noti.set(k, t); });
+  return nomi.map(nome => ({ nome, testo: noti.get(nudo(nome)) || "" }));
 }
 
 /* «Al 2° livello da paladino», «All'8° livello da mago» */

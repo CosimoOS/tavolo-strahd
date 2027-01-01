@@ -63,7 +63,7 @@ export function apriManda() {
       <div class="fondo colonna"><button type="button" class="btn up grande" data-manda="si"${spento}>${parte ? "Lo mando…" : "Manda al master"}</button><button type="button" class="btn" data-manda="no"${spento}>Annulla</button></div>`
       : fatto ? `<p class="domanda">Mandato: ${fatto}</p><p class="aiuto">Al master compare una finestra la prossima volta che apre l'app, o subito se ce l'ha aperta. Con un tocco li aggiunge.</p>${elenco()}
       <div class="fondo colonna"><button type="button" class="btn up grande" data-manda="chiudi">Fatto</button>${scegli("Mandane un altro")}</div>`
-      : `<p class="domanda">Creature o oggetti, da un file</p><p class="aiuto">Li legge solo il master, che decide se aggiungerli. Tu qui vedi quanti sono, non quali.</p>${elenco()}
+      : `<p class="domanda">Un file per il master</p><p class="aiuto">Creature o oggetti: li legge solo il master, che decide se aggiungerli. Tu qui vedi quanti sono, non quali.</p>${elenco()}
       <div class="fondo colonna">${scegli("Scegli il file")}</div>`, { nuovoPasso: !!nuovoPasso }); };
   disegna(true);
   leggiMandate(d).then(v => { if (!mandate && f.aperta && !file) { mandate = v; if (v.length) disegna(); } }).catch(() => {});
@@ -96,7 +96,7 @@ const titolo = c => c.rotta ? `${esc(c.da)} ti ha mandato un file che non si leg
 function proponi() {
   const c = inAttesa().find(x => !dopo.has(`${x.k}/${x.n}`));
   if (!c || W) { clearInterval(tFinestra); tFinestra = null; return; }
-  if (occupata() || D.inScontro() || [...document.querySelectorAll(".veil")].some(v => !v.hidden)) { tFinestra = tFinestra || setInterval(proponi, 1500); return; }
+  if (occupata() || D.inScontro()) { tFinestra = tFinestra || setInterval(proponi, 1500); return; }
   clearInterval(tFinestra); tFinestra = null; apriConsegna(c.k);
 }
 export function apriConsegna(k) {

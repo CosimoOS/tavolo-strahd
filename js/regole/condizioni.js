@@ -9,7 +9,7 @@ export const COSA_FA = {
   Afferrato: "Velocità 0. Finisce se chi ti afferra è incapacitato o se vieni spinto fuori dalla sua portata.",
   Assordato: "Non senti: fallisci le prove che richiedono l'udito.",
   Avvelenato: "Svantaggio ai tiri per colpire e alle prove di caratteristica.",
-  Incapacitato: "Niente azioni e niente reazioni.",
+  Incapacitato: "Niente azioni e niente reazioni, e perdi la concentrazione.",
   Invisibile: "Non ti si vede senza magia o sensi speciali. Vantaggio ai tuoi tiri per colpire; chi ti attacca ha svantaggio.",
   Paralizzato: "Incapacitato: non ti muovi e non parli. Fallisci i tiri salvezza su Forza e Destrezza. Chi ti attacca ha vantaggio, e da entro 1,5 m ogni colpo è un critico.",
   Pietrificato: "Sei di pietra: incapacitato, non ti muovi e non parli. Fallisci i tiri salvezza su Forza e Destrezza; chi ti attacca ha vantaggio. Resistenza a tutti i danni, immune a veleno e malattie.",
@@ -18,6 +18,19 @@ export const COSA_FA = {
   Stordito: "Incapacitato: non ti muovi e parli a fatica. Fallisci i tiri salvezza su Forza e Destrezza. Chi ti attacca ha vantaggio.",
   Trattenuto: "Velocità 0. Svantaggio ai tuoi tiri per colpire e ai tiri salvezza su Destrezza; chi ti attacca ha vantaggio.",
 };
+
+/** Per quanto dura una condizione, tra tre scelte: [quanti round, come si legge]. Se ne sono già passati si legge quanti ne restano. */
+export const vociDurata = n => [[0, "Senza durata"], [1, "1 round"], n > 1 && n !== 10 ? [n, `${n} round`] : [10, "1 minuto"]];
+/** Chi ha una di queste non può fare niente, e la concentrazione finisce senza tirare. */
+export const FERMO = ["Incapacitato", "Paralizzato", "Pietrificato", "Stordito"];
+/** Che cosa cambia nella scheda accendendo o spegnendo una condizione, e scegliendo per quanto (0: finché non la si toglie). */
+export function conCondizione(S, c) {
+  const conds = S.conds || [], { [c]: _, ...durate } = S.durate || {}, via = conds.includes(c);
+  return { conds: via ? conds.filter(x => x !== c) : [...conds, c], durate, ...(!via && S.conc && FERMO.includes(c) ? { conc: "" } : {}) };
+}
+/** Da dire quando accendere c ha fatto finire la concentrazione: N è quello che cambia. Vuoto se non è finito niente. */
+export const dettoConcentrazione = (S, N, c) => S.conc && N.conc === "" ? `${c}: finisce la concentrazione su ${S.conc}` : "";
+export function conDurata(S, c, n) { const { [c]: _, ...durate } = S.durate || {}; return { durate: n ? { ...durate, [c]: n } : durate }; }
 
 /* indebolimento: ogni livello si somma ai precedenti. La velocità a 0 (livello 5) sostituisce quella dimezzata (livello 2). */
 export const LIVELLI_INDEB = [

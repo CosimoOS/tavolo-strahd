@@ -1,15 +1,16 @@
 /* Gli attacchi della scheda scritti e corretti a mano. Funzioni pure, provate da test/attacchi.test.js.
    Un'arma (una voce di S.weapons): { id, n: nome, t: tipo di danno, note, ab: da quale caratteristica ("fin": la migliore tra Forza e
    Destrezza, "": nessuna), dice: [quanti, facce], magic, adjHit, adjDmg: in più scritto a mano, comp: false se non c'è la competenza,
-   mani: 1 | 2 | "coppia", ranged: a distanza, ammo: munizioni comuni, mun: una scorta speciale, altri: [{ n, f, t }] dadi in più di un
+   riposta: true se l'interruttore «pronta» è spento, mani: 1 | 2 | "coppia", ranged: a distanza, ammo: munizioni comuni, mun: una scorta speciale, altri: [{ n, f, t }] dadi in più di un
    altro tipo, testo: la descrizione }. I numeri li fa base.js. */
 import { ARMI, voceArma } from "./armi.js";
 import { aggiungiScorta } from "./munizioni.js";
 import { dueMani } from "./stili.js";
 import { dado, danniDi } from "./base.js";
 import { chiave } from "./armature.js";
-import { armaDi, definizione, nomeOggetto, radici, serve, usoDellOggetto } from "./oggetti.js";
+import { armaDi, armiDi, definizione, nomeOggetto, radici, serve, usoDellOggetto } from "./oggetti.js";
 import { cariche } from "./testo.js";
+import { armiFuori, righeZaino } from "./zaino.js";
 
 export const TIPI_ATTACCO = ["Taglienti", "Perforanti", "Contundenti", "Acido", "Forza", "Freddo", "Fulmine", "Fuoco", "Necrotici", "Psichici", "Radiosi", "Tuono", "Veleno"];
 export const FACCE = [4, 6, 8, 10, 12, 20];
@@ -42,6 +43,25 @@ export function conAttaccoDi(S, t) {
   return conArma(S, valoriDaOggetto(S, t)) || S;
 }
 
+/* le armi pronte stanno tra gli attacchi, le riposte no: restano scritte com'erano, con «riposta: true» */
+/** Un'arma dell'inventario: { pronta, n: i suoi numeri (una voce di calcola), null se non è mai stata un attacco }. null se non è un'arma. */
+export function armaDellInventario(S, X, t) {
+  const ids = armiDi(S, t).map(w => w.id), di = l => (l || []).find(a => !a.propria && ids.includes(a.id)) || null, n = di(X.atk), via = n ? null : di(X.riposte);
+  return n || via || armaDi(S, t) ? { pronta: !!n, n: n || via } : null;
+}
+/** Tutti gli attacchi che si fanno con quella cosa, pronti o riposti, nell'ordine della scheda: voci di calcola. */
+export const attacchiDellInventario = (S, X, t) => armiDi(S, t).map(w => [...X.atk, ...(X.riposte || [])].find(a => !a.propria && a.id === w.id)).filter(Boolean);
+/** La cosa con cui si fa quell'attacco, scritta come nell'inventario; null se non è una cosa (un pugno, un morso, un incantesimo). */
+export function oggettoDellAttacco(S, id) {
+  const r = [...righeZaino(S).filter(x => x.arma), ...armiFuori(S)].find(x => armiDi(S, x.t).some(w => w.id === id));
+  return r ? r.t : null;
+}
+/** Pronta o riposta. Una mai usata si mette tra gli attacchi con i numeri del manuale; se l'app non li sa la scheda resta com'è. */
+export function conPronta(S, t, si) {
+  const sue = armiDi(S, t); if (!sue.length) return si ? conAttaccoDi(S, t) : S;
+  return { ...S, weapons: S.weapons.map(w => { if (!sue.includes(w) || !!w.riposta === !si) return w; const { riposta, ...resto } = w; return si ? resto : { ...resto, riposta: true }; }) };
+}
+
 /** Le cariche della cosa con cui si attacca (la Mazza del terrore): { k, max, restano, d: che cos'è, posto: dov'è nello zaino, -1 se non c'è,
     manca: "zaino", "sintonia" o "addosso" se ancora non contano, "" se si possono spendere }. null se non ne ha. L'attacco e l'oggetto si
     riconoscono dal nome, anche se nello zaino è scritto un po' diverso. */
@@ -50,8 +70,8 @@ export function caricheDi(S, nome) {
   const t = posto < 0 ? nome : inv[posto], uso = usoDellOggetto(S, t);
   return uso && { ...uso, d: definizione(S, t), posto, manca: posto < 0 ? "zaino" : serve(S, t) };
 }
-/** Le cariche in poche parole, accanto all'attacco: «2 cariche su 3», o che cosa manca per usarle: «3 cariche, ma non è nello zaino». */
-export const diciCariche = c => c.manca ? `${cariche(c.max)}, ma non è ${{ zaino: "nello zaino", sintonia: "in sintonia", addosso: "addosso" }[c.manca]}` : cariche(c.restano, c.max);
+/** Le cariche in poche parole, accanto all'attacco: «2 cariche su 3», o che cosa manca per usarle: «3 cariche, ma non è nell'inventario». */
+export const diciCariche = c => c.manca ? `${cariche(c.max)}, ma non è ${{ zaino: "nell'inventario", sintonia: "in sintonia", addosso: "addosso" }[c.manca]}` : cariche(c.restano, c.max);
 
 /** Il bonus magico da scrivere accanto al nome di un attacco; 0 se il nome lo dice già («Pugnale +1»). */
 export const segnoMagico = a => { const m = +a.magic || 0; return m && !new RegExp(`\\+${m}(?!\\d)`).test(a.n || "") ? m : 0; };

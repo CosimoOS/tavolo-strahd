@@ -4,7 +4,9 @@
    e da lì arriva alle schede (conosci() in regole/oggetti.js), qualunque dei suoi nomi ci sia scritto nello zaino. */
 import { chiave } from "./armature.js";
 import { conAttaccoDi } from "./attacchi.js";
-import { cercaOggetti, cercatore, definizione, nomeOggetto, radici, sottoOggetto } from "./oggetti.js";
+import { elencoNomi } from "./gruppo.js";
+import { CATEGORIE, cercaOggetti, cercatore, definizione, nomeOggetto, radici, sottoOggetto } from "./oggetti.js";
+import { figuraOggetto } from "./qualeFigura.js";
 import { aggiungiAlloZaino } from "./zaino.js";
 
 /* sempre in ordine di chiave: il database non promette di ridarle nell'ordine in cui le ha ricevute */
@@ -19,12 +21,19 @@ export const perIlGruppo = elenco => Object.fromEntries(voci(elenco).filter(([, 
 export const conNoto = (elenco, k, noto) => elenco[k] ? { ...elenco, [k]: { ...elenco[k], noto: !!noto } } : elenco;
 export const senzaVoce = (elenco, k) => Object.fromEntries(Object.entries(elenco).filter(([x]) => x !== k));
 
-/** Le righe del catalogo, in ordine di nome o dalla più vicina a ciò che si cerca: [{ k, n, sotto, noto, chi: [i nomi di chi ce l'ha] }].
+/** «Ce l'ha Ada», «Ce l'hanno Ada e Bruno»; niente se non ce l'ha nessuno. */
+export const dettoChi = chi => chi.length ? `${chi.length > 1 ? "Ce l'hanno" : "Ce l'ha"} ${elencoNomi(chi)}` : "";
+const minuscola = t => t.charAt(0).toLowerCase() + t.slice(1);
+/** Le righe del catalogo, in ordine di nome o dalla più vicina a ciò che si cerca: [{ k, n, figura, sotto, detto, noto, chi: [i nomi di chi
+    ce l'ha] }]. sotto: che cos'è per intero; detto: la riga piccola dell'elenco (se è un segreto, chi ce l'ha o almeno che cos'è).
     schede: [{ nome, S }]. Ce l'ha anche chi nello zaino l'ha scritto con un altro dei suoi nomi, o l'ha messo da parte. */
 export function righeCatalogo(elenco, schede, parola = "") {
   const tutti = conChiave(elenco).sort((a, b) => a.n.localeCompare(b.n, "it")), qualE = cercatore(tutti);
   const hanno = schede.map(({ nome, S }) => ({ nome, k: new Set(testi(S).map(t => (qualE(t) || {}).k)) }));
-  return cercaOggetti(parola, tutti).map(d => ({ k: d.k, n: d.n, sotto: sottoOggetto(d), noto: !!d.noto, chi: hanno.filter(x => x.k.has(d.k)).map(x => x.nome) }));
+  return cercaOggetti(parola, tutti).map(d => {
+    const chi = hanno.filter(x => x.k.has(d.k)).map(x => x.nome), che = dettoChi(chi) || CATEGORIE[d.tipo] || CATEGORIE.altro;
+    return { k: d.k, n: d.n, figura: figuraOggetto(d.n, d), sotto: sottoOggetto(d), detto: d.noto ? che : `Segreto, ${minuscola(che)}`, noto: !!d.noto, chi };
+  });
 }
 /** Un oggetto che sta su una scheda e che il gruppo non conosce, ma il master sì: { k, d }; null negli altri casi. */
 export function segreto(elenco, t) {

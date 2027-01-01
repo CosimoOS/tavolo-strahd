@@ -1,6 +1,5 @@
 /* Monaco (regole libere: SRD 5.1). Sottoclasse: Via della Mano Aperta; le altre, dai manuali del gruppo, stanno in sottoclassi/monaco.js.
    La CA senza armatura, il dado dei colpi senz'armi, la velocità e i tiri salvezza dell'Anima adamantina li calcola la scheda. */
-import { sg } from "../regole/base.js";
 import { dadoArti as dado, conMod } from "./comune.js";
 import { MONACO } from "./sottoclassi/monaco.js";
 
@@ -71,7 +70,7 @@ export default {
       ["Difesa paziente", "1 ki, azione bonus: Schivata."],
       ["Passo del vento", "1 ki, azione bonus: Disimpegno o Scatto, e per quel turno salti il doppio."],
       ["Movimento senza armatura", `+${metri(L)} m di velocità senza armatura né scudo, già inclusi${L >= 9 ? "; nel tuo turno corri sulle pareti e sull'acqua senza cadere" : ""}.`]);
-    if (L >= 3) f.push(["Deviare proiettili", `Reazione quando un attacco con arma a distanza ti colpisce: riduci i danni di 1d10 ${sg(X.M.des + L)}. Se arrivano a 0 e hai una mano libera afferri il proiettile; con 1 ki lo rilanci subito: attacco a distanza con competenza, gittata 6/18 m, e il proiettile conta come arma da monaco.`]);
+    if (L >= 3) f.push(["Deviare proiettili", `Reazione quando un attacco con arma a distanza ti colpisce: riduci i danni di 1d10 + ${Math.max(0, X.M.des + L)}. Se arrivano a 0 e hai una mano libera afferri il proiettile; con 1 ki lo rilanci subito: attacco a distanza con competenza, gittata 6/18 m, e il proiettile conta come arma da monaco.`]);
     if (L >= 4) f.push(["Caduta lenta", `Reazione quando cadi: riduci i danni da caduta di ${5 * L}.`]);
     if (L >= 5) f.push(["Attacco extra", "Due attacchi quando usi l'azione di attacco."],
       ["Colpo stordente", `Quando colpisci in mischia, anche senz'armi, 1 ki: tiro salvezza su Costituzione CD ${cd} o stordito fino alla fine del tuo prossimo turno.`]);

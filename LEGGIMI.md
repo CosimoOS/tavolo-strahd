@@ -83,12 +83,12 @@ Dopo aver pubblicato le regole conviene fare un giro con due telefoni (il master
 
 I modelli dei nemici (CA, PF, attacchi, cosa fanno in combattimento) e i gruppi pronti stanno in
 `privato/bestiario.json`. Quel file non viene mai pubblicato. Per caricarlo:
-entra come **Master**, apri lo Scontro, tocca **Bestiario** e poi **Importa dal file**, scegli `privato/bestiario.json`.
+entra come **Master**, apri il **Bestiario**, tocca **Importa** e scegli `privato/bestiario.json`.
 Da quel momento i modelli sono su Firebase, nella zona che solo il master può leggere, e li ritrova su ogni suo telefono.
 Importarlo di nuovo aggiorna i modelli con lo stesso nome e lascia gli altri.
 
 Gli **oggetti della campagna** funzionano allo stesso modo: stanno in `privato/oggetti.json` e si caricano, sempre come Master, da
-*Oggetti della campagna → Aggiungi un oggetto → Leggili da un file*. Arrivano tutti nascosti al gruppo.
+*Oggetti → Nuovo → Leggili da un file*. Arrivano tutti nascosti al gruppo.
 
 ## Test delle regole
 
@@ -101,25 +101,29 @@ npm test
 | Cartella / file | Cosa contiene |
 |---|---|
 | `index.html` | L'unica pagina dell'app: profili, PIN, scheda |
-| `css/` | Tema Cremesi (`tema.css`), scheda, profili, scontro; `vetro.css` è lo stile "Vetro di Barovia": menu in basso a sole icone, controlli di vetro, carte, pagine; `turno.css` la pagina «Tocca a te»; `cosa.css` e `oggetti.css` le pagine che si aprono toccando una cosa; `monete.css` le cinque tessere delle monete (il disegno è fermo: lo controlla `test/monete.test.js`); `pc.css` e `pc-tavolo.css` (caricati per ultimi) sono la versione per computer e valgono solo da 1000 pixel di larghezza in su |
-| `js/telaio.js`, `js/pagine/`, `js/disegno/` | La cornice (stendardo, menu, striscia dello scontro), le pagine della scheda, del Tavolo e degli Oggetti, i pezzi con cui sono fatte. Telefono e computer usano gli stessi: cambia solo dove stanno |
-| `js/cose/` | Le pagine che si aprono toccando una cosa della scheda (un numero, un attacco, una risorsa, un incantesimo, un oggetto, un privilegio…): che cos'è, da dove viene, *Modifica*, *Togli*. `aggiungi.js` è il menu *+ Aggiungi* |
+| `css/` | I colori stanno in `tema.css`. Le pagine sono fatte con i **pezzi** di `pezzi.css` (cuore, scudo, medaglioni, righe, interruttori), messi al loro posto da `disposizione.css` (telefono e computer); `telaio.css` è la cornice: menu, striscia, fogli che salgono dal basso o arrivano da destra; `fogli.css` l'interno delle finestre; `lotta.css` lo scontro e le creature. Questi cinque si caricano per ultimi e valgono dentro `.app`. Gli altri file sono lo stile di prima e servono solo alle finestre che non sono ancora rifatte (lo scontro completo passo per passo, i moduli): le loro regole finiscono con `:where(:not(.app *))`, così non toccano le pagine nuove. `monete.css` sono le cinque tessere delle monete (il disegno è fermo: lo controlla `test/monete.test.js`) |
+| `js/telaio.js`, `js/pagine/` | La cornice (stendardo, menu, striscia dello scontro) e le pagine: `gioco.js` la scheda di chi gioca, `gruppo.js` gli stendardi del gruppo, `oggetti.js` quelli della campagna. Telefono e computer usano gli stessi pezzi: cambia solo dove stanno |
+| `js/disegno/` | I pezzi con cui sono fatte le pagine (`pezzi.js`), i medaglioni delle cose che si possono fare (`mosse.js`), le figure (`figure.js`), i dadi (`dadi.js`), i segni delle creature (`creature.js`), i ritratti (`ritratti.js`, `immagini.js`); `morph.js` cambia solo ciò che è cambiato, così niente salta |
+| `js/cose/` | Le pagine che si aprono toccando una cosa della scheda (un numero, un attacco, una risorsa, un incantesimo, un oggetto, un privilegio…): che cos'è, da dove viene, *Modifica*, *Togli*. `pf.js` il foglio dei punti ferita, `ritratto.js` l'immagine da mettere nello scudo, `aggiungi.js` il menu *Aggiungi* |
 | `js/oggetti/` | Il dizionario degli oggetti: comuni, magici (`magici.js`, `magiciAltri.js` dalle regole libere; `magiciManuali.js` da Guida del Dungeon Master, Tasha e Xanathar), armature. `voci.js` sono le parole con cui si scrive una voce. Nomi, numeri e una riga nostra |
-| `js/oggettiCampagna.js`, `js/sceltaOggetti.js` | Gli oggetti della campagna, che il master scrive e fa conoscere quando vuole; la finestra per trovare un oggetto e metterlo nello zaino |
+| `js/oggettiCampagna.js`, `js/sceltaOggetti.js` | Gli oggetti della campagna, che il master scrive e fa conoscere quando vuole; la finestra per trovare un oggetto e metterlo nell'inventario |
 | `js/app.js` | Avvio: decide quale schermata mostrare |
 | `js/config.js` | Prova locale o Firebase; PIN di prova |
 | `js/archivio.js` | L'unico file che parla col database |
-| `js/accesso.js` | Schermata d'ingresso (la campagna, poi una tessera per persona) e tastierino del PIN |
+| `js/accesso.js` | Schermata d'ingresso (la campagna, poi uno stendardo per personaggio) e tastierino del PIN |
 | `js/campagne.js` | Le campagne sul telefono: le carte dell'ingresso, quale si sta giocando, la finestra «Nuova campagna» |
-| `js/chiSei.js` | Il pannello «Chi sei», al centro: la persona, i suoi personaggi, i congedati, le campagne, *Cambia profilo* |
+| `js/chiSei.js` | Il foglio «Chi sei»: la persona, i suoi personaggi, i congedati, le campagne, *Cambia profilo* |
 | `js/gruppo.js` | Il salvataggio del gruppo e le finestre comuni a giocatore e master: il nome della persona, congedare, richiamare |
-| `js/scheda.js` | La scheda del personaggio divisa in pagine, il menu in basso, l'avatar e il tastierino dei PF |
-| `js/tavolo.js` | Il Tavolo, la pagina di casa del master: scontro in corso, gruppo, strumenti |
+| `js/scheda.js` | La scheda aperta: i dati, il salvataggio, «Annulla», che cosa può fare chi la guarda (`ctx`) |
+| `js/salita.js`, `js/aumento.js` | Salire di livello: l'annuncio, le scelte, il riassunto finale |
+| `js/tavolo.js` | Il Tavolo, la pagina di casa del master: avvisi, stendardi, tutto il gruppo, i numeri a confronto |
+| `js/insieme.js`, `js/regole/insieme.js` | Una cosa sola a più persone: riposi, ispirazione, danni e cure divisi |
 | `js/altro.js` | La pagina Campagna del master: personaggi, giocatori, regole del tavolo, copie di sicurezza, accessi |
-| `js/gruppoMaster.js` | La sezione *Gruppo* della pagina Campagna: nome della campagna, giocatori, personaggi (chi li gioca, congedarli, eliminarli) |
+| `js/gruppoMaster.js` | Le finestre di *Personaggi* e *Giocatori* nella pagina Campagna: nome della campagna, giocatori, personaggi (chi li gioca, congedarli, eliminarli) |
 | `js/creazioneGuidata.js` | La creazione guidata di un personaggio, un passo per schermata |
 | `js/sceltaIncantesimi.js`, `js/scelteFinestra.js` | Le finestre per scegliere trucchetti e incantesimi, e per fare le scelte rimaste indietro (stile, circolo, dominio…) |
-| `js/possibilita.js` | La pagina «Tocca a te» dello scontro leggero: che cosa può fare chi gioca, nell'ordine del turno. Sul telefono, fuori dal turno, è la finestra «Che cosa puoi fare» |
+| `js/possibilita.js` | La pagina «Tocca a te» dello scontro leggero: che cosa può fare chi gioca, nell'ordine del turno; fuori dal turno, che cosa può fare adesso e che cosa potrà fare |
+| `js/regole/azioni.js`, `magiaBreve.js`, `js/classi/inUnaRiga.js`, `gittate.js` | L'ordine della pagina *Azioni*, lo stesso dello scontro; la riga che dice in breve che cosa fa ogni potere e ogni incantesimo, con tempo e distanza |
 | `js/computer.js`, `js/ricerca.js` | Sul computer: i tasti rapidi e il loro elenco, il tasto Tab dentro le finestre; la ricerca (⌘K) |
 | `js/consegne.js`, `js/regole/consegne.js` | Un file di creature o oggetti da un giocatore al master, dentro l'app: sta in `storico/<scheda>/versioni/consegna-<n>`, il master segna in `dm/consegne` fin dove è arrivato |
 | `js/copie.js` | Storico automatico delle schede, del bestiario e del gruppo; copia su file |
@@ -141,12 +145,14 @@ npm test
 | `js/regole/` | Conti della 5e, funzioni pure provate dai test |
 | `js/regole/aMano.js`, `modifiche.js`, `numeri.js` | Quello che si corregge o si aggiunge a mano sopra a ciò che la scheda calcola da sola; gli effetti in corso; da dove viene ogni numero |
 | `js/regole/oggetti.js`, `oggettoMio.js`, `catalogo.js` | Che cos'è un oggetto dal suo nome, quando conta e che cosa dà; quello scritto a mano; il catalogo della campagna e che cosa ne sa il gruppo |
-| `js/regole/tabelle.js`, `tavolo.js` | Che cosa sta in ogni colonna delle tabelle per computer: attacchi, incantesimi, zaino, gruppo |
+| `js/regole/tabelle.js`, `tavolo.js` | Che cosa c'è da mostrare di attacchi, incantesimi, inventario e gruppo; gli avvisi del Tavolo |
 | `js/regole/attesa.js` | Le cose che l'app farebbe da sola (passare al personaggio di cui comincia il turno) aspettano che si chiuda la finestra davanti |
-| `js/regole/zaino.js` | Zaino: sintonia (massimo tre), quantità, togliere un oggetto, metterlo da parte e riprenderlo com'era |
+| `js/regole/zaino.js`, `inventario.js` | L'inventario: le sezioni, che cosa è addosso o pronto, sintonia e quanti posti, quantità, togliere un oggetto, metterlo da parte e riprenderlo com'era |
+| `js/regole/qualeFigura.js`, `gemme.js`, `losanghe.js` | Quale figura va su ogni medaglione, quanto è pieno, e quale losanga cambia quando la si tocca |
+| `js/regole/specie.js`, `ritratti.js` | La specie di una creatura dalla sua scheda, e il suo segno; quanto può pesare un ritratto e chi lo vede |
 | `js/regole/schermo.js`, `js/schermo.js` | iPhone con l'app installata: tiene la pagina alta quanto lo schermo vero (altrimenti la barra in basso resta sollevata nelle pagine corte) e legge le misure dello schermo; decide anche il titolo della finestra |
 | `js/regole/condizioni.js` | Che cosa comporta ogni condizione e ogni livello di indebolimento: i testi che la scheda mostra sotto le condizioni attive |
-| `js/regole/morte.js` | Danni a 0 PF e tiri contro la morte; anche i testi della scheda: l'etichetta *A terra / Stabile / Morto* (`avvisoMorte`), l'avviso unico dopo un danno (`notaDanno`) e la riga sotto il numero nel tastierino dei PF (`anteprimaPf`) |
+| `js/regole/morte.js`, `segnaPf.js`, `pf.js` | Danni a 0 PF e tiri contro la morte, con i loro testi (`avvisoMorte`, `notaDanno`, `anteprimaPf`); che cosa succede ai PF segnando un danno, una cura, dei temporanei |
 | `js/regole/battaglia.js` | Che cosa mostra lo scontro (completo o leggero); `firmaPf` fa seguire subito al master i PF dei personaggi |
 | `js/regole/attacco.js`, `js/regole/nemici.js` | Conti dell'attacco e dei nemici; `primoPasso` salta *Chi attacchi?* se il nemico è uno solo, `dopoBersaglio` salta *Con cosa attacchi?* a metà di un incantesimo a raggi, `nemiciCaduti` conta i nemici davvero sconfitti a fine scontro |
 | `js/regole/possibilita.js`, `datiTurno.js` | Che cosa può fare un personaggio nel suo turno e fuori: voci, costi, perché una cosa adesso non si può, «Annulla». `datiTurno.js` dice quando si usa ogni privilegio e incantesimo |
@@ -155,7 +161,8 @@ npm test
 | `js/regole/turno.js`, `magia.js` | Le azioni del turno (attacco extra, raggi, azione bonus, reazione) e gli incantesimi: slot, trucchetti d'attacco, quali si usano nell'attacco guidato |
 | `js/passi.js` | La finestra a passi (attacco, iniziativa, moduli). Con `modificata` la × chiede prima di chiudere se c'è qualcosa di non salvato (modifica scheda, editor dei mostri) |
 | `js/regole/tocchi.js` | Avviso quando si tocca un comando spento (il motivo sta sul comando, in `data-perche`) |
-| `js/stemmi.js` | Gli stemmi in SVG |
+| `js/stemmi.js` | Gli stemmi, il cuore, lo scudo e i medaglioni in SVG; il ritratto dentro lo scudo |
+| `img/creature/` | Le immagini delle specie di creature, quando ci sono. I ritratti dei personaggi non stanno nel codice: sono in `campagna/gruppo` (li legge solo il gruppo), quelli delle creature del master in `dm/ritratti` |
 | `firestore.rules` | Chi può leggere e scrivere cosa su Firebase |
 | `strumenti/` | Server locale e pagina di importazione |
 | `originali/` | La vecchia scheda e i dati esportati, intatti |

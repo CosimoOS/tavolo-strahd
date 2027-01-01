@@ -11,7 +11,8 @@
      scelte                        le scelte fatte salendo di livello
      chi                           «Modifica scheda»: nome, classi, numeri di base
      agg · agg:ris                 il menu «Aggiungi», o direttamente una cosa nuova
-     io · pf · cond · conc · temp · indeb · stemma · sezioni · riposo:lungo    chi è e come sta (js/cose/stato.js)
+     pf · pf:cura · temp           i punti ferita (js/cose/pf.js): dal cuore, o da un comando preciso
+     io · cond · conc · indeb · sint · stemma · sezioni · riposo:lungo    chi è e come sta (js/cose/stato.js)
      via:ris                       ciò che si è tolto da un elenco, da rimettere */
 import { apriAggiungi, apriTolti } from "./aggiungi.js";
 import { apriArma, apriScorta } from "./attacco.js";
@@ -22,6 +23,7 @@ import { apriIncantesimo } from "./incantesimo.js";
 import { apriNumero } from "./numero.js";
 import { apriIncantesimoOggetto, apriOggetto } from "./oggetto.js";
 import { apriOrigine, apriScelte } from "./origine.js";
+import { apriPf } from "./pf.js";
 import { apriPrivilegio } from "./privilegio.js";
 import { apriRisorsa, apriSlot } from "./risorsa.js";
 import { apriStato, eStato } from "./stato.js";
@@ -43,6 +45,8 @@ export function apriCosa(ctx, che) {
   if (tipo === "mano") return apriCorrezioni(ctx, apriNumero);
   if (tipo === "gru") return apriOrigine(ctx, id);
   if (tipo === "scelte") return apriScelte(ctx, { aggiungi: indietro => apriAggiungi(ctx, { quale: "scelte", indietro }) });
+  if (tipo === "pf") return apriPf(ctx, id);
+  if (tipo === "temp") return apriPf(ctx, "temp");
   if (tipo === "chi") return apriChi(ctx);
   if (tipo === "agg") return apriAggiungi(ctx, { quale: id });
   if (tipo === "via") return apriTolti(ctx, id);

@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { PERSONAGGI, PROFILI, profilo, impostaGruppo, scegliCampagna, suGruppo, gruppoAttuale, infoScheda, cartaAttuale, nomeDi, gruppoSalvato } from "../js/personaggi/index.js";
 import { calcola, normalizza } from "../js/regole/base.js";
 import { tessere } from "../js/regole/campagne.js";
+import { ritrattoDi } from "../js/disegno/ritratti.js";
 
 const LIA = { id: "lia", name: "Lia", classe: "guerriero", stemma: "L-viola-scudo", femminile: true, tags: ["Umana"], kv: [], skills: ["Atletica"],
   def: { level: 1, maxhp: 12, hp: 12, ca: 16, speed: "9 m", scores: { for: 16, des: 12, cos: 14, int: 10, sag: 10, car: 8 },
@@ -51,6 +52,13 @@ test("la stessa scheda resta lo stesso oggetto; se cambia, viene ricomposta", ()
   assert.equal(PERSONAGGI.lia.name, "Lia la Rossa");
 });
 
+test("il ritratto arriva con il gruppo: lo stemma lo richiama, dovunque lo si disegni", () => {
+  const FOTO = `data:image/jpeg;base64,${"AbC9+/".repeat(20)}==`, g = conLia({ ritratto: FOTO }); g.personaggi.rex.ritratto = FOTO; impostaGruppo(g);
+  assert.equal(PERSONAGGI.lia.stemma, "L-viola-scudo@lia"); assert.equal(PERSONAGGI.rex.stemma, "R@rex"); assert.equal(infoScheda("rex").stemma, "R@rex"); assert.equal(profilo("rex").stemma, "R@rex"); assert.equal(ritrattoDi("rex"), FOTO);
+  assert.equal(PERSONAGGI.petrus.stemma, "P"); assert.ok(!JSON.stringify(cartaAttuale()).includes("@"));
+  scegliCampagna("miniera"); assert.equal(ritrattoDi("rex"), "", "un'altra campagna non lo vede");
+  impostaGruppo(null); scegliCampagna(""); assert.equal(PERSONAGGI.rex.stemma, "R");
+});
 test("un personaggio congedato sparisce dalle schede ma resta ritrovabile", () => {
   impostaGruppo(conLia({ congedo: { motivo: "in viaggio", dal: 5 } }));
   assert.deepEqual(profilo("rex").personaggi, ["rex"]);

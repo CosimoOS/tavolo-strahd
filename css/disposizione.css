@@ -8,7 +8,8 @@
 .pc .app{--lato:288px;--pannello:400px;--colonna:690px;--stacco:48px;--celle:5;display:grid;grid-template-columns:var(--lato) minmax(0,1fr);background:radial-gradient(44% 62% at 6% 0,color-mix(in srgb,var(--chiaro) 24%,transparent),transparent 74%),var(--fondo)}
 .pc .lato{position:relative;z-index:3;display:flex;flex-direction:column;min-height:0;padding:0 28px 16px}
 .pc .lato > .sten{flex:none;width:232px}
-.pc .lato > .grande{height:clamp(338px,47cqh,412px);padding-top:clamp(18px,4cqh,36px);--ste:clamp(58px,8.400cqh,72px)}
+.pc .lato > .grande{height:clamp(338px,47cqh,412px);padding-top:clamp(18px,4cqh,36px);--ste:clamp(58px,8.400cqh,72px);--fig:92px}
+.pc .grande .due-f{gap:14px}
 .pc .lato > .grande .chi .nome{margin-top:10px}
 .pc .lato > .corto{height:clamp(210px,30cqh,262px);padding:30px 14px 40px}
 .pc .lato > .corto .ste{width:84px}
@@ -39,6 +40,7 @@
 .pc .app.con-pannello > .corpo{padding-right:calc(var(--pannello) + 28px)}
 .pc .corpo.piena{padding:0;overflow:hidden}
 .pc .corpo.piena .pag{width:100%;height:100%}
+.pc .corpo.piena .pag.deserta{width:auto;padding:54px 40px 0 52px}
 .pc .corpo.appesa{padding:0 40px 60px 52px}
 .pc .corpo.appesa .pag{width:min(1160px,100%)}
 .pc .pag > .fatti,.pc .pag > [data-mk] > .fatti{margin-top:26px}
@@ -46,29 +48,32 @@
 .pc .testa + .scelta{width:max-content;margin-top:24px}
 .pc .testa + [data-mk^=privilegi] > :first-child{margin-top:36px}
 .pc #purse{margin-top:28px}
-.pc .car{margin-top:34px}
+.pc .mis{margin-top:34px}
+.pc .mis > section{margin-top:40px}
 .pc .nota-g{height:calc(100cqh - 230px)}
 .pc .coppia{max-width:380px}
-.pc .riga.att{grid-template-columns:minmax(0,1fr) 72px 104px;gap:0 18px}
+.pc .riga.att{grid-template-columns:38px minmax(0,1fr) 72px 104px;gap:0 18px}
+.pc .riga.att > :is(span:not(.n,.med),.nota-a){margin-left:-5px;padding-left:0}
 .pc section > header > .colonne{grid-template-columns:72px 104px;gap:18px}
 .pc .comp > div{grid-template-columns:168px minmax(0,1fr);gap:0 20px}
-.pc .dettaglio{inset:0 0 0 auto;width:var(--pannello);box-shadow:-6px 0 22px rgba(0,0,0,.26);transform:translateX(104%)}
-.pc .d-dentro{padding:50px 32px 24px}
 
 .pc .velo{display:none}
-
-/* lo zaino: le sezioni in due colonne alte più o meno uguali */
-:where(.app) .due-z{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:0 46px;margin-top:38px}
-:where(.app) .due-z > div > section:first-child{margin-top:0}
-:where(.app) .due-z > div > section + section{margin-top:34px}
-:where(.app) .troppe{color:var(--male)}
-:where(.app) .fondo-z{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:34px;padding-top:18px;border-top:1px solid var(--linea)}
 
 /* il tavolo del master: a sinistra gli stendardi stesi da un'asta sola, accanto chi si è scelto. Quello scelto arriva più lontano degli altri */
 .pc .corpo.larga{padding:54px 40px 70px 52px}
 .pc .corpo.larga .pag{width:min(1160px,100%)}
 .pc .testa .azioni{margin:0}
-.pc .tavola{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);align-items:start;gap:36px 30px;margin-top:34px}
+/* le azioni, gli incantesimi, l'inventario: due colonne quando c'è posto, una quando si apre il pannello di fianco */
+.pc .corpo.larga .pag,.pc .tt{container:pag/inline-size}
+.pc .due-m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px;align-items:start;margin-top:34px}
+.pc .due-m > div > section:first-child{margin-top:0}
+.pc .due-m section + section{margin-top:38px}
+.pc .due-m .riga.att{grid-template-columns:38px minmax(0,1fr) 46px 88px;gap:0 10px}
+.pc .due-m .riga.att.cd{grid-template-columns:38px minmax(0,1fr) 58px 76px}
+.pc .due-m .riga.att > span:not(.n,.med){margin-left:0;padding-left:3px}
+.pc .due-m section > header > .colonne{grid-template-columns:56px 88px;gap:10px}
+@container pag (max-width:820px){.pc .due-m{grid-template-columns:minmax(0,1fr)}.pc .due-m > div + div > section:first-child{margin-top:38px}}
+.pc .tavola{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);align-items:start;gap:36px 30px;margin-top:34px}
 :where(.app) .tesi{position:relative;display:grid;gap:14px}
 .pc .tesi{padding-block:12px}
 .pc .tesi::before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:-4px;width:6px;border-radius:3px;background:linear-gradient(90deg,#dbe2ff,#6f7cc0);box-shadow:3px 0 8px rgba(0,0,0,.45)}
@@ -82,8 +87,12 @@
 .app .banda > header > span{flex:none;display:flex;gap:10px}
 .pc .banda{padding-top:14px}
 .pc .avvisi{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;margin-top:26px}
-.pc .banda .campo{margin-top:18px}
 .pc .banda .stato{margin-top:10px}
+.pc .due-m > div > section.sint{margin-top:-8px}
+.pc .numeri-g{margin-top:44px}
+/* tutti in fila, larghi uguali */
+.pc .insieme .poteri{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pc .insieme .poteri > li{grid-column:auto!important}
 .app .che-t{margin-top:24px;font-size:var(--t6);font-weight:500;color:var(--ink-3)}
 :where(.app) .salv{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
 :where(.app) .salv div{display:grid}
@@ -98,7 +107,7 @@
 .pc .turno-t .coppia{flex:none}
 .pc .turno-t .coppia .b{padding:0 22px}
 :where(.app) .chi-agisce{margin-top:30px}
-.pc .chi-agisce{max-width:820px}
+.pc :is(.chi-agisce,.turno-t:has(+ .chi-agisce)){max-width:860px}
 
 /* elenco a sinistra, pagina a destra */
 .pc .doppia{height:100%;display:grid;grid-template-columns:304px minmax(0,1fr)}
@@ -109,8 +118,6 @@
 .pc .elenco ul{flex:1;overflow:hidden auto;margin:12px -12px 0;padding:0 12px 20px;scrollbar-width:none}
 .pc .indice .elenco ul:not(:last-child){flex:none;padding-bottom:0;margin-top:0}
 .pc .indice .elenco{padding-top:42px}
-.pc .elenco .voce .freccia{display:none}
-.pc .voce[aria-current]{background:var(--velo-2);font-weight:700}
 .pc .indice .riga[aria-current]{background:var(--velo-2)}
 .pc .indice .elenco .freccia{display:none}
 :where(.app) .sotto-e{flex:none;padding:14px 0 24px;border-top:1px solid var(--linea)}
@@ -125,19 +132,17 @@
   .pc .app{--lato:266px;--pannello:372px;--colonna:680px}
   .pc .lato{padding-inline:20px}
   .pc .lato > .sten{width:222px}
+  .pc .lato > .grande{--fig:88px}
+  .pc .grande .due-f{gap:12px}
   .pc .lato > .altro{left:249px;width:38px}
   .pc .corpo{padding-left:52px}
   .pc .corpo:is(.appesa,.larga){padding-left:46px;padding-right:30px}
   .pc .doppia{grid-template-columns:276px minmax(0,1fr)}
   .pc .foglio{padding-left:44px;padding-right:32px}
-  .pc .d-dentro{padding-inline:28px}
-  
-  .pc .due-z{gap:0 36px}
 }
 @container disp (max-width:1240px){
   .pc .app{--pannello:350px}
   .pc .app.con-pannello .stato{--col:2!important}
-  .pc .app.con-pannello .car{--col:2!important}
   .pc .app.con-pannello .pag > .fatti{gap:14px 28px}
 }
 @container disp (max-width:1130px){.pc .tavola{grid-template-columns:minmax(0,1fr)}}
@@ -146,10 +151,8 @@
   .pc .app.con-pannello .tavola{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:22px}
   /* gli stendardi si fanno sottili: così quello che si stava guardando resta sotto gli occhi */
   .pc .app.con-pannello .tesi{gap:8px;padding-block:8px}
-  .pc .app.con-pannello .teso:not(.via){--st:34px;--nome:22px;--intorno:176px;--coda:17px;grid-template:auto/var(--st) minmax(0,1fr) auto;min-height:56px;padding-block:6px}
-  .pc .app.con-pannello .teso:not(.via) > .ste,.pc .app.con-pannello .teso > .nome,.pc .app.con-pannello .teso .pf{grid-area:auto}
-  .pc .app.con-pannello .teso .pf{font-size:28px}
-  .pc .app.con-pannello .teso:not(.via) > :is(small,.sta,.due-n){display:none}
+  .pc .app.con-pannello .teso:not(.via){--st:36px;--fig:46px;--nome:22px;--intorno:230px;--coda:17px;gap:0 14px;min-height:62px;padding-block:7px}
+  .pc .app.con-pannello .teso:not(.via) :is(small,.sta){display:none}
 }
 /* finestra stretta: il pannello va sopra la pagina, che si scurisce; toccandola si chiude, come sul telefono */
 @container disp (max-width:1100px){
@@ -171,24 +174,36 @@
 .tel .corpo{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(74px + var(--su)) var(--lati) calc(98px + var(--giu))}
 .tel .app:has(> .diretta) .corpo{padding-bottom:calc(168px + var(--giu))}
 .tel .corpo.prima{padding-top:0}
+/* nella pagina del turno il posto della striscia lo tiene il contenuto: una barra che si ferma in alto si misura dal bordo, non dal margine */
+.tel .corpo.turni-su{padding-top:0}
+.tel .corpo.turni-su::before{content:"";display:block;height:calc(74px + var(--su))}
 .tel .corpo.sgombra{padding-top:calc(20px + var(--su))}
 .tel .corpo.appesa{padding-top:0}
 .tel .stato{--col:2!important;margin-top:20px}
-.tel .car{--col:2!important;gap:30px 26px;margin-top:26px}
 .tel .fatti{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:12px;margin-top:22px}
 .tel .fatti[style*="--n:2"]{gap:28px}
 .tel .testa + .scelta{margin-top:18px}
+.tel .mosse > section{margin-top:34px}
+.tel .mosse > section:first-child{margin-top:26px}
+.tel .slot-r{width:100%;margin-top:12px}
+.tel .slot-r + .mosse > section:first-child{margin-top:14px}
 .tel [data-mk^=privilegi] > section:first-child{margin-top:32px}
 .tel .passo > button{padding:0 3px}
-.tel .insegna{grid-template-columns:78px minmax(0,1fr);gap:0 18px}
-.tel .insegna .pen{height:164px;padding-bottom:26px}
 
 .tel .los{--los:120px}
-.tel .stato .los{--los:none}
+/* l'Ispirazione si segna da qui: ogni losanga ha un quarto della cella, scritta compresa. Oltre quattro vanno a capo, com'erano */
+.tel .stato .los{--los:none;--l:clamp(36px,11vw,44px);margin-left:calc(11px - var(--l)/2)}
+.tel .stato .los button{position:relative;width:var(--l)}
+.tel .stato .los button::after{content:"";position:absolute;inset:-24px 0 -9px}
+.tel .stato .los i{width:16px;height:16px}
+.tel .stato .los:not([data-max="1"],[data-max="2"],[data-max="3"],[data-max="4"]){--l:32px;flex-wrap:wrap}
+.tel .stato .los:not([data-max="1"],[data-max="2"],[data-max="3"],[data-max="4"]) button::after{inset:0}
 .tel #purse{margin-top:22px}
 .tel .nota-g{height:calc(100cqh - 330px)}
 .tel .coppia{margin-top:18px}
-.tel .capo-g .b{margin-top:2px}
+/* di chi agisce c'è già il nome in grande sopra: accanto al suo segno basta che cos'è */
+.tel .davanti h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.tel .davanti .poco{font-size:var(--t5);line-height:1.25;color:var(--ink-2)}
 
 /* la barra in basso: solo le icone, sospesa sopra la pagina */
 .tel .menu{position:absolute;z-index:6;left:20px;right:20px;bottom:var(--giu);height:62px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:5px;border-radius:31px;background:color-mix(in srgb,var(--alto) 72%,transparent);backdrop-filter:blur(22px) saturate(1.500);-webkit-backdrop-filter:blur(22px) saturate(1.500);box-shadow:inset 0 0 0 .5px rgba(255,246,232,.2),0 10px 30px rgba(0,0,0,.42)}
@@ -212,7 +227,7 @@
 :where(.app) .stretta .nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 var(--t4)/1.2 var(--display)}
 :where(.app) .stretta .pf{font:600 var(--n3)/1 var(--mono);letter-spacing:-.05em;text-shadow:0 0 5px rgba(12,8,12,.8)}
 :where(.app) .stretta .pf span{font-size:var(--n5);font-weight:500;color:rgba(255,248,238,.92)}
-:where(.app) .stretta .ca{display:grid;place-items:center;width:31px;height:35px;padding-bottom:3px;font:600 var(--n5)/1 var(--mono);letter-spacing:-.05em;background:rgba(10,6,10,.42);clip-path:path("M1.500 1.500h28v15.500c0 8.500-6 14.500-14 17.500-8-3-14-9-14-17.500z")}
+:where(.app) .stretta .fig{--fig:36px}
 .tel .stretta.via{transform:translateY(-104%)}
 
 /* sotto l'orologio la stoffa esce dal buio: il bordo non taglia mai l'ora e la batteria */
@@ -221,19 +236,13 @@
 
 /* la prima pagina */
 .tel .p1{position:relative;margin:0 -20px}
-.tel .p1 .grande{width:286px;height:calc(340px + var(--su));margin:0 auto;padding:calc(8px + var(--su)) 14px 42px;--ste:74px}
+.tel .p1 .grande{width:286px;height:calc(364px + var(--su));margin:0 auto;padding:calc(8px + var(--su)) 14px 42px;--ste:74px}
 .tel .p1 .altro{position:absolute;top:0;right:11px;width:36px;height:calc(104px + var(--su));--ste:25px;--coda:12px}
 .tel .altro::after{content:"";position:absolute;inset:0 -8px -6px}
 
 /* il dettaglio dal basso */
 .tel .velo{position:absolute;z-index:11;inset:0;background:rgba(6,4,8,.58);opacity:0;pointer-events:none;transition:opacity .3s}
 .tel .app.con-pannello .velo{opacity:1;pointer-events:auto}
-.tel .dettaglio{inset:auto 0 0;max-height:84%;border-radius:32px 32px 0 0;transform:translateY(103%);box-shadow:0 -10px 40px rgba(0,0,0,.4)}
-.tel .dettaglio::before{content:"";position:absolute;top:7px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:color-mix(in srgb,var(--ink) 30%,transparent)}
-.tel .d-dentro{padding:30px 22px 20px}
-.tel .d-dentro:last-child{padding-bottom:44px}
-
-.tel .d-dentro > .chi-agisce{margin-top:0}
 
 /* gli stendardi dell'ingresso: due per fila. La prima fila pende dall'alto, le altre da un'asta loro */
 .tel .fila-i > .asta{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
@@ -245,9 +254,8 @@
 /* il Tavolo sul telefono: l'asta è il bordo dello schermo, la stoffa arriva quasi in fondo; i numeri vanno sotto il nome */
 .tel .tesi{gap:11px;margin-top:18px}
 .tel .avvisi{margin-top:14px}
-.tel .teso{--fuori:26px;--coda:17px;--nome:23px;--intorno:62px;--st:48px;gap:1px 14px;min-height:100px;margin-right:-6px;padding:9px 32px 9px 0}
-.tel .teso .pf{font-size:30px}
-.tel .teso .due-n{gap:12px}
+.tel .teso{--fuori:26px;--coda:17px;--nome:21px;--intorno:180px;--st:44px;--fig:52px;gap:0 11px;min-height:96px;margin-right:-8px;padding:9px 27px 9px 0}
+.tel .teso > .apre{gap:1px}
 .tel .teso.via{padding-left:0}
 .tel .chi-sono .ste{width:42px}
 .tel .azioni .b{flex:1 1 40%;padding:0 10px}
@@ -263,10 +271,15 @@
 .tel .sotto-stretta .turni .pen{height:160px}
 .tel .sotto-stretta .turni .ora .pen{height:192px}
 .tel .sotto-stretta .turni .ini{top:42px}
+.tel .compatta .turni .pen{height:134px}
+.tel .compatta .turni .ora .pen{height:162px}
+.app .compatta .turni .val:empty{display:none}
+/* quanti ne restano di un gruppo: sul telefono sta stretto sotto alla losanga */
+.tel .compatta .turni .pen:has(.val:not(:empty)){padding-bottom:20px}
+.tel .compatta .turni .val{margin-top:4px;font-size:var(--n5)}
 .tel .turno-t{margin-top:22px}
 .tel .turno-t .b.pieno,.tel .turno-t .b.rosso{flex:2;min-height:52px}
 .tel .chi-agisce{margin-top:26px}
-.tel :is(.solo-campo,.membri:has(> .solo)){max-width:none}
 .tel .elenco .scelta{margin-top:12px}
 .tel .elenco .cerca-c{margin-top:18px}
 .tel .elenco ul{margin-top:10px}

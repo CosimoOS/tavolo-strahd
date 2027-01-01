@@ -158,7 +158,7 @@ export function origineRisorsa(C, S, X, r) {
   if (r.mia) return { nome: "Scritta a mano", sotto: "" };
   const parti = C.partiDi(S), di = (gruppo, nome, l, p) => ({ gruppo, nome, sotto: daLivello(p, l) });
   if (r.k === "dv") return { nome: "I tuoi livelli", sotto: parti.length > 1 ? `Uno per ogni livello: ${parti.map(p => `d${p.cl.dadoVita} da ${minuscolo(p.cl.nome)}`).join(", ")}` : `Uno per ogni livello: d${parti[0].cl.dadoVita}` };
-  if (r.ogg) return { nome: r.nome, sotto: "Un oggetto dello zaino" };
+  if (r.ogg) return { nome: r.nome, sotto: "Un oggetto dell'inventario" };
   const guerriero = { re: "secondWind", ai: "surge", ind: "indomito" }[r.k];
   if (guerriero) { const p = parti.find(p => p.cl[guerriero]); return p ? di(p.id, p.cl.nome, livelloDi(C, p, p.cl, { re: "Recuperare energie", ai: "Azione impetuosa", ind: p.cl.nomeIndomito || "Indomito" }[r.k]), p) : null; }
   for (const p of parti) for (const da of [p.sub, p.cl]) {
@@ -170,7 +170,7 @@ export function origineRisorsa(C, S, X, r) {
 
 /** Da dove viene un incantesimo. i: com'è in C.magie (o tra gli altri: di un oggetto, di un dono); m: la sua sezione, null se non è di una classe. */
 export function origineIncantesimo(C, S, i, m) {
-  if (!m) return i.ogg ? { nome: i.di || "Un oggetto", sotto: "Un oggetto dello zaino" } : { nome: "Aggiunto a mano", sotto: "Un dono, un talento, un oggetto: non viene da una classe" };
+  if (!m) return i.ogg ? { nome: i.di || "Un oggetto", sotto: "Un oggetto dell'inventario" } : { nome: "Aggiunto a mano", sotto: "Un dono, un talento, un oggetto: non viene da una classe" };
   const p = C.partiDi(S).find(p => p.id === m.id); if (!p) return null;
   if (m.fissi.some(f => f.n === i.n)) {
     /* sempre pronto: di suo lo dà la classe a tutti, o la sottoclasse */

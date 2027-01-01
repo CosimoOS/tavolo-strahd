@@ -103,7 +103,7 @@ function htmlCopie() {
 const REGOLE = [
   ["salitaLibera", "I giocatori salgono di livello da soli", "Spenta: il livello lo concedi tu dal Tavolo. Accesa: «Sali di livello» è sempre sulle loro schede."],
   ["tasha", "Privilegi opzionali e talenti del Calderone di Tasha", "Valgono per tutti: nel passaggio di livello compaiono anche le opzioni di Tasha."],
-  ["scontroLeggero", "Scontro leggero: i dadi si tirano al tavolo", "Accesa: l'app tiene l'iniziativa, dice a chi tocca e gli mostra tutto quello che può fare; ognuno segna i propri punti ferita sulla scheda e tu tieni quelli dei nemici. Spenta: scontro completo, con attacchi, danni e tiri contro la morte fatti dall'app."],
+  ["scontroLeggero", "Scontro leggero: i dadi si tirano al tavolo", "Accesa: l'app tiene l'iniziativa, dice a chi tocca e gli mostra tutto quello che può fare; ognuno segna i propri punti ferita sulla scheda e tu tieni quelli dei nemici. Spenta: scontro completo, con attacchi, danni e tiri contro la morte guidati passo passo."],
   ["pozioniBonus", "Bere una pozione da soli costa l'azione bonus", "Regola della casa molto usata. Spenta: bere una pozione costa un'azione, come nel Manuale del giocatore. Darla a un compagno costa sempre un'azione."],
   ["munizioniInfinite", "Munizioni comuni infinite", "La regola del vostro tavolo: frecce e quadrelli normali non si contano, si contano solo le munizioni speciali (d'argento, magiche…), ognuna con il suo nome. Spenta: si conta ogni munizione, come nel Manuale del giocatore."],
 ];

@@ -13,28 +13,7 @@
 .aggiungi input[type=search]:where(:not(.app *)){flex:1 1 10em;min-width:0}
 .aggiungi .btn:where(:not(.app *)){min-height:48px}
 
-/* scheda rapida di chi è di turno */
-.modello:where(:not(.app *)){display:flex;flex-direction:column;gap:14px}
-.modello .cifre:where(:not(.app *)){display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));border:1px solid var(--line);border-radius:10px;padding:8px 0;text-align:center}
-
-.modello .dati:where(:not(.app *)){margin:-4px 0 0;color:var(--muted);font-size:14px}
-.modello .tattica:where(:not(.app *)){padding:12px 14px;border:1px solid var(--gold-deep);background:var(--gold-soft);border-radius:10px}
-.modello .tattica b:where(:not(.app *)){display:block;font-family:var(--f-display);letter-spacing:.12em;font-size:12px;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
-.modello .tattica p:where(:not(.app *)){margin:0;line-height:1.5}
-
-.az:where(:not(.app *)){border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel2)}
-
-.az .portata:where(:not(.app *)){color:var(--muted);font-size:13px}
-
-.az .num:where(:not(.app *)){display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:8px;background:var(--bg);min-width:0}
-.az .num small:where(:not(.app *)){font-family:var(--f-display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.az .num b:where(:not(.app *)){font-family:var(--f-num);font-size:18px;font-weight:600}
-.az .num b.oro:where(:not(.app *)){color:var(--gold)}
-.az .num b i:where(:not(.app *)){font-family:var(--f-body);font-size:16px;font-style:normal;font-weight:500}   /* «perforanti» è una parola, non un numero */
-.az .num.danni:where(:not(.app *)){grid-column:1/-1}
-.az .num.danni b:where(:not(.app *)){font-size:16px;line-height:1.35}
-.az .num.danni i:where(:not(.app *)){font-style:normal}
-.az .nota:where(:not(.app *)){margin:10px 0 0;color:var(--muted);font-size:14px;line-height:1.5;white-space:pre-line}
+/* scheda rapida di chi è di turno */   /* «perforanti» è una parola, non un numero */
 
 /* incantesimi: una riga per livello, con le losanghe degli slot (piena = usato) */
 .inc:where(:not(.app *)){list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
@@ -44,13 +23,6 @@
 .inc .pips:where(:not(.app *)){justify-content:flex-end;padding:4px 6px}
 .inc .elenco:where(:not(.app *)){grid-column:1/-1;font-size:15px;line-height:1.45}
 .inc span.pip:where(:not(.app *)){display:grid}
-.modello .testo:where(:not(.app *)){margin:0;color:var(--muted);font-size:14px;line-height:1.5}
-
-/* reazioni, leggendarie, tratti: nome sopra, spiegazione sotto */
-.tratti:where(:not(.app *)){list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.tratti li:where(:not(.app *)){display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:1.5}
-.tratti li span:where(:not(.app *)){color:var(--muted)}
-.modello .fonte:where(:not(.app *)){margin:0;font-size:13px;color:var(--muted)}
 
 /* bestiario e modulo di modifica */
 .bestiario:where(:not(.app *)){list-style:none;margin:14px 0 0;padding:0}
@@ -67,12 +39,6 @@
 .spunta input:where(:not(.app *)){width:22px;height:22px;accent-color:var(--gold)}
 .btn.link.rosso:where(:not(.app *)){color:var(--crimson)}
 
-/* master: rinforzi */
-.rinforzi .aggiungi:where(:not(.app *)){margin-top:8px}
-.rinforzi .hint:where(:not(.app *)){margin:10px 0 0}
-.attacca-pg:where(:not(.app *)){margin-left:auto;min-height:40px;padding:6px 14px}
-
-.rinforzi .spunta:where(:not(.app *)){margin-top:8px}
 /* editor del mostro (nella finestra) */
 .ed-attacchi:where(:not(.app *)){display:flex;flex-direction:column;gap:10px}
 .ed-att:where(:not(.app *)){display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}

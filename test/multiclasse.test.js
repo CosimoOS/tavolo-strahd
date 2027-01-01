@@ -53,7 +53,7 @@ test("dopo il livello nuovo la scheda mostra le due classi e i dadi vita di entr
   assert.equal(R.dadiVita(S), "7d10", "guerriero e paladino hanno lo stesso dado: è una riserva sola");
   assert.equal(R.dadiVita(stato(R, { level: 9, livelli: { guerriero: 6, mago: 2, paladino: 1 } })), "7d10 + 2d6", "i dadi diversi restano divisi, prima quelli della prima classe");
   const riga = X => R.contate(X.level, calcola(R, X), X).find(r => r.k === "dv");
-  assert.deepEqual([riga(S).nome, riga(S).testo, riga(S).max], ["Dadi vita d10", "Durante un riposo breve: 1d10 +2 PF ciascuno", 7], "sulla scheda, come per chi ha una classe sola");
+  assert.deepEqual([riga(S).nome, riga(S).testo, riga(S).max], ["Dadi vita d10", "Durante un riposo breve: 1d10 + 2 PF ciascuno", 7], "sulla scheda, come per chi ha una classe sola");
   assert.deepEqual(R.livelliDopo(S, "paladino"), { guerriero: 6, paladino: 2 });
   R.vediStato(stato(R));
   assert.equal(R.multiclasse, false, "con lo stato di prima torna a una classe sola");

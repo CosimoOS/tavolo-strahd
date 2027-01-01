@@ -23,8 +23,10 @@ import { prontoAsi, statoAsi } from "./regole/aumenti.js";
 import { MANUALI } from "./regole/origine.js";
 import { icona } from "./icone.js";
 import { invito, suComputer } from "./schermo.js";
-import { avatar, stemma, stemmaDi, tinte, vociStemma, COLORI_STEMMA, FIGURE_STEMMA } from "./stemmi.js";
+import { cuore, medaglio, scudo, stemma, stemmaDi, tinte, vociStemma, COLORI_STEMMA, FIGURE_STEMMA } from "./stemmi.js";
 import { sceltaStemma, toccoStemma } from "./disegno/sceltaStemma.js";
+import { sten } from "./disegno/pezzi.js";
+import { figuraClasse } from "./regole/qualeFigura.js";
 
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 const $ = id => document.getElementById(id);
@@ -146,7 +148,7 @@ function prepara(z) {
 
 /* ---------- i passi ---------- */
 const fondo = (testo, attr = "data-cg-avanti") => `<div class="fondo colonna"><p class="gr-msg" id="cgMsg" role="alert">${esc(Z.msg)}</p>${suComputer() && Z.passo ? `<button class="btn" type="button" data-cg-indietro>Indietro</button>` : ""}<button class="btn up" type="button" ${attr}>${testo}</button></div>`;
-const carta = (attr, scelta, nome, testo, numero = "") => `<button class="carta" type="button" ${attr} aria-pressed="${scelta}"><span class="c-nome"><b>${esc(nome)}</b><small>${esc(testo)}</small></span>${numero ? `<span class="c-num">${esc(numero)}</span>` : ""}</button>`;
+const carta = (attr, scelta, nome, testo, numero = "", segno = "") => `<button class="carta${segno ? " c-segno" : ""}" type="button" ${attr} aria-pressed="${scelta}">${segno ? `<span class="app isola">${segno}</span>` : ""}<span class="c-nome"><b>${esc(nome)}</b><small>${esc(testo)}</small></span>${numero ? `<span class="c-num">${esc(numero)}</span>` : ""}</button>`;
 const tasti = (voci, attr, scelte, spente = []) => voci.map(([id, n]) => `<button type="button" ${attr}="${esc(id)}" aria-pressed="${scelte.includes(id)}"${spente.includes(id) ? " disabled" : ""}${SERVE[id] ? ` title="${esc(SERVE[id])}"` : ""}>${esc(n)}</button>`).join("");
 const tutte = NOMI.map(n => [n, n]);
 
@@ -186,8 +188,9 @@ function passoRazza(z) {
 
 const creabili = () => Object.values(CLASSI).filter(c => c.creazione).sort((a, b) => a.nome.localeCompare(b.nome, "it"));
 function passoClasse(z) {
+  const { colore } = vociStemma(z.stemma);
   return `<p class="domanda">Qual è la sua classe?</p>
-    <div class="carte">${creabili().map(c => carta(`data-cg-classe="${c.id}"`, z.classe === c.id, c.nome, inBreveClasse(c.id), `d${c.dadoVita}`)).join("")}</div>
+    <div class="carte">${creabili().map(c => carta(`data-cg-classe="${c.id}"`, z.classe === c.id, c.nome, inBreveClasse(c.id), `d${c.dadoVita}`, medaglio(figuraClasse(c.id), colore))).join("")}</div>
     <p class="hint">Il numero a destra è il dado vita: più è grande, più punti ferita guadagna a ogni livello.</p>
     ${fondo("Avanti")}`;
 }
@@ -265,7 +268,7 @@ function passoEquip(z) {
   const riga = (testo, sotto, attr) => `<li><span class="riga-t"><b>${esc(testo)}</b>${sotto ? `<small>${esc(sotto)}</small>` : ""}</span><button class="btn link" type="button" ${attr} aria-label="Togli ${esc(testo)}">Togli</button></li>`;
   const danni = n => { const a = arma(n); return !a ? "" : a.dice[1] === 1 ? a.note : `${a.dice[0]}d${a.dice[1]} ${a.t.toLowerCase()}${a.note ? ` · ${a.note}` : ""}`; };
   return `<p class="domanda">Cosa porta con sé?</p>
-    <p class="aiuto">La dotazione di partenza della classe: togli o aggiungi quello che serve. Dopo si cambia tutto dalla pagina Zaino.</p>
+    <p class="aiuto">La dotazione di partenza della classe: togli o aggiungi quello che serve. Dopo si cambia tutto dalla pagina Inventario.</p>
     <p class="lbl-sez">Armi</p>
     ${e.armi.length ? `<ul class="cg-lista">${e.armi.map((n, i) => riga(n, danni(n), `data-cg-via-arma="${i}"`)).join("")}</ul>` : `<p class="hint">Nessun'arma: combatterà a mani nude.</p>`}
     <label class="campo-m"><span class="lbl">Aggiungi un'arma</span><select data-cg-arma><option value="">Scegli…</option>${opzioniArmi()}</select></label>
@@ -290,16 +293,16 @@ function passoRiepilogo(z) {
     <p class="hint">${suComputer() ? "Torna al passo giusto dall'elenco a sinistra" : "Torna indietro con la freccia in alto"} e sistema questi punti.</p>`;
   const P = creaPersonaggio({ ...s, id: "anteprima" }, CLASSI), d = P.def, a = anteprima(P), g = gruppoAttuale();
   const chi = g.giocatori.some(x => x.id === z.di);
-  const cella = (t, v, sotto = "") => `<span><small>${t}</small><b>${esc(v)}</b>${sotto ? `<i>${esc(sotto)}</i>` : ""}</span>`;
-  return `<div class="gr-chi">${avatar(P.stemma, { classe: "av" })}<div><p class="domanda">${esc(P.name)}</p><p class="aiuto">${esc([P.tags[0], `${CLASSI[z.classe].nome} 1`, P.tags[1]].join(" · "))}</p></div></div>
-    <div class="cg-numeri">${cella("Punti ferita", d.maxhp)}${cella("Classe armatura", a.ca)}${cella("Velocità", d.speed)}</div>
+  const voce = (t, v) => `<div><dt>${t}</dt><dd>${esc(v)}</dd></div>`, cella = (t, v, sotto = "") => `<span><small>${t}</small><b>${esc(v)}</b>${sotto ? `<i>${esc(sotto)}</i>` : ""}</span>`;
+  /* lo stendardo com'è sul Tavolo: il cuore e lo scudo sono quelli che avrà sulla scheda */
+  return `<div class="app isola" style="${tinte(P.stemma)}">${sten({ cl: "teso", tinta: P.stemma, nome: P.name, dentro: `${stemma(P.stemma, { piena: true })}<div class="apre"><b class="nome">${esc(P.name)}</b><small>${esc(CLASSI[z.classe].nome)} 1</small></div>
+      <span class="due" role="img" aria-label="${d.maxhp} punti ferita">${cuore(1, d.maxhp)}<small>PF</small></span><span class="due" role="img" aria-label="Classe Armatura ${a.ca}">${scudo(a.ca)}<small>CA</small></span>` })}</div>
     <div class="cg-car">${AB.map(k => cella(ABN[k], d.scores[k], sg(mod(d.scores[k])))).join("")}</div>
-    <div class="cg-voci"><p class="lbl-sez">Abilità</p><p class="cg-testo">${esc(P.skills.join(", "))}</p>
-    <p class="lbl-sez">Attacchi</p><p class="cg-testo">${a.attacchi.length ? esc(a.attacchi.join(", ")) : "Nessun'arma"}</p>
-    ${D.di ? "" : `<p class="lbl-sez">${z.femminile ? "La" : "Lo"} gioca</p><p class="cg-testo">${chi ? esc(persona(g, z.di) || nomeDi(z.di)) : `Nessuno: ${z.femminile ? "la" : "lo"} apri tu dal Tavolo`}</p>`}</div>
+    <dl class="cg-voci">${suComputer() ? "" : voce("Razza", P.tags[0]) + voce("Background", P.tags[1]) /* sul computer si leggono già nell'elenco dei passi */}${voce("Velocità", d.speed)}${voce("Abilità", P.skills.join(", "))}${voce("Attacchi", a.attacchi.join(", ") || "Nessun'arma")}${
+      D.di ? "" : voce(`${z.femminile ? "La" : "Lo"} gioca`, chi ? persona(g, z.di) || nomeDi(z.di) : `Nessuno: ${z.femminile ? "la" : "lo"} apri tu dal Tavolo`)}</dl>
     <div class="cg-riga cg-livello"><span class="cg-nome"><b>Parte dal livello</b><small>${z.gruppo ? `il gruppo è al ${z.gruppo}` : "di solito si comincia dal 1"}</small></span>
       <span class="stepper"><button class="btn step" type="button" data-cg-liv="-1" aria-label="Un livello in meno"${z.livello <= 1 ? " disabled" : ""}>−</button><b aria-live="polite">${z.livello}</b><button class="btn step" type="button" data-cg-liv="1" aria-label="Un livello in più"${z.livello >= 20 ? " disabled" : ""}>+</button></span></div>
-    <p class="hint">${z.livello > 1 ? `I numeri qui sopra sono del 1° livello: dalla sua scheda sale subito fino al ${z.livello}, e a ogni livello si sceglie cosa prendere. ` : a.daFare ? "Le scelte di classe del 1° livello si fanno alla prima apertura della sua scheda. " : ""}Nome, numeri e competenze si correggono quando vuoi dalla sua scheda, con «Modifica».</p>
+    <p class="hint">${z.livello > 1 ? `I numeri qui sopra sono del 1° livello: dalla sua scheda sale subito fino al ${z.livello}, e a ogni livello si sceglie cosa prendere. ` : a.daFare ? "Le scelte di classe del 1° livello si fanno alla prima apertura della sua scheda. " : ""}${invito("Tutto si corregge quando vuoi dalla sua scheda: tocca quello che vuoi cambiare.")}</p>
     ${fondo("Crea il personaggio", "data-cg-crea")}`;
 }
 

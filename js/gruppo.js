@@ -3,17 +3,18 @@
    Si salvano solo i campi cambiati (campagna/gruppo): se due telefoni toccano cose diverse nello stesso momento, valgono tutte e due.
    Un giocatore può cambiare solo il suo nome e i personaggi suoi: lo controllano anche le regole del database. */
 import { PERSONAGGI, gruppoAttuale, gruppoSalvato, suGruppo } from "./personaggi/index.js";
-import { congeda, conPersona, differenza, eMaster, motivoCopia, perArchivio, persona, puoCambiare, richiama, STORICO_GRUPPO } from "./regole/gruppo.js";
+import { congeda, conPersona, conRitratto, differenza, eMaster, motivoCopia, perArchivio, persona, puoCambiare, richiama, STORICO_GRUPPO } from "./regole/gruppo.js";
+import { senzaRitratti } from "./regole/ritratti.js";
 import { versione } from "./copie.js";
 import { finestra } from "./passi.js";
-import { avatar } from "./stemmi.js";
+import { testaStemma } from "./disegno/pezzi.js";
 
 const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 export const PERCORSO_GRUPPO = "campagna/gruppo";
 
-let D = { archivio: null, avvisa: () => {}, accesso: "" };
-export function avviaGruppo({ archivio, avvisa, accesso }) { D = { archivio, avvisa, accesso }; }
+let D = { archivio: null, avvisa: () => {}, conAnnulla: () => {}, accesso: "" };
+export function avviaGruppo({ archivio, avvisa, conAnnulla, accesso }) { D = { archivio, avvisa, conAnnulla, accesso }; }
 const sonoMaster = () => eMaster(gruppoAttuale(), D.accesso);
 
 /** Salva il gruppo nuovo g. Prima, quello di adesso finisce nello storico (solo dal telefono del master, che lo può rimettere):
@@ -24,7 +25,8 @@ export async function salvaGruppo(g, fatto) {
   /* la prima volta dopo l'aggiornamento il gruppo non è ancora nell'archivio, e può metterlo solo il master */
   if (!sonoMaster() && !gruppoSalvato()) { D.avvisa("Prima deve entrare il master, una volta sola: poi riprova", 6000); return false; }
   try {
-    if (sonoMaster()) await versione(STORICO_GRUPPO, perArchivio(prima), motivoCopia(fatto), true);
+    const testo = x => JSON.stringify(senzaRitratti(x));   // le copie non tengono i ritratti: se è cambiato solo quello, sarebbe la stessa di prima
+    if (sonoMaster() && testo(prima) !== testo(g)) await versione(STORICO_GRUPPO, perArchivio(prima), motivoCopia(fatto), true);
     try { await D.archivio.aggiorna(PERCORSO_GRUPPO, campi); }
     catch (e) {
       /* il gruppo non è ancora nell'archivio (la prima volta dopo l'aggiornamento): solo il master può metterlo intero */
@@ -53,6 +55,12 @@ let W = null;   // la finestra aperta: { tipo, k, motivo, f }
 const apri = (tipo, titolo, altro) => { W = { tipo, ...altro, f: finestra({ chiave: "gruppo", titolo, onClick: clic, onChiudi: () => { W = null; } }) }; };
 const chiudi = () => { if (W) W.f.chiudi(); };
 
+/** Il ritratto di un personaggio ("" lo toglie): lo vede tutto il gruppo al posto dello stemma. Con «Annulla». Vero se è salvato. */
+export async function salvaRitratto(k, testo) {
+  const era = (gruppoAttuale().personaggi[k] || {}).ritratto || "", si = await salvaGruppo(conRitratto(gruppoAttuale(), k, testo));
+  if (si) D.conAnnulla(`${testo ? "Ritratto nuovo" : "Tolto il ritratto"}: ${nomePg(k)}`, () => { salvaGruppo(conRitratto(gruppoAttuale(), k, era)); });
+  return si;
+}
 /** «Come ti chiami?»: il nome della persona che gioca, non del personaggio. */
 export function apriPersona() {
   apri("persona", "Il tuo nome");
@@ -72,7 +80,8 @@ export function apriCongedo(k) {
 }
 function disegnaCongedo(nuovoPasso = true) {
   const { k, motivo } = W, C = PERSONAGGI[k]; if (!C) return chiudi();
-  W.f.mostra(`<div class="gr-chi">${avatar(C.stemma, { classe: "av" })}<div><p class="domanda">Congedare ${esc(C.name)}?</p><p class="aiuto">Finché è congedat${oa(k)} non compare tra le schede, sul Tavolo e nell'iniziativa. La sua scheda resta salvata com'è: ${lo(k)} richiami quando vuoi.</p></div></div>
+  W.f.mostra(`${testaStemma(C.stemma, `Congedare ${C.name}?`, { argento: sonoMaster() })}
+    <p class="aiuto">Finché è congedat${oa(k)} non compare tra le schede, sul Tavolo e nell'iniziativa. La sua scheda resta salvata com'è: ${lo(k)} richiami quando vuoi.</p>
     <p class="lbl-sez">Perché adesso non gioca</p>
     <div class="seg">${MOTIVI(k).map(([v, t]) => `<button type="button" data-gp-motivo="${esc(v)}" aria-pressed="${motivo === v}">${t}</button>`).join("")}</div>
     ${motivo === "" ? `<label class="campo-m"><span class="lbl">Cos'è successo</span><input id="gpAltro" type="text" maxlength="40" autocomplete="off" value="${esc(W.scritto)}"></label>` : ""}

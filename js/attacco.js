@@ -18,19 +18,24 @@ import { dado, quantita, sg } from "./regole/base.js";
 import { neRestaAncora } from "./regole/testo.js";
 import { senzaCosto, tipi } from "./regole/possibilita.js";
 import { creaturaInCampo, ferisci, ferisciMolti, azioneDi, bersagliCreature, latoGruppo, segnaReazioneCreatura } from "./nemici.js";
-import { finestra, finestraAperta, tastierino, caselleDadi, rivelazione, vibra } from "./passi.js";
+import { finestra, finestraAperta, tastierino, caselleDadi, conSegno, rivelazione, vibra } from "./passi.js";
+import { testaStemma } from "./disegno/pezzi.js";
+import { medaglio, vociStemma } from "./stemmi.js";
+import { PERSONAGGI } from "./personaggi/index.js";
 import { chiaveTurno, statoTurno, impetuosaPronta, dopoAttacco, dopoRaggio, dopoAzione, dopoBonus, conImpetuosa, giraAzione, giraBonus, reazioneLibera, segnoReazione, puoIncantesimo } from "./regole/turno.js";
 import { extraAccesi, nelloScontro, proponiMarchio, attiva, EFFETTI } from "./regole/effetti.js";
 import { opzioni } from "./campagna.js";
 import { tiroMorte, esitiMorte } from "./regole/morte.js";
 import { cifra } from "./regole/tastiera.js";
 import { icona } from "./icone.js";
-import { suComputer, conMouse } from "./schermo.js";
+import { suComputer, conMouse, invito } from "./schermo.js";
 
 const ATT = "scontro/attuale/attacchi";
 const CAR = { for: "Forza", des: "Destrezza", cos: "Costituzione", int: "Intelligenza", sag: "Saggezza", car: "Carisma" };
 function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 const vuoto = v => v == null || v === "";
+/* i dadi di chi gioca hanno il colore del suo stemma */
+const stemmaPg = pg => (PERSONAGGI[pg.id] || {}).stemma || "grigio", coloreDi = pg => vociStemma(stemmaPg(pg)).colore;
 /* sotto i dadi dei danni, finché ne manca qualcuno: quanti ne mancano */
 const meno = n => n ? `−${n}` : "nessun danno";
 const dadiMancanti = parti => { const n = parti.reduce((t, p) => t + p.valori.filter(vuoto).length, 0); return n === 1 ? "Manca un dado" : n ? `Mancano ${n} dadi` : "Mancano dei dadi"; };
@@ -90,7 +95,7 @@ export function htmlGiocatore(pg) {
   const ogg = st.puoAzione ? "pozioni e altro" : pozioneBonus ? "una pozione con l'azione bonus" : "serve un'azione";
   const usi = d.impetuose ? d.impetuose.max - d.impetuose.usate : 0;
   const imp = impetuosaPronta(d.az, ch, d.perAzione, d.impetuose)
-    ? `<button class="btn impetuosa pronta" data-at="impetuosa" data-pg="${pg.id}">Azione impetuosa<small>un'azione in più in questo turno · ${usi === 1 ? "1 uso" : `${usi} usi`}</small></button>` : "";
+    ? `<button class="b impetuosa" type="button" data-at="impetuosa" data-pg="${pg.id}">${medaglio("fulmine", vociStemma(PERSONAGGI[pg.id].stemma).colore, { piatto: true })}<span>Azione impetuosa<small>un'altra azione in questo turno${usi > 1 ? `, ${usi} usi` : ""}</small></span></button>` : "";
   return `<div class="gettoni" aria-label="Cosa ti resta in questo turno">
       ${gettone("azione", "Azione", st.puoAttaccare, st.azioniLibere > 1 ? ` <small>×${st.azioniLibere}</small>` : "")}${gettone("bonus", "Bonus", !st.bonus)}${gettone("reazione", "Reazione", reaz)}</div>
     <div class="azioni2">
@@ -103,24 +108,12 @@ export function htmlGiocatore(pg) {
 const losanghe = (n, tipo) => `<span class="mt-pips ${tipo}" aria-hidden="true">${[0, 1, 2].map(i => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</span>`;
 const contiMorte = m => `<div class="mt-conti"><div aria-label="Successi: ${m.s} su 3"><span>Successi</span>${losanghe(m.s, "ok")}</div><div aria-label="Fallimenti: ${m.f} su 3"><span>Fallimenti</span>${losanghe(m.f, "ko")}</div></div>`;
 export function htmlATerra(pg, m) {
-  const tirato = m.turno === chiaveTurno(SC), morto = `Tre fallimenti: ${esc(pg.nome)} è ${dati(pg.id).femminile ? "morta" : "morto"}.`;
-  if (suComputer()) return aTerraPc(m, tirato, morto);
-  if (m.stato === "morto") return `<div class="mt"><p class="mt-stato">${morto}</p>${contiMorte(m)}<p class="aiuto">Parla con il master. Passa il turno.</p></div>`;
-  if (m.stato === "stabile") return `<div class="mt"><p class="mt-stato">Sei stabile, ma ancora a terra con 0 PF.</p>${contiMorte(m)}<p class="aiuto">Niente più tiri: ti rialzi quando qualcuno ti cura. Passa il turno.</p></div>`;
-  return `<div class="mt"><p class="mt-stato">Sei a terra con 0 PF.</p>${contiMorte(m)}
-    ${tirato ? `<p class="aiuto">Hai già tirato in questo turno: passa il turno.</p>`
-      : `<button class="az-grande prima mt-tira" data-at="morte">${icona("clessidra", "az-icona")}<span><b>Tiro contro la morte</b><small>un d20 senza modificatori: 10 o più è un successo</small></span></button>`}</div>`;
-}
-/* Sul computer i conti stanno già nei PF, in alto a destra: qui c'è il tiro, e accanto che cosa può uscire */
-function aTerraPc(m, tirato, morto) {
-  const testo = (stato, aiuto) => `<div class="mt-pc"><p class="mt-stato">${stato}</p><p class="mt-aiuto">${aiuto}</p></div>`;
-  if (m.stato === "morto") return testo(morto, "Parla con il master, e passa il turno.");
+  const testo = (stato, aiuto, dopo = "") => `<div class="mt"><p class="mt-stato">${stato}</p><p class="mt-aiuto">${aiuto}</p>${contiMorte(m)}${dopo}</div>`;
+  if (m.stato === "morto") return testo(`Tre fallimenti: ${esc(pg.nome)} è ${dati(pg.id).femminile ? "morta" : "morto"}.`, "Parla con il master, e passa il turno.");
   if (m.stato === "stabile") return testo("Sei stabile, ma ancora a terra con 0 PF.", "Niente più tiri: ti rialzi quando qualcuno ti cura. Passa il turno.");
-  if (tirato) return testo("Sei a terra con 0 PF.", "Hai già tirato in questo turno: passa il turno.");
-  return `<div class="mt-pc"><p class="mt-stato">Sei a terra con 0 PF.</p>
-    <p class="mt-aiuto">In questo turno puoi fare solo il tiro contro la morte: un d20, senza modificatori.</p>
-    <button class="b pieno" type="button" data-at="morte">Tiro contro la morte</button>
-    <section class="tt-sez"><header><h2>Che cosa può uscire</h2></header><dl class="mt-esiti">${esitiMorte({ deathS: m.s, deathF: m.f }).map(x => `<div><dt>${x.dado}</dt><dd>${esc(x.testo)}</dd></div>`).join("")}</dl></section></div>`;
+  if (m.turno === chiaveTurno(SC)) return testo("Sei a terra con 0 PF.", "Hai già tirato in questo turno: passa il turno.");
+  return testo("Sei a terra con 0 PF.", "In questo turno puoi fare solo il tiro contro la morte: un d20, senza modificatori.", `<button class="b pieno" type="button" data-at="morte">Tiro contro la morte</button>
+    <section><header><h2>Che cosa può uscire</h2></header><dl class="mt-esiti">${esitiMorte({ deathS: m.s, deathF: m.f }).map(x => `<div><dt>${x.dado}</dt><dd>${esc(x.testo)}</dd></div>`).join("")}</dl></section>`);
 }
 let TM = null;
 /* dal computer il numero si può scrivere: 1, 4, Invio (come l'iniziativa) */
@@ -143,28 +136,30 @@ function apriTiroMorte(pg) {
 }
 function disegnaTiroMorte(nuovo = true) {
   if (!TM) return;
+  const m = dati(TM.pg.id).morte, conto = `${m.s} ${m.s === 1 ? "successo" : "successi"} · ${m.f} ${m.f === 1 ? "fallimento" : "fallimenti"}`;
   if (!TM.esito) {
-    return TM.f.mostra(`<p class="domanda">${scrivibile() ? "Tira il d20 e scrivi il numero uscito" : "Tira il d20"}</p><p class="aiuto">Senza modificatori. 10 o più: un successo. 1: due fallimenti. 20: ti rialzi con 1 PF.</p>
+    return TM.f.mostra(`${testaStemma(stemmaPg(TM.pg), "Tiro contro la morte", { sotto: conto, piccola: true })}
+      <div class="conto-d">${caselleDadi([TM.d20], 1, 20, "tm")}<div class="totale"><span>${scrivibile() ? "Tira il d20 e scrivi il numero uscito." : "Tira il d20 e tocca il numero uscito."} Da 10 in su è un successo, 1 vale due fallimenti, con 20 ti rialzi.</span></div></div>
       ${tastierino(20, TM.d20, "data-tm")}
       <div class="fondo"><button class="btn up" data-tm-ok${TM.d20 ? "" : ` disabled data-perche="Scegli prima il numero uscito sul d20"`}>Vedi l'esito</button></div>`, { nuovoPasso: nuovo, tono: "rosso" });
   }
-  const m = dati(TM.pg.id).morte, conto = `${m.s} ${m.s === 1 ? "successo" : "successi"} · ${m.f} ${m.f === 1 ? "fallimento" : "fallimenti"}`;
   const R = {
-    "in-piedi": ["critico", "20: ti rialzi!", "Torni in gioco con 1 PF. Il turno è tuo.", "fatto"],
-    stabile: ["colpito", "Stabile", "Tre successi: niente più tiri. Resti a terra finché qualcuno non ti cura.", "fatto"],
-    successo: ["colpito", "Successo", conto, "fatto"],
-    fallimento: ["mancato", "Fallimento", conto, "danno"],
-    "due-fallimenti": ["mancato", "1: due fallimenti", conto, "danno"],
-    morto: ["mancato", "Tre fallimenti", `${esc(TM.pg.nome)} è ${dati(TM.pg.id).femminile ? "morta" : "morto"}. Parla con il master.`, "sconfitto"],
+    "in-piedi": ["salvo", "Ti rialzi!", "Torni in gioco con 1 PF. Il turno è tuo."],
+    stabile: ["salvo", "Stabile", "Tre successi: niente più tiri. Resti a terra finché qualcuno non ti cura."],
+    successo: ["salvo", "Successo", conto],
+    fallimento: ["danno", "Fallimento", conto],
+    "due-fallimenti": ["danno", "Due fallimenti", conto],
+    morto: ["caduta", "Tre fallimenti", `${esc(TM.pg.nome)} è ${dati(TM.pg.id).femminile ? "morta" : "morto"}. Parla con il master.`],
   }[TM.esito];
-  TM.f.mostra(rivelazione(R[0], R[1], `Hai tirato ${TM.d20} · ${R[2]}`, R[3]) + (TM.esito === "in-piedi"
+  TM.f.mostra(rivelazione(R[0], R[1], `Hai tirato ${TM.d20}<br>${R[2]}`, { festa: TM.esito === "in-piedi" }) + (TM.esito === "in-piedi"
     ? `<div class="fondo"><button class="btn up" data-tm-chiudi>Torna in gioco</button></div>`
-    : `<div class="fondo"><button class="btn" data-tm-chiudi>Chiudi</button><button class="btn rosso" data-tm-fine>Fine turno</button></div>`), { tono: "rosso" });
+    : `<div class="fondo"><button class="btn" data-tm-chiudi>Chiudi</button><button class="btn rosso" data-tm-fine>Fine turno</button></div>`), { tono: R[0] === "salvo" ? "" : "rosso" });
 }
 function clicTiroMorte(e) {
   if (!TM) return;
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   if (b.dataset.tm) { TM.d20 = +b.dataset.tm; TM.scrivo = false; return disegnaTiroMorte(false); }
+  if (b.dataset.casella === "tm") { TM.d20 = null; TM.scrivo = false; return disegnaTiroMorte(false); }
   if (b.hasAttribute("data-tm-ok") && TM.d20) {
     const d = dati(TM.pg.id), ch = chiaveTurno(SC);
     const r = tiroMorte({ deathS: d.morte.s, deathF: d.morte.f }, TM.d20);
@@ -275,10 +270,10 @@ function disegnaGiocatore(nuovo = true) {
     h = `<p class="domanda">Tira il d20</p><p class="aiuto">${esc(op.n)}${quale} contro ${esc(nomeBersaglio())}. Scegli il numero uscito.</p>
       <div class="seg">${[["normale", "Normale"], ["vantaggio", "Vantaggio"], ["svantaggio", "Svantaggio"]].map(([m, l]) => `<button data-modo="${m}" aria-pressed="${P.modo === m}">${l}</button>`).join("")}</div>
       ${d.insp > 0 ? `<button class="extra" data-insp="1" aria-pressed="${!!P.insp}"><span class="ex-spia"></span><span class="ex-testo">Usa l'ispirazione<small>vantaggio a questo tiro · ne hai ${d.insp}</small></span></button>` : ""}
-      ${caselleDadi(P.d20, n, 20, "d20")}
-      ${tastierino(20, null, "data-d20")}
+      <div class="conto-d">${caselleDadi(P.d20, n, 20, "d20", { colore: coloreDi(P.pg), usato: t && n > 1 ? t.usato : null })}
+        <div class="totale">${t ? `<b>${t.tot}</b><span>${conSegno(t.usato, t.bonus)} per colpire</span>` : `<span>Il tuo bonus: ${sg(op.hit + P.bonus)}</span>`}</div></div>
+      ${tastierino(20, P.d20, "data-d20")}
       <div class="bonus-riga"><span>Bonus in più <small>(es. il d4 di Benedizione)</small></span><span class="stepper"><button class="btn step" data-bonus="-1" aria-label="Bonus meno uno">−</button><b class="num">${sg(P.bonus)}</b><button class="btn step" data-bonus="1" aria-label="Bonus più uno">+</button></span></div>
-      <div class="totale">${t ? `<span class="tot-come">Dado <i>${t.usato}</i> · bonus <i>${sg(t.bonus)}</i></span><b>${t.tot}</b>` : `<span>Il tuo bonus: ${sg(op.hit + P.bonus)}</span>`}</div>
       <div class="fondo"><button class="btn up" data-att="invia-tiro"${t ? "" : ` disabled data-perche="Scrivi prima il numero uscito sul d20"`}>Attacca</button></div>`;
   } else if (P.fase === "attesa") {
     h = rivelazione("attesa", "Al master…", `${a ? a.tiro.tot : ""} per colpire contro ${esc(nomeBersaglio())}`) + `<p class="aiuto centrato">Il telefono del master confronta il tiro con la difesa del bersaglio.</p>`;
@@ -306,11 +301,11 @@ function disegnaGiocatore(nuovo = true) {
       ${slot.length ? `<div class="riga-danni"><b>Punizione divina <small>spendi uno slot: più è alto, più dadi</small></b><div class="slot-scelta">
         <button data-pun="0" aria-pressed="${!P.pun}"><b>No</b></button>${slot.map(s => `<button data-pun="${s.liv}" aria-pressed="${P.pun === s.liv}"${s.liberi ? "" : ` disabled data-perche="Nessuno slot libero di questo livello"`}><b>${s.liv}° livello</b>${pips(s)}<small>${s.liberi ? `${s.liv + 1}d8` : "finiti"}</small></button>`).join("")}</div>
         ${P.pun ? `<button class="extra" data-nm aria-pressed="${P.nonMorto}"><span class="ex-spia"></span><span class="ex-testo">Contro un non morto o un immondo<small>+1d8 radianti</small></span></button>` : ""}</div>` : ""}
-      ${parti.map(p => `<div class="riga-danni${p === dadoOra ? " ora" : ""}"><b>${esc(p.nome)} <small>${dado({ ...p, f: p.facce })} ${esc(p.tipo)}</small></b>${caselleDadi(p.valori, p.n, p.facce, p.chiave)}
+      ${parti.map(p => `<div class="riga-danni${p === dadoOra ? " ora" : ""}"><b>${esc(p.nome)} <small>${dado({ ...p, f: p.facce })} ${esc(p.tipo)}</small></b>${caselleDadi(p.valori, p.n, p.facce, p.chiave, { colore: coloreDi(P.pg) })}
         ${p === dadoOra ? tastierino(p.facce, null, "data-faccia") : ""}</div>`).join("")}
       <div class="bonus-riga"><span>Altri danni <small>(se serve aggiungere qualcosa a mano)</small></span><span class="stepper"><button class="btn step" data-extra="-1" aria-label="Meno uno">−</button><b class="num">+${P.extra}</b><button class="btn step" data-extra="1" aria-label="Più uno">+</button></span></div>
       ${doppio ? `<p class="avviso-balzo">${crit ? "Due d8 sono uguali" : "I due d8 sono uguali"}: dopo i danni il dardo balza su un'altra creatura entro 9 m.</p>` : ""}
-      <div class="totale">${som ? `Totale<b>${som.tot}</b>` : `<span>${dadiMancanti(parti)}</span>`}</div>
+      <div class="totale in-riga">${som ? `<b>${som.tot}</b><span>danni in tutto</span>` : `<span>${dadiMancanti(parti)}</span>`}</div>
       <div class="fondo"><button class="btn up" data-att="invia-danni"${som ? "" : ` disabled data-perche="Scrivi prima i dadi dei danni"`}>Invia ${som ? som.tot + " danni" : "i danni"}</button></div>`;
   } else if (P.fase === "confermare") {
     h = rivelazione("attesa", "Al master…", `${P.inviati} danni: li sta confermando`);
@@ -323,7 +318,7 @@ function disegnaGiocatore(nuovo = true) {
       const ora = (SC.campo || []).find(c => c.id === a.bersaglio), giu = ora && ora.ferite === "sconfitto";
       /* il colpo che lo butta giù merita il suo momento: "Hai sconfitto Lupo 1!" */
       h = (giu ? rivelazione("sconfitto", `Hai sconfitto ${esc(a.bersaglioNome)}!`, `con ${esc(a.arma)} · −${a.applicati}`)
-        : rivelazione(a.applicati ? "danno" : "mancato", a.applicati ? `−${a.applicati}` : "Nessun danno", `<b>${esc(a.bersaglioNome)}</b>${ora ? `: ${esc(ora.ferite)}` : ""}`, "danno")) +
+        : rivelazione(a.applicati ? "danno" : "mancato", a.applicati ? `−${a.applicati}` : "Nessun danno", `<b>${esc(a.bersaglioNome)}</b>${ora ? `: ${esc(ora.ferite)}` : ""}`)) +
         (a.applicati !== a.danni.tot ? `<p class="aiuto centrato">Il master ne ha contati ${a.applicati} su ${a.danni.tot} (resistenze o immunità).</p>` : "");
     }
     h += fondoDopo();
@@ -486,7 +481,8 @@ export function apriReazione(miei) {
   const lista = miei.filter(p => dati(p.id));
   if (lista.length) apriScelta("reazione", lista.length === 1 ? lista[0] : null, lista);
 }
-const voceScelta = (r, i) => `<button class="carta" data-sc="${i}"${r.disponibile === false ? " disabled" : ""}><span class="c-nome"><b>${esc(r.n)}${r.liv ? `<span class="tag-inc">${r.liv}° livello</span>` : r.tipo === "incantesimo" ? `<span class="tag-inc">trucchetto</span>` : ""}</b><small>${esc(senzaCosto(r.testo))}${r.usiRimasti == null ? "" : r.cariche ? ` · ${r.usiRimasti} ${r.usiRimasti === 1 ? "carica" : "cariche"}, ne costa ${r.costo}` : ` · ${r.usiRimasti === 1 ? "1 uso" : `${r.usiRimasti} usi`}`}</small></span></button>`;
+const quantiNeHa = r => r.cariche ? `${r.usiRimasti} ${r.usiRimasti === 1 ? "carica" : "cariche"}, ne costa ${r.costo}` : r.usiRimasti === 1 ? "1 uso" : r.usiRimasti ? `${r.usiRimasti} usi` : "usi finiti";
+const voceScelta = (r, i) => `<button class="carta" data-sc="${i}"${r.disponibile === false ? " disabled" : ""}><span class="c-nome"><b>${esc(r.n)}${r.liv ? `<span class="tag-inc">${r.liv}° livello</span>` : r.tipo === "incantesimo" ? `<span class="tag-inc">trucchetto</span>` : ""}</b><small>${esc(r.usiRimasti == null ? senzaCosto(r.testo) : `${senzaCosto(r.testo).replace(/\.$/, "")}, ${quantiNeHa(r)}`)}</small></span></button>`;
 function disegnaScelta(nuovo = true) {
   const opz = { nuovoPasso: nuovo, indietro: !["chi", "scegli"].includes(AB.fase) || (AB.fase === "scegli" && AB.lista.length > 1) };
   let h = "";
@@ -523,8 +519,8 @@ function disegnaScelta(nuovo = true) {
   } else if (AB.fase === "dado") {
     const v = AB.voce, x = AB.dado[0];
     h = `<p class="domanda">Tira 1d${v.dado}</p><p class="aiuto">${esc(v.n)}: recuperi il dado + ${v.piu} PF</p>
-      ${caselleDadi(AB.dado, 1, v.dado, "ab")}${tastierino(v.dado, null, "data-ab-f")}
-      <div class="totale">${x ? `Recuperi<b>${x + v.piu}</b>` : `<span>Scegli il numero uscito</span>`}</div>
+      <div class="conto-d">${caselleDadi(AB.dado, 1, v.dado, "ab", { colore: "verde" })}<div class="totale">${x ? `<b>${x + v.piu}</b><span>${conSegno(x, v.piu)} punti ferita</span>` : `<span>${invito("Tocca il numero uscito")}</span>`}</div></div>
+      ${tastierino(v.dado, x, "data-ab-f")}
       <div class="fondo"><button class="btn up" data-ab-ok${x ? "" : ` disabled data-perche="Scrivi prima il numero uscito sul dado"`}>${x ? `Recupera ${x + v.piu} PF` : "Recupera"}</button></div>`;
   }
   AB.f.mostra(h, opz);
@@ -592,10 +588,10 @@ function disegnaOggetto(nuovo = true) {
     const voci = (d.usabili || []).map(t => ({ t, q: quantita(t), cura: curaDi(t) })).sort((x, y) => (y.cura ? 1 : 0) - (x.cura ? 1 : 0));
     const st = mioTurno(O.pg.id) ? statoTurno(d.az, chiaveTurno(SC), d.perAzione) : null, bonusPoz = opzioni().pozioniBonus && st && !st.bonus;
     const ferma = v => st && !st.puoAzione && !(v.cura && bonusPoz);
-    h = `<p class="domanda">Cosa usi?</p><p class="aiuto">${st && !st.puoAzione ? "Hai già usato l'azione: resta solo una pozione da bere tu, con l'azione bonus." : "Le pozioni curano; degli altri oggetti se ne toglie uno dallo zaino."}</p>
+    h = `<p class="domanda">Cosa usi?</p><p class="aiuto">${st && !st.puoAzione ? "Hai già usato l'azione: resta solo una pozione da bere tu, con l'azione bonus." : "Le pozioni curano; degli altri oggetti se ne toglie uno dall'inventario."}</p>
       <div class="carte">${voci.map(v => `<button class="carta${v.cura ? " gruppo" : ""}" data-ogg="${esc(v.t)}"${ferma(v) ? " disabled" : ""}><span class="c-nome"><b>${esc(v.q.nome.charAt(0).toUpperCase() + v.q.nome.slice(1))}</b>${v.cura ? `<small>cura ${v.cura.parti.map(p => `${p.n}d${p.f}${p.mod ? sg(p.mod) : ""}`).join("")} PF</small>` : ""}</span>${v.q.n > 1 ? `<span class="c-num">×${v.q.n}</span>` : ""}</button>`).join("")}</div>`;
   } else if (O.fase === "conferma") {
-    h = `<p class="domanda">Usare ${esc(quantita(O.item).nome)}?</p><p class="aiuto">Ne togli uno dallo zaino. L'effetto lo racconti al tavolo.</p>
+    h = `<p class="domanda">Usare ${esc(quantita(O.item).nome)}?</p><p class="aiuto">Ne togli uno dall'inventario. L'effetto lo racconti al tavolo.</p>
       <div class="fondo"><button class="btn up" data-ogg-ok>Usa</button></div>`;
   } else if (O.fase === "chi") {
     const compagni = (SC.ordine || []).filter(v => (SC.partecipanti || []).some(p => p.id === v.id && p.tipo === "scheda"));
@@ -605,8 +601,8 @@ function disegnaOggetto(nuovo = true) {
   } else if (O.fase === "dadi") {
     const p = O.cura.parti[0], vals = Array.from({ length: p.n }, (_, i) => O.dadi[i] ?? ""), tot = vals.every(v => !vuoto(v)) ? vals.reduce((x, y) => x + y, 0) + p.mod : null;
     h = `<p class="domanda">Tira ${p.n}d${p.f}${p.mod ? sg(p.mod) : ""}</p><p class="aiuto">${esc(O.cura.nome)} per ${esc((SC.ordine || []).find(v => v.id === O.bersaglio)?.nome || "")}</p>
-      ${caselleDadi(vals, p.n, p.f, "cura")}${vals.some(vuoto) ? tastierino(p.f, null, "data-cura-f") : ""}
-      <div class="totale">${tot != null ? `Cura<b>${tot}</b>` : `<span>Scegli il numero di ogni dado</span>`}</div>
+      <div class="conto-d">${caselleDadi(vals, p.n, p.f, "cura", { colore: "verde" })}<div class="totale">${tot != null ? `<b>${tot}</b><span>punti ferita</span>` : `<span>${invito("Tocca il numero di ogni dado")}</span>`}</div></div>
+      ${vals.some(vuoto) ? tastierino(p.f, null, "data-cura-f") : ""}
       <div class="fondo"><button class="btn up" data-cura-ok${tot != null ? "" : ` disabled data-perche="Scrivi prima i dadi della cura"`}>${tot != null ? `Cura ${tot} PF` : "Cura"}</button></div>`;
   } else if (O.fase === "fine") {
     h = rivelazione("cura", `+${O.tot}`, `<b>${esc(O.nomeBersaglio)}</b>${O.ora != null ? ` ora ha ${O.ora} PF` : ""}`) + `<div class="fondo"><button class="btn up" data-ogg-chiudi>Fatto</button></div>`;
@@ -765,8 +761,9 @@ function disegnaMaster(nuovo = true) {
     const n = MA.modo === "normale" ? 1 : 2;
     h = `<p class="domanda">Tira il d20</p><p class="aiuto">${esc(az.chi)} contro ${esc(b.nome)} (CA ${b.ca})</p>
       <div class="seg">${[["normale", "Normale"], ["vantaggio", "Vantaggio"], ["svantaggio", "Svantaggio"]].map(([m, l]) => `<button data-mmodo="${m}" aria-pressed="${MA.modo === m}">${l}</button>`).join("")}</div>
-      ${caselleDadi(MA.d20, n, 20, "md20")}${tastierino(20, null, "data-md20")}
-      <div class="totale">${t ? `<span class="tot-come">Dado <i>${t.usato}</i> · bonus <i>${sg(a.colpire)}</i> · contro CA ${b.ca}</span><b>${t.tot}</b>` : `<span>Bonus: ${sg(a.colpire)}</span>`}</div>
+      <div class="conto-d">${caselleDadi(MA.d20, n, 20, "md20", { colore: "luna", usato: t && n > 1 ? t.usato : null })}
+        <div class="totale">${t ? `<b>${t.tot}</b><span>${conSegno(t.usato, a.colpire)} contro CA ${b.ca}</span>` : `<span>Bonus: ${sg(a.colpire)}</span>`}</div></div>
+      ${tastierino(20, MA.d20, "data-md20")}
       <div class="fondo"><button class="btn up" data-mat="esito"${t ? "" : ` disabled data-perche="Scrivi prima il numero uscito sul d20"`}>Vedi se colpisce</button></div>`;
   } else if (MA.fase === "esito") {
     const es = esito(t, b.ca);
@@ -779,12 +776,12 @@ function disegnaMaster(nuovo = true) {
   } else if (MA.fase === "danni") {
     const parti = partiMaster(a, t), som = sommaDanni(parti), fin = som ? conResistenze(som.perTipo, b.res) : null, attiva = parti.find(p => p.valori.some(vuoto));
     h = `<p class="domanda">Tira i danni</p><p class="aiuto">${t.critico ? "Critico: i dadi sono doppi. " : ""}${esc(a.danni || "")}</p>
-      ${parti.length ? parti.map(p => `<div class="riga-danni"><b>${p.n}d${p.facce}${p.mod ? sg(p.mod) : ""} <small>${esc(p.tipo)}</small></b>${caselleDadi(p.valori, p.n, p.facce, "m" + p.k)}</div>`).join("") : `<p class="aiuto">Questa azione non ha dadi di danno: applica l'effetto a voce.</p>`}
+      ${parti.length ? parti.map(p => `<div class="riga-danni"><b>${p.n}d${p.facce}${p.mod ? sg(p.mod) : ""} <small>${esc(p.tipo)}</small></b>${caselleDadi(p.valori, p.n, p.facce, "m" + p.k, { colore: "luna" })}</div>`).join("") : `<p class="aiuto">Questa azione non ha dadi di danno: applica l'effetto a voce.</p>`}
       ${attiva ? tastierino(attiva.facce, null, "data-mfaccia") : ""}
-      <div class="totale">${fin ? `Totale<b>${fin.tot}</b>${fin.dimezzati.length ? `<span>${esc(b.nome)} resiste: ${fin.dimezzati.join(", ")}</span>` : ""}` : `<span>${dadiMancanti(parti)}</span>`}</div>
+      <div class="totale in-riga">${fin ? `<b>${fin.tot}</b><span>danni in tutto${fin.dimezzati.length ? `: ${esc(b.nome)} resiste (${fin.dimezzati.join(", ")})` : ""}</span>` : `<span>${dadiMancanti(parti)}</span>`}</div>
       <div class="fondo"><button class="btn up" data-mat="applica"${fin ? "" : ` disabled data-perche="Scrivi prima i danni"`}>Applica ${fin ? fin.tot : ""} a ${esc(b.nome)}</button></div>`;
   } else if (MA.fase === "fine") {
-    h = rivelazione(MA.applicati ? "danno" : "mancato", MA.applicati ? `−${MA.applicati}` : "Nessun danno", `<b>${esc(b ? b.nome : "")}</b> colpito da ${esc(az.chi)}`, "danno") + `<div class="fondo"><button class="btn up" data-mat="chiudi">Fatto</button></div>`;
+    h = rivelazione(MA.applicati ? "danno" : "mancato", MA.applicati ? `−${MA.applicati}` : "Nessun danno", `<b>${esc(b ? b.nome : "")}</b> colpito da ${esc(az.chi)}`) + `<div class="fondo"><button class="btn up" data-mat="chiudi">Fatto</button></div>`;
   }
   MA.f.mostra(h, opz);
 }

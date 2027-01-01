@@ -2,8 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PERSONAGGI } from "../js/personaggi/index.js";
-import { clone } from "../js/regole/base.js";
-import { riposo } from "../js/regole/riposo.js";
+import { calcola, clone } from "../js/regole/base.js";
+import { dadiDelRiposo, riposo, riposoConDadi } from "../js/regole/riposo.js";
 import { massimo } from "../js/regole/pf.js";
 
 const C = PERSONAGGI.rombosogliola;
@@ -41,4 +41,35 @@ test("all'alba gli oggetti con le cariche tirano i loro dadi, e si legge quante 
 test("gli slot tornano insieme, detti una volta sola", () => {
   const P = PERSONAGGI.petrus, S = { ...clone(P.def), slot1: 2, slot2: 1 }; P.vediStato(S); const r = riposo(P, S, "lungo");
   assert.deepEqual([r.campi.slot1, r.campi.slot2], [0, 0]);
+});
+
+/* ---------- i dadi vita, dentro al riposo breve ---------- */
+test("i dadi vita che si possono spendere, e che cosa si tira", () => {
+  const S = scheda({ level: 6, dv: 2 }), cos = calcola(C, S).M.cos; assert.ok(cos > 0);
+  assert.deepEqual(dadiDelRiposo(C, S, 2), { restano: 4, detto: `Tira 2d10 e aggiungi ${2 * cos}` });
+  assert.equal(dadiDelRiposo(C, S, 1).detto, `Tira 1d10 e aggiungi ${cos}`);
+  assert.equal(dadiDelRiposo(C, S, 0).detto, "");
+  assert.equal(dadiDelRiposo(C, scheda({ level: 6, dv: 9 }), 0).restano, 0, "mai sotto zero");
+});
+test("dadi vita di tipi diversi: si dice quali, senza inventare come si dividono", () => {
+  const P = { dadi: () => [[10, 5], [6, 2]] }, S = { level: 7, dv: 0 };
+  assert.equal(dadiDelRiposo(P, S, 2, 1).detto, "Tira 2 dadi (d10 o d6) e aggiungi 2");
+  assert.equal(dadiDelRiposo(P, S, 1, 0).detto, "Tira un dado (d10 o d6)");
+  assert.equal(dadiDelRiposo(P, S, 2, -1).detto, "Tira 2 dadi (d10 o d6) e togli 2");
+});
+test("riposo breve spendendo dadi vita: i PF tirati, i dadi segnati e ciò che torna, in un colpo solo", () => {
+  const S = scheda({ level: 6, hp: 20, dv: 1, ai: 1 }), r = riposoConDadi(C, S, { dadi: 2, pf: 17 });
+  assert.deepEqual([r.campi.hp, r.campi.dv, r.campi.ai], [37, 3, 0]);
+  assert.equal(r.testo, "Riposo breve: +17 PF con 2 dadi vita, torna Azione impetuosa");
+  assert.equal(S.dv, 1, "la scheda di prima non si tocca");
+});
+test("riposo breve: mai più dadi di quelli che restano, mai più PF del massimo; da terra ci si rialza", () => {
+  const S = scheda({ level: 6, hp: 0, dv: 5, deathF: 2 }), r = riposoConDadi(C, S, { dadi: 4, pf: 300 });
+  assert.equal(r.campi.dv, 6); assert.equal(r.campi.hp, massimo(S)); assert.equal(r.campi.deathF, 0);
+  assert.match(r.testo, /con 1 dado vita/);
+});
+test("riposo breve senza dadi: è quello di sempre", () => {
+  const S = scheda({ level: 6, hp: 20, ai: 1 });
+  assert.deepEqual(riposoConDadi(C, S, { dadi: 0, pf: 0 }), riposo(C, S, "breve"));
+  assert.deepEqual(riposoConDadi(C, S), riposo(C, S, "breve"));
 });

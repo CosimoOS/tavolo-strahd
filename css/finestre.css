@@ -1,62 +1,19 @@
-/* Le finestre che si aprono sopra le pagine: chi sei, il gruppo e le campagne, scegliere gli incantesimi, rivedere le proprie scelte,
+/* Le finestre che si aprono sopra le pagine: il gruppo e le campagne, scegliere gli incantesimi, rivedere le proprie scelte,
    la carta di fine livello. Si carica dopo vetro.css e ne usa colori, carte e pulsanti. */
-
-/* ---------- «Chi sei»: al centro dello schermo, dall'avatar in alto a destra ----------
-   La lista scorre, i due comandi in fondo restano sempre in vista. */
-.veil-conto:where(:not(.app *)){position:fixed;inset:0;z-index:40;background:rgba(5,3,7,.6);opacity:0;pointer-events:none;transition:opacity .2s ease-out}
-.veil-conto.aperto:where(:not(.app *)){opacity:1;pointer-events:auto}
-.foglio-conto:where(:not(.app *)){position:fixed;z-index:41;inset:0;margin:auto;width:min(440px,calc(100vw - 28px));height:fit-content;padding:0;border:0;border-radius:30px;overflow:hidden;outline:none;
-  max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 32px);display:flex;flex-direction:column;
-  background:linear-gradient(180deg,rgba(255,246,232,.09),rgba(255,246,232,.03)),rgba(28,21,31,.96);
-  box-shadow:inset 0 1px 0 rgba(255,251,240,.32),inset 0 0 0 1px rgba(243,214,152,.18),0 24px 60px rgba(0,0,0,.6);
-  opacity:0;visibility:hidden;transform:scale(.96);transition:opacity .16s ease-out,transform .22s cubic-bezier(.16,1,.3,1),visibility 0s linear .22s}
-.foglio-conto.aperto:where(:not(.app *)){opacity:1;visibility:visible;transform:none;transition:opacity .16s ease-out,transform .22s cubic-bezier(.16,1,.3,1),visibility 0s}
-@media (prefers-reduced-motion:reduce){.foglio-conto:where(:not(.app *)),.foglio-conto.aperto:where(:not(.app *)),.veil-conto:where(:not(.app *)){transition:none}}
-.fc-corpo:where(:not(.app *)){flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:20px 20px 12px}
-.fc-chi:where(:not(.app *)){display:flex;align-items:center;gap:14px}
-.fc-chi > svg:where(:not(.app *)){width:54px;height:54px;flex:none}
-.fc-chi > div:where(:not(.app *)){flex:1;min-width:0}
-.fc-chi b:where(:not(.app *)){display:block;font-family:var(--f-display);font-size:22px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
-.fc-chi small:where(:not(.app *)){display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--muted)}
-.fc-tit:where(:not(.app *)){margin:20px 0 2px;font-family:var(--f-body);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.fc-voce:where(:not(.app *)){display:flex;align-items:center;gap:10px}
-.fc-riga:where(:not(.app *)){flex:1;min-width:0;width:100%;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left}
-.fc-riga svg.av:where(:not(.app *)){width:36px;height:36px;flex:none}
-.fc-riga .riga-t b:where(:not(.app *)){font-size:16px;line-height:1.25;overflow-wrap:anywhere}
-.fc-spunta:where(:not(.app *)){width:22px;height:22px;flex:none;color:var(--gold);margin-left:auto}
-.fc-az:where(:not(.app *)){flex:none;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,246,232,.07);box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font:inherit;font-size:14px;font-weight:700;white-space:nowrap}
-.fc-az.oro:where(:not(.app *)){color:var(--gold);background:var(--gold-soft);box-shadow:inset 0 0 0 1px var(--gold-deep)}
-.fc-piu:where(:not(.app *)){width:100%;display:flex;align-items:center;gap:12px;min-height:50px;padding:0;border:0;background:none;color:var(--gold);font:inherit;font-size:16px;font-weight:700;text-align:left}
-.fc-piu svg:where(:not(.app *)){width:20px;height:20px;flex:none;margin:0 8px}
-.fc-lista > * + *:where(:not(.app *)){border-top:1px solid var(--line)}
-@media (hover:hover){.fc-az:hover:where(:not(.app *)){color:var(--ink)}.fc-az.oro:hover:where(:not(.app *)),.fc-piu:hover:where(:not(.app *)){color:var(--ink)}.fc-riga:not(.ferma):hover .riga-t b:where(:not(.app *)){color:var(--gold)}}
-.fc-fondo:where(:not(.app *)){flex:none;padding:14px 20px 14px;border-top:1px solid var(--line);background:rgba(0,0,0,.16);max-height:55%;overflow-y:auto}
-.fc-scelte:where(:not(.app *)){display:grid;grid-template-columns:1fr 1.25fr;gap:10px}
-.fc-scelte .bv:where(:not(.app *)){min-height:52px;padding:0 12px;font-size:16px}
-.foglio-conto .nota:where(:not(.app *)){margin:10px 0 0;font-size:14px;line-height:1.45;text-align:center;color:var(--muted-2)}
-.fc-link:where(:not(.app *)){min-height:32px;padding:0 4px;border:0;background:none;color:var(--muted);font:inherit;text-decoration:underline;text-underline-offset:3px}
-.fc-crediti a:where(:not(.app *)){color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.fc-numeri:where(:not(.app *)){margin:8px 0 0;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px var(--line);font-family:var(--f-num);font-size:12.5px;line-height:1.6;color:var(--ink);white-space:pre-wrap;user-select:text;-webkit-user-select:text}
-
-/* ---------- entrati, ma senza un personaggio in gioco ---------- */
-.a-azioni:where(:not(.app *)){display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px}
-.a-azioni:empty:where(:not(.app *)){display:none}
-.a-azioni .btn:where(:not(.app *)){min-height:54px;font-size:16px}
-.a-azioni .btn span:where(:not(.app *)){display:flex;flex-direction:column;gap:1px;padding:8px 0}
-.a-azioni .btn small:where(:not(.app *)){font-size:14px;font-weight:500;color:var(--muted)}
-#vistaAttesa #aEsci:where(:not(.app *)){margin-top:16px;min-height:44px}
 
 /* ---------- una campagna nuova: chi gioca; il livello da cui parte un personaggio nuovo ---------- */
 .nc-chi:where(:not(.app *)){display:flex;flex-wrap:wrap;gap:8px}
-.nc-chi button:where(:not(.app *)){display:flex;align-items:center;gap:10px;max-width:100%;min-height:52px;padding:6px 18px 6px 8px;border:1px solid var(--line);border-radius:999px;background:rgba(255,240,220,.04);color:var(--muted);font:inherit;font-weight:700;text-align:left}
+.nc-chi button:where(:not(.app *)){display:flex;align-items:center;gap:10px;max-width:100%;min-height:52px;padding:6px 18px 6px 8px;border:0;border-radius:26px;background:var(--velo-2);color:var(--ink);font:inherit;font-weight:700;text-align:left}
 .nc-chi button span:where(:not(.app *)){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nc-chi button[aria-pressed="true"]:where(:not(.app *)){color:var(--ink);border-color:var(--gold);background:var(--gold-soft)}
+.nc-chi button[aria-pressed="true"]:where(:not(.app *)){color:var(--bg);background:var(--ink);font-weight:700}
 .nc-chi svg.av:where(:not(.app *)){width:36px;height:36px;flex:none}
 .cg-riga.cg-livello:where(:not(.app *)){grid-template-columns:minmax(0,1fr) auto}
 .cg-livello .stepper b:where(:not(.app *)){min-width:2.4ch}
 /* le date: su iPhone il campo si stringe e si centra da solo, qui no */
 input[type="date"]:where(:not(.app *)){-webkit-appearance:none;appearance:none;width:100%;min-width:0;min-height:48px;text-align:left}
 input[type="date"]:where(:not(.app *))::-webkit-date-and-time-value{text-align:left}
+/* sull'iPhone una data ancora da scegliere è un riquadro senza niente dentro: lì lo si scrive. «required» serve solo a riconoscerla vuota, non obbliga nessuno */
+@supports (-webkit-touch-callout:none){input[type="date"]:required:invalid::before{content:"Scegli il giorno";flex:none;white-space:nowrap;color:var(--muted)}}
 
 /* ---------- righe con un comando in fondo («Cambia», «Scegli»): Le tue scelte, i conti degli incantesimi ---------- */
 .riga-scelta:where(:not(.app *)){width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;font:inherit}
@@ -158,29 +115,7 @@ body.master .riga-scelta .cosa.ora:where(:not(.app *)){color:#12142e;background:
 .tal-altro:where(:not(.app *)){margin:6px 0 0 -6px}
 .tal-gruppo:not(:has(.opz-riga:not([hidden]))):where(:not(.app *)),.choice:has(.opz-riga:not([hidden])) .tal-niente:where(:not(.app *)){display:none}
 
-/* ---------- la carta di fine livello ---------- */
-.livello-fatto:where(:not(.app *)){display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 8px 4px;text-align:center}
-.livello-fatto .domanda:where(:not(.app *)){font-size:clamp(28px,8vw,36px)}
-.livello-fatto .aiuto:where(:not(.app *)){margin:0}
-.lv-stemma:where(:not(.app *)){width:104px;height:104px;margin-bottom:18px;display:grid;place-items:center;transform:rotate(45deg);border-radius:16px;color:#241808;background:linear-gradient(135deg,#f6dc9c,var(--gold) 55%,#b98737)}
-body.master .lv-stemma:where(:not(.app *)){background:linear-gradient(135deg,#eef1ff,var(--gold) 60%,#8e98d6)}
-.lv-stemma b:where(:not(.app *)){transform:rotate(-45deg);font-size:46px;font-weight:600;line-height:1}
-.lv-cose:where(:not(.app *)){list-style:none;margin:0;padding:0}
-.lv-cose li:where(:not(.app *)){display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 2px;border-top:1px solid var(--line);font-size:16px}
-.lv-cose li:first-child:where(:not(.app *)){border-top:0}
-.lv-cose span:where(:not(.app *)){color:var(--muted)}
-.lv-cose .num:where(:not(.app *)){white-space:nowrap}
-.lv-cose .nuovi:where(:not(.app *)){flex-direction:column;gap:4px}
-.lv-cose .nuovi b:where(:not(.app *)){line-height:1.45}
-.lv-manca:where(:not(.app *)){margin:0;padding:14px 16px;border-radius:18px;background:var(--gold-soft);box-shadow:inset 0 0 0 1px rgba(226,189,112,.32);font-size:16px;font-weight:700}
 .passo .fondo .btn svg:where(:not(.app *)){width:20px;height:20px}
-@media (prefers-reduced-motion:no-preference){
-  .lv-stemma:where(:not(.app *)){animation:lv-gira .7s cubic-bezier(.16,1,.3,1) both}
-  .lv-cose li:where(:not(.app *)),.lv-manca:where(:not(.app *)){animation:lv-entra .45s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.25s + var(--n,0)*60ms)}
-  .lv-cose li:nth-child(2):where(:not(.app *)){--n:1}.lv-cose li:nth-child(3):where(:not(.app *)){--n:2}.lv-cose li:nth-child(4):where(:not(.app *)){--n:3}.lv-cose li:nth-child(n+5):where(:not(.app *)){--n:4}.lv-manca:where(:not(.app *)){--n:5}
-  @keyframes lv-gira{from{opacity:0;transform:rotate(-135deg) scale(.4)}to{opacity:1;transform:rotate(45deg) scale(1)}}
-  @keyframes lv-entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-}
 
 /* ---------- al computer: più larga, l'elenco su due colonne ---------- */
 @media (min-width:900px){

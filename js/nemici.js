@@ -3,20 +3,32 @@
    nello scontro, che vedono tutti, finisce solo il nome per i giocatori e una parola sulle ferite.
 
      dm/bestiario → { creature:[...], gruppi:[...] }   i modelli, importati dal file privato o scritti a mano
-     dm/campo     → { scontro, creature:[...], gruppi:[...] }   chi è in campo adesso, con i PF veri          */
-import { azioneScritta, dettoMolti, inDuePezzi, segnaPfMolti, vociScritte, cercaCreature, soloItaliano, sezioneBestiario, daManuale, specieDi, SPECIE, caratteristiche, ordinaBestiario, ferite, danno, cura, schiera, togliDaOrdine, inserisciInOrdine, inserisciDopo, trasforma, scriviTratti, chiaro, fonteChiara, incantesimi } from "./regole/nemici.js";
-import { finestra, lasciando } from "./passi.js";
+     dm/campo     → { scontro, creature:[...], gruppi:[...] }   chi è in campo adesso, con i PF veri
+     dm/ritratti  → { <modello>: immagine }                      i ritratti dati dal master (js/cose/ritratto.js)   */
+import { azioneScritta, anteprimaCreatura, chiSiGuarda, dettoCreatura, inDuePezzi, segnaPfMolti, vociScritte, cercaCreature, soloItaliano, sezioneBestiario, daManuale, caratteristiche, ordinaBestiario, ferite, danno, cura, schiera, togliDaOrdine, inserisciInOrdine, inserisciDopo, trasforma, scriviTratti, chiaro, fonteChiara, incantesimi } from "./regole/nemici.js";
+import { dividiGenere, specie as specieCreatura, specieDi, SPECIE, unisciGenere } from "./regole/specie.js";
+import { conUnita, parolaPiuLunga } from "./regole/testo.js";
+import { chiudiCosa, finestra, lasciando } from "./passi.js";
 import { reazioneLibera, segnoReazione } from "./regole/turno.js";
 import { versione } from "./copie.js";
-import { icona } from "./icone.js";
 import { sg } from "./regole/base.js";
 import { posti, tocca } from "./regole/losanghe.js";
 import { conMouse, invito, suComputer } from "./schermo.js";
-import { aggiungi, barra, cerca as campoCerca, fatti, FR, ico, interr, lista as elenco, passi, riga, scelta as selettore, testa, tinte } from "./disegno/pezzi.js";
-import { campo, suCampo } from "./pagine/gruppo.js";
+import { aggiungi, cerca as campoCerca, cuore, FR, ico, interr, lista as elenco, medaglio, passi, riga, scelta as selettore, scudo, testa, tinte } from "./disegno/pezzi.js";
+import { impostaRitrattiCreature, ritrattoCreatura, segno, segnoGrande } from "./disegno/creature.js";
+import { davanti } from "./pagine/gruppo.js";
+import { apriPf } from "./cose/pf.js";
+import { apriRitratto, scegliImmagine } from "./cose/ritratto.js";
+import { rinfresca } from "./cose/pagina.js";
+import { CANCELLA } from "./regole/campi.js";
+import { valido } from "./regole/ritratti.js";
+import { apriDivisi } from "./insieme.js";
+import { dettoDivisi } from "./regole/insieme.js";
 import { righeTesto } from "./regole/schermo.js";
+import { figuraMossa } from "./regole/qualeFigura.js";
+import { elencoNomi } from "./regole/gruppo.js";
 
-const BEST = "dm/bestiario", CAMPO = "dm/campo", PNG = "dm/png";
+const BEST = "dm/bestiario", CAMPO = "dm/campo", PNG = "dm/png", RITRATTI = "dm/ritratti";
 /* dm/png → { <modello>: { pf, slotUsati } }: i compagni del master (alleati come Ezmerelda) e chi lancia incantesimi
    si portano dietro ferite e slot da uno scontro all'altro, finché il master non segna un riposo lungo. */
 const $ = id => document.getElementById(id);
@@ -24,9 +36,9 @@ function esc(t) { const e = document.createElement("span"); e.textContent = t ??
 
 let arch = null, ridisegna = () => {}, toast = () => {}, annullabile = null, ascolti = [], lo = () => null, scriviScontro = async () => {};   // lo(): lo scontro di adesso
 let bestPronto = false;   // vero quando il bestiario salvato è arrivato: prima non ci si aggiunge niente
-let B = { creature: [], gruppi: [] }, C = { scontro: null, creature: [], gruppi: [] }, R = {};
+let B = { creature: [], gruppi: [] }, C = { scontro: null, creature: [], gruppi: [] }, R = {}, V = {};   // V: i ritratti
 let scelte = [], cerca = "";
-let segnati = new Set();   // le creature spuntate: il numero scritto nel campo dei PF vale per loro
+let guardati = {};   // in un branco, di chi si guarda la scheda: { gruppo: id della creatura }
 /* Le creature delle regole libere (js/mostri/srd.js): si caricano solo per il master, sono uguali per tutti e non si salvano nel database.
    LIBERE sono tutte; M quelle da mostrare: se la campagna ha la sua versione, vale la sua. */
 let LIBERE = [], M = [];
@@ -40,7 +52,7 @@ async function caricaLibere() {
 }
 
 export function avviaNemici({ archivio, aggiorna, avvisa, conAnnulla, scontro, scrivi }) {
-  lo = scontro; scriviScontro = scrivi; segnati = new Set();
+  lo = scontro; scriviScontro = scrivi; guardati = {};
   arch = archivio; ridisegna = aggiorna; toast = avvisa; annullabile = conAnnulla; scelte = []; caricaLibere();
   bestPronto = false;
   ascolti = [
@@ -56,9 +68,10 @@ export function avviaNemici({ archivio, aggiorna, avvisa, conAnnulla, scontro, s
     }, null, { anchePropri: true }),
     arch.ascolta(CAMPO, d => { C = { scontro: null, creature: [], gruppi: [], ...(d || {}) }; ridisegna(); }, null, { anchePropri: true }),
     arch.ascolta(PNG, d => { R = d || {}; }, null, { anchePropri: true }),
+    arch.ascolta(RITRATTI, d => { V = d || {}; impostaRitrattiCreature(V); ridisegna(); rinfresca(); }, null, { anchePropri: true }),
   ];
 }
-export function fermaNemici() { ascolti.forEach(s => s()); ascolti = []; }
+export function fermaNemici() { ascolti.forEach(s => s()); ascolti = []; V = {}; impostaRitrattiCreature(null); }
 
 /* ---------- preparazione: chi combatte dalla parte del master ---------- */
 /* Mostri e Persone: stessi dati, due schede. Le persone (paesani, guardie, PNG della campagna) possono stare
@@ -69,12 +82,22 @@ let catPrep = "mostri", cercaPrep = "";
 export const statoPreparazione = () => ({ scelte, modelli: perId() });
 export const svuotaScelte = () => { scelte = []; };
 const foglio = h => `<div class="app isola argento" style="${tinte("dm")}">${h}</div>`;
+/* una creatura in un elenco: il segno della sua specie, che cos'è, e i due numeri che servono per scegliere.
+   n: quante ne sono già state prese; vuoto quando se ne sceglie una sola e il tocco porta avanti */
+const gradoDi = c => c.gs != null && c.gs !== "" ? `grado ${c.gs}` : "", cheSpecie = c => specieCreatura(c) || cheE(c);
+function rigaCreatura(c, att, { ora = false, n = null, stretta = false } = {}) {
+  const sotto = [stretta ? "" : cheSpecie(c), gradoDi(c), stretta || n !== null ? `${c.pf} PF` : ""].filter(Boolean).join(", ");
+  return `<li data-mk="${esc(c.id)}"><button type="button" class="riga mossa" ${att}${ora ? ` aria-current="true"` : ""} aria-label="${esc([c.nome, cheSpecie(c), gradoDi(c), `${c.pf} punti ferita, armatura ${c.ca}`, n ? `presa ${n} volte` : ""].filter(Boolean).join(", "))}">${segno(c)}<span><b>${esc(c.nome)}</b><small>${esc(sotto)}</small></span>
+    <span class="dopo">${stretta || n !== null ? "" : `<span class="pf-r"><b class="n">${c.pf}</b> PF</span>`}${scudo(c.ca, { piatto: true })}${n === null ? "" : `<span class="quanti-p">${n ? `×${n}` : n === "" ? FR : ico("piu", "freccia")}</span>`}</span></button></li>`;
+}
+/* in testa alla sua pagina e ai fogli che parlano di lei: il segno grande, il nome, che cos'è */
+const capoCreatura = (c, sotto, t = "h2", dopo = "") => `<div class="ste-t capo-c"><div class="ste-g">${segnoGrande(c)}</div><div><${t} style="--lettere:${Math.max(1, parolaPiuLunga(c.nome))}">${esc(c.nome)}</${t}>${sotto ? `<p class="poco">${sotto}</p>` : ""}${dopo}</div></div>`;
 const latoScelta = s => s.lato || (perId()[s.creatura] || {}).tipo || "nemico";
 const metteInCampo = (id, n = 1, modo = "branco") => { const gia = scelte.find(x => x.creatura === id); if (gia) gia.quanti = Math.min(30, gia.quanti + n); else scelte.push({ creatura: id, quanti: n, modo }); };
 /** Chi è stato scelto per lo scontro che si prepara: una riga ciascuno, quanti sono e come entrano. */
 export function htmlScelte() {
   const P = perId();
-  return elenco(scelte.map((s, i) => riga({ apre: `data-nz="opzioni" data-i="${i}"`, n: esc((P[s.creatura] || {}).nome || s.creatura),
+  return elenco(scelte.map((s, i) => riga({ apre: `data-nz="opzioni" data-i="${i}"`, cl: "mossa crea", prima: segno(P[s.creatura] || { nome: s.creatura }), n: esc((P[s.creatura] || {}).nome || s.creatura),
     s: [latoScelta(s) === "alleato" ? "con il gruppo" : "contro il gruppo", s.quanti > 1 ? (s.modo === "uno" ? "ognuno con il suo turno" : "un turno solo per tutti") : "", s.nascosto ? "nascosti ai giocatori" : ""].filter(Boolean).join(", "),
     dopo: passi(`data-nz="meno" data-i="${i}"`, `data-nz="piu" data-i="${i}"`, s.quanti) })));
 }
@@ -82,7 +105,7 @@ export function htmlScelte() {
 function apriOpzioni(i) {
   const s = scelte[i]; if (!s) return;
   const vedi = (nuovo = false) => { if (!scelte.includes(s)) return f.chiudi(); const l = latoScelta(s);
-    f.mostra(`${foglio(`<h2>${esc((perId()[s.creatura] || {}).nome || s.creatura)}</h2>
+    f.mostra(`${foglio(`${capoCreatura(perId()[s.creatura] || { nome: s.creatura }, s.quanti > 1 ? `${s.quanti} in campo` : "")}
       <div class="scegli-r"><p class="poco">Da che parte sta</p>${selettore(v => `data-lato="${v}"`, [["nemico", "Contro il gruppo"], ["alleato", "Con il gruppo"]], l)}</div>
       ${s.quanti > 1 ? `<div class="scegli-r"><p class="poco">Il turno</p>${selettore(v => `data-modo="${v}"`, [["branco", "Uno per tutti"], ["uno", "Uno ciascuno"]], s.modo === "uno" ? "uno" : "branco")}</div>` : ""}
       <div class="scegli-r regola"><div><h3>I giocatori li vedono</h3><p>Se no, li fai vedere tu quando si scoprono.</p></div>${interr("data-vede", !s.nascosto, "I giocatori li vedono")}</div>`)}
@@ -95,8 +118,8 @@ function apriOpzioni(i) {
   vedi(true);
 }
 /* Il foglio da cui si sceglie: si cerca per nome, oppure si scorre una parte del bestiario o un gruppo già pronto.
-   fatto(id) una creatura toccata; quante(id) quante ne sono già scelte; gruppi: anche quelli pronti */
-function apriScelta({ titolo, sotto = "", fatto, quante = () => 0, gruppi = null, fine = "" }) {
+   fatto(id) una creatura toccata; quante(id) quante ne sono già scelte, quando se ne possono prendere più d'una; gruppi: anche quelli pronti */
+function apriScelta({ titolo, sotto = "", fatto, quante = () => "", gruppi = null, fine = "" }) {
   cercaPrep = "";
   const parte = id => sezioneBestiario(perId()[id] || {});
   const righe = () => {
@@ -104,7 +127,7 @@ function apriScelta({ titolo, sotto = "", fatto, quante = () => 0, gruppi = null
     const pronti = !q && gruppi ? B.gruppi.filter(g => parte((g.membri[0] || {}).id) === catPrep) : [];
     return `${q ? "" : selettore(k => `data-cat="${k}"`, PARTI.map(([k, n]) => [k, n]), catPrep)}
       ${pronti.length ? `<div class="d-voci"><h3>Gruppi pronti</h3></div>${elenco(pronti.map(g => riga({ apre: `data-gruppo="${esc(g.id)}"`, n: esc(g.nome), s: g.membri.map(m => `${m.quanti} ${esc((P[m.id] || {}).nome || m.id)}`).join(", "), dopo: ico("piu", "freccia") })))}<div class="d-voci"><h3>Una per una</h3></div>` : ""}
-      ${l.length ? `<ul class="voci-s">${l.map(c => { const n = quante(c.id); return `<li><button type="button" class="voce" data-metti="${esc(c.id)}"><span>${esc(c.nome)}</span><span class="dopo">${c.gs != null && c.gs !== "" ? `<span class="n">GS ${esc(String(c.gs))}</span>` : ""}${n ? `<b class="ora-si">×${n}</b>` : ico("piu", "freccia")}</span></button></li>`; }).join("")}</ul>` : `<p class="cosa">${q ? "Nessuna creatura con questo nome." : "Ancora nessuno in questa parte del bestiario."}</p>`}
+      ${l.length ? `<ul class="voci-s bestie">${l.map(c => rigaCreatura(c, `data-metti="${esc(c.id)}"`, { n: quante(c.id) })).join("")}</ul>` : `<p class="cosa">${q ? "Nessuna creatura con questo nome." : "Ancora nessuno in questa parte del bestiario."}</p>`}
       <button type="button" class="b largo" data-crea>Crea una creatura nuova</button>`; };
   const vedi = () => f.pezzo(".scegli-l", righe());
   const f = finestra({ chiave: "cosa", titolo, rinfresca: vedi,
@@ -173,39 +196,45 @@ export function infoGruppo(id) {
 }
 
 /* ---------- durante i turni ----------
-   Ogni gruppo di creature ha il suo stendardo nella fila. Sotto c'è quello che serve quando agisce o quando viene colpito: chi c'è, con i
-   punti ferita veri; un campo solo per segnare danni e cure a quelle spuntate; che cosa fa, e il resto della scheda. */
+   Ogni gruppo di creature ha il suo stendardo nella fila. Sotto c'è quello che serve quando agisce o quando viene colpito: i punti ferita veri,
+   dentro ai cuori (toccandoli si segnano danni e cure, come per i personaggi), lo scudo, che cosa fa e il resto della scheda. */
 const reazioneUsata = (c, SC) => !reazioneLibera(c.reazione, SC, (C.gruppi.find(g => g.membri.includes(c.id)) || {}).id);   // nell'ordine dei turni un branco è una voce sola
 const viviDi = g => C.creature.filter(c => g.membri.includes(c.id) && c.pf > 0);
-const segnatiDi = g => { const v = viviDi(g); return v.length === 1 ? v : v.filter(c => segnati.has(c.id)); };
-const gruppoDi = id => C.gruppi.find(g => g.id === id);
+const gruppoDi = id => C.gruppi.find(g => g.id === id), senzaConta = g => g.nome.replace(/\s*×\d+$/, "");   // «Lupo ×3» → «Lupo»
+const pfVivi = l => ({ ora: l.reduce((n, c) => n + c.pf, 0), max: l.reduce((n, c) => n + c.max, 0) });
+/** Il ritratto che il master ha dato a chi compone un gruppo, "" se non ne ha uno. */
+export function ritrattoGruppo(id) { const g = gruppoDi(id), c = g && C.creature.find(x => g.membri.includes(x.id)); return c ? ritrattoCreatura(c.creatura) : ""; }
 /** I PF di un gruppo tutti insieme, per il colore del suo stendardo: { pf, max }. */
-export function pfGruppo(id) { const g = gruppoDi(id), m = g ? C.creature.filter(c => g.membri.includes(c.id)) : []; return { pf: m.reduce((n, c) => n + c.pf, 0), max: m.reduce((n, c) => n + c.max, 0) }; }
+export function pfGruppo(id) { const g = gruppoDi(id), { ora, max } = pfVivi(g ? C.creature.filter(c => g.membri.includes(c.id)) : []); return { pf: ora, max }; }
 /** Un gruppo davanti al master. tocca: è il suo turno · leggero: i dadi si tirano al tavolo, se no un attacco si tira da qui · altro: pulsanti in più. */
 export function htmlAgisce(gid, SC, { tocca = false, leggero = true, altro = "" } = {}) {
   const g = C.scontro === SC.id && gruppoDi(gid), vivi = g ? viviDi(g) : []; if (!vivi.length) return "";
-  const scelti = segnatiDi(g), solo = vivi.length === 1, capo = scelti[0] || vivi[0], m = perId()[capo.creatura], tutti = scelti.length === vivi.length, usata = vivi.filter(c => reazioneUsata(c, SC));
-  const chi = solo ? `<div class="membri"><div class="membro solo"><b>Punti ferita</b><span class="n">${capo.pf}<span>/${capo.max}</span></span>${barra(capo.pf, capo.max)}</div></div>`
-    : `<div class="membri">${vivi.map(c => `<button type="button" class="membro" data-mk="${c.id}" data-nz="segna" data-id="${c.id}" aria-pressed="${segnati.has(c.id)}"><span class="spunta">${ico("fatto")}</span><b>${esc(c.nome)}</b>${barra(c.pf, c.max)}<span class="n">${c.pf}<span>/${c.max}</span></span></button>`).join("")}</div>`;
+  const solo = vivi.length === 1, usata = vivi.filter(c => reazioneUsata(c, SC)), capo = chiSiGuarda(vivi, guardati[gid], usata), P = perId(), m = P[capo.creatura];
+  const misto = new Set(vivi.map(c => c.creatura)).size > 1;   // uno del branco si è trasformato: in testa si dice chi c'è, non che cos'è
+  /* un branco: il cuore grande li colpisce insieme, i piccoli uno per uno. Slot, reazioni e forma sono di ognuno: si dice di chi è la scheda */
+  const branco = solo ? "" : `<div class="membri">${vivi.map(c => `<button type="button" data-mk="${esc(c.id)}" data-nz="pf" data-id="${esc(c.id)}" aria-label="${esc(c.nome)}: ${c.pf} punti ferita su ${c.max}. Segna danni e cure">${cuore(c.pf / Math.max(1, c.max), c.pf, { piatto: true })}<span><b>${esc(c.nome)}</b><small>su ${c.max} PF</small></span></button>`).join("")}</div>`;
+  const diChi = solo || !(misto || m && (m.slot || (m.reazioni || []).length)) ? "" : `<div class="di-quale"><p class="poco">La scheda di</p><div class="chips">${vivi.map(c => `<button type="button" class="chip" data-nz="guarda-uno" data-g="${esc(gid)}" data-id="${esc(c.id)}" aria-pressed="${c === capo}">${esc(c.nome)}</button>`).join("")}</div></div>`;
   const b = (nz, nome) => `<button type="button" class="b" data-nz="${nz}" data-g="${esc(gid)}">${nome}</button>`, nascosto = vivi.some(c => c.nascosto), alleati = vivi.every(c => c.tipo === "alleato");
-  return `<div class="chi-agisce" data-mk="${esc(gid)}"><header class="capo-g"><div><h2>${esc(solo ? capo.nome : g.nome.replace(/\s*×\d+$/, ""))}</h2><p class="poco">${[`CA ${capo.ca}`, m && m.genere && esc(m.genere), nascosto && "i giocatori non lo vedono"].filter(Boolean).join(", ")}</p></div>
-      ${solo ? "" : `<button type="button" class="b piccolo" data-nz="tutti" data-g="${esc(gid)}">${tutti ? "Nessuno" : "Segna tutti"}</button>`}</header>
-    ${chi}<div class="solo-campo">${campo(`cr:${gid}`)}</div>
-    ${solo ? "" : `<p class="poco" style="margin-top:8px">${scelti.length > 1 ? `Vale per i ${scelti.length} segnati.` : scelti.length ? "Vale per quello segnato." : "Segna chi viene colpito, uno o più insieme."}</p>`}
+  return `<div class="chi-agisce" data-mk="${esc(gid)}">${davanti({ segno: segnoGrande(m || capo), nome: solo ? capo.nome : senzaConta(g), sotto: [misto ? esc(elencoNomi(vivi.map(c => c.nome))) : m && esc(m.genere || cheSpecie(m)), nascosto && "i giocatori non lo vedono"].filter(Boolean).join(", "),
+      pf: solo ? { ora: capo.pf, max: capo.max } : { ...pfVivi(vivi), quanti: vivi.length }, segna: solo ? `data-nz="pf" data-id="${esc(capo.id)}"` : `data-nz="pf-molti" data-g="${esc(gid)}"`, ca: capo.ca })}
+    ${branco}${diChi}
     ${m ? sezioniModello(m, { c: capo, g: gid, attacca: leggero ? "" : tocca ? "si" : capo.id, usata }) : ""}
     <div class="azioni">${nascosto ? b("rivela", "Fallo vedere ai giocatori") : ""}${altro}${b("lato", alleati ? "Passa contro il gruppo" : "Passa con il gruppo")}${b("trasforma", "Trasforma")}${solo && persiste(capo, C.creature) ? b("riposo", "Riposo lungo") : ""}</div></div>`;
 }
-/* il numero scritto nel campo di un gruppo: vale per chi è spuntato */
-suCampo("cr", (gid, modo, n) => {
-  const g = gruppoDi(gid), ids = g ? segnatiDi(g).map(c => c.id) : [], SC = lo();
-  if (!ids.length) { toast("Segna prima chi viene colpito", 3000); return false; }
-  segnaPf(ids, modo, n, SC).catch(() => toast("Non salvato: controlla la connessione", 4000));
-});
-async function segnaPf(ids, modo, n, SC) {
-  const era = C.creature.filter(c => ids.includes(c.id)), dopo = segnaPfMolti(era, ids, modo, n), detto = dettoMolti(era.map((c, i) => ({ nome: c.nome, prima: c.pf, dopo: dopo[i].pf })));
+/* il cuore di una creatura: lo stesso foglio dei personaggi. Quello di un branco intero: a ognuno tutto, metà o niente */
+function pfDi(id) {
+  let c = C.creature.find(x => x.id === id); if (!c) return;
+  const ora = () => c = C.creature.find(x => x.id === id) || c;
+  apriPf({ creatura: true, master: true, daTavolo: true, C: { stemma: "dm", name: c.nome }, get S() { return { hp: ora().pf, maxhp: ora().max }; }, X: { res: [] }, applicaPf: (modo, n) => segna(modo, [{ id, n }]) });
+}
+const pfMolti = g => apriDivisi({ sotto: `${senzaConta(g)}: a più d'uno insieme`, segna, come: (r, modo, n) => anteprimaCreatura({ pf: r.hp, max: r.max }, modo, n).testo,
+  chi: () => viviDi(g).map(c => ({ id: c.id, nome: c.nome, hp: c.pf, max: c.max, segno: segno(perId()[c.creatura] || c) })) });
+const segna = (modo, righe) => segnaPf(modo, righe, lo()).catch(() => toast("Non salvato: controlla la connessione", 4000));
+async function segnaPf(modo, righe, SC) {
+  const ids = righe.map(r => r.id), era = C.creature.filter(c => ids.includes(c.id)), dopo = segnaPfMolti(era, modo, righe); if (!era.length) return;
+  const detto = era.length === 1 ? dettoCreatura({ nome: era[0].nome, prima: era[0].pf, dopo: dopo[0].pf }) : dettoDivisi(modo, era.map((c, i) => ({ nome: c.nome, n: righe.find(r => r.id === c.id).n, prima: { hp: c.pf }, dopo: { hp: dopo[i].pf } })));
   if (era.every((c, i) => c.pf === dopo[i].pf)) return toast(detto);
-  await scriviScontro(modo === "cura" ? await conCreature(segnaPfMolti(C.creature, ids, modo, n), ids) : await ferisciMolti(ids.map(id => ({ id, n })), SC));
-  dopo.forEach(c => { if (c.pf <= 0) segnati.delete(c.id); });
+  await scriviScontro(modo === "cura" ? await conCreature(segnaPfMolti(C.creature, modo, righe), ids) : await ferisciMolti(righe, SC));
   annullabile(detto, async adesso => { if (adesso.id !== SC.id || adesso.stato !== "in corso") return toast("Lo scontro è già finito"); await riporta(era.map(c => ({ id: c.id, pf: c.pf })), adesso); ridisegna(); });
   ridisegna();
 }
@@ -213,8 +242,8 @@ async function segnaPf(ids, modo, n, SC) {
 async function conCreature(creature, ids) { C = { ...C, creature }; await arch.aggiorna(CAMPO, { creature }); for (const id of ids) await ricorda(creature, id); return { campo: pubblico(creature, C.gruppi) }; }
 /** Chi è a terra: resta in fondo, per rimediare a un errore. */
 export function htmlSconfitti(SC) {
-  const giu = C.scontro === SC.id ? C.creature.filter(c => c.pf <= 0) : [];
-  return giu.length ? `<section><header><h2>A terra</h2></header>${elenco(giu.map(c => `<div class="riga ferma"><span><b>${esc(c.nome)}</b><small>aveva ${c.max} PF</small></span><button type="button" class="b piccolo" data-nz="rimetti" data-id="${c.id}">Rimetti in campo</button></div>`))}</section>` : "";
+  const giu = C.scontro === SC.id ? C.creature.filter(c => c.pf <= 0) : [], P = perId();
+  return giu.length ? `<section class="caduti"><header><h2>A terra</h2></header>${elenco(giu.map(c => riga({ cl: "mossa", prima: segno(P[c.creatura] || c), n: esc(c.nome), s: `aveva ${c.max} PF`, dopo: `<button type="button" class="b piccolo" data-nz="rimetti" data-id="${esc(c.id)}">Rimetti in campo</button>` })))}</section>` : "";
 }
 /* chi arriva a scontro iniziato: prima chi è, poi quanti e quando giocano */
 function apriRinforzi() {
@@ -222,7 +251,7 @@ function apriRinforzi() {
 }
 function comeArriva(r) {
   const SC = lo(), gruppi = (SC.ordine || []).map(v => gruppoDi(v.id)).filter(Boolean), m = perId()[r.creatura];
-  const vedi = (nuovo = false) => f.mostra(`${foglio(`<h2>${esc(m.nome)}</h2><p class="poco">CA ${m.ca}, ${m.pf} PF</p>
+  const vedi = (nuovo = false) => f.mostra(`${foglio(`${capoCreatura(m, `armatura ${m.ca}, ${m.pf} PF`)}
     <div class="scegli-r regola"><h3>Quanti</h3>${passi("data-meno", "data-piu", r.quanti)}</div>
     ${r.quanti > 1 ? `<div class="scegli-r"><p class="poco">Il turno</p>${selettore(v => `data-modo="${v}"`, [["branco", "Uno per tutti"], ["uno", "Uno ciascuno"]], r.modo)}</div>` : ""}
     ${gruppi.length ? `<div class="scegli-r"><p class="poco">Quando giocano</p><div class="chips" style="margin-top:8px"><button type="button" class="chip" data-evoca="" aria-pressed="${!r.evoca}">Alla loro iniziativa</button>${gruppi.map(g => `<button type="button" class="chip" data-evoca="${esc(g.id)}" aria-pressed="${r.evoca === g.id}">Subito dopo ${esc(g.nome.replace(/\s*×\d+$/, ""))}</button>`).join("")}</div>${r.evoca ? `<p class="cosa">In questo round giocano dopo chi li ha evocati; dal prossimo, al posto della loro iniziativa.</p>` : ""}</div>` : ""}
@@ -245,18 +274,24 @@ async function entra({ creatura, quanti, modo, evoca, nascosto }) {
     st = evoca ? inserisciDopo(st, { ...voce, evocati: SC.round }, evoca) : inserisciInOrdine(st, voce);
   }
   await scriviScontro({ ...st, campo: pubblico(creature, gruppi), partecipanti: [...(SC.partecipanti || []), ...nuovi.gruppi.map(g => ({ id: g.id, nome: g.nascosto ? "???" : g.nome, tipo: g.tipo === "alleato" ? "alleato" : "nemico", ...(g.nascosto ? { nascosto: true } : {}) }))] });
-  toast(`In campo: ${nuovi.creature.length > 1 ? nuovi.creature.length + " " : ""}${nuovi.creature[0].nome.replace(/ \d+$/, "")}. Iniziativa: ${d20 + (nuovi.gruppi[0].ini ?? 0)}`, 5000);
+  const n = nuovi.creature.length, uno = (perId()[creatura] || nuovi.creature[0]).nome;
+  toast(`In campo: ${uno}${n > 1 ? ` ×${n}` : ""}. Iniziativa ${d20 + (nuovi.gruppi[0].ini ?? 0)}`, 5000);
 }
-/* una creatura diventa un'altra: si sceglie quale dal bestiario */
+/* una creatura diventa un'altra: in un branco si sceglie prima chi, poi che cosa diventa dal bestiario */
+function chiSiTrasforma(vivi) {
+  if (vivi.length < 2) return vivi[0] && apriTrasforma(vivi[0]);
+  const f = finestra({ chiave: "cosa", titolo: "Chi si trasforma", onClick: e => { const b = e.target.closest("[data-chi]"); if (b) apriTrasforma(vivi.find(c => c.id === b.dataset.chi)); } });
+  f.mostra(foglio(`<h2>Chi si trasforma</h2>${elenco(vivi.map(c => riga({ apre: `data-chi="${esc(c.id)}"`, cl: "mossa", prima: segno(perId()[c.creatura] || c), n: esc(c.nome), s: `${c.pf} PF su ${c.max}`, dopo: FR })))}`));
+}
 function apriTrasforma(c) {
   apriScelta({ titolo: `${esc(c.nome)} diventa`, fatto: async (id, f) => { f.chiudi(); try { await diventa(c.id, perId()[id]); } catch (_) { toast("Non salvato: controlla la connessione", 4000); } ridisegna(); } });
 }
 async function diventa(id, m) {
-  const SC = lo(), creature = C.creature.map(c => c.id !== id ? c : trasforma(c, m)), nuova = creature.find(c => c.id === id); if (!nuova) return;
+  const SC = lo(), prima = C.creature.find(c => c.id === id), creature = C.creature.map(c => c.id !== id ? c : trasforma(c, m)), nuova = creature.find(c => c.id === id); if (!nuova) return;
   /* se era da sola nel suo gruppo, cambia nome anche nell'ordine dei turni */
   const gruppi = C.gruppi.map(g => g.membri.length === 1 && g.membri[0] === id ? { ...g, nome: nuova.giocatori, ini: nuova.ini } : g), g = gruppi.find(x => x.membri.includes(id));
   await arch.aggiorna(CAMPO, { creature, gruppi });
-  toast(`Trasformato: ${m.nome}`);
+  toast(`${prima.nome} diventa ${m.nome}`);
   await scriviScontro({ campo: pubblico(creature, gruppi), ...(g && g.membri.length === 1 ? { ordine: (SC.ordine || []).map(v => v.id === g.id ? { ...v, nome: g.nascosto ? "???" : g.nome } : v) } : {}) });
 }
 /** La reazione di una creatura è stata usata (attacco di opportunità o una reazione del manuale): torna al suo turno. */
@@ -270,9 +305,9 @@ export async function segnaReazioneCreatura(id, SC) {
    attacca: un attacco si tira dall'app («si»; se è il nome di una creatura, è il suo attacco di opportunità) */
 const T = x => esc(chiaro(x));
 function azioneModello(a, att = "") {
-  const [d, tipo] = inDuePezzi(a.danni), num = a.colpire != null || d, s = [tipo, a.medio != null && d ? `in media ${a.medio}` : "", a.portata].filter(Boolean).map(esc).join(", ");
-  const dentro = `<span><b>${esc(a.nome)}</b>${s ? `<small>${s}</small>` : ""}</span>${num ? `<span class="n">${a.colpire != null ? sg(a.colpire) : ""}</span><span class="n">${esc(d)}</span>` : ""}${a.nota ? `<small class="nota-a">${T(a.nota)}</small>` : ""}`;
-  return att && a.colpire != null ? `<button type="button" class="riga att" ${att}>${dentro}</button>` : `<div class="riga ferma${num ? " att" : " sola"}">${dentro}</div>`;
+  const [d, tipo] = inDuePezzi(a.danni), num = a.colpire != null || d, s = [tipo, a.medio != null && d ? `in media ${a.medio}` : "", a.portata && conUnita(a.portata)].filter(Boolean).map(esc).join(", ");
+  const dentro = `${medaglio(figuraMossa(a.nome, a.danni), "ferro", { piatto: true })}<span><b>${esc(a.nome)}</b>${s ? `<small>${s}</small>` : ""}</span>${num ? `<span class="n">${a.colpire != null ? sg(a.colpire) : ""}</span><span class="n">${esc(d)}</span>` : ""}${a.nota ? `<small class="nota-a">${T(a.nota)}</small>` : ""}`;
+  return att && a.colpire != null ? `<button type="button" class="riga att" ${att}>${dentro}</button>` : `<div class="riga ferma${num ? " att" : " mossa lunga"}">${dentro}</div>`;
 }
 const azioniModello = (nome, voci, att = () => "") => voci && voci.length ? `<section class="attacchi"><header><h2>${nome}</h2>${voci.some(a => a.colpire != null || inDuePezzi(a.danni)[0]) ? `<span class="colonne"><span>colpire</span><span>danni</span></span>` : ""}</header>${elenco(voci.map((a, i) => azioneModello(a, att(i))))}</section>` : "";
 const leggi = (nome, voci, nota = "") => voci && voci.length ? `<section><h2>${nome}</h2>${nota ? `<p class="poco">${nota}</p>` : ""}<div class="leggi">${voci.map(t => `<div>${t.nome ? `<h3>${esc(t.nome)}</h3>` : ""}<p>${T(t.testo || t.nota || "")}</p></div>`).join("")}</div></section>` : "";
@@ -371,9 +406,21 @@ const cheE = c => ({ mostri: "Mostro", persone: "Persona", alleati: "Alleato del
 const sceltaSpecie = () => `<select class="tendina" id="nzSpecie" aria-label="Che specie di creature">${[["", "Tutte le specie"], ...SPECIE.map(([, n]) => [n, n])].map(([v, n]) => `<option value="${v}"${v === specie ? " selected" : ""}>${n}</option>`).join("")}</select>`;
 const importaB = `<label class="b">${ico("file")}Importa<input data-nz-file type="file" accept=".json,application/json" hidden></label>`;
 const corta = v => /^\d+(,\d+)?\s*m$/.test(String(v || "").trim());
-const datiModello = c => `<p class="sotto">${esc(c.genere || cheE(c))}${c.giocatori && c.giocatori !== c.nome ? `. I giocatori leggono «${esc(c.giocatori)}»` : ""}</p>
-  ${fatti([[c.ca, "armatura"], [c.pf, "punti ferita"], ...(corta(c.vel) ? [[`${esc(String(c.vel).replace(/\s*m$/, ""))}<span class="u">m</span>`, "velocità"]] : []), [sg(c.ini ?? 0), "iniziativa"]])}
+const cheCose = c => `${esc(c.genere || cheSpecie(c))}${c.giocatori && c.giocatori !== c.nome ? `. I giocatori leggono «${esc(c.giocatori)}»` : ""}`;
+const datiModello = c => `<div class="corpo-c">${[[cuore(1, c.pf), "punti ferita"], [scudo(c.ca), "armatura"], ...(corta(c.vel) ? [[`<span class="n">${esc(String(c.vel).replace(/\s*m$/, ""))}<span class="u">m</span></span>`, "velocità"]] : []), [`<span class="n">${sg(c.ini ?? 0)}</span>`, "iniziativa"]].map(([v, n]) => `<div>${v}<small>${n}</small></div>`).join("")}</div>
   ${caratteristiche(c) ? seiModello(caratteristiche(c)) : ""}${sezioniModello(corta(c.vel) ? { ...c, vel: "" } : c)}`;
+/* ---- il ritratto di una creatura: vale per il suo modello, quindi per tutte quelle uguali ---- */
+const PIENO = 900000;   // un documento dell'archivio arriva a un mega
+async function salvaVolto(c, testo, zitto = false) {
+  const era = V[c.id] || "", nuovi = { ...V }; if (testo) nuovi[c.id] = testo; else delete nuovi[c.id];
+  if (testo && !valido(testo)) return false;
+  if (JSON.stringify(nuovi).length > PIENO) { toast("Non c'è più posto per altri ritratti: togline qualcuno", 6000); return false; }
+  try { try { await arch.aggiorna(RITRATTI, { [c.id]: testo || CANCELLA }); } catch (e) { if (e && e.solaLettura) throw e; await arch.scrivi(RITRATTI, nuovi); } }
+  catch (_) { toast("Non salvato: controlla la connessione", 5000); return false; }
+  if (!zitto) annullabile(`${testo ? "Ritratto nuovo" : "Tolto il ritratto"}: ${c.nome}`, () => salvaVolto(c, era, true)); return true;
+}
+const comandiVolto = c => `<div class="azioni volti">${scegliImmagine(ritrattoCreatura(c.id) ? "Cambia ritratto" : "Metti un ritratto", "b piccolo")}${ritrattoCreatura(c.id) ? `<button type="button" class="b piccolo" data-nz="senza-volto" data-id="${esc(c.id)}">Togli</button>` : ""}</div>`;
+const inquadra = (c, file, indietro) => apriRitratto({ C: { stemma: "dm", name: c.nome }, S: {}, daTavolo: true, avvisa: toast }, file, { forma: "gemma", si: t => salvaVolto(c, t), indietro });
 /** Il Bestiario: l'elenco e, sul computer, accanto la creatura scelta. inGioco: c'è uno scontro (allora si entra da «Fai entrare qualcuno»). */
 export function htmlBestiario({ inGioco = false } = {}) {
   const pc = suComputer(), q = cerca.trim(), l = listaBest(q), c = pc ? l.find(x => x.id === visto) || l[0] : null;
@@ -381,9 +428,9 @@ export function htmlBestiario({ inGioco = false } = {}) {
   return `<div class="doppia"><div class="elenco">${testa("Bestiario", pc ? "" : aggiungi(`data-nz="nuovo"`, "Nuova"))}${campoCerca(`id="nzCerca"`, cerca, "Cerca una creatura")}
       ${q ? "" : `${selettore(k => `data-nz="parte" data-parte="${k}"`, PARTI, parteBest)}${parteBest === "manuale" ? sceltaSpecie() : ""}`}
       <div class="capo-l"><span class="poco">${l.length === 1 ? "1 creatura" : `${l.length} creature`}</span><button type="button" class="b piccolo" data-nz="ordine">${ordineBest === "nome" ? "Per nome" : "Per grado di sfida"}</button></div>
-      <ul data-mk="${q ? "trovate" : parteBest}">${l.map(x => `<li data-mk="${esc(x.id)}"><button type="button" class="voce" data-nz="vedi" data-id="${esc(x.id)}"${x === c ? ` aria-current="true"` : ""}><span>${esc(x.nome)}</span><span class="dopo">${x.gs != null && x.gs !== "" ? `<span class="n" title="Grado di sfida">${esc(String(x.gs))}</span>` : ""}${FR}</span></button></li>`).join("") || `<li class="poco">${q ? "Nessuna creatura con questo nome." : niente ? "Ancora vuoto: scrivi la prima creatura, o importa un file." : "Ancora nessuno in questa parte."}</li>`}</ul>
+      <ul class="bestie" data-mk="${q ? "trovate" : parteBest}">${l.map(x => rigaCreatura(x, `data-nz="vedi" data-id="${esc(x.id)}"`, { ora: x === c, stretta: pc })).join("") || `<li class="poco">${q ? "Nessuna creatura con questo nome." : niente ? "Ancora vuoto: scrivi la prima creatura, o importa un file." : "Ancora nessuno in questa parte."}</li>`}</ul>
       ${pc ? `<div class="sotto-e due-b"><button type="button" class="b" data-nz="nuovo">${ico("piu")}Nuova</button>${importaB}</div>` : `<div class="azioni">${importaB}</div>`}</div>
-    ${pc ? `<div class="foglio" data-mk="${c ? esc(c.id) : "nessuna"}"><div>${c ? `<h1>${esc(c.nome)}</h1>${datiModello(c)}<div class="azioni"><button type="button" class="b" data-nz="modifica" data-id="${esc(c.id)}">${c.libera ? "Fanne una tua" : "Modifica"}</button>${inGioco ? "" : `<button type="button" class="b pieno" data-nz="aggiungi-c" data-id="${esc(c.id)}">Aggiungi allo scontro</button>`}</div>` : ""}</div></div>` : ""}</div>`;
+    ${pc ? `<div class="foglio" data-mk="${c ? esc(c.id) : "nessuna"}"><div>${c ? `${capoCreatura(c, cheCose(c), "h1", comandiVolto(c))}${datiModello(c)}<div class="azioni"><button type="button" class="b" data-nz="modifica" data-id="${esc(c.id)}">${c.libera ? "Fanne una tua" : "Modifica"}</button>${inGioco ? "" : `<button type="button" class="b pieno" data-nz="aggiungi-c" data-id="${esc(c.id)}">Aggiungi allo scontro</button>`}</div>` : ""}</div></div>` : ""}</div>`;
 }
 /** Con le frecce si passa alla creatura prima o dopo nell'elenco del Bestiario. Restituisce il suo id. */
 export function sfogliaBestiario(verso) {
@@ -401,12 +448,19 @@ const aggiungeAlProssimo = c => { metteInCampo(c.id); const n = scelte.find(x =>
 const slug = t => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "modello";
 /* sul telefono una creatura si apre in un foglio, con le stesse cose che sul computer stanno accanto all'elenco */
 function leggiCreatura(c, inGioco) {
-  const f = finestra({ chiave: "cosa", titolo: c.nome, onClick: e => {
+  const f = finestra({ chiave: "cosa", titolo: c.nome, rinfresca: () => vedi(true), onClick: e => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.hasAttribute("data-lc-modifica")) { f.chiudi(true); return apriEditor(c.id); }
     if (b.hasAttribute("data-lc-aggiungi")) { f.chiudi(); aggiungeAlProssimo(c); ridisegna(); }
-  } });
-  f.mostra(`${foglio(`<h2>${esc(c.nome)}</h2>${datiModello(c)}`)}<div class="fondo"><button type="button" class="btn" data-lc-modifica>${c.libera ? "Fanne una tua" : "Modifica"}</button>${inGioco ? "" : `<button type="button" class="btn up" data-lc-aggiungi>Aggiungi allo scontro</button>`}</div>`);
+    if (b.dataset.nz === "senza-volto") salvaVolto(c, "").then(() => vedi(true));
+  }, onCambio: e => { const x = e.target.dataset.immagine !== undefined && e.target.files[0]; if (x) inquadra(c, x, () => leggiCreatura(c, inGioco)); } });
+  const vedi = (ancora = false) => {
+    if (ancora && !f.aperta) return;
+    const corpo = () => document.querySelector("#passi .passi-corpo"), y = ancora && corpo() ? corpo().scrollTop : 0;
+    f.mostra(`${foglio(`${capoCreatura(c, cheCose(c), "h2", comandiVolto(c))}${datiModello(c)}`)}<div class="fondo"><button type="button" class="btn" data-lc-modifica>${c.libera ? "Fanne una tua" : "Modifica"}</button>${inGioco ? "" : `<button type="button" class="btn up" data-lc-aggiungi>Aggiungi allo scontro</button>`}</div>`, { nuovoPasso: !ancora });
+    if (y) corpo().scrollTop = y;
+  };
+  vedi();
 }
 /* ---------- editor di un mostro, in una finestra (si apre anche a scontro iniziato) ---------- */
 let ED = null;
@@ -437,6 +491,7 @@ function disegnaEditor(nuovo = true) {
       ${ED.libera ? `<p class="hint ed-nota">Viene dalle regole libere. Quando salvi, la tua versione va tra ${persona(c) ? "le persone" : "i mostri"} della campagna e prende il posto di quella del manuale. Se poi la elimini, torna quella del manuale.</p>` : ""}
       ${campo("nome", "Nome (lo vedi solo tu)", c.nome, "", "es. Capo dei lupi")}
       ${campo("giocatori", "Nome per i giocatori", c.giocatori, "", "es. Lupo enorme")}
+      <div class="due">${(() => { const d = dividiGenere(c.genere), ora = d.specie || (d.resto ? "" : specieCreatura(c)); return `<label class="campo-m"><span class="lbl">Specie</span><select data-ed="specie">${[["", "Non detta"], ...SPECIE.map(([k]) => [k, k])].map(([v, n]) => `<option value="${v}"${v === ora ? " selected" : ""}>${n}</option>`).join("")}</select></label>${campo("resto", "Taglia e indole", d.resto, "", "es. Medio, legale malvagio")}`; })()}</div>
       <div class="tre quattro">${campo("ca", "CA", c.ca, num)}${campo("pf", "PF", c.pf, num)}${campo("ini", "Iniziativa", c.ini ?? 0, num)}${campo("vel", "Velocità", c.vel, "", "9 m")}</div>
       ${campo("dadiPf", "Dadi vita", c.dadiPf || "", "", "es. 2d8+2")}
       <div class="ed-car"><span class="lbl">Punteggi di caratteristica</span><div class="sei">${["for", "des", "cos", "int", "sag", "car"].map(k => campo(`car-${k}`, k.toUpperCase(), (c.car || {})[k] ?? "", num, "10")).join("")}</div></div>
@@ -475,7 +530,7 @@ function leggiEditor() {
   c.tattica = v("tattica"); c.tratti = vociScritte(v("tratti"), c.tratti);
   /* quello che non tutti hanno: se resta vuoto, non si scrive */
   const metti = (k, x) => { if (x && (Array.isArray(x) ? x.length : typeof x !== "object" || Object.keys(x).length)) c[k] = x; else delete c[k]; };
-  metti("dadiPf", v("dadiPf")); metti("tana", v("tana")); metti("reazioni", vociScritte(v("reazioni"), c.reazioni));
+  metti("genere", unisciGenere(v("specie"), v("resto"))); metti("dadiPf", v("dadiPf")); metti("tana", v("tana")); metti("reazioni", vociScritte(v("reazioni"), c.reazioni));
   const legg = vociScritte(v("leggendarie"), (c.leggendarie || {}).azioni, "nota");
   metti("leggendarie", legg.length ? { ...c.leggendarie, quante: n("leggQuante", 3), azioni: legg } : null);
   metti("slot", Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9].map(l => [l, n(`slot-${l}`, 0)]).filter(([, q]) => q > 0)));
@@ -501,6 +556,7 @@ async function clicEditor(e) {
   }
   if (b.hasAttribute("data-ed-duplica")) {
     leggiEditor(); let id = ED.id + "-copia", k = 2; while (B.creature.some(x => x.id === id)) id = `${ED.id}-copia-${k++}`;
+    if (V[ED.id]) arch.aggiorna(RITRATTI, { [id]: V[ED.id] }).catch(() => {});
     await salvaBestiario([...B.creature, { ...structuredClone(ED.bozza), id, nome: ED.bozza.nome + " (copia)" }]);
     toast("Copia creata"); ED.f.chiudi(true); return apriEditor(id);
   }
@@ -539,7 +595,7 @@ export async function aggiungiMostri(dati) {
   (dati.gruppi || []).forEach(g => g && g.id && gruppi.set(g.id, g));
   await salvaBestiario([...nuove.values()], [...gruppi.values()]);
   const n = dati.creature.length, g = (dati.gruppi || []).length;
-  toast(`${n === 1 ? "Importato un modello" : `Importati ${n} modelli`}${g ? ` e ${g === 1 ? "un gruppo" : `${g} gruppi`}` : ""}`, 5000);
+  toast(`Nel bestiario: ${n === 1 ? "una creatura" : `${n} creature`}${g ? ` e ${g === 1 ? "un gruppo" : `${g} gruppi`}` : ""}`, 5000);
   return true;
 }
 
@@ -566,9 +622,9 @@ export async function clic(b, SC, scrivi) {
     case "aggiungi-c": { const c = tutte().find(x => x.id === b.dataset.id); if (c) aggiungeAlProssimo(c); break; }
     case "piu": { const x = scelte[+b.dataset.i]; x.quanti = Math.min(30, x.quanti + 1); break; }
     case "meno": { const x = scelte[+b.dataset.i]; if (x.quanti > 1) x.quanti--; else scelte.splice(+b.dataset.i, 1); break; }
-    /* chi riceve i danni: uno, alcuni, tutti */
-    case "segna": segnati.has(b.dataset.id) ? segnati.delete(b.dataset.id) : segnati.add(b.dataset.id); break;
-    case "tutti": { const v = viviDi(g), tutti = v.every(c => segnati.has(c.id)); v.forEach(c => tutti ? segnati.delete(c.id) : segnati.add(c.id)); break; }
+    case "pf": lasciando(() => pfDi(b.dataset.id)); return true;
+    case "pf-molti": lasciando(() => pfMolti(g)); return true;
+    case "guarda-uno": guardati[b.dataset.g] = b.dataset.id; break;
     case "rivela": {
       /* il gruppo intero si fa vedere: nome vero nell'ordine dei turni e stato visibile ai giocatori */
       const creature = C.creature.map(c => g.membri.includes(c.id) ? { ...c, nascosto: false } : c);
@@ -584,6 +640,7 @@ export async function clic(b, SC, scrivi) {
     case "nuovo": apriEditor(""); return true;
     case "vedi": { visto = b.dataset.id; const c = tutte().find(x => x.id === visto); if (c && !suComputer()) { leggiCreatura(c, !!(SC && SC.stato && SC.stato !== "chiuso")); return true; } break; }
     case "modifica": apriEditor(b.dataset.id); return true;
+    case "senza-volto": { const c = perId()[b.dataset.id]; if (c) salvaVolto(c, ""); return true; }
     case "slot": {
       /* tocco su una losanga: piena = slot usato. Cambia solo quella (regole/losanghe.js) */
       const id = b.dataset.id, l = b.dataset.l, i = +b.dataset.i;
@@ -608,7 +665,7 @@ export async function clic(b, SC, scrivi) {
       toast(`${g.nome}: ora ${con ? "con" : "contro"} il gruppo`);
       break;
     }
-    case "trasforma": { const v = segnatiDi(g); if (v.length !== 1) { toast("Segna una creatura sola: quella che si trasforma", 3500); return true; } lasciando(() => apriTrasforma(v[0])); return true; }
+    case "trasforma": lasciando(() => chiSiTrasforma(viviDi(g))); return true;
     case "reaz-usa": {
       const c = C.creature.find(x => x.id === b.dataset.id), libera = !reazioneUsata(c, SC);
       if (libera) await segnaReazioneCreatura(c.id, SC); else await conCreature(C.creature.map(x => x.id !== c.id ? x : { ...x, reazione: null }), []);
@@ -626,6 +683,9 @@ export async function clic(b, SC, scrivi) {
 export function input(e) {
   if (e.target.id === "nzSpecie") { if (e.target.value !== specie) { specie = e.target.value; visto = null; ridisegna(); } return true; }
   if (e.target.id === "nzCerca") { cerca = e.target.value; ridisegna(); return true; }
+  if (e.target.matches?.("[data-immagine]") && e.target.files[0]) {   // sul computer: la creatura aperta accanto all'elenco
+    const file = e.target.files[0], l = listaBest(cerca.trim()), c = l.find(x => x.id === visto) || l[0]; e.target.value = ""; if (c) lasciando(() => inquadra(c, file, chiudiCosa)); return false;
+  }
   if (e.target.matches?.("[data-nz-file]") && e.target.files[0]) { importa(e.target.files[0]); e.target.value = ""; return true; }
   return false;
 }

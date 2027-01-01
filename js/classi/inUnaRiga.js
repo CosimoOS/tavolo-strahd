@@ -1,0 +1,148 @@
+/* I poteri detti in una riga: parole nostre, corte abbastanza da stare in due righe sul telefono (pagina Azioni). Il testo intero resta nella pagina
+   del potere. I numeri non si scrivono qui, perché crescono con il livello: si prendono dal testo di adesso.
+     {CD}: «CD 14» · {d}: i primi dadi · {+}: il primo «+3» · {PF}: «5 PF» · {danni}: «7 danni» · {liv}: «2° livello» · {gs}: il grado di sfida · {ore}: «2 ore» */
+const NUMERI = { CD: /\bCD \d+/, d: /\d+d\d+(?: ?\+ ?\d+)?/, "+": /\+\d+(?!\d*d)/, PF: /\d+ PF\b/, danni: /\d+ danni\b/, liv: /\d+° livello/, gs: /(?<=grado di sfida fino a )[\d/]+/, ore: /\d+ or[ae]\b/ };
+
+export const IN_BREVE = {
+  /* valgono per più d'uno */
+  "Parata": "+2 alla CA contro un colpo in mischia", "Ruolo marziale: Difensore": "svantaggio a chi attacca un altro vicino a te",
+  "Controincantesimo": "interrompe un incantesimo entro 18 m, fino al 3° livello",
+  /* artefice */
+  "Invenzione magica": "un oggettino fa luce, parla, suona o mostra un'immagine", "Lampo di genio": "{+} a una prova o a un tiro salvezza, tuo o di uno entro 9 m",
+  "Modello di armatura": "da guardiano ti dà {PF} temporanei", "Armatura arcana": "l'armatura che indossi diventa arcana e fa da focus",
+  "Armatura perfezionata": "da guardiano: TS Forza {CD}, o tiri un nemico verso di te", "Cannone occulto": "un cannone per 1 ora, che spara, brucia o protegge",
+  "Difensore d'acciaio": "gli ordini che cosa fare: da solo schiva soltanto", "Scossa arcana": "{d} danni da forza in più, o altrettanti PF a qualcuno",
+  /* barbaro */
+  "Ira": "{+} ai danni in mischia, resistenza ai danni fisici", "Attacco irruento": "vantaggio a colpire in mischia, ma anche contro di te",
+  "Balzo istintivo": "entrando in ira ti muovi di metà velocità", "Frenesia": "in ira, un attacco in mischia in più ogni turno", "Presenza intimidatoria": "9 m, TS Saggezza {CD} o spaventata da te",
+  "Ritorsione": "attacchi in mischia chi ti ha appena ferito da vicino", "Coda sferzante": "+{d} alla CA contro chi ti colpisce entro 3 m",
+  "Furia contagiosa": "TS Saggezza {CD}, o attacca un altro o subisce {d} psichici", "Chiamata alla caccia": "+{d} ai danni dei compagni, {PF} temporanei a te per ognuno",
+  "Consapevolezza magica": "incantesimi e oggetti magici entro 18 m", "Reazione instabile": "dopo un danno o un tiro salvezza fallito, un nuovo Impeto selvaggio",
+  "Protettori ancestrali": "in ira, il primo che colpisci ha svantaggio contro gli altri", "Spiriti protettori": "in ira, togli {d} ai danni di un altro entro 9 m",
+  "Furia divina": "in ira, il primo colpo fa +{d} danni", "Presenza zelante": "fino a dieci altri hanno vantaggio a colpire e ai tiri salvezza",
+  /* bardo */
+  "Controfascino": "vantaggio contro paura e charme, per te e gli amici entro 9 m", "Parole taglienti": "togli un dado bardico al tiro di una creatura entro 18 m",
+  "Magia da battaglia": "dopo un incantesimo, un attacco con un'arma", "Compimento della creazione": "fai comparire un oggetto non magico entro 3 m",
+  "Creazione animata": "un oggetto entro 9 m si anima, {PF}, e ti ubbidisce", "Parole inquietanti": "−{d} al prossimo tiro salvezza di una creatura entro 18 m",
+  "Linguaggio universale": "ti capiscono per 1 ora, qualunque lingua parlino", "Ispirazione contagiosa": "un tiro riuscito con la tua Ispirazione ne dà un'altra",
+  "Manto di ispirazione": "{PF} temporanei a più compagni, che possono muoversi subito", "Manto di maestà": "lanci Comando senza slot, a ogni tuo turno per 1 minuto",
+  "Maestà inviolabile": "chi ti attacca: TS Carisma {CD} o cambia bersaglio", "Virtuosismo della lama": "+{d} danni e un effetto a scelta",
+  "Lame psichiche": "+{d} danni psichici, una volta per turno", "Manto di sussurri": "un umanoide muore entro 9 m: ne prendi l'ombra",
+  "Conoscenze dell'ombra": "9 m, TS Saggezza {CD} o affascinata per 8 ore",
+  /* chierico */
+  "Scacciare non morti": "9 m, TS Saggezza {CD} o fuggono per 1 minuto", "Intervento divino": "chiedi aiuto al tuo dio, e decide un d100", "Colpo divino": "+{d} danni, una volta per turno",
+  "Incanalare divinità: Conoscenza delle ere": "per 10 minuti competenza in un'abilità o in uno strumento", "Sacerdote di guerra": "dopo aver attaccato, un altro attacco con un'arma",
+  "Incanalare divinità: Colpo guidato": "+10 a un tuo tiro per colpire, dopo aver visto il dado",
+  "Incanalare divinità: Benedizione del dio della guerra": "+10 al tiro di un altro entro 9 m, dopo aver visto il dado", "Benedizione dell'ingannatore": "un altro ha vantaggio in Furtività per 1 ora",
+  "Incanalare divinità: Invocare duplicità": "un tuo doppio entro 9 m, per 1 minuto", "Incanalare divinità: Manto d'ombra": "invisibile fino alla fine del tuo prossimo turno",
+  "Bagliore protettivo": "svantaggio a chi attacca, entro 9 m", "Corona di luce": "luce del sole: i nemici resistono peggio a fuoco e radianti",
+  "Incanalare divinità: Ammaliare animali e piante": "bestie e piante entro 9 m, TS Saggezza {CD} o amiche", "Smorzare gli elementi": "resistenza a un danno degli elementi, tuo o di uno entro 9 m",
+  "Signore della natura": "dai un ordine a chi hai ammaliato", "Ira della tempesta": "{d} a chi ti colpisce da vicino, TS Destrezza {CD} dimezza",
+  "Incanalare divinità: Ira distruttiva": "danni da fulmine o da tuono al massimo", "Colpo fulminante": "con i danni da fulmine spingi fino a 3 m",
+  "Benedizione vigile": "vantaggio al prossimo tiro per l'iniziativa", "Passi nella notte": "al buio voli per 1 minuto alla tua velocità",
+  "Incanalare divinità: Pretesa dell'ordine": "9 m, TS Saggezza {CD} o affascinate", "Voce dell'autorità": "l'alleato su cui lanci attacca subito, con la reazione",
+  "Incarnazione della legge": "lanci come bonus un ammaliamento che costa l'azione", "Ira dell'ordine": "il primo alleato che lo colpisce fa altri {d} psichici",
+  "Incanalare divinità: Balsamo della pace": "ti muovi, e chi raggiungi recupera {d} PF", "Legame protettivo": "un compagno legato prende i danni al posto di un altro",
+  "Incanalare divinità: Tocco di morte": "{+} danni necrotici a un colpo in mischia", "Cerchio di mortalità": "curando chi è a 0 PF i dadi fanno il massimo",
+  "Occhi della tomba": "senti i non morti entro 18 m", "Incanalare divinità: Verso la tomba": "9 m, il primo attacco che la colpisce fa danni doppi",
+  "Sentinella alla porta della morte": "un critico entro 9 m diventa un colpo normale",
+  /* druido */
+  "Forma selvatica": "una bestia di sfida fino a {gs}, per {ore}", "Alone di spore": "3 m, TS Costituzione {CD} o {d} necrotici",
+  "Diffusione di spore": "un cubo di spore di 3 m entro 9 m, per 1 minuto", "Infestazione fungina": "chi muore entro 3 m si rialza come tuo zombi",
+  "Spirito della Fiamma": "compare entro 9 m: {d} da fuoco, TS Destrezza {CD}", "Fiamme cauterizzanti": "chi muore entro 9 m lascia una fiamma: cura o brucia {d}",
+  "Balsamo della corte dell'estate": "36 m, fino a {d} PF dalla tua riserva",
+  /* guerriero */
+  "Colpo mistico": "svantaggio al suo prossimo tiro salvezza contro la tua magia", "Carica arcana": "con Azione impetuosa ti teletrasporti fino a 9 m",
+  "Colpo psionico": "{d} danni da forza in più, entro 9 m", "Movimento telecinetico": "sposti fino a 9 m un oggetto o un compagno", "Campo protettivo": "togli {d} ai danni tuoi o di uno entro 9 m",
+  "Spinta telecinetica": "TS Forza {CD}, o cade prono o lo sposti di 3 m", "Baluardo della forza": "mezza copertura entro 9 m: +2 alla CA, per 1 minuto",
+  "Magia da guerra": "dopo aver lanciato con l'azione, un attacco con un'arma", "Potenza del gigante": "diventi Grande, +{d} ai danni una volta per turno", "Scudo runico": "chi colpisce un altro entro 18 m ritira il d20",
+  "Tiro arcano": "con l'arco, una freccia con un effetto a scelta", "Tiro curvo": "se manchi, la freccia riparte contro un altro",
+  "Marchio incrollabile": "se ti sta vicino ha svantaggio contro gli altri", "Manovra protettrice": "+{d} alla CA, tua o di uno vicino, contro un colpo",
+  "Carica feroce": "dopo 3 m in linea retta: TS Forza {CD} o cade prono", "Difensore vigile": "un attacco di opportunità in ogni turno degli altri",
+  "Spirito combattivo": "vantaggio a colpire in questo turno, e {PF} temporanei", "Colpo rapido": "rinunci a un vantaggio per un altro attacco",
+  "Forza di fronte alla morte": "a 0 PF giochi subito un turno intero",
+  /* ladro */
+  "Mira ferma": "se resti fermo, vantaggio al prossimo attacco", "Attacco furtivo": "+{d} danni, con vantaggio o un compagno accanto a lui", "Azione scaltra": "Disimpegno, Nascondersi o Scatto",
+  "Schivata prodigiosa": "dimezzi i danni di un colpo", "Colpo di fortuna": "un attacco mancato colpisce, o una prova fallita vale 20",
+  "Mani veloci": "rapidità di mano, serrature e trappole, usare un oggetto", "Assassinare": "vantaggio su chi non ha ancora agito, critico su chi è sorpreso",
+  "Colpo mortale": "su chi è sorpreso: TS Costituzione {CD} o danni doppi", "Mano magica truffaldina": "la tua Mano magica ruba, scassina e non si vede",
+  "Ladro di incantesimi": "TS {CD}, o non ti fa niente e per 8 ore lo conosci tu", "Lamenti dalla tomba": "{d} necrotici a una seconda creatura entro 9 m",
+  "Pegni dei defunti": "chi muore entro 9 m ti lascia un pegno", "Cammino fantasma": "voli a 3 m, attraversi le cose e sei più difficile da colpire",
+  "Sussurri psichici": "vi parlate con la mente entro 1,5 km", "Teletrasporto psichico": "ti teletrasporti di 3 m per ogni punto di {d}",
+  "Squarciare la mente": "TS Saggezza {CD} o stordito per 1 minuto", "Velo psichico": "invisibile per 1 ora, o finché non fai danni",
+  "Occhio per i dettagli": "Percezione per chi è nascosto, o Indagare per gli indizi", "Combattimento intuitivo": "Intuizione contro Inganno: Attacco furtivo anche senza vantaggio",
+  "Occhio infallibile": "senti illusioni e mutaforma entro 9 m", "Fuorviare": "il colpo va contro chi ti fa da copertura",
+  "Schermagliatore": "ti allontani di metà velocità, senza attacchi di opportunità", "Spavalderia": "Persuasione contro Intuizione: ce l'ha solo con te",
+  "Manovra elegante": "vantaggio alla prossima prova di Acrobazia o Atletica",
+  /* mago */
+  "Interdizione proiettata": "la tua barriera prende i danni di un altro entro 9 m", "Sguardo ipnotico": "1,5 m, TS Saggezza {CD} o affascinata e ferma",
+  "Fascino istintivo": "TS Saggezza {CD}, o attacca chi le sta più vicino", "Terzo occhio": "vedi al buio, l'etereo o l'invisibile, o leggi ogni lingua",
+  "Evocazione minore": "un piccolo oggetto non magico, per 1 ora", "Trasposizione benigna": "ti teletrasporti di 9 m, o scambi posto con qualcuno",
+  "Illusioni malleabili": "cambi un'illusione che hai creato", "Sé illusorio": "un tuo doppio si mette in mezzo e il colpo manca",
+  "Realtà illusoria": "un oggetto di una tua illusione diventa vero per 1 minuto", "Mietitura sinistra": "uccidendo con un incantesimo recuperi PF",
+  "Mutaforma": "Metamorfosi su di te senza slot, sfida 1 o meno", "Melodia della lama": "{+} alla CA, più velocità e vantaggio in Acrobazia",
+  "Canzone di difesa": "togli 5 danni per ogni livello dello slot", "Mente manifesta": "entro 18 m, vede e sente per te",
+  "Comunione con il testo": "la mente del libro svanisce ed eviti tutti i danni", "Deviazione arcana": "+2 alla CA, o +4 a un tiro salvezza fallito",
+  "Impulso di potere": "{+} danni da forza a un tuo incantesimo",
+  /* monaco */
+  "Colpo stordente": "in mischia: TS Costituzione {CD} o stordito", "Arti marziali": "dopo aver attaccato, un colpo senz'armi", "Attacco infuso di ki": "se hai speso ki con l'azione, un altro colpo",
+  "Deviare proiettili": "togli {d} ai danni di un proiettile", "Corpo vuoto": "invisibile per 1 minuto, resisti a tutto tranne la forza",
+  "Tecnica della Mano Aperta": "lo butti a terra, lo spingi o gli togli le reazioni", "Palmo tremante": "vibrazioni da scatenare dopo: TS Costituzione {CD} o 0 PF",
+  "Arti dell'ombra": "Oscurità, Passare senza tracce, Scurovisione o Silenzio", "Passo dell'ombra": "da un'ombra a un'altra entro 18 m, poi vantaggio in mischia",
+  "Manto d'ombra": "in penombra, invisibile finché non attacchi", "Opportunista": "attacchi chi è appena stato colpito vicino a te", "Mano guaritrice": "a contatto, {d} PF, e può togliere una condizione", "Mano del dolore": "+{d} danni necrotici senz'armi",
+  "Mano della misericordia suprema": "chi è morto da meno di un giorno torna in vita, {d} PF", "Braccia del sé astrale": "3 m, TS Destrezza {CD} o {d} da forza, per 10 minuti",
+  "Braccia potenziate": "+{d} danni da forza con le braccia astrali", "Volto del sé astrale": "vedi a 36 m anche nel buio magico, vantaggio in Intuizione",
+  "Deviare energia": "togli {d} a danni degli elementi o da forza", "Ridirigere attacco": "un colpo che ti manca va a un altro vicino a te", "Tiro del kensei": "+{d} danni con le armi a distanza",
+  "Affilare la lama": "un'arma da kensei ha un bonus pari ai ki spesi", "Precisione infallibile": "ritiri un attacco mancato", "Altri due dardi": "altri due attacchi con il Dardo del sole radioso",
+  "Colpo dell'onda incandescente": "lanci Mani brucianti, {CD}, {d} da fuoco", "Scudo solare": "{danni} radianti a chi ti colpisce in mischia",
+  /* paladino */
+  "Voto di inimicizia": "vantaggio contro una creatura entro 3 m", "Imbrigliare il potere divino": "ti ridà uno slot, fino al {liv}", "Abiura nemico": "18 m, TS Saggezza {CD} o spaventata e ferma",
+  "Percezione del divino": "celestiali, immondi e non morti entro 18 m", "Imposizione delle mani": "cura i PF che spendi, o toglie un veleno con 5",
+  "Tocco purificatore": "termini un incantesimo su di te o su chi tocchi", "Vendicatore implacabile": "dopo un attacco di opportunità ti muovi di metà velocità",
+  "Angelo vendicatore": "voli a 18 m, chi si avvicina TS Saggezza {CD} o spaventato", "Anima della vendetta": "attacchi il bersaglio del tuo Voto quando attacca",
+  "Incanalare divinità: Arma sacra": "la tua arma ha {+} per colpire, per 1 minuto", "Incanalare divinità: Scacciare i sacrileghi": "immondi e non morti entro 9 m, TS Saggezza {CD} o fuggono",
+  "Nimbo sacro": "luce del sole: {danni} radianti ai nemici entro 9 m", "Incanalare divinità: Ira della natura": "3 m, TS Forza o Destrezza {CD} o trattenuta",
+  "Incanalare divinità: Scacciare gli infedeli": "folletti e immondi entro 9 m, TS Saggezza {CD} o fuggono",
+  "Incanalare divinità: Volontà della sentinella": "vantaggio ai tiri salvezza della mente, per te e altri entro 9 m",
+  "Incanalare divinità: Abiurare creature extraplanari": "9 m, TS Saggezza {CD} o fuggono per 1 minuto", "Baluardo dei mortali": "vista pura e vantaggio contro gli extraplanari, per 1 minuto",
+  "Punizione solerte": "{d} da forza a chi ha imposto un tiro salvezza superato", "Incanalare divinità: Atleta impareggiabile": "vantaggio in Atletica e Acrobazia per 10 minuti",
+  "Incanalare divinità: Punizione ispiratrice": "dopo una Punizione, {d} PF temporanei da dividere", "Leggenda vivente": "un attacco mancato per turno va a segno, per 1 minuto",
+  "Difesa gloriosa": "{+} alla CA contro un colpo, tuo o di uno entro 3 m", "Incanalare divinità: Controllare non morti": "9 m, TS Saggezza {CD} o ti obbedisce per 24 ore",
+  "Incanalare divinità: Aspetto terrificante": "9 m, TS Saggezza {CD} o spaventate per 1 minuto", "Incanalare divinità: Presenza conquistatrice": "9 m, TS Saggezza {CD} o spaventate per 1 minuto",
+  "Conquistatore invincibile": "resisti a tutto, un attacco in più, critico con 19", "Incanalare divinità: Intimorire i violenti": "chi ferisce un altro subisce gli stessi danni, TS Saggezza {CD}",
+  "Aura del guardiano": "subisci tu i danni di uno entro 3 m",
+  /* ranger */
+  "Consapevolezza primordiale": "senti draghi, immondi, non morti e simili entro 1,5 km", "Sterminatore di nemici": "{+} al tiro o ai danni contro un nemico prescelto",
+  "Compagno del ranger": "gli dai un ordine: attaccare, scattare, schivare, aiutare", "Addestramento eccezionale": "il compagno scatta, si disimpegna, schiva o aiuta",
+  "Colpi terribili": "{d} danni psichici in più, una volta per bersaglio", "Scambio seducente": "TS Saggezza {CD} o un'altra è affascinata o spaventata",
+  "Sciame riunito": "{d} perforanti, oppure sposti il bersaglio o te", "Marea avvolgente": "lo sciame ti solleva: voli a 3 m per 1 minuto",
+  "Dispersione brulicante": "resisti ai danni e ricompari entro 9 m", "Schivata dell'ombra": "svantaggio a un tiro contro di te",
+  "Individuazione dei portali": "distanza e direzione del portale più vicino", "Passo etereo": "Forma eterea senza slot, fino a fine turno",
+  "Difesa spettrale": "resisti a tutti i danni di un attacco", "Percezione del cacciatore": "immunità, resistenze e vulnerabilità di una creatura",
+  "Nemesi degli incantatori": "18 m, TS Saggezza {CD} o l'incantesimo non riesce", "Contrattacco dell'uccisore": "attacchi la preda: se la colpisci, il tiro salvezza riesce",
+  /* stregone */
+  "Guida magica": "ritiri il d20 di una prova fallita", "Ali di drago": "voli alla tua velocità", "Presenza draconica": "18 m, TS Saggezza {CD} o affascinate o spaventate",
+  "Maree del caos": "vantaggio a un tiro, detto prima di tirare", "Piegare la fortuna": "aggiungi o togli {d} al tiro di un altro",
+  "Bombardamento magico": "ritiri e sommi un dado di danno che ha fatto il massimo", "Ripristino dell'equilibrio": "entro 9 m, via il vantaggio o lo svantaggio di un tiro",
+  "Bastione della legge": "una barriera di {d} per punto", "Trance dell'ordine": "9 o meno vale 10, e nessuno ha vantaggio contro di te",
+  "Stregoneria psionica": "un incantesimo psionico, pagato in punti", "Rivelazione della carne": "vista, volo, nuoto o corpo sottile",
+  "Guarigione potenziata": "ritiri i dadi di una cura entro 1,5 m", "Ali ultraterrene": "voli a 9 m finché non le congedi", "Oscurità personale": "Oscurità senza slot, e tu ci vedi attraverso",
+  "Segugio dei presagi nefasti": "un segugio d'ombra insegue una creatura entro 36 m", "Camminare nelle ombre": "da un'ombra a un'altra entro 36 m",
+  "Magia tempestosa": "prima o dopo un incantesimo voli di 3 m", "Anima del vento": "fai volare i compagni a 9 m, per 1 ora",
+  "Furia della tempesta": "{danni} da fulmine a chi ti colpisce, TS Forza {CD} o spinto",
+  /* warlock */
+  "Fortuna dell'Oscuro": "+{d} a una prova o a un tiro salvezza", "Scagliare all'inferno": "sparisce fino al tuo prossimo turno e subisce {d} psichici",
+  "Presenza fatata": "cubo di 3 m, TS Saggezza {CD} o affascinate o spaventate", "Fuga nella nebbia": "invisibile, e ti teletrasporti entro 18 m",
+  "Delirio oscuro": "18 m, TS Saggezza {CD} o affascinata o spaventata", "Creare servitore": "un umanoide incapacitato che tocchi resta affascinato",
+  "Ira del genio": "{+} danni del suo tipo, una volta per turno", "Desiderio limitato": "l'effetto di un incantesimo fino al 6° livello",
+  "Tentacolo delle profondità": "18 m, {+} per colpire, {d} da freddo", "Spirale guardiana": "togli {d} ai danni di uno vicino al tentacolo",
+  "Immersione insondabile": "vi teletrasportate in acqua, fino a 1,5 km", "Luce guaritrice": "18 m, fino a {d} PF dalla tua riserva",
+  "Armatura dei sortilegi": "chi hai maledetto ti manca, con 4 o più su {d}",
+};
+
+/** La riga di un potere, con i numeri del suo testo; vuota se non è tra i nostri o se il testo non ha più il numero che serve. */
+export function inUnaRiga(nome, testo) {
+  const r = Object.hasOwn(IN_BREVE, nome) ? IN_BREVE[nome] : ""; let manca = false;
+  const fatta = r.replace(/\{([^}]+)\}/g, (_, k) => { const m = NUMERI[k].exec(String(testo || "")); if (!m) manca = true; return m ? m[0] : ""; });
+  return manca ? "" : fatta;
+}

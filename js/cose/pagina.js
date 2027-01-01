@@ -20,13 +20,16 @@
      indietro(): …                          da dove si è arrivati (il menu «Aggiungi», un'altra pagina)
      finito(v): …                           salvato, si torna lì invece di chiudere (l'elenco degli incantesimi)
      chiuso(): …                            la pagina è stata chiusa
-   }) → p: { disegna(), modulo(), chiudi(), fatto(N, detto) }
+     sulPosto: true                         ridisegnando si cambia solo ciò che è diverso: chi scrive non perde il campo, un colore scende con calma
+   }) → p: { disegna(), modulo(), chiudi(), via(), fatto(N, detto) }     via(): si chiude scendendo; dopo si cambia la scheda
 
    ctx: la scheda aperta. salva(N) scrive; conAnnulla(N, testo) scrive e lascia «Annulla» per qualche secondo. */
+import { metti } from "../disegno/morph.js";
+import { medaglio, tinte, vociStemma } from "../stemmi.js";
 import { finestra, finestraAlLavoro, finestraAperta } from "../passi.js";
 import { moduloAggiorna, moduloHtml, moduloScritto, moduloTocco } from "../modulo.js";
 import { confronta, inBreve } from "../regole/confronta.js";
-import { aiPunti } from "../regole/testo.js";
+import { aiPunti, parolaPiuLunga, puntoInFondo } from "../regole/testo.js";
 
 export function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 /** Il titolo della pagina: il nome, sotto che genere di cosa è, a destra un numero se ce l'ha (o una parola, «finite», che resta una parola). */
@@ -37,6 +40,13 @@ export const testo = t => String(t || "").split(/\n+/).filter(x => x.trim()).map
 export const parte = (titolo, dentro) => dentro ? `<section class="cosa-parte"><h3>${esc(titolo)}</h3>${dentro}</section>` : "";
 /** Coppie nome e valore, una riga l'una: da dove viene un numero, quanti usi, quando tornano. Le cifre hanno il loro carattere, le parole no. */
 export const voci = coppie => `<dl class="cosa-voci">${coppie.map(([n, q]) => `<div><dt>${esc(n)}</dt><dd${/^[+−-]?\d[\d.,]*( m)?$/.test(q) ? ` class="num"` : ""}>${esc(q)}</dd></div>`).join("")}</dl>`;
+/** I pezzi nuovi dentro il foglio: gli stessi colori e gli stessi caratteri delle pagine; d'argento quelli del master. */
+export const isola = (ctx, h) => `<div class="app isola${ctx.C.stemma === "dm" ? " argento" : ""}" style="${tinte(ctx.C.stemma)}">${h}</div>`;
+/** Il titolo di un foglio che il master può aprire dal suo Tavolo: allora sotto c'è di chi si parla. */
+export const titolo = (ctx, t) => `<h2 style="--lettere:${Math.max(1, parolaPiuLunga(t))}">${puntoInFondo(t)}</h2>${ctx.daTavolo ? `<p class="poco">${esc(ctx.C.name)}</p>` : ""}`;
+/** La testa con il medaglione che si è toccato per arrivare qui: la figura nel colore del personaggio, il nome, sotto che genere di cosa è.
+    usi: quanto ne resta, da 0 a 1 (il colore scende). dopo: altri pezzi sotto, con lo stesso aspetto delle pagine. */
+export const testaCon = (ctx, figura, nome, { sotto = "", usi = null, dopo = "" } = {}) => isola(ctx, `<div class="ste-t">${medaglio(figura, vociStemma(ctx.C.stemma).colore, { usi })}<div>${titolo(ctx, esc(nome))}${sotto ? `<p class="poco">${esc(aiPunti(sotto))}</p>` : ""}</div></div>${dopo}`);
 /** Che cosa cambia nei numeri, detto in una riga: «Cambia: CA da 18 a 20.» */
 export function cheCambia(ctx, N) {
   const v = N ? confronta(ctx.C, ctx.S, N) : [];
@@ -67,7 +77,9 @@ export function apriPagina(ctx, c) {
   }
   function disegna(nuovo = false) {
     if (!d.aperta && !nuovo) return;
-    const html = S0.v ? disegnaModulo() : `${c.vedi(p)}${fondo()}`, opz = { indietro: (!!S0.v && !!c.vedi && !c.subito) || !!c.indietro };
+    const html = S0.v ? disegnaModulo() : `${c.vedi(p)}${fondo()}`, passo = !nuovo && c.sulPosto && !S0.v && corpo().firstElementChild;
+    if (passo) return void metti(passo, html);
+    const opz = { indietro: (!!S0.v && !!c.vedi && !c.subito) || !!c.indietro };
     if (nuovo) d.mostra(html, opz); else fermo(html, opz);
   }
   const fondo = () => { const v = (c.comandi ? c.comandi(p) : []).filter(Boolean); return v.length ? `<div class="fondo">${v.map(comando).join("")}</div>` : ""; };
@@ -92,6 +104,7 @@ export function apriPagina(ctx, c) {
     disegna,
     modulo() { S0.v = m.valori(); S0.prima = JSON.stringify(S0.v); S0.msg = ""; disegna(true); },
     chiudi: () => d.chiudi(),
+    via() { adesso = null; d.via(); },
     /* fatto: si chiude e la scheda cambia, con «Annulla» per qualche secondo */
     fatto(N, detto, motivo) { if (c.finito) { ctx.salva(N, motivo); return c.finito(S0.v); } d.chiudi(true); ctx.conAnnulla(N, detto, motivo); },
   };

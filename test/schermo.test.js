@@ -55,6 +55,7 @@ test("master fuori dalle schede: il titolo è la sezione in cui si trova, non il
 test("master che guarda la scheda di un giocatore: il titolo è il nome di quel personaggio", () => {
   assert.equal(titoloFinestra({ master: true, sezione: "scheda", nome: "Petrus", titoli: TITOLI }), "Petrus");
   assert.equal(titoloFinestra({ master: true, sezione: "abilita", nome: "Petrus", titoli: TITOLI }), "Petrus");
+  assert.equal(titoloFinestra({ master: true, sezione: "azioni", nome: "Petrus", titoli: { ...TITOLI, azioni: "Azioni" } }), "Petrus");
 });
 
 test("senza un nome (scheda non ancora pronta) resta il nome dell'app", () => {

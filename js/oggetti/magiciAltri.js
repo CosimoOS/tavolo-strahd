@@ -116,8 +116,8 @@ const COMANDO = [
 
 /* ---------- armi ---------- */
 const ARMI = [
-  ...treVolte(NC_R_MR, (n, raro) => W(`Arma +${n}`, raro, "", `+${n} a colpire e ai danni. Vale per ogni arma: nello zaino scrivi il suo nome con il bonus accanto, per esempio «Spada lunga +${n}», e i numeri tornano da soli.`, {}, [`Weapon +${n}`])),
-  ...treVolte(NC_R_MR, (n, raro) => ({ n: `Munizioni +${n}`, tipo: "munizioni", raro, t: `+${n} a colpire e ai danni; dopo aver colpito non sono più magiche. Nello zaino scrivi quali sono, per esempio «Frecce +${n} ×10».`, di: [`Munizione +${n}`, `Ammunition +${n}`] })),
+  ...treVolte(NC_R_MR, (n, raro) => W(`Arma +${n}`, raro, "", `+${n} a colpire e ai danni. Vale per ogni arma: nell'inventario scrivi il suo nome con il bonus accanto, per esempio «Spada lunga +${n}», e i numeri tornano da soli.`, {}, [`Weapon +${n}`])),
+  ...treVolte(NC_R_MR, (n, raro) => ({ n: `Munizioni +${n}`, tipo: "munizioni", raro, t: `+${n} a colpire e ai danni; dopo aver colpito non sono più magiche. Nell'inventario scrivi quali sono, per esempio «Frecce +${n} ×10».`, di: [`Munizione +${n}`, `Ammunition +${n}`] })),
   W("Arco del giuramento", "molto raro", "sì", "Dici chi è il tuo nemico giurato, uno alla volta e al massimo per 7 giorni: contro di lui hai vantaggio, ignori copertura e distanza e fai 3d6 danni in più. Finché vive hai svantaggio con ogni altra arma.", { arma: { da: "Arco lungo", magic: 0 } }, ["Oathbow"]),
   W("Arma spietata", "raro", "", "Quando fai 20 per colpire, 2d6 danni in più dello stesso tipo dell'arma. Vale per ogni arma: con «Modifica» scegli la tua.", spada(), ["Vicious weapon"]),
   W("Ascia del berserker", "raro", "sì", "+1 a colpire e ai danni, e 1 PF massimo in più per livello. È maledetta: non vuoi lasciarla, hai svantaggio con le altre armi e, quando ti feriscono, un tiro salvezza su Saggezza CD 15 o attacchi chiunque ti sia vicino.", { arma: { da: "Ascia bipenne", magic: 1 } }, ["Berserker axe"]),
@@ -141,7 +141,7 @@ const ARMI = [
 
 /* ---------- armature e scudi, oli ---------- */
 const PROTEZIONI = [
-  ...treVolte(["raro", "molto raro", "leggendario"], (n, raro) => R(`Armatura +${n}`, raro, "", `+${n} alla CA. Vale per ogni armatura: nello zaino scrivi il suo nome con il bonus accanto, per esempio «Cotta di maglia +${n}», e la CA torna da sola.`, {}, [`Armor +${n}`])),
+  ...treVolte(["raro", "molto raro", "leggendario"], (n, raro) => R(`Armatura +${n}`, raro, "", `+${n} alla CA. Vale per ogni armatura: nell'inventario scrivi il suo nome con il bonus accanto, per esempio «Cotta di maglia +${n}», e la CA torna da sola.`, {}, [`Armor +${n}`])),
   R("Armatura adamantina", "non comune", "", "Un critico contro di te conta come un colpo normale. Può essere ogni armatura media o pesante, tranne quella di pelle: scrivi il suo nome, per esempio «Cotta di maglia di adamantio».", {}, ["Adamantine armor"]),
   R("Armatura in mithral", "non comune", "", "Non chiede Forza e non dà svantaggio a Furtività. Può essere ogni armatura media o pesante, tranne quella di pelle: scrivi il suo nome, per esempio «Giaco di maglia di mithral».", {}, ["Mithral armor"]),
   R("Armatura demoniaca", "molto raro", "sì", "Un'armatura completa con +1 alla CA. I pugni chiodati fanno 1d8 danni taglienti, con +1 a colpire e ai danni, e parli abissale. È maledetta: non riesci a toglierla e contro i demoni hai svantaggio a colpire e ai tiri salvezza.", piastre("Armatura demoniaca", 1), ["Demon armor"]),

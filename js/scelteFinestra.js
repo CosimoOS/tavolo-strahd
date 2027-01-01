@@ -1,18 +1,16 @@
-/* Le scelte fatte salendo di livello: rivedere, correggere, togliere e aggiungere ciò che si è scelto (sottoclasse, stile, maestrie, talenti…),
-   e la carta che si gira quando il livello è fatto. I conti stanno in regole/percorso.js, regole/aumenti.js e regole/scelte.js.
+/* Le scelte fatte salendo di livello: rivedere, correggere, togliere e aggiungere ciò che si è scelto (sottoclasse, stile, maestrie, talenti…).
+   I conti stanno in regole/percorso.js, regole/aumenti.js e regole/scelte.js; la finestra che fa salire di livello in salita.js.
 
    ctx: la scheda aperta { C: le regole del personaggio, S: il suo stato, X: i suoi numeri, salva(statoNuovo, motivo),
         conAnnulla(statoNuovo, testo, motivo): scrive e lascia «Annulla» per qualche secondo } */
-import { finestra, vibra } from "./passi.js";
+import { finestra } from "./passi.js";
 import { invito, tieniPosto } from "./schermo.js";
-import { icona } from "./icone.js";
 import { asiHtml, asiScritto, asiTocco, talentoInVista } from "./aumento.js";
 import { calcola } from "./regole/base.js";
 import { aElenco, completa, quanteDi, tocca, piuAvanti } from "./regole/scelte.js";
 import { applica, chiaveRiga, conAggiunta, mancanti, opzioniRiga, siToglie, togliRiga } from "./regole/percorso.js";
 import { cambiaAsi, etichettaAsi, prontoAsi, riconosciAsi, statoAsi, voceAsi } from "./regole/aumenti.js";
 import { confronta, inBreve } from "./regole/confronta.js";
-import { daScegliere, fraseMancanti } from "./regole/magieScelte.js";
 import { aiPunti } from "./regole/testo.js";
 export { chiaveRiga };
 
@@ -26,8 +24,8 @@ const daDove = r => r.mano ? "a mano" : r.classe ? `${r.nomeClasse}, ${r.livello
 export function sceltaHtml(c, { opzioni: o, valore: v, testo = "", msg = "", titolo = true, sotto = () => "" }) {
   const elenco = aElenco(c), n = quanteDi(c, o), presi = elenco ? (Array.isArray(v) ? v : []) : (v == null ? [] : [v]);
   const campo = segnaposto => `<input class="sel-talento" type="text" data-sc-testo="${esc(c.id)}" value="${esc(testo)}" placeholder="${esc(segnaposto)}" aria-label="${esc(c.titolo)}" maxlength="60" autocomplete="off">`;
-  const tasto = (x, classe, dentro) => `<button type="button"${classe ? ` class="${classe}"` : ""} data-sc="${esc(c.id)}" data-v="${esc(x.id)}" aria-pressed="${presi.includes(x.id)}">${dentro}</button>`;
-  let h = `<div class="choice">${titolo ? `<div class="lbl">${esc(c.titolo)}${elenco && n > 1 ? ` <small>${presi.length} di ${n}</small>` : ""}</div>` : elenco && n > 1 ? `<div class="lbl">${presi.length} di ${n}</div>` : ""}`;
+  const tasto = (x, classe, dentro) => `<button type="button"${classe ? ` class="${classe}"` : ""} data-mk="${esc(x.id || "no")}" data-sc="${esc(c.id)}" data-v="${esc(x.id)}" aria-pressed="${presi.includes(x.id)}">${dentro}</button>`;
+  let h = `<div class="choice" data-mk="sc-${esc(c.id)}">${titolo ? `<div class="lbl">${esc(c.titolo)}${elenco && n > 1 ? ` <small>${presi.length} di ${n}</small>` : ""}</div>` : elenco && n > 1 ? `<div class="lbl">${presi.length} di ${n}</div>` : ""}`;
   if (c.tipo === "testo") h += campo(c.segnaposto || "Scrivi qui");
   else if (!o.length) h += `<div class="hint">Per ora non c'è niente tra cui scegliere: puoi andare avanti.</div>`;
   else if (o.some(x => x.testo)) h += `<div class="opz-righe">${o.map(x => tasto(x, "opz-riga", `<span><b>${esc(x.nome)}</b>${x.testo ? `<small>${esc(x.testo)}</small>` : ""}${x.nota ? `<small class="opz-nota">${esc(x.nota)}</small>` : ""}</span>`) + (presi.includes(x.id) ? sotto(x.id) : "")).join("")}</div>`;
@@ -41,7 +39,7 @@ export function sceltaHtml(c, { opzioni: o, valore: v, testo = "", msg = "", tit
 export function portaHtml(C, S, classe, chiave, lv) {
   const voci = C.cosaPorta(S, classe, chiave, lv); if (!voci.length) return "";
   const ora = voci.filter(v => v.ora), poi = voci.filter(v => !v.ora);
-  return `<div class="porta">${ora.map(v => `<p><b>${esc(v.nome)}</b> ${esc(v.testo)}</p>`).join("")}
+  return `<div class="porta" data-mk="porta">${ora.map(v => `<p><b>${esc(v.nome)}</b> ${esc(v.testo)}</p>`).join("")}
     ${poi.length ? `<p class="poi"><b>Più avanti</b> ${esc(piuAvanti(poi))}</p>` : ""}</div>`;
 }
 /** Ciò che si dice a chi tocca un'opzione in più quando le ha già scelte tutte. */
@@ -173,26 +171,4 @@ export function apriAggiunta(ctx, che, { indietro = null, asi: pronto = null, ba
     },
   });
   disegna(true);
-}
-
-/** Il livello è fatto: la carta con il numero nuovo, ciò che è cambiato e, se manca qualcosa, il pulsante per finirlo.
-    cose: [[nome, valore], …] · nuovi: i nomi dei privilegi arrivati · scegliMagia(classe, parte): apre gli incantesimi
-    ancora: c'è già il via per un altro livello (chi raggiunge il gruppo ne fa più di uno di fila); la funzione lo apre */
-export function rivelaLivello(ctx, { sopra, cose = [], nuovi = [], scegliMagia, ancora = null }) {
-  const magie = ctx.C.magie ? daScegliere(ctx.C.magie(ctx.S.level, ctx.X, ctx.S)) : [], frase = fraseMancanti(magie), una = magie[0];
-  const d = finestra({
-    chiave: "livello", titolo: ctx.C.name,
-    onClick: e => {
-      if (e.target.closest("[data-liv-magia]")) { d.chiudi(); scegliMagia(una.classe, una.parte); }
-      else if (e.target.closest("[data-liv-ancora]")) { d.chiudi(); ancora(); }
-      else if (e.target.closest("[data-liv-ok]")) d.chiudi();
-    },
-  });
-  d.mostra(`<div class="livello-fatto"><div class="lv-stemma" aria-hidden="true"><b class="num">${ctx.S.level}</b></div>
-      <h2 class="domanda">Livello ${ctx.S.level}</h2><p class="aiuto">${esc(sopra)}</p></div>
-    <ul class="lv-cose">${cose.map(([a, b]) => `<li><span>${esc(a)}</span><b class="num">${esc(b)}</b></li>`).join("")}
-      ${nuovi.length ? `<li class="nuovi"><span>Di nuovo hai</span><b>${esc(nuovi.join(", "))}</b></li>` : ""}</ul>
-    ${frase ? `<p class="lv-manca">Ti resta da scegliere: ${esc(frase)}.</p>` : ""}
-    <div class="fondo colonna">${frase ? `<button type="button" class="btn up" data-liv-magia>${icona("magia")}Scegli gli incantesimi</button>` : ""}${ancora ? `<button type="button" class="btn${frase ? "" : " up"}" data-liv-ancora>Sali al livello ${ctx.S.level + 1}</button>` : ""}<button type="button" class="btn${frase || ancora ? "" : " up"}" data-liv-ok>${frase && !ancora ? "Più tardi" : "Vai alla scheda"}</button></div>`, { tono: "livello" });
-  vibra([60, 50, 140]);
 }

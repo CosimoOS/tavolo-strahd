@@ -11,7 +11,9 @@ import { apriIncantesimoOggetto } from "./oggetto.js";
 import { daDoveHtml, toccoDaDove } from "./origine.js";
 import { apriNumero } from "./numero.js";
 import { RIPOSI, TORNA } from "./risorsa.js";
-import { apriPagina, testa, testo, voci } from "./pagina.js";
+import { fatti } from "../disegno/pezzi.js";
+import { figuraIncantesimo } from "../regole/qualeFigura.js";
+import { apriPagina, testaCon, testo } from "./pagina.js";
 
 const TEMPI = ["Azione", "Azione bonus", "Reazione", "1 minuto", "10 minuti", "1 ora", "8 ore", "24 ore"];
 const magie = ctx => ctx.C.magie ? ctx.C.magie(ctx.S.level, ctx.X, ctx.S) : [];
@@ -68,12 +70,13 @@ export function apriIncantesimo(ctx, nome = null, { classe = "", dono = false, p
     indietro, finito, modulo, subito,
     vedi() {
       const { i, m } = trova(), prima = classi[0], serve = chiedeTiro(i), cd = i.cd ?? (m || prima || {}).cd, col = i.colpire ?? (m || prima || {}).colpire;
-      const usi = i.k ? [["Usi", `${Math.max(0, i.max - (ctx.S[i.k] || 0))} di ${i.max}`], ["Tornano", TORNA[i.riposo ?? "lungo"]]] : [];
-      return `${testa(i.n, [livelloDi(i), etichettaIncantesimo(i, m && classi.length > 1 ? m.nome : "")].join(" · "))}${testo(i.t) || `<p class="cosa-nota">Nessuna descrizione: scrivila con «Modifica».</p>`}
-        ${voci([...usi, ...(serve.cd && cd != null ? [["CD del tiro salvezza", String(cd)]] : []), ...(serve.colpire && col != null ? [["Per colpire", sg(col)]] : [])])}
+      const restano = i.k ? Math.max(0, i.max - (ctx.S[i.k] || 0)) : 0;
+      const numeri = [i.k && [`${restano}<span class="u">/${i.max}</span>`, i.max === 1 ? "uso" : "usi"], serve.colpire && col != null && [sg(col), "per colpire"], serve.cd && cd != null && [cd, "CD salvezza"]].filter(Boolean);
+      return `${testaCon(ctx, figuraIncantesimo(i), i.n, { sotto: [livelloDi(i), etichettaIncantesimo(i, m && classi.length > 1 ? m.nome : "")].join(", "), usi: i.k ? restano / Math.max(1, i.max) : null, dopo: numeri.length ? fatti(numeri) : "" })}
+        ${i.k ? `<p class="cosa-nota">${i.max > 1 ? "Gli usi tornano" : "L'uso torna"} ${TORNA[i.riposo ?? "lungo"]}.</p>` : ""}${testo(i.t) || `<p class="cosa-nota">Nessuna descrizione: scrivila con «Modifica».</p>`}
         ${i.fisso ? `<p class="cosa-nota">Non conta tra quelli che scegli.</p>` : i.extra ? `<p class="cosa-nota">Non usa gli slot.</p>` : ""}
         ${i.mio && dellElenco(i.n) ? `<p class="cosa-nota">Riscritto a mano. <button type="button" class="btn link" data-i-suo>Riporta com'era</button></p>` : ""}
-        ${daDoveHtml(origineIncantesimo(ctx.C, ctx.S, i, m))}${m && serve.cd && i.cd == null ? `<button type="button" class="btn link cosa-vai" data-i-cd>Come si arriva alla CD ${cd}</button>` : ""}`;
+        ${daDoveHtml(origineIncantesimo(ctx.C, ctx.S, i, m))}${m && serve.cd && i.cd == null ? `<button type="button" class="bv piccolo" data-i-cd>Come si arriva alla CD ${cd}</button>` : ""}`;
     },
     tocco(b, p) {
       const qui = () => apriIncantesimo(ctx, nome, { classe, indietro, finito });

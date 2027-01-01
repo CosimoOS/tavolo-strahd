@@ -31,7 +31,7 @@ export function apriOggetti(ctx, { cerca = "", scegli = null, questo = "È quest
   function riga(o, categoria) {
     const n = mostrati.push(o) - 1, aperta = z.aperti.has(o.n), s = sotto(o, categoria);
     return `<div class="mag-riga${aperta ? " aperta" : ""}"><button type="button" class="mag-apri" data-ro-apri="${n}" aria-expanded="${aperta}"><b>${esc(o.n)}</b><small>${esc(aiPunti(s))}</small></button>
-      ${scegli ? `<button type="button" class="btn mag-questo" data-ro-metti="${n}">${esc(questo)}</button>` : `<button type="button" class="mag-tasto" data-ro-metti="${n}" aria-pressed="false" aria-label="Metti nello zaino: ${esc(o.n)}">${icona("piu", "si-piu")}${icona("fatto", "si-fatto")}</button>`}
+      ${scegli ? `<button type="button" class="btn mag-questo" data-ro-metti="${n}">${esc(questo)}</button>` : `<button type="button" class="mag-tasto" data-ro-metti="${n}" aria-pressed="false" aria-label="Metti nell'inventario: ${esc(o.n)}">${icona("piu", "si-piu")}${icona("fatto", "si-fatto")}</button>`}
       <div class="mag-testo"${aperta || suComputer() ? "" : " hidden"}><p>${esc(o.t || "Nessuna descrizione.")}</p></div></div>`;
   }
   const gruppo = (titolo, v, categoria) => v.length ? `${titolo ? `<h2 class="sez">${esc(titolo)}</h2>` : ""}<div class="mag-gruppo">${v.map(o => riga(o, categoria)).join("")}</div>` : "";
@@ -60,11 +60,11 @@ export function apriOggetti(ctx, { cerca = "", scegli = null, questo = "È quest
   function metti(che) {
     const era = clone(ctx.S), q = aggiungiAlloZaino(ctx.S, che); if (!q.nomi.length) return;
     const N = { ...ctx.S, ...q.campi }, M = q.nomi.length > 1 ? N : conAttaccoDi(N, q.nomi[0]);
-    ctx.salva(conMassimo(era, M)); ctx.ricorda(q.nomi.length > 1 ? `Nello zaino: ${q.nomi.length} cose` : `Nello zaino${M === N ? "" : " e tra gli attacchi"}: ${nomeOggetto(q.nomi[0])}`, era);
+    ctx.salva(conMassimo(era, M)); ctx.ricorda(q.nomi.length > 1 ? `Nell'inventario: ${q.nomi.length} cose` : `Nell'inventario${M === N ? "" : " e tra gli attacchi"}: ${nomeOggetto(q.nomi[0])}`, era);
   }
 
   const d = finestra({
-    chiave: "oggetti", titolo: titolo || (suComputer() && !scegli && !ctx.catalogo ? `Nello zaino di ${ctx.C.name}` : ctx.C.name), onIndietro: indietro,
+    chiave: "oggetti", titolo: titolo || (scegli || ctx.catalogo ? ctx.C.name : suComputer() ? `Inventario di ${ctx.C.name}` : "Inventario"), onIndietro: indietro,
     rinfresca: () => { const y = corpo().scrollTop; d.pezzo(".mag-lista", lista()); corpo().scrollTop = y; },   // «ne hai 1» dopo «Annulla»
     onInput: e => {
       if (!e.target.matches("[data-ro-cerca]")) return; z.cerca = e.target.value;
@@ -78,7 +78,7 @@ export function apriOggetti(ctx, { cerca = "", scegli = null, questo = "È quest
         r.classList.toggle("aperta", su); b.setAttribute("aria-expanded", su); r.querySelector(".mag-testo").hidden = !su && !suComputer(); return;
       }
       if (k.roRep) { z.rep = k.roRep; if (suComputer()) z.cerca = ""; disegna(false); corpo().scrollTop = 0; return; }
-      if ("roNuovo" in k) { z.y = corpo().scrollTop; return apriOggettoNuovo(ctx, { nome: z.cerca.trim(), indietro: torna, finito: v => { if (scegli) return scegli(v); Object.assign(z, { cerca: "", y: 0 }); torna(); ctx.avvisa(`${ctx.catalogo ? "Aggiunto" : "Nello zaino"}: ${v.nome.trim()}`, 4000); } }); }
+      if ("roNuovo" in k) { z.y = corpo().scrollTop; return apriOggettoNuovo(ctx, { nome: z.cerca.trim(), indietro: torna, finito: v => { if (scegli) return scegli(v); Object.assign(z, { cerca: "", y: 0 }); torna(); ctx.avvisa(`${ctx.catalogo ? "Aggiunto" : "Nell'inventario"}: ${v.nome.trim()}`, 4000); } }); }
       if ("roCome" in k) { metti(z.cerca); z.cerca = ""; return disegna(false); }
       if (!k.roMetti) return;
       const o = mostrati[+k.roMetti]; if (scegli) return scegli(o);

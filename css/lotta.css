@@ -4,7 +4,14 @@
 /* ---------- la pagina dello scontro ---------- */
 .pc .prepara{max-width:680px;padding-top:54px}
 .app .prepara > section{margin-top:34px}
-.app .prepara .chips{margin-top:14px}
+/* chi viene, dal gruppo: ognuno col suo colore; chi resta fuori si spegne */
+.app .vengono{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.app .viene{flex:1 1 150px;display:flex;align-items:center;gap:9px;min-width:0;min-height:52px;padding:6px 9px;border-radius:14px;text-align:left;color:#fff8ee;background:linear-gradient(100deg,var(--campo),color-mix(in srgb,var(--scuro) 80%,#0b080d));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--filo-2) 34%,transparent)}
+.app .viene .ste{flex:none;width:28px}
+.app .viene b{min-width:0;hyphens:auto;overflow-wrap:anywhere;font-size:var(--t5);line-height:1.2}
+.app .viene[aria-pressed=false]{color:var(--ink-3);background:none;box-shadow:inset 0 0 0 1px var(--linea)}
+.app .viene[aria-pressed=false] .ste{opacity:.45;filter:grayscale(1)}
+.app .viene[aria-pressed=false] b{font-weight:500}
 .app .riga .passi b{text-align:center}
 .app .perche{margin-top:10px}
 .app .stretto{max-width:680px}
@@ -14,7 +21,9 @@
 .app .b[disabled]:active{transform:none}
 .app .avviso-conferma{display:block;width:100%;max-width:680px;margin-top:20px;padding:14px 18px;border-radius:14px;text-align:left;font-weight:700;background:color-mix(in srgb,var(--rosso) 24%,transparent)}
 .app .avviso-conferma b{font-family:var(--mono)}
-.app .chi-agisce > section{margin-top:32px}
+.app .chi-agisce > section,.app .caduti{margin-top:32px}
+.pc .caduti{max-width:860px}
+.app .caduti .ste{filter:saturate(.3) brightness(.75)}
 .app .chi-agisce .leggi > div:first-child:last-child{margin-top:0}
 .app .riga.ferma.sola{grid-template-columns:minmax(0,1fr)}
 @media (hover:hover){.app .riga.ferma:hover{background:none}}
@@ -33,77 +42,120 @@
 .app .tendina{width:100%;min-height:44px;margin-top:12px;padding:0 38px 0 14px;border:0;border-radius:13px;font:inherit;color:var(--ink);background:var(--velo-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cfc6bd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/18px;-webkit-appearance:none;appearance:none}
 .app .tendina option{color:#1b1715;background:#fff}
 
-/* ---------- che cosa puoi fare ---------- */
-.app .tt{margin-top:20px;max-width:680px}
-.pc .app .tt:has(.tt-corpi),.pc .tt:has(.tt-corpi){max-width:1040px}
+/* ---------- le creature: il segno della specie, che cos'è, e i due numeri che servono per scegliere ---------- */
+.app .bestie{margin-top:12px}
+.app .bestie li{content-visibility:auto;contain-intrinsic-size:auto 61px;margin:0 -12px;padding:0 12px}   /* le righe fuori dallo schermo non si disegnano: nel Manuale sono più di trecento */
+.app .bestie .riga.mossa,.app .riga.mossa.crea{grid-template-columns:36px minmax(0,1fr) auto;gap:0 13px;min-height:60px}
+.app .bestie .riga > .ste,.app .riga.crea > .ste{width:36px}
+.app .bestie .riga > .med{--med:36px}
+.app .bestie .dopo{display:flex;align-items:center;gap:14px}
+.app .bestie .fig{--fig:36px}
+.app .bestie .freccia{color:var(--oro)}
+.app .pf-r{font-size:var(--t6);color:var(--ink-3);white-space:nowrap}
+.app .riga .pf-r .n{display:inline;font-size:var(--n4);color:var(--ink)}
+.app .bestie .quanti-p{display:flex;justify-content:flex-end;min-width:32px;margin-left:-6px;font:600 var(--n4)/1 var(--mono);color:var(--oro)}   /* stessa larghezza col «+» e con quante sono: lo scudo resta in colonna */
+.pc .elenco .bestie{margin:12px -12px 0;padding:0 12px 20px}
+.pc .elenco .bestie .riga.mossa{grid-template-columns:32px minmax(0,1fr) auto;gap:0 11px;min-height:56px}
+.pc .elenco .bestie .riga > .ste{width:32px}
+.pc .elenco .bestie .riga > .med{--med:32px}
+.pc .elenco .bestie .riga > .freccia{display:none}
+.pc .elenco .bestie .riga b{font-weight:500;line-height:1.2}
+.pc .elenco .bestie .fig{--fig:32px}
+.pc .bestie .riga[aria-current]{background:var(--velo-2)}
+.pc .elenco .bestie .riga[aria-current] b{font-weight:700}
+/* in testa alla sua pagina */
+.app .foglio .capo-c{display:grid;grid-template-columns:88px minmax(0,1fr);gap:22px;align-items:center}
+.app .foglio .capo-c > .med{--med:88px;filter:none}
+.app .foglio .capo-c + .leggi{margin-top:24px}
+.app .foglio .capo-c .poco{margin-top:6px;max-width:60ch}
+.app .foglio .capo-c:has(.foto){grid-template-columns:116px minmax(0,1fr)}
+.app .corpo-c{display:flex;gap:14px 40px;margin-top:26px;--fig:68px}
+.app .corpo-c > div{display:grid;justify-items:center;gap:9px}
+.app .corpo-c small{font-size:var(--t6);line-height:1.2;color:var(--ink-3);text-align:center}
+.app .corpo-c > div > .n{display:grid;place-content:center;grid-auto-flow:column;align-items:baseline;min-height:calc(var(--fig)*1.02);font-size:var(--n2);line-height:1}
+.tel .corpo-c,.isola .corpo-c{justify-content:space-between;gap:10px;margin-top:22px;--fig:60px}
+
+/* ---------- il turno: in cima gli stendardi e «Fine turno», poi le stesse parti della pagina Azioni ---------- */
+.app .turno-t.mio{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.app .turno-t.mio .sotto{margin-top:3px;font-size:var(--t6);line-height:1.35}
+.app .turno-t.mio .sotto b{color:var(--ink)}
+.app .turno-t.mio > .b{flex:none;min-height:50px;padding-inline:20px}
+.tel .turno-t.mio{margin-top:20px}
+.tel .turno-t.mio h1{font-size:28px}
+.app .tt{margin-top:16px}
 .app .gettoni{display:flex;gap:8px}
-.app .gettone{flex:1;min-height:46px;padding:0 10px;border-radius:13px;font-weight:700;background:color-mix(in srgb,var(--oro) 20%,transparent);color:var(--ink);transition:background-color .15s}
+.app .gettone{flex:1;min-height:44px;padding:0 10px;border-radius:13px;text-align:center;font-weight:700;background:color-mix(in srgb,var(--oro) 20%,transparent);color:var(--ink);transition:background-color .15s}
 .app .gettone.usato{background:none;box-shadow:inset 0 0 0 1px var(--linea);color:var(--ink-3);font-weight:500;text-decoration:line-through}
 .app .gettone small{font-size:var(--t6)}
-.pc .gettoni{max-width:440px}
-.app .tt-mov{margin-top:14px;color:var(--ink-2)}
-.app .tt-resta{margin-top:4px}
+.app .tt-capo .slot-r{margin-top:10px}
+.pc .tt-capo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 34px}
+.pc .tt-capo .gettoni{flex:1 1 340px;max-width:440px}
+.pc .tt-capo .slot-r{margin:0}
 .app .tt-fermo{margin-top:20px;font-size:var(--t4);line-height:1.45}
-.app .tt-ultimo{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:8px 8px 8px 16px;border-radius:14px;background:var(--velo-2)}
+/* l'ultima cosa segnata: scorrendo si ferma in alto, così «Annulla» si raggiunge sempre */
+.app .tt-ultimo{position:sticky;z-index:4;top:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:6px 6px 6px 16px;border-radius:14px;background:color-mix(in srgb,var(--ink) 13%,var(--fondo));box-shadow:0 5px 16px rgba(0,0,0,.3)}
+.tel .tt-ultimo{top:calc(66px + var(--su))}
 .app .tt-ultimo span{min-width:0}
-.app .conc-banner{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:12px;margin-top:18px;padding:12px 12px 12px 16px;border-radius:14px;background:var(--velo)}
-.app .conc-banner svg{width:22px;height:22px;color:var(--oro)}
+.app .tt-ultimo .b{flex:none}
+.app .conc-banner{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:13px;margin-top:14px;padding:9px 9px 9px 12px;border-radius:14px;background:var(--velo)}
+.app .conc-banner .med{--med:38px;filter:none}
 .app .conc-banner b,.app .conc-banner small{display:block}
-.app .conc-banner small{font-size:var(--t6);color:var(--ink-3)}
-.app .tt-avvisi{margin-top:18px;padding:4px 16px;border-radius:14px;background:color-mix(in srgb,var(--rosso) 18%,transparent)}
+.app .conc-banner b{font-size:var(--t4);line-height:1.3}
+.app .conc-banner small{font-size:var(--t6);line-height:1.3;color:var(--ink-3)}
+.app .tt-avvisi{margin-top:14px;padding:4px 16px;border-radius:14px;background:color-mix(in srgb,var(--rosso) 18%,transparent)}
 .app .tt-avvisi li{padding:10px 0;line-height:1.4}
 .app .tt-avvisi li + li{border-top:1px solid var(--linea)}
 .app .tt-avvisi b{margin-right:4px}
-.app .tt-sez{margin-top:32px}
-.app .tt-sez > .colonne{margin-bottom:2px;justify-content:end}
-.pc .tt-sez > .colonne{grid-template-columns:72px 104px;gap:18px}
-.app .tt-nota{display:flex;align-items:center;gap:12px;font-size:var(--t6);color:var(--ink-3)}
-.app .tt-evidenza > header h2{color:var(--oro)}
+/* accanto al titolo, quanti attacchi si sono fatti; o che per questo turno quella parte è andata */
+.app .tt section > header:has(.conto-a){align-items:end}
+.app .conto-a{display:flex;align-items:center;gap:7px;min-height:26px;font-size:var(--t6);color:var(--ink-3)}
+.app .conto-a .los{flex-wrap:nowrap;max-width:none;margin:-9px 0}
+.app .conto-a .los button{width:34px;height:44px}
+.app .conto-a .los i{width:16px;height:16px}
+.app .tt-nota{font-size:var(--t6);color:var(--ink-3)}
 .app .tt-come{margin-top:8px}
-.app .tt-poi{margin-top:36px;font:700 var(--t2)/1.15 var(--display)}
-.app .tt-col > .tt-poi:first-child{margin-top:0}
-.app .tt-chi{margin-top:18px}
-.pc .tt-corpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:0 clamp(32px,4cqw,64px);align-items:start}
-.app .tt-lista > * + *,.app .tt-dentro > .tt-voce + .tt-voce{border-top:1px solid var(--linea)}
-.app .tt-lista > .riga{width:100%;margin:0;padding-inline:0;border-radius:0}
-.app .tt-riga{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:9px 0;text-align:left}
-.app .tt-riga .riga-t{flex:1;min-width:0}
-.app .tt-riga .riga-t > b{display:block;font-size:var(--t4);font-weight:700;line-height:1.3}
-.app .tt-riga small{display:block;font-size:var(--t6);line-height:1.3;color:var(--ink-3)}
-.app .tt-riga .tt-uno{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.app .tt-riga .tt-si{display:flex;align-items:center;gap:6px;color:var(--oro)}
-.app .tt-si svg{width:16px;height:16px;stroke-width:2.6}
-.app :is(.tt-no,.tt-piu),.app .riga small.tt-piu,.app .riga small.tt-no{color:var(--oro)}
-.app .tt-dx{flex:none;display:flex;align-items:center;gap:6px;color:var(--ink-2)}
-.app .tt-dx.num{font:600 var(--n5)/1.2 var(--mono)}
-.app .tt-dx small{display:inline;font-size:var(--t6)}
-.app .tt-dx.num small{font-weight:500}
-.app .tt-dx .los{margin-right:0}
-.app .tt-dx .pip{display:grid;place-items:center;width:20px;height:26px}
-.app .tt-dx .los i{width:12px;height:12px}
-.app .tt-giu{width:18px;height:18px;flex:none;color:var(--ink-3);transition:transform .2s var(--esce)}
-.app :is(.tt-voce,.tt-gruppo).su > .tt-riga .tt-giu{transform:rotate(180deg)}
-.app .tt-voce.spenta > .tt-riga .riga-t > b{color:var(--ink-3)}
-@media (hover:hover){.app .tt-riga:hover .riga-t > b{color:var(--oro)}}
-.app .tt-num{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-top:2px}
-.app .tt-num b{font:600 var(--n5)/1.3 var(--mono);display:inline}
-.app .tt-num b.oro{color:var(--oro)}
-.app .tt-num em{font-style:normal;font-size:var(--t6);color:var(--ink-3)}
-.app .tt-breve > b{display:block;font-weight:700}
-.app .tt-corpo{display:grid;gap:14px;padding:0 0 20px;max-width:62ch}
+.app .tt-poi{margin-top:44px;font:700 var(--t2)/1.15 var(--display)}
+.app .tt-poi + .mosse{margin-top:20px}
+.tel .tt-poi + .mosse > section:first-child{margin-top:0}
+.app .tt.attesa > .scelta + .mosse{margin-top:0}
+/* «Come stanno» è larga quanto una delle due colonne che ha sopra */
+.pc .compatta > .stretto{max-width:calc(50% - 28px)}
+/* aperta, una riga e quello che ha sotto sono una cosa sola */
+.app .tt-voce.su{margin:0 -12px;padding:0 12px;border-radius:14px;background:var(--velo)}
+.app .tt-voce.su > .riga{background:none}
+.app .tt-voce{scroll-margin:76px 0 24px}
+.tel .tt-voce{scroll-margin:calc(76px + var(--su)) 0 calc(94px + var(--giu))}
+.app .tt-voce.su > .riga::before,.app .tt-voce.su + li > .riga::before{opacity:0}
+.app :is(.tt-voce.su,.riga.aperto) > .freccia,.app .tt-voce.su > .riga > .freccia{transform:rotate(180deg)}
+.app .riga .freccia{transition:transform .25s var(--esce)}
+.app .fatta{display:inline-flex;align-items:center;gap:6px;color:var(--oro)}
+.app .fatta svg{width:16px;height:16px;stroke-width:2.6}
+.app .riga small.oro{color:var(--oro)}
+.app .riga.att[disabled]{opacity:1}
+.app .riga.att.spenta b,.app .riga.att.spenta small:not(.oro){color:var(--ink-3)}
+.app .riga.andate{min-height:50px}
+.app .riga.andate .una{font-size:var(--t5)}
+.app .riga.tutti-i{color:var(--ink-2)}
+.app .tt-corpo{display:grid;gap:12px;padding:2px 0 16px;max-width:62ch}
 .app .tt-corpo p{line-height:1.45;color:var(--ink-2)}
 .app .tt-corpo .tt-dett{font-size:var(--t6);color:var(--ink-3)}
-.app .tt-corpo .tt-attento,.app .tt-corpo .tt-chiedi{font-weight:700;color:var(--ink)}
+.app .tt-corpo :is(.tt-attento,.tt-chiedi){font-weight:700;color:var(--ink)}
 .app .tt-comandi{display:flex;gap:10px}
+/* quanti punti si spendono: i tasti restano al loro posto quando il numero cambia */
+.app .tt-punti .passi{gap:6px}
+.app .tt-punti .passi button{width:46px;height:46px}
+.app .tt-punti .passi b{min-width:100px}
+.app .tt-punti .passi b span{margin-left:3px}
 .app .tt-comandi .b{flex:1;max-width:340px}
+.tel .tt-comandi .b{max-width:none}
 .app .tt-corpo .b small{font-size:var(--t6);font-weight:500}
 .app .tt-altri{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .app .tt-altri span{flex:1 1 100%;font-size:var(--t6);color:var(--ink-3)}
-.app .tt-dentro{padding:0 0 10px 16px}
-.app .tt-dentro h4{display:flex;flex-wrap:wrap;gap:2px 10px;margin:16px 0 2px;font-size:var(--t5);font-weight:700;color:var(--ink-2)}
-.app .tt-dentro h4 span{font-weight:500;color:var(--ink-3)}
-.app .impetuosa{width:100%;margin-top:16px;flex-direction:column;gap:0;padding-block:9px;background:color-mix(in srgb,var(--oro) 20%,transparent)}
-.app .impetuosa small{font-size:var(--t6);font-weight:500}
+.app .impetuosa{width:100%;max-width:440px;margin-top:14px;justify-content:center;gap:12px;padding-block:9px;background:color-mix(in srgb,var(--oro) 20%,transparent)}
+.app .impetuosa .med{--med:36px;filter:none}
+.app .impetuosa .med svg{width:100%;height:100%}
+.app .impetuosa span{text-align:left;line-height:1.25}
+.app .impetuosa small{display:block;font-size:var(--t6);font-weight:500}
 .app .tasti{display:grid;grid-template-columns:repeat(var(--col),1fr);gap:8px;max-width:420px}
 .app .tasto{min-height:46px;border-radius:12px;font:600 var(--n4)/1 var(--mono);background:var(--velo-2)}
 @media (hover:hover){.app .tasto:hover{background:color-mix(in srgb,var(--ink) 17%,transparent)}}
@@ -120,28 +172,32 @@
 .app .ultimo-att{margin-top:14px;color:var(--ink-3)}
 /* a terra */
 .app .mt-stato{font-size:var(--t4);font-weight:700;line-height:1.4}
-.app :is(.mt .aiuto,.mt-aiuto){margin-top:8px;color:var(--ink-2)}
+.app .mt{margin-top:24px}
+.app .mt-aiuto{margin-top:6px;max-width:62ch;line-height:1.45;color:var(--ink-2)}
 .app .mt-conti{display:flex;flex-wrap:wrap;gap:10px 32px;margin:16px 0}
 .app .mt-conti > div{display:flex;align-items:center;gap:12px}
 .app .mt-pips{display:flex;gap:9px}
 .app .mt-pips i{width:14px;height:14px;transform:rotate(45deg);border:1.7px solid var(--ink-3);border-radius:2px}
 .app .mt-pips.ok .on{background:#7fc08c;border-color:#7fc08c}
 .app .mt-pips.ko .on{background:#e4576c;border-color:#e4576c}
-.app .mt-pc .b{margin-top:18px}
-.app .mt-esiti div{display:grid;grid-template-columns:90px 1fr;gap:16px;padding:10px 0;border-top:1px solid var(--linea)}
-.app .mt-esiti dt{font-family:var(--mono)}
+.app .mt > .b{margin-top:4px}
+.tel .mt > .b{width:100%}
+.app .mt > section{margin-top:36px;max-width:680px}
+.app .mt-esiti{margin-top:6px}
+.app .mt-esiti div{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:10px 0}
+.app .mt-esiti div + div{border-top:1px solid var(--linea)}
+.app .mt-esiti dt{font:600 var(--n5)/1.4 var(--mono)}
 .app .mt-esiti dd{margin:0}
 
 @media (prefers-reduced-motion:no-preference){.app .tt-ultimo.nuovo{animation:tt-entra .42s var(--esce) both}@keyframes tt-entra{from{opacity:0;transform:translateY(8px)}}}
-/* la nota di un attacco sta sotto, larga quanto la riga: non si strizza nella colonna del nome */
-.app .riga .nota-a{grid-column:1/-1;margin-top:3px;max-width:62ch;font-size:var(--t6);line-height:1.35;color:var(--ink-3)}
-.tel .turno-t > .b:only-child{width:100%;min-height:52px}
-.app .gettone{text-align:center}
-.app .tt-attesa{margin-top:32px}
+/* la nota di un attacco sta sotto, dal nome fino in fondo alla riga: non si strizza nella colonna del nome */
+.app .riga .nota-a{grid-column:2/-1;padding-left:3px;margin-top:3px;max-width:62ch;font-size:var(--t6);line-height:1.35;color:var(--ink-3)}
 
 /* ---------- gli oggetti e la campagna ---------- */
 .app .capo-e{margin-top:14px;padding-bottom:2px;font-size:var(--t6);color:var(--ink-3)}
+.app .bestie .capo-e:not(:first-child){margin-top:20px}
 .app .capo-e:first-child{margin-top:0}
+.app .capo-e + li > .riga::before{display:none}
 .app .foglio section{margin-top:36px}
 .app .foglio header.capo{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .app .foglio .regole{margin-top:22px}
@@ -158,6 +214,29 @@
 .app .elenco > ul + ul{margin-top:14px}
 .tel .quale{max-width:none}
 
+/* ---------- chi cade: l'annuncio in alto, per tutti. Il suo segno si spezza, e sotto resta il medaglione ---------- */
+.annuncio{position:fixed;z-index:30;left:16px;right:16px;top:calc(env(safe-area-inset-top,0px) + 72px);width:fit-content;max-width:min(460px,calc(100vw - 32px));margin:0 auto;opacity:0;transform:translateY(-16px);pointer-events:none;transition:opacity .25s ease-out,transform .42s cubic-bezier(.16,1,.3,1)}
+.annuncio.vede{opacity:1;transform:none}
+.annuncio > .app{display:flex;align-items:center;gap:14px;padding:13px 22px 13px 15px;border-radius:16px;background:#31233a;box-shadow:0 18px 40px rgba(0,0,0,.5)}
+body.master .annuncio > .app{background:#272741}
+.annuncio b{display:block;font:700 19px/1.25 var(--display);text-wrap:balance}
+.annuncio small{display:block;margin-top:2px;font-size:var(--t6);line-height:1.3;color:var(--ink-2)}
+@media (min-width:1000px){body:not(.passi-aperta) .annuncio{left:304px}}   /* in mezzo alla pagina, non allo schermo: a sinistra c'è il menu */
+.cade{position:relative;flex:none;--med:48px}
+.cade .med{filter:none}
+.cade i{position:absolute;left:0;right:0;top:-5px;opacity:0}
+.cade .ste{display:block;width:100%}
+.cade i:nth-of-type(1){clip-path:polygon(0 0,100% 0,100% 34%,62% 44%,54% 57%,36% 52%,0 70%)}
+.cade i:nth-of-type(2){clip-path:polygon(100% 100%,100% 34%,62% 44%,54% 57%,36% 52%,0 70%,0 100%)}
+@media (prefers-reduced-motion:no-preference){
+  .annuncio.vede .cade .med{animation:sorge .5s .72s cubic-bezier(.16,1,.3,1) both}
+  .annuncio.vede .cade i:nth-of-type(1){animation:spezza-su .8s .55s cubic-bezier(.3,0,.5,1) both}
+  .annuncio.vede .cade i:nth-of-type(2){animation:spezza-giu .8s .55s cubic-bezier(.3,0,.5,1) both}
+}
+@keyframes sorge{from{opacity:0;scale:.8}}
+@keyframes spezza-su{0%{opacity:1}30%{opacity:1;transform:translate(-2px,-3px) rotate(-5deg)}100%{opacity:0;transform:translate(-9px,-12px) rotate(-17deg)}}
+@keyframes spezza-giu{0%{opacity:1}30%{opacity:1;transform:translate(2px,3px) rotate(5deg)}100%{opacity:0;transform:translate(8px,18px) rotate(20deg)}}
+
 /* ---------- l'ingresso ---------- */
 .app .altro-i{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px}
 .app .altro-i button{min-height:44px;color:var(--ink-3)}
@@ -170,3 +249,13 @@
 .pc .scelta-i > ul{align-self:center}
 .tel .scelta-i{padding-top:calc(40px + var(--su))}
 .tel .scelta-i h2{margin:8px 0 26px;text-align:left}
+/* chi è entrato e non ha ancora un personaggio (js/app.js): uno stendardo solo, il suo, e che cosa può fare */
+.pc .ingresso.attesa{--quanti:1;grid-template-columns:minmax(0,1fr) 206px;padding-inline:clamp(40px,14cqw,300px)}
+.pc .ingresso.attesa .titolo-i > p{max-width:46ch;font-size:var(--t3);line-height:1.4}
+.app .a-azioni{max-width:440px;margin-top:28px}
+.app .a-azioni > ul + .b,.app .a-azioni > .b + .b{margin-top:14px}
+.tel .attesa .titolo-i{order:1;margin-top:30px;text-align:center}
+.tel .attesa .titolo-i > p{font-size:var(--t4);line-height:1.4;text-wrap:balance}
+.tel .attesa .a-azioni{max-width:none;text-align:left}
+.tel .attesa .a-azioni > .b{width:100%}
+.app .un-attimo{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--t4);color:var(--ink-2)}

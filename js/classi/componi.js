@@ -10,6 +10,7 @@ import { slotArtefice, slotMezzo, slotTerzo } from "./comune.js";
 import { abilitaInPiu, armatureInPiu, classiPrendibili, competenzeInPiu } from "../regole/multiclasse.js";
 import { elencoNomi } from "../regole/gruppo.js";
 import { identita } from "../regole/identita.js";
+import { conChi } from "../disegno/ritratti.js";
 import { ELENCO, semprePronti, perNome, trucchettiDi } from "./incantesimi.js";
 import { righe } from "../regole/percorso.js";
 import { ABL } from "../regole/abilita.js";
@@ -121,7 +122,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
   const C = {
     /* chi è */
     /* nome, tratti, competenze e abilità: vale ciò che è salvato sulla scheda (Modifica scheda), se no quello di partenza */
-    id: P.id, get name() { return identita(P, St).name; }, get stemma() { return identita(P, St).stemma; }, femminile: !!P.femminile, get tags() { return identita(P, St).tags; }, get kv() { return identita(P, St).kv; }, magic: P.magic || /^$/,
+    id: P.id, get name() { return identita(P, St).name; }, get stemma() { return conChi(identita(P, St).stemma, P.id); }, femminile: !!P.femminile, get tags() { return identita(P, St).tags; }, get kv() { return identita(P, St).kv; }, magic: P.magic || /^$/,
     def: P.def,
     /* le abilità con competenza: quelle scritte sulla scheda (le sceglie chi crea il personaggio, si cambiano da Modifica) e quelle
        date da una scelta di livello, dalla classe o dalla sottoclasse, che ci sono finché c'è ciò che le dà */
@@ -228,7 +229,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
         ...C.riserve(L, X, S).map(r => ({ ...r, punti: true })),
         (indomito || (corr.ind && !corr.ind.via && max(p => p.cl.indomito && p.cl.indomito(p.lv), 0, L))) && con({ k: "ind", nome: C.indName || "Indomito", testo: "Ripeti un tiro salvezza fallito", max: indomito, riposo: "lungo" }),
         ...risorseOggetti(S).filter(r => !r.comune).map(con),
-        con({ k: "dv", nome: `Dadi vita ${dadi.length > 1 ? C.dadiVita(S) : `d${dadi[0][0]}`}`, testo: `Durante un riposo breve: ${dado} ${piu < 0 ? "−" : "+"}${Math.abs(piu)} PF ciascuno`, max: L, riposo: "lungo" }),
+        con({ k: "dv", nome: `Dadi vita ${dadi.length > 1 ? C.dadiVita(S) : `d${dadi[0][0]}`}`, testo: `Durante un riposo breve: ${dado}${piu ? ` ${piu < 0 ? "−" : "+"} ${Math.abs(piu)}` : ""} PF ciascuno`, max: L, riposo: "lungo" }),
       ].filter(r => r && r.max > 0);
     },
     /* le chiavi di ciò che torna con un riposo ("breve" o "lungo"); il lungo ricarica anche quello che torna con il breve.
@@ -260,7 +261,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
         const pezziDi = (cosa, primi) => { const v = primi.filter(x => x[1]); return [...v, ...(X.pezzi ? X.pezzi(cosa, v.reduce((t, x) => t + x[1], 0)) : [])]; }, somma = v => v.reduce((t, x) => t + x[1], 0);
         const daCar = [[ABL[car], X.M[car]], ["Competenza", X.P]], pCd = pezziDi("cd", [["Base", 8], ...daCar]), pColpire = pezziDi("magia", daCar);
         return {
-          id: p.id, nome: p.cl.nome, testo: da.magiaTesto(p.lv, X), preparati,
+          id: p.id, nome: p.cl.nome, testo: da.magiaTesto(p.lv, X), preparati, mod: X.M[car],
           colpire: somma(pColpire), cd: somma(pCd), da: { cd: pCd, colpire: pColpire },
           chiave, limite: manoDi(S, "limiti", chiave) ?? (preparati ? da.quantiPreparati(p.lv, X) : da.quantiConosciuti(p.lv)) + inPiu,
           limiteDaSolo: (preparati ? da.quantiPreparati(p.lv, X) : da.quantiConosciuti(p.lv)) + inPiu,
@@ -312,6 +313,7 @@ export function componi(P, CLASSI, opzioni = () => ({ tasha: false })) {
     featuresAt: L => { const t = tutte()[0]; return [...t.cl.novita(L, opz()), ...(t.sub.novita ? t.sub.novita(L, opz()) : [])]; },
     scelte: (L, S) => { const t = tutte()[0]; return [...(t.cl.scelte ? t.cl.scelte(L, S, opz()) : []), ...(t.sub.scelte ? t.sub.scelte(L, S, opz()) : [])]; },
     /* dadi vita: "5d10 + 1d8" per i multiclasse; quelli uguali si contano insieme (guerriero 7 e paladino 1: "8d10") */
+    dadi: S => dadiUguali(S),
     dadiVita: S => dadiUguali(S).map(([d, n]) => `${n}d${d}`).join(" + "),
 
     /* privilegi mostrati nella scheda, divisi per ciò a cui appartengono: [{ id, titolo, voci: [[nome, testo, info]] }], senza gruppi vuoti.

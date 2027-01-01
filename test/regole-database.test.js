@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { leggiRegole, permette } from "../strumenti/regole-firestore.js";
 import { GRUPPO_BASE } from "../js/personaggi/index.js";
 import { CAMPAGNA_BASE, cartaCampagna, cartaDi, conPersonaDi, nuovaCampagna, percorso } from "../js/regole/campagne.js";
-import { assegna, conGiocatore, congeda, conPersona, conPersonaggio, conInizio, differenza, normalizzaGruppo, perArchivio, richiama, senzaGiocatore, senzaPersonaggio } from "../js/regole/gruppo.js";
+import { assegna, conGiocatore, congeda, conPersona, conPersonaggio, conRitratto, conInizio, differenza, normalizzaGruppo, perArchivio, richiama, senzaGiocatore, senzaPersonaggio } from "../js/regole/gruppo.js";
 import { conCampi } from "../js/regole/campi.js";
 
 const R = leggiRegole(readFileSync(new URL("../firestore.rules", import.meta.url), "utf8"));
@@ -91,6 +91,11 @@ perOgnuna("un giocatore crea personaggi suoi", (c, a) => {
   const b = conTutto(c, mio);
   assert.equal(b.scrive(c.io, "personaggi/lia", { level: 1 }), true, "e poi ne scrive la scheda"); assert.equal(b.scrive(c.altro, "personaggi/lia", { level: 1 }), false);
   assert.equal(b.aggiorna(c.io, "campagna/gruppo", differenza(mio, conPersonaggio(mio, "lia", { ...SCHEDA, name: "Lia la Rossa" }, c.io))), true, "due volte di seguito lo stesso personaggio");
+});
+perOgnuna("un giocatore mette e toglie il ritratto dei personaggi suoi; quelli delle creature restano al master", (c, a) => {
+  const FOTO = `data:image/jpeg;base64,${"AbC9+/".repeat(20)}==`, g = c.g(), con = conRitratto(g, c.mia, FOTO), prova = (x, da, a2) => conTutto(c, da).aggiorna(x, "campagna/gruppo", differenza(da, a2));
+  assert.equal(prova(c.io, g, con), true); assert.equal(prova(c.io, con, g), true); assert.equal(prova(c.altro, g, con), false); assert.equal(prova(c.master, g, con), true);
+  assert.equal(a.scrive(c.master, "dm/ritratti", { "srd-lupo": FOTO }), true); assert.equal(a.scrive(c.io, "dm/ritratti", { "srd-lupo": FOTO }), false); assert.equal(a.legge(c.io, "dm/ritratti"), false);
 });
 perOgnuna("un giocatore non si prende, non regala e non cancella personaggi", c => {
   const g = conPersonaggio(c.g(), "lia", SCHEDA, c.altro), a = conTutto(c, g), prova = (chi, g2) => a.aggiorna(chi, "campagna/gruppo", differenza(g, g2));

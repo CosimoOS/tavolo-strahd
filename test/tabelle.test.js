@@ -10,6 +10,7 @@ import { possibilita } from "../js/regole/possibilita.js";
 import { nuovaRisorsa } from "../js/regole/aMano.js";
 import { mio, riscrivi } from "../js/regole/magieScelte.js";
 import { cerca } from "../js/regole/cerca.js";
+import { conPronta } from "../js/regole/attacchi.js";
 import { nelTurno, pezziCa, tabellaAttacchi, tabellaMagie, tabellaRisorse, tabellaZaino, vociScheda } from "../js/regole/tabelle.js";
 
 const { rombosogliola, petrus, rex } = PERSONAGGI;
@@ -87,7 +88,8 @@ test("gli incantesimi: una classe per riga in cima, poi i livelli con i loro slo
   const S = di(petrus, { slot1: 1 }), t = tabellaMagie(petrus, S, X(petrus, S));
   assert.deepEqual(t.classi.map(c => c.nome), ["Ranger", "Druido"]);
   assert.equal(t.classi[0].colpire, "+5"); assert.equal(t.classi[0].cd, 13);
-  assert.match(t.classi[0].quanti, /^Conosciuti \d+ di 4$/); assert.match(t.classi[1].quanti, /^Trucchetti \d+ di \d+ · Preparati \d+ di 3$/);
+  const conti = c => c.conti.map(x => [x.parte, x.che, x.limite]);
+  assert.deepEqual(conti(t.classi[0]), [["incantesimi", "conosciuti", 4]]); assert.deepEqual(conti(t.classi[1]), [["trucchetti", "trucchetti", 2], ["incantesimi", "preparati", 3]]);
   assert.deepEqual(t.livelli.map(l => l.liv), [0, 1, 2]);
   const uno = t.livelli.find(l => l.liv === 1);
   assert.equal(uno.titolo, "1° livello"); assert.equal(uno.slot.restano, uno.slot.max - 1); assert.equal(uno.slot.k, "slot1");
@@ -107,6 +109,7 @@ test("con una classe sola il nome della classe non si ripete a ogni riga; la con
 test("quando mancano incantesimi da scegliere la classe lo dice", () => {
   const P = crea("chierico", 3), S = normalizza(P.def, {}), t = tabellaMagie(P, S, X(P, S));
   assert.equal(t.classi[0].manca, true);
+  assert.deepEqual(t.classi[0].conti.map(c => [c.parte, c.n, c.mancano === c.limite]), [["trucchetti", 0, true], ["incantesimi", 0, true]], "quanti ne ha e quanti ne mancano, uno per uno");
   const vuoto = t.livelli.find(l => l.liv === 2); assert.deepEqual(vuoto.voci.filter(v => !v.pronto), []);
 });
 test("quelli di un oggetto stanno sotto il suo nome, con le cariche; quelli di un dono in un gruppo loro", () => {
@@ -169,8 +172,13 @@ test("la ricerca legge la scheda dai dati: numeri, attacchi, risorse, incantesim
   assert.deepEqual([uno("furtiv").apri, uno("furtiv").tipo, uno("furtiv").valore], ["num:ab:Furtività", "Abilità", "+7"]);
   assert.equal(uno("destrezza").apri, "num:des"); assert.match(uno("destrezza").sotto, /punteggio \d+ · tiro salvezza \+7/);
   assert.equal(uno("arco lungo").tipo, "Attacco"); assert.equal(uno("marchio").apri, "inc:ranger:Marchio del cacciatore");
-  assert.equal(uno("focus").tipo, "Zaino"); assert.equal(uno("oro").valore, "12"); assert.equal(uno("classe armatura").apri, "num:ca");
+  assert.equal(uno("focus").tipo, "Inventario"); assert.equal(uno("oro").valore, "12"); assert.equal(uno("classe armatura").apri, "num:ca");
   assert.ok(v.every(x => x.nome && x.tipo && (x.apri || x.sez)), "ogni voce porta da qualche parte");
+});
+test("un'arma riposta si trova lo stesso, una volta sola: dal suo oggetto, o dal suo attacco se l'oggetto non c'è", () => {
+  const S = conPronta(di(rombosogliola), "Balestra leggera", false), v = cerca(vociScheda(rombosogliola, S, X(rombosogliola, S)), "balestra");
+  assert.deepEqual(v.filter(x => /^(atk|ogg):/.test(x.apri)).map(x => [x.nome, x.tipo, x.apri.slice(0, 4)]), [["Balestra leggera", "Inventario", "atk:"]]);
+  const T = conPronta(S, "Ascia d'argento", false), a = cerca(vociScheda(rombosogliola, T, X(rombosogliola, T)), "ascia d'argento").filter(x => /^(atk|ogg):/.test(x.apri)); assert.deepEqual(a.map(x => x.apri.slice(0, 4)), ["ogg:"]);
 });
 test("le note si trovano da ciò che c'è scritto; ancora vuote, si trovano per nome e portano dove si scrivono", () => {
   const S = di(rombosogliola, { notes: "La strega vive nel mulino" }), v = vociScheda(rombosogliola, S, X(rombosogliola, S));

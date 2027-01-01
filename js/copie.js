@@ -9,6 +9,7 @@
 import { PERSONAGGI, PROFILI } from "./personaggi/index.js";
 import { STORICO_GRUPPO } from "./regole/gruppo.js";
 import { CAMPAGNA_BASE } from "./regole/campagne.js";
+import { senzaRitratti, tieniRitratti } from "./regole/ritratti.js";
 
 const OGNI = 30 * 60 * 1000;
 const STORICO = id => `storico/${id}/versioni`;
@@ -17,6 +18,8 @@ const qui = () => (arch && arch.campagna) || CAMPAGNA_BASE;   // la campagna ape
 
 export function avviaCopie({ archivio, profilo }) { arch = archivio; chi = profilo.id; }
 
+/* le copie del gruppo sono tante (una a ogni modifica) e i ritratti pesano: non ci vanno, e rimettendo una copia restano quelli di adesso */
+const GRUPPO = "campagna/gruppo";
 /** Una copia nello storico. forza: subito; altrimenti solo se l'ultima di questo telefono ha più di mezz'ora. */
 export async function versione(id, dati, motivo = "uso", forza = false) {
   if (!arch || !dati) return;
@@ -26,7 +29,7 @@ export async function versione(id, dati, motivo = "uso", forza = false) {
   if (!forza && Date.now() - ultima < OGNI) return;
   const t = Date.now();
   try {
-    await arch.scrivi(`${STORICO(id)}/${t}`, { t, motivo, da: chi, dati: JSON.parse(JSON.stringify(dati)) });
+    await arch.scrivi(`${STORICO(id)}/${t}`, { t, motivo, da: chi, dati: JSON.parse(JSON.stringify(id === STORICO_GRUPPO ? senzaRitratti(dati) : dati)) });
     try { localStorage.setItem(k, String(t)); } catch (_) {}
   } catch (_) { /* senza rete riprova alla prossima occasione */ }
 }
@@ -36,18 +39,18 @@ export async function versioni(id) {
   const l = await arch.leggiRaccolta(STORICO(id));
   return l.map(x => x.dati).filter(v => v && v.t).sort((a, b) => b.t - a.t);
 }
-const percorsoDi = id => id === "dm-bestiario" ? "dm/bestiario" : id === STORICO_GRUPPO ? "campagna/gruppo" : `personaggi/${id}`;
+const percorsoDi = id => id === "dm-bestiario" ? "dm/bestiario" : id === STORICO_GRUPPO ? GRUPPO : `personaggi/${id}`;
 /** Rimette una versione: prima copia lo stato di adesso, così anche il ripristino si può annullare. */
 export async function rimetti(id, v) {
   const p = percorsoDi(id), ora = await arch.leggi(p);
   if (ora) await versione(id, ora, "prima del ripristino", true);
-  await arch.scrivi(p, v.dati);
+  await arch.scrivi(p, p === GRUPPO ? tieniRitratti(v.dati, ora) : v.dati);
 }
 
 /* ---------- copia su file ---------- */
 const SCHEDE = () => Object.keys(PERSONAGGI);
 /* campagna/gruppo: chi gioca e i personaggi nati nell'app (la loro scheda di partenza sta lì) */
-const DA_COPIARE = () => [...SCHEDE().map(k => `personaggi/${k}`), "dm/bestiario", "dm/png", "dm/oggetti", "campagna/oggetti", "campagna/impostazioni", "campagna/gruppo", "dm/campo", "scontro/attuale"];
+const DA_COPIARE = () => [...SCHEDE().map(k => `personaggi/${k}`), "dm/bestiario", "dm/ritratti", "dm/png", "dm/oggetti", "campagna/oggetti", "campagna/impostazioni", GRUPPO, "dm/campo", "scontro/attuale"];
 /* nel ripristino lo scontro non si rimette: tornerebbe uno scontro vecchio */
 const DA_RIPRISTINARE = p => !["dm/campo", "scontro/attuale"].includes(p);
 
@@ -74,9 +77,9 @@ export async function leggiCopia(file) {
 /** Ripristina una copia letta da file. Prima copia nello storico ogni scheda com'è adesso. */
 export async function ripristinaCopia(copia) {
   for (const p of copia.percorsi) {
-    const id = p.startsWith("personaggi/") ? p.slice(11) : p === "dm/bestiario" ? "dm-bestiario" : p === "campagna/gruppo" ? STORICO_GRUPPO : null;
-    if (id) { const ora = await arch.leggi(p); if (ora) await versione(id, ora, "prima del ripristino da file", true); }
-    await arch.scrivi(p, copia.documenti[p]);
+    const id = p.startsWith("personaggi/") ? p.slice(11) : p === "dm/bestiario" ? "dm-bestiario" : p === GRUPPO ? STORICO_GRUPPO : null, ora = id ? await arch.leggi(p) : null;
+    if (ora) await versione(id, ora, "prima del ripristino da file", true);
+    await arch.scrivi(p, p === GRUPPO ? tieniRitratti(copia.documenti[p], ora) : copia.documenti[p]);
   }
   return copia.percorsi.length;
 }

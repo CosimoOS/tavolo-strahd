@@ -4,7 +4,7 @@
         aMano: anche «+1 a una», e i talenti di Tasha se il master non li usa · solo: "feat" (talento) o "punti" (aumento) } */
 import { TALENTI, requisiti, talento, talentiDisponibili } from "./regole/talenti.js";
 import { MODI_ASI } from "./regole/aumenti.js";
-import { AB, ABL, ABN } from "./regole/abilita.js";
+import { AB, ABL } from "./regole/abilita.js";
 import { mod, sg } from "./regole/base.js";
 import { contiene } from "./regole/cerca.js";
 import { suComputer } from "./schermo.js";
@@ -18,11 +18,13 @@ export function asiHtml(a, o) {
   const modi = ["two", "one", ...(o.aMano ? ["uno"] : []), "feat"].filter(m => o.solo !== "punti" || m !== "feat");
   return (o.solo === "feat" ? "" : `<div class="seg">${modi.map(m => `<button type="button" data-mode="${m}" aria-pressed="${a.mode === m}">${MODI[m]}</button>`).join("")}</div>`) + (a.mode === "feat" ? talenti(a, o) : punteggi(a, o));
 }
+/* da quanto a quanto; se non cambia, il numero e basta */
+const daA = (si, da, a) => si ? `<i>${da}</i>${icona("destra")}${a}` : da;
 function punteggi(a, { S }) {
   const { quante, step } = MODI_ASI[a.mode], poi = sc => Math.min(20, sc + step);
   return `<div class="abpick">${AB.map(k => {
     const sc = S.scores[k], on = a.sel.includes(k), spento = !on && (sc >= 20 || (quante > 1 && a.sel.length >= quante));
-    return `<button type="button" data-ab="${k}" aria-pressed="${on}" aria-label="${ABL[k]} ${sc}"${spento ? " disabled" : ""}><span>${ABN[k]}</span> ${sc}${on ? ` → ${poi(sc)}` : ""}${suComputer() ? `<small>${sg(mod(sc))}${on ? ` → ${sg(mod(poi(sc)))}` : ""}</small>` : ""}</button>`;
+    return `<button type="button" data-ab="${k}" aria-pressed="${on}" aria-label="${ABL[k]} ${sc}${on ? `, diventa ${poi(sc)}` : ""}"${spento ? " disabled" : ""}><span>${ABL[k]}</span><b>${daA(on, sc, poi(sc))}</b><small>${daA(on && mod(sc) !== mod(poi(sc)), sg(mod(sc)), sg(mod(poi(sc))))}</small></button>`;
   }).join("")}</div><div class="hint">${quante === 1 ? "Scegli una caratteristica." : "Scegli due caratteristiche diverse."} Massimo 20.</div>`;
 }
 function talenti(a, o) {
@@ -33,12 +35,12 @@ function talenti(a, o) {
   const largo = suComputer();
   const carta = t => {
     const preso = t.id === a.feat, domande = preso ? chiede(t, a, o) : "";
-    return `<button type="button" class="opz-riga" data-tal="${t.id}" aria-pressed="${preso}"${preso || risponde(t, a.cerca) ? "" : " hidden"}><span><b>${esc(t.nome)}</b><small>${esc(t.testo)}</small>${possibili.has(t.id) ? "" : `<small class="opz-nota">Servirebbe ${esc(requisiti(t))}</small>`}</span></button>${domande ? `<div class="porta">${domande}</div>` : ""}`;
+    return `<button type="button" class="opz-riga" data-mk="${t.id}" data-tal="${t.id}" aria-pressed="${preso}"${preso || risponde(t, a.cerca) ? "" : " hidden"}><span><b>${esc(t.nome)}</b><small>${esc(t.testo)}</small>${possibili.has(t.id) ? "" : `<small class="opz-nota">Servirebbe ${esc(requisiti(t))}</small>`}</span></button>${domande ? `<div class="porta" data-mk="porta">${domande}</div>` : ""}`;
   };
   /* sul telefono, preso uno, gli altri si tolgono: quello che viene dopo resta a portata di dito, non in fondo a cinquanta righe */
   const scelto = talento(a.feat);
-  if (!largo && (scelto || a.feat === "+")) return `${scelto ? `<div class="tal-gruppo"><div class="opz-righe">${carta(scelto)}</div></div>` : suo(a)}<button type="button" class="btn link tal-altro" data-tal="${a.feat}">Scegline un altro</button>`;
-  const gruppo = (f, nome) => { const v = liberi.filter(t => t.fonte === f); return v.length ? `<div class="tal-gruppo"><div class="lbl">${nome}</div><div class="opz-righe">${v.map(carta).join("")}</div></div>` : ""; };
+  if (!largo && (scelto || a.feat === "+")) return `${scelto ? `<div class="tal-gruppo" data-mk="preso"><div class="opz-righe">${carta(scelto)}</div></div>` : suo(a)}<button type="button" class="btn link tal-altro" data-tal="${a.feat}">Scegline un altro</button>`;
+  const gruppo = (f, nome) => { const v = liberi.filter(t => t.fonte === f); return v.length ? `<div class="tal-gruppo" data-mk="${f}"><div class="lbl">${nome}</div><div class="opz-righe">${v.map(carta).join("")}</div></div>` : ""; };
   return `<div class="tal-cerca"><label class="${largo ? "campo-cerca" : "mag-cerca"}">${icona("cerca")}<input type="search" data-asi="cerca" value="${esc(a.cerca || "")}" placeholder="Cerca per nome o ${largo ? "per quello che fa" : "effetto"}" aria-label="Cerca un talento" autocomplete="off"></label>
       <button type="button" class="btn" data-tal="+" aria-pressed="${a.feat === "+"}">Scrivine uno tuo</button></div>
     ${a.feat === "+" ? `<div class="porta">${suo(a)}</div>` : ""}

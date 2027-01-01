@@ -114,6 +114,9 @@ import { quantita, conQuantita, aggiungiOggetto } from "../js/regole/base.js";
 test("oggetti con quantità: +1, −1 e niente doppioni", () => {
   assert.deepEqual(quantita("10 torce"), { nome: "torce", n: 10 });
   assert.deepEqual(quantita("Lancia ×3"), { nome: "Lancia", n: 3 });
+  assert.deepEqual(quantita("Pozione di guarigione (2)"), { nome: "Pozione di guarigione", n: 2 });   // come la scrive chi la aggiunge a mano
+  assert.deepEqual(quantita("Spada del sole (rotta)"), { nome: "Spada del sole (rotta)", n: 1 });
+  assert.deepEqual(quantita("Bacchetta (7 cariche)"), { nome: "Bacchetta (7 cariche)", n: 1 });
   assert.deepEqual(quantita("15 metri di corda di canapa"), { nome: "15 metri di corda di canapa", n: 1 });
   assert.equal(conQuantita("Lancia", 1), "Lancia");
   assert.deepEqual(aggiungiOggetto(["Lancia", "Scudo"], "Lancia"), ["Lancia ×2", "Scudo"]);

@@ -1,7 +1,7 @@
 /* Il Tavolo del master sul computer: i numeri di tutto il gruppo in tabella, come sta ognuno, la riga che dice a che punto si è. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { avvisiMaster, inVista, cdConcentrazione, comeSta, dettoPf, dopoDi, livelloInsieme, numeriGruppo, puntoTavolo, puntoTurno, salvezze } from "../js/regole/tavolo.js";
+import { avvisiMaster, inVista, cdConcentrazione, comeSta, dettoPf, dopoDi, livelloInsieme, numeriGruppo, puntoTavolo, puntoTurno, salvezze, serveSulDado } from "../js/regole/tavolo.js";
 import { AB, sg } from "../js/regole/base.js";
 
 const pg = altro => ({ id: "ada", nome: "Ada", livello: 7, hp: 40, max: 60, temp: 0, ca: 18, ini: 4, vel: "9 m",
@@ -91,6 +91,17 @@ test("la riga in testa al Tavolo: quanti giocano, a che livello, e a che punto �
 
 test("la concentrazione dopo un colpo: CD 10, o metà dei danni se è di più", () => {
   assert.equal(cdConcentrazione(7), 10); assert.equal(cdConcentrazione(21), 10); assert.equal(cdConcentrazione(23), 11); assert.equal(cdConcentrazione(40), 20);
+});
+
+test("che cosa serve sul d20 per tenere la concentrazione", () => {
+  assert.deepEqual(serveSulDado(10, 4), { serve: 6, detto: "Serve 6 o più sul d20" });
+  assert.deepEqual(serveSulDado(20, 0), { serve: 20, detto: "Serve 20 sul d20" });
+  assert.deepEqual(serveSulDado(10, -1), { serve: 11, detto: "Serve 11 o più sul d20" });
+});
+test("con un bonus alto basta qualunque tiro, con un danno enorme non basta nemmeno un 20", () => {
+  assert.deepEqual(serveSulDado(10, 9), { serve: 1, detto: "Basta qualunque tiro" });
+  assert.deepEqual(serveSulDado(10, 14), { serve: 1, detto: "Basta qualunque tiro" });
+  assert.deepEqual(serveSulDado(26, 3), { serve: 23, detto: "Non basta nemmeno un 20" });
 });
 
 /* ---- il master segna i PF di qualcuno: l'avviso dice che cosa è successo, a chi, e se c'è un tiro da chiedere ---- */

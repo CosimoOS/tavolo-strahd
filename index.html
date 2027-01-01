@@ -18,10 +18,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Alegreya+Sans:wght@400;500;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="css/tema.css">
 <link rel="stylesheet" href="css/scheda.css">
-<link rel="stylesheet" href="css/profili.css">
 <link rel="stylesheet" href="css/scontro.css">
 <link rel="stylesheet" href="css/nemici.css">
-<link rel="stylesheet" href="css/attacco.css">
 <link rel="stylesheet" href="css/passi.css">
 <link rel="stylesheet" href="css/altro.css">
 <link rel="stylesheet" href="css/vetro.css">
@@ -35,6 +33,7 @@
 <link rel="stylesheet" href="css/pezzi.css">
 <link rel="stylesheet" href="css/disposizione.css">
 <link rel="stylesheet" href="css/telaio.css">
+<link rel="stylesheet" href="css/fogli.css">
 <link rel="stylesheet" href="css/lotta.css">
 </head>
 <body>
@@ -43,13 +42,7 @@
 <main id="vistaProfili" class="disp" hidden><div class="app" id="ingresso"></div></main>
 
 <!-- ============ Entrati, ma senza un personaggio in gioco (o in attesa del gruppo) ============ -->
-<main id="vistaAttesa" class="profili" hidden>
-  <div class="pcrest" id="aStemma"></div>
-  <h1 class="ptitolo" id="aNome"></h1>
-  <p class="intro" id="aTesto"></p>
-  <div class="a-azioni" id="aAzioni"></div>
-  <button class="btn link" id="aEsci" type="button">Cambia profilo</button>
-</main>
+<main id="vistaAttesa" class="disp" hidden><div class="app" id="attesa"></div></main>
 
 <!-- ============ L'app: la cornice e le pagine le disegna js/telaio.js ============ -->
 <div id="vistaScheda" class="disp" hidden data-pagina="scheda"><div class="app" id="app">
@@ -59,84 +52,9 @@
   <main class="corpo" id="vistaOggetti" data-mk="vistaOggetti" data-fermo hidden></main>
   <main class="corpo" id="vistaAltro" data-mk="vistaAltro" data-fermo hidden></main>
 </div></div>
+<i class="orlo" aria-hidden="true"></i>
 <div class="avviso-f" id="float" aria-live="polite" hidden><span id="floatTxt"></span><button id="undoHp" type="button" hidden>Annulla</button></div>
 
-<!-- chi sei: si apre al centro, dall'avatar in alto a destra (js/chiSei.js) -->
-<div class="veil-conto" id="contoVeil"></div>
-<section class="foglio-conto vetro" id="contoFoglio" role="dialog" aria-modal="true" aria-label="Chi sei" aria-hidden="true" tabindex="-1"></section>
-
-<!-- ============ Finestre ============ -->
-<div class="veil" id="veil" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
-    <h3 id="lvTitle">Livello 7</h3>
-    <p class="intro" id="lvIntro">Ecco cosa cambia. Conferma e la scheda si aggiorna da sola.</p>
-    <ul class="chg" id="lvChanges"></ul>
-    <div id="lvChoice"></div>
-    <div class="foot"><button class="btn" id="lvCancel">Annulla</button><button class="btn up" id="lvOk" data-perche="Prima completa le scelte qui sopra">Conferma</button></div>
-  </div>
-</div>
-
-<div class="veil" id="nomeVeil" hidden>
-  <div class="sheet pinsheet" role="dialog" aria-modal="true" aria-labelledby="nomeTit">
-    <h3 id="nomeTit">Entra con il tuo nome</h3>
-    <p class="intro">Scrivi il nome d'accesso che ti ha dato il master. Subito dopo ti chiedo il PIN.</p>
-    <form id="nomeForm" novalidate>
-      <label class="campo-m"><span class="lbl">Nome d'accesso</span><input id="nomeAccesso" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24"></label>
-      <p class="pinmsg err" id="nomeMsg" role="alert"></p>
-      <div class="foot"><button class="btn" type="button" id="nomeNo">Annulla</button><button class="btn up" type="submit">Continua</button></div>
-    </form>
-  </div>
-</div>
-
-<div class="veil" id="pinVeil" hidden>
-  <div class="sheet pinsheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="pinNome">
-    <div class="pinhead"><div class="pcrest small" id="pinStemma"></div><h3 id="pinNome">Master</h3></div>
-    <div class="pindots" id="pinDots" aria-live="polite"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <p class="pinmsg" id="pinMsg">Scrivi il PIN a sei cifre</p>
-    <div class="pinpad" id="pinPad">
-      <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button>
-      <button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button>
-      <button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button>
-      <button class="pinaux" id="pinAnnulla" type="button">Annulla</button><button data-n="0">0</button>
-      <button class="pinaux" id="pinCanc" type="button" aria-label="Cancella l'ultima cifra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9l5 6M17 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    </div>
-  </div>
-</div>
-
-<div class="veil" id="concVeil" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="concTit" tabindex="-1">
-    <h3 id="concTit">Concentrazione</h3>
-    <p class="intro" id="concTxt"></p>
-    <div class="conc-cd"><span>Tiro salvezza su Costituzione</span><b id="concCd">CD 10</b><small id="concTs"></small></div>
-    <div class="foot"><button class="btn" id="concPersa">Persa</button><button class="btn up" id="concTenuta">Mantenuta</button></div>
-  </div>
-</div>
-
 <script type="module" src="js/app.js"></script>
-<!-- il master ha concesso un livello: una finestra grande, non un pulsantino -->
-<div class="veil" id="salitaVeil" hidden>
-  <div class="sheet salita" role="dialog" aria-modal="true" aria-labelledby="salitaTit" tabindex="-1">
-    <p class="salita-sopra">Il master ti ha concesso un livello</p>
-    <h3 id="salitaTit">Sali di livello</h3>
-    <p class="intro">Scegli con calma cosa cambia: punteggi o talento, classe, stile. Puoi anche farlo più tardi dalla scheda.</p>
-    <div class="salita-az"><button class="bv oro" id="salitaOk" type="button">Sali di livello</button><button class="btn link" id="salitaDopo" type="button">Più tardi</button></div>
-  </div>
-</div>
-<div class="veil" id="pfVeil" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pfTit">
-    <h3 id="pfTit">Danno</h3>
-    <p class="intro" id="pfIntro">Quanti punti ferita?</p>
-    <div class="pf-display"><b id="pfNum">0</b><small>PF</small></div>
-    <p class="pf-dopo" id="pfDopo" aria-live="polite"></p>
-    <div class="seg pf-fino" id="pfFino" hidden><button type="button" data-pf-fino="" aria-pressed="true">Finché non si toglie</button><button type="button" data-pf-fino="riposo" aria-pressed="false">Fino al riposo lungo</button></div>
-    <div class="pf-tasti" id="pfTasti">
-      <button data-pf="1">1</button><button data-pf="2">2</button><button data-pf="3">3</button>
-      <button data-pf="4">4</button><button data-pf="5">5</button><button data-pf="6">6</button>
-      <button data-pf="7">7</button><button data-pf="8">8</button><button data-pf="9">9</button>
-      <button class="canc" data-pf="c">Cancella</button><button data-pf="0">0</button><button class="canc" data-pf="x" aria-label="Togli l'ultima cifra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6" stroke-linecap="round"/></svg></button>
-    </div>
-    <div class="foot"><button class="btn" id="pfNo" type="button">Annulla</button><button class="btn up" id="pfOk" type="button" data-perche="Scrivi prima un numero">Applica</button></div>
-  </div>
-</div>
 </body>
 </html>

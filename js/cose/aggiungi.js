@@ -25,7 +25,7 @@ const primi = o => { const v = o.slice(0, 3).map(x => x.nome); return `${v.join(
 
 /* ciò che si scrive a mano: chiave, nome, una riga che lo spiega, che cosa apre */
 const A_MANO = [
-  ["ogg", "Oggetto nello zaino", "Dall'elenco, con la sua descrizione, o scritto da te", (ctx, o) => apriOggetti(ctx, o)],
+  ["ogg", "Oggetto nell'inventario", "Dall'elenco, con la sua descrizione, o scritto da te", (ctx, o) => apriOggetti(ctx, o)],
   ["priv", "Privilegio o tratto", "Uno stile, un dono, un tratto: scegli tu a che cosa appartiene", (ctx, o) => apriPrivilegio(ctx, null, o)],
   ["eff", "Bonus o effetto", "Un numero che cambia finché dura: un incantesimo, una pozione, una maledizione", (ctx, o) => apriEffetto(ctx, null, o)],
   ["ris", "Risorsa con gli usi", "Qualcosa che si usa un certo numero di volte e torna con un riposo", (ctx, o) => apriRisorsa(ctx, null, o)],

@@ -5,12 +5,13 @@ import { ABL, ABN, AB, COINS, attacchiOrdinati, dado, danniDi, sg } from "./base
 import { caricheDi, segnoMagico } from "./attacchi.js";
 import { quandoTorna, senzaRiposo } from "./aMano.js";
 import { comeSiLancia, livelloDi } from "./magia.js";
+import { inBreve } from "./magiaBreve.js";
 import { altriIncantesimi, conto, daScegliere } from "./magieScelte.js";
 import { scorte } from "./munizioni.js";
 import { perOggetto, quantoCosta } from "./oggetti.js";
 import { massimo } from "./pf.js";
 import { nomePulito, senzaCosto } from "./possibilita.js";
-import { gruppiZaino, maxSintonia, rigaZaino } from "./zaino.js";
+import { armiFuori, gruppiZaino, maxSintonia, rigaZaino } from "./zaino.js";
 
 /* ---------- attacchi ---------- */
 /** [{ id, nome, magico, colpire: «+8», danni: «1d8+5», anche: [«+1d6 fuoco»], tipo, note, distanza }], dal più forte. Chi non fa danni ha danni e tipo vuoti.
@@ -24,28 +25,29 @@ export const tabellaRisorse = (C, S, X) => C.contate(X.L, X, S).map(r => ({ k: r
   torna: r.k === "dv" ? "metà col riposo lungo" : quandoTorna(r), numeri: !!r.punti || r.max > 12 }));
 
 /* ---------- incantesimi ---------- */
-const slotDi = (C, S, X) => (C.risorse ? C.risorse(X.L, X, S) : []).filter(r => /^slot\d$/.test(r.k) && r.max > 0)
+/** Gli slot di questo personaggio: { k, liv, max, restano }, solo quelli che ha. */
+export const slotDi = (C, S, X) => (C.risorse ? C.risorse(X.L, X, S) : []).filter(r => /^slot\d$/.test(r.k) && r.max > 0)
   .map(r => ({ k: r.k, liv: +r.k.slice(4), max: r.max, restano: Math.max(0, r.max - (S[r.k] || 0)) }));
-const comune = (S, i) => ({ nome: i.n, liv: i.liv || 0, tempo: comeSiLancia(i), conc: !!i.conc, rituale: !!i.rituale, testo: senzaCosto(i.t), attivo: !!S.conc && S.conc === i.n });
+/* breve: «bonus, 27 m, +1d6 danni». mod: il modificatore di chi lo lancia, per quanto cura */
+const comune = (S, X, i, mod = null) => ({ nome: i.n, liv: i.liv || 0, tempo: comeSiLancia(i), breve: inBreve(i, { L: X.L, mod }), mod, conc: !!i.conc, rituale: !!i.rituale, testo: senzaCosto(i.t), attivo: !!S.conc && S.conc === i.n });
 
-/** { classi: chi lancia e con che numeri, livelli: [{ liv, titolo, slot, voci }], oggetti: quelli che dà un oggetto, doni, vuota }.
-    Una voce: { nome, apri, liv, tempo, conc, rituale, testo, classe, pronto, fa }. fa: "lancia" (spende uno slot), "concentrati", "attivo" o niente. */
+/** { classi: chi lancia, con che numeri e quanti ne ha scelti (conti), livelli: [{ liv, titolo, slot, voci }], oggetti: quelli che dà un oggetto, doni, vuota }.
+    Una voce: { nome, apri, liv, tempo, breve, mod, conc, rituale, testo, classe, pronto, fa }. fa: "lancia" (spende uno slot), "concentrati", "attivo" o niente. */
 export function tabellaMagie(C, S, X) {
   const magie = C.magie ? C.magie(X.L, X, S) : [], altri = altriIncantesimi(S), piu = magie.length > 1, slot = slotDi(C, S, X);
-  const classi = magie.map(m => {
-    const c = conto(m.scelti.length, m.limite), t = m.trucchetti && conto(m.trucchetti.scelti.length, m.trucchetti.limite);
-    return { id: m.id, nome: m.nome, colpire: sg(m.colpire), cd: m.cd, manca: daScegliere([m]).length > 0, quanti: [t && `Trucchetti ${t.testo}`, `${m.preparati ? "Preparati" : "Conosciuti"} ${c.testo}`].filter(Boolean).join(" · ") };
-  });
+  const conti = m => [...(m.trucchetti ? [{ parte: "trucchetti", che: "trucchetti", ...conto(m.trucchetti.scelti.length, m.trucchetti.limite) }] : []),
+    { parte: "incantesimi", che: m.preparati ? "preparati" : "conosciuti", ...conto(m.scelti.length, m.limite) }];
+  const classi = magie.map(m => ({ id: m.id, nome: m.nome, colpire: sg(m.colpire), cd: m.cd, manca: daScegliere([m]).length > 0, conti: conti(m) }));
   /* di tutte le classi insieme, divisi per livello: gli slot sono in comune */
   const voci = [], visti = new Set();
   magie.forEach(m => [...(m.trucchetti ? m.trucchetti.scelti : []), ...m.fissi, ...m.scelti].forEach(i => {
     if (visti.has(i.n)) return; visti.add(i.n);
-    const v = comune(S, i); voci.push({ ...v, apri: `inc:${m.id}:${i.n}`, classe: piu ? m.nome : "", pronto: m.fissi.includes(i), fa: v.attivo ? "attivo" : v.liv ? "lancia" : v.conc ? "concentrati" : "" });
+    const v = comune(S, X, i, m.mod); voci.push({ ...v, apri: `inc:${m.id}:${i.n}`, classe: piu ? m.nome : "", pronto: m.fissi.includes(i), fa: v.attivo ? "attivo" : v.liv ? "lancia" : v.conc ? "concentrati" : "" });
   }));
   const livelli = [...new Set([...voci.map(v => v.liv), ...slot.map(x => x.liv)])].sort((a, b) => a - b)
     .map(liv => ({ liv, titolo: liv ? `${liv}° livello` : "Trucchetti", slot: slot.find(x => x.liv === liv) || null, voci: voci.filter(v => v.liv === liv) }));
   /* quelli che non vengono da una classe non spendono gli slot: hanno i loro usi, o le cariche dell'oggetto che li dà */
-  const suo = (i, apri) => { const v = comune(S, i); return { ...v, apri, potere: !!i.potere, costa: quantoCosta(i), cd: i.cd ?? null, colpire: i.colpire ?? null, usi: i.k && !i.cariche ? { k: i.k, max: i.max } : null, ogg: i.ogg || "",
+  const suo = (i, apri) => { const v = comune(S, X, i); return { ...v, apri, potere: !!i.potere, costa: quantoCosta(i), cd: i.cd ?? null, colpire: i.colpire ?? null, usi: i.k && !i.cariche ? { k: i.k, max: i.max } : null, ogg: i.ogg || "",
     fa: v.attivo ? "attivo" : i.cariche ? "usa" : v.conc ? "concentrati" : "" }; };
   const oggetti = perOggetto(S).map(g => ({ nome: g.nome, apri: `ogg:${g.posto}`, uso: g.uso || null, voci: g.lista.map((i, n) => suo(i, `oin:${g.posto}.${n}`)) }));
   const doni = altri.filter(i => !i.ogg).map(i => suo(i, `inc::${i.n}`));
@@ -66,7 +68,7 @@ export const pezziCa = X => X.voci ? X.da.ca.map(([n, v], i) => [n, i < X.voci.l
 
 /* ---------- nel tuo turno ---------- */
 /* dove sta la pagina di una cosa, dal suo nome. I privilegi per nome pulito («Talento: Fortunato» → «Fortunato») */
-function pagine(C, S, X) {
+export function pagine(C, S, X) {
   const inc = new Map(), priv = new Map(), ogg = new Map(), t = tabellaMagie(C, S, X), aggiungi = (m, k, v) => { if (!m.has(k)) m.set(k, v); };
   t.livelli.forEach(l => l.voci.forEach(v => aggiungi(inc, v.nome, v.apri))); t.doni.forEach(v => aggiungi(inc, v.nome, v.apri));
   t.oggetti.forEach(g => { g.voci.forEach(v => aggiungi(ogg, v.nome, v.apri)); });
@@ -102,7 +104,9 @@ export function vociScheda(C, S, X, { munizioniInfinite = true } = {}) {
   (S.effetti || []).filter(e => !e.mano).forEach(e => metti("Effetto in corso", `eff:${e.id}`, e.nome));
   C.gruppiPrivilegi(X.L, X, S).forEach((g, i) => g.voci.forEach(([n, testo], j) => metti("Privilegio", `priv:${i}.${j}`, n, { sotto: g.titolo, testo })));
   C.kv.forEach(([a, b], i) => metti("Competenze", `kv:${i}`, a, { testo: b, anche: [b] }));
-  tabellaZaino(S).gruppi.forEach(g => g.righe.forEach(r => metti("Zaino", r.apri, r.nome, { sotto: r.sotto, valore: r.n > 1 ? `×${r.n}` : "", anche: r.d && r.d.n !== r.nome ? [r.d.n] : [] })));
+  tabellaZaino(S).gruppi.forEach(g => g.righe.forEach(r => metti("Inventario", r.apri, r.nome, { sotto: r.sotto, valore: r.n > 1 ? `×${r.n}` : "", anche: r.d && r.d.n !== r.nome ? [r.d.n] : [] })));
+  /* un'arma riposta che sta solo tra gli attacchi: lì non si vede più, ma c'è */
+  armiFuori(S).filter(r => !X.atk.some(a => a.id === r.atk)).forEach(r => metti("Inventario", `atk:${r.atk}`, r.nome, { sotto: "riposta" }));
   (S.daParte || []).forEach(x => metti("Messo da parte", "", rigaZaino(x.t, []).nome, { sez: "zaino" }));
   COINS.forEach(([k, nome]) => metti("Monete", "", nome, { sez: "zaino", valore: String((S.coins || {})[k] || 0), anche: [k, `monete d'${nome.toLowerCase()}`] }));
   const note = String(S.notes || "").trim();

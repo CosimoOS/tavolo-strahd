@@ -11,13 +11,15 @@ import { vociScheda } from "./regole/tabelle.js";
 import { opzioni } from "./campagna.js";
 import { ELENCO } from "./classi/incantesimi.js";
 import { gruppoAttuale, PERSONAGGI } from "./personaggi/index.js";
-import { apriDallaScheda, apriSchedaMaster, passaA, riepilogoPg, riposa, schedaAttuale, schedaDavanti, segnaCondizione, segnaPf, sezioneAttuale, vaiSezione } from "./scheda.js";
+import { apriDallaScheda, apriPf, apriSchedaMaster, passaA, riepilogoPg, riposa, schedaAttuale, schedaDavanti, segnaCondizione, sezioneAttuale, vaiSezione } from "./scheda.js";
 import { apriOggetto, nuovoOggetto } from "./pagine/oggetti.js";
 import { elencoCatalogo } from "./oggettiCampagna.js";
 import { aiPunti } from "./regole/testo.js";
 import { creatureBestiario, nuovoMostro, vediCreatura } from "./nemici.js";
 import { statoScontroBreve } from "./scontro.js";
 import { alCambioSchermo } from "./schermo.js";
+import { PAGINE } from "./telaio.js";
+import { perTutti } from "./tavolo.js";
 import { icona } from "./icone.js";
 
 const $ = id => document.getElementById(id);
@@ -44,26 +46,28 @@ function mostra(sez, trova, { fuoco = false } = {}) {
     if (fuoco) el.focus({ preventScroll: true });
   });
 }
-const PAGINE_SCHEDA = ["scheda", "magia", "abilita", "privilegi", "zaino", "note"];
 
 /* ---------- le voci ---------- */
 /* ciò che non ha una pagina sua (le monete, una cosa messa da parte, le note) porta nel punto dove sta */
 const VERSO = { zaino: () => mostra("zaino", () => $("purse")), note: () => mostra("note", () => $("notes"), { fuoco: true }) };
 const dallaScheda = ({ C, S, X }) => vociScheda(C, S, X, { munizioniInfinite: opzioni().munizioniInfinite }).map(v => ({ ...v, fai: v.apri ? () => apriDallaScheda(v.apri) : VERSO[v.sez] }));
+/* le parole con cui si cerca una cosa che si fa a tutto il gruppo, oltre al suo nome */
+const ANCHE = { breve: "dormire", lungo: "dormire notte", ispirazione: "dai a tutti", danni: "PF ferita colpo guarigione", livelli: "fai salire di livello" };
 /* che cosa si può fare da qui: compaiono anche appena si apre, prima di scrivere */
 function comandi({ master, conScheda, sez }) {
   const v = visibili("#barra [data-vai]").map((b, i) => ({ nome: testo(b), tipo: "Vai a", tasto: String(i + 1), fai: () => vaiSezione(b.dataset.vai) }));
   if (conScheda) v.push(
-    { nome: "Segna un danno", tipo: "Punti ferita", tasto: "D", anche: ["PF ferita colpo"], fai: () => segnaPf("danno") },
-    { nome: "Segna una cura", tipo: "Punti ferita", tasto: "C", anche: ["PF guarigione"], fai: () => segnaPf("cura") },
-    { nome: "Punti ferita temporanei", tipo: "Punti ferita", tasto: "T", anche: ["PF"], fai: () => segnaPf("temp") });
+    { nome: "Segna un danno", tipo: "Punti ferita", tasto: "D", anche: ["PF ferita colpo"], fai: () => apriPf("danno") },
+    { nome: "Segna una cura", tipo: "Punti ferita", tasto: "C", anche: ["PF guarigione"], fai: () => apriPf("cura") },
+    { nome: "Punti ferita temporanei", tipo: "Punti ferita", tasto: "T", anche: ["PF"], fai: () => apriPf("temp") });
   if (conScheda && !statoScontroBreve()) v.push(   // durante uno scontro non ci si riposa
     { nome: "Riposo breve", tipo: "Riposi", anche: ["dormire"], fai: () => riposa("breve") },
     { nome: "Riposo lungo", tipo: "Riposi", anche: ["dormire notte"], fai: () => riposa("lungo") });
   const inCorso = !!statoScontroBreve();
   if (master) v.push(
     ...(sez === "scontro" ? [] : [{ nome: inCorso ? "Torna allo scontro" : "Prepara uno scontro", tipo: "Tavolo", anche: ["combattimento", "iniziativa", "turni"], fai: () => vaiSezione("scontro") }]),
-    ...(inCorso ? [] : [{ nome: "Fai salire di livello", tipo: "Tavolo", anche: ["livelli"], fai: () => mostra("tavolo", () => document.querySelector('#vistaTavolo:not([hidden]) [data-tav-livelli]'), { fuoco: true }) }]),
+    ...perTutti().map(x => ({ nome: x.nome, tipo: "Tutto il gruppo", anche: [ANCHE[x.k]], fai: x.fai })),
+    { nome: "I numeri del gruppo", tipo: "Tavolo", anche: ["confronto percezione passiva CA iniziativa tiri salvezza"], fai: () => mostra("tavolo", () => document.querySelector("#vistaTavolo:not([hidden]) .numeri-g")) },
     { nome: "Nuovo mostro", tipo: "Bestiario", anche: ["crea creatura"], fai: () => { vaiSezione("bestiario"); nuovoMostro(); } },
     { nome: "Nuovo oggetto", tipo: "Oggetti", anche: ["aggiungi crea oggetto della campagna"], fai: () => { vaiSezione("oggetti"); nuovoOggetto(); } },
     { nome: "Nuovo personaggio", tipo: "Gruppo", anche: ["crea"], fai: () => D.nuovoPersonaggio() });
@@ -87,7 +91,7 @@ function vociRegole(giaMie, mia) {
 }
 function raccogli() {
   const master = document.body.classList.contains("master"), sez = sezioneAttuale();
-  const conScheda = !!schedaAttuale() && (!master || PAGINE_SCHEDA.includes(sez));   // il master ha una scheda davanti solo quando la sta guardando
+  const conScheda = !!schedaAttuale() && (!master || PAGINE.includes(sez));   // il master ha una scheda davanti solo quando la sta guardando
   const mia = conScheda ? schedaDavanti() : null, scheda = mia ? dallaScheda(mia) : [], fare = comandi({ master, conScheda, sez });
   const mie = new Set(scheda.filter(x => x.tipo === "I tuoi incantesimi").map(x => x.nome));
   const bestie = master ? creatureBestiario().map(c => ({ nome: c.nome, tipo: c.parte, sotto: `CA ${c.ca} · PF ${c.pf}`, valore: c.gs ? `GS ${c.gs}` : "", fai: () => { vediCreatura(c.id); vaiSezione("bestiario"); } })) : [];

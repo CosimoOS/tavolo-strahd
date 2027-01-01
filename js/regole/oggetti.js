@@ -94,8 +94,11 @@ export function definizione(S, t) {
   if (!memoria.has(k)) memoria.set(k, cerca(String(t || "")));
   return memoria.get(k);
 }
+/** Quanto è raro, d'accordo con la parola che dice che cos'è: «Anello · raro», «Pozione · rara», «Munizioni · rare». */
+export const rarita = d => !d || !d.raro ? "" : d.tipo === "munizioni" ? d.raro.replace(/comune$/, "comuni").replace(/(rar|leggendari)o$/, "$1e")
+  : ["arma", "armatura", "pozione", "pergamena", "bacchetta", "verga"].includes(d.tipo) ? d.raro.replace(/(rar|leggendari)o$/, "$1a") : d.raro;
 /** La riga sotto il nome: «Anello · raro · richiede sintonia». */
-export const sottoOggetto = d => !d ? "" : [CATEGORIE[d.tipo] || CATEGORIE.altro, d.raro, d.sint && (d.sint === "sì" ? "richiede sintonia" : `richiede sintonia (${d.sint.replace(/^sì, /, "")})`)].filter(Boolean).join(" · ");
+export const sottoOggetto = d => !d ? "" : [CATEGORIE[d.tipo] || CATEGORIE.altro, rarita(d), d.sint && (d.sint === "sì" ? "richiede sintonia" : `richiede sintonia (${d.sint.replace(/^sì, /, "")})`)].filter(Boolean).join(" · ");
 /** Chi può mettersi in sintonia («un druido») o come si fa («sì, di notte e all'aperto»), in una frase. */
 export const sintoniaDi = d => !d || !d.sint || d.sint === "sì" ? "" : /^sì, /.test(d.sint) ? `Si mette in sintonia ${d.sint.slice(4)}.` : `Può metterlo in sintonia solo ${d.sint}.`;
 /** Il nome con cui sta nello zaino, senza quantità e con la maiuscola. */
@@ -175,6 +178,19 @@ export function daScrivere(S, t) {
 }
 /** Di quale arma si tratta e con che bonus: { da: "Spada lunga", magic: 1, … }; null se non è un'arma dell'elenco. */
 export const armaDi = (S, t) => (definizione(S, t) || {}).arma || null;
+/* «Arco lungo · freccia +1», «Spada lunga (a due mani)»: la stessa arma, con qualcosa scritto in coda */
+const CODA = /^\s*([·(,:–—-]|con )/;
+/** Gli attacchi della scheda che si fanno con quell'oggetto: quelli con il suo nome, anche con qualcosa in coda; se non ce ne sono, quelli con lo
+    stesso nome scritto un po' diverso. */
+export function armiDi(S, t) {
+  const k = chiave(t), armi = S.weapons || [], v = armi.filter(w => { const n = chiave(w.n); return n === k || (n.startsWith(k) && CODA.test(n.slice(k.length))); });
+  if (v.length) return v; const r = radici(nomeOggetto(t)); return r ? armi.filter(w => radici(w.n) === r) : [];
+}
+/** Vero se un attacco con quel nome si fa con una cosa che si tiene in mano: non un pugno, un morso, un incantesimo o un nome che l'app non conosce. */
+export function eOggetto(S, nome) {
+  const d = definizione(S, nome); if (!d || d.tipo !== "arma" || !d.arma) return false;
+  const r = radici(nome); return d.da === "mano" || !ELENCO.some(i => radici(i.n) === r);
+}
 
 /* gli usi si tengono sulla scheda come ogni altra risorsa: S[k] conta quelli spesi */
 const lineare = t => semplice(t).replace(/[^a-z0-9+]+/g, "-").replace(/^-|-$/g, "");

@@ -173,7 +173,7 @@ test("nello zaino può chiamarsi in un modo un po' diverso; un attacco senza car
 test("accanto all'attacco le cariche si leggono sempre: quante ne restano, o che cosa manca per usarle", () => {
   const dice = S => diciCariche(caricheDi(S, MAZZA)), S = conMazza();
   assert.equal(dice({ ...S, [caricheDi(S, MAZZA).k]: 1 }), "2 cariche su 3");
-  assert.equal(dice(di({ inv: ["Torcia"], attuned: [] })), "3 cariche, ma non è nello zaino");
+  assert.equal(dice(di({ inv: ["Torcia"], attuned: [] })), "3 cariche, ma non è nell'inventario");
   assert.equal(dice(conMazza({ attuned: [] })), "3 cariche, ma non è in sintonia");
   assert.equal(diciCariche({ max: 1, manca: "addosso" }), "1 carica, ma non è addosso");
 });

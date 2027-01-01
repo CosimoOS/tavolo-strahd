@@ -5,7 +5,7 @@ import { conMano, manoDi } from "./aMano.js";
 import { aggiungiOggetto, quantita, conQuantita } from "./base.js";
 import { chiave, indossa } from "./armature.js";
 import { neRestano, scortaAlPosto, scortaDi } from "./munizioni.js";
-import { CATEGORIE, aCariche, contiDi, daScrivere, definizione, difesaDi, radici, serve, siIndossa, usoDellOggetto } from "./oggetti.js";
+import { CATEGORIE, aCariche, armaDi, armiDi, contiDi, daScrivere, definizione, difesaDi, eOggetto, radici, serve, siIndossa, usoDellOggetto, rarita } from "./oggetti.js";
 
 /** Quanti oggetti magici si possono tenere in sintonia: tre, come dice il manuale, o quanti se ne scrivono a mano. */
 export const SINTONIA_MAX = 3;
@@ -46,10 +46,11 @@ export function ritrova(inv, i, t) {
   return inv[i] != null && chiave(inv[i]) === k ? i : inv.findIndex(x => chiave(x) === k);
 }
 
-/** Lo toglie dalla scheda, con ciò che lo riguardava (sintonia, addosso, la scorta di munizioni), se non ne resta un altro uguale. { tolto: il nome, campi } */
+/** Lo toglie dalla scheda, con ciò che lo riguardava (sintonia, addosso, gli attacchi che si fanno con lui, la scorta di munizioni), se non ne
+    resta un altro uguale. { tolto: il nome, campi } */
 export function togliDalloZaino(S, i) {
-  const m = scortaAlPosto(S, i), k = chiave(S.inv[i]), r = togliOggetto({ inv: S.inv, inSintonia: S.attuned || [] }, i), altro = r.inv.some(t => chiave(t) === k), senza = v => altro ? v : v.filter(x => x !== k);
-  return { tolto: r.tolto, campi: { inv: r.inv, attuned: r.inSintonia, ...(Array.isArray(S.indossati) ? { indossati: senza(S.indossati) } : {}), ...(S.addosso ? { addosso: senza(S.addosso) } : {}), ...(m ? { munizioni: neRestano(S, m.id, 0).munizioni } : {}) } };
+  const m = scortaAlPosto(S, i), k = chiave(S.inv[i]), sue = armiDi(S, S.inv[i]), r = togliOggetto({ inv: S.inv, inSintonia: S.attuned || [] }, i), altro = r.inv.some(t => chiave(t) === k), senza = v => altro ? v : v.filter(x => x !== k);
+  return { tolto: r.tolto, campi: { inv: r.inv, attuned: r.inSintonia, ...(Array.isArray(S.indossati) ? { indossati: senza(S.indossati) } : {}), ...(S.addosso ? { addosso: senza(S.addosso) } : {}), ...(!altro && sue.length ? { weapons: S.weapons.filter(w => !sue.includes(w)) } : {}), ...(m ? { munizioni: neRestano(S, m.id, 0).munizioni } : {}) } };
 }
 
 /** Cosa mostra la riga di un oggetto: il nome con la maiuscola, quanti sono, se è in sintonia. */
@@ -66,20 +67,29 @@ export const difesaInBreve = x => x.tipo === "scudo" ? `+${x.base + x.bonus} all
 /* le righe piccole: ci sono solo quando dicono qualcosa che dal nome non si capisce. accanto è quella da mettere dove si legge anche la
    descrizione, che i numeri di un'armatura o di una pozione li dice già */
 function righePiccole(d, dif, manca, uso) {
-  if (!d) return { sotto: dif ? difesaInBreve(dif) : "da descrivere", accanto: dif ? difesaInBreve(dif) : "" };
+  if (!d) return { sotto: dif ? difesaInBreve(dif) : "da descrivere", accanto: dif ? difesaInBreve(dif) : "", resto: "" };
   const speciale = aCariche(d), dice = dif ? difesaInBreve(dif) : d.bevi && d.bevi.cura ? `Cura ${dado(d.bevi.cura)} PF` : "", che = speciale && (d.raro || d.tipo !== "altro") ? CATEGORIE[d.tipo] || "" : "";
   const parola = uso && (speciale ? ["carica", "cariche"] : ["uso", "usi"]), restano = !uso ? "" : uso.max > 1 ? `${uso.restano} ${parola[uso.restano === 1 ? 0 : 1]} su ${uso.max}` : uso.restano ? "" : "già usato";
   const resto = [manca === "sintonia" && "richiede sintonia", restano];
-  return { sotto: inFila([dice || che, !dice && d.raro, ...resto]), accanto: inFila([che, d.raro, ...resto]) };
+  return { sotto: inFila([dice || che, !dice && rarita(d), ...resto]), accanto: inFila([che, rarita(d), ...resto]), resto: inFila(resto) };
 }
 /** Lo zaino riga per riga: { i: il suo posto, t: il testo, k: la chiave, nome, n: quanti, d: che cos'è (null se non si sa), testo: la sua
-    descrizione, sotto: la riga piccola, accanto: la riga piccola dove si legge anche la descrizione, sintonia, addosso, indossa: vero se è
-    una cosa che si indossa, serve: che cosa gli manca per contare, uso: { k, max, restano },
+    descrizione, sotto: la riga piccola, accanto: la riga piccola dove si legge anche la descrizione, resto: solo quello che le manca e le
+    cariche che ha, sintonia, addosso, indossa: vero se è
+    una cosa che si indossa, arma: vero se ci si attacca, serve: che cosa gli manca per contare, uso: { k, max, restano },
     scorta: l'id della scorta di munizioni che lo conta (allora n è il suo numero, e può essere zero) }. */
 export const righeZaino = S => (S.inv || []).map((t, i) => {
   const k = chiave(t), d = definizione(S, t), r = rigaZaino(t, S.attuned || []), dif = difesaDi(S, t), manca = serve(S, t), uso = usoDellOggetto(S, t), m = scortaAlPosto(S, i), piccole = righePiccole(d, dif, manca, uso), finite = m && !m.n && "finite";
-  return { i, t, k, nome: r.nome, n: m ? m.n : r.n, scorta: m ? m.id : "", d, testo: (d && d.t) || "", sotto: inFila([finite, piccole.sotto]), accanto: inFila([finite, piccole.accanto]), sintonia: r.sintonia, addosso: [...(S.indossati || []), ...(S.addosso || [])].includes(k), indossa: !!dif || siIndossa(d), serve: manca, uso };
+  return { i, t, k, nome: r.nome, n: m ? m.n : r.n, scorta: m ? m.id : "", d, testo: (d && d.t) || "", sotto: inFila([finite, piccole.sotto]), accanto: inFila([finite, piccole.accanto]), resto: piccole.resto, sintonia: r.sintonia, addosso: [...(S.indossati || []), ...(S.addosso || [])].includes(k), indossa: !!dif || siIndossa(d), arma: !m && !dif && (!!armaDi(S, t) || armiDi(S, t).length > 0), serve: manca, uso };
 });
+/** Le armi che stanno solo tra gli attacchi: chi ci attacca le ha con sé, anche se nello zaino non le ha mai scritte. Righe come le altre, con i: -1 e
+    atk: l'attacco da aprire al posto dell'oggetto, che non c'è. */
+export function armiFuori(S) {
+  const armi = S.weapons || [], viste = new Set((S.inv || []).flatMap(t => armiDi(S, t))), sole = new Set();
+  /* dal nome più corto: «Arco lungo · freccia +1» è lo stesso arco di «Arco lungo» */
+  [...armi].sort((a, b) => a.n.length - b.n.length).forEach(w => { if (viste.has(w) || !eOggetto(S, w.n)) return; sole.add(w); viste.add(w); armiDi(S, w.n).forEach(x => viste.add(x)); });
+  return armi.filter(w => sole.has(w)).map(w => ({ i: -1, atk: w.id, t: w.n, k: chiave(w.n), nome: rigaZaino(w.n, []).nome, n: 1, scorta: "", d: definizione(S, w.n), testo: "", sotto: "", accanto: "", resto: "", sintonia: false, addosso: false, indossa: false, arma: true, serve: "", uso: null }));
+}
 /** In due gruppi: ciò che ha addosso o in sintonia, e il resto. */
 export const gruppiZaino = S => { const v = righeZaino(S), su = r => r.addosso || r.sintonia; return { addosso: v.filter(su), zaino: v.filter(r => !su(r)) }; };
 
@@ -117,7 +127,7 @@ export function mettiDaParte(S, { i = -1, arma = null }, dal = 0) {
   const inv = S.inv || [], armi = S.weapons || [], sua = arma ? armi.find(x => x.id === arma) : null;
   if (sua && i < 0) i = inv.findIndex(x => chiave(x) === chiave(sua.n));
   const t = i >= 0 ? inv[i] : sua.n, k = chiave(t), resto = inv.filter((_, n) => n !== i), altro = resto.some(x => chiave(x) === k);
-  const m = i >= 0 ? scortaAlPosto(S, i) : null, vanno = armi.map((a, posto) => ({ posto, a })).filter(({ a }) => a === sua || (!altro && i >= 0 && chiave(a.n) === k));
+  const m = i >= 0 ? scortaAlPosto(S, i) : null, sue = armiDi(S, t), vanno = armi.map((a, posto) => ({ posto, a })).filter(({ a }) => a === sua || (!altro && i >= 0 && sue.includes(a)));
   const voce = { id: "p" + (Math.max(0, ...(S.daParte || []).map(x => +x.id.slice(1) || 0)) + 1), t, posto: i,
     sintonia: !altro && (S.attuned || []).includes(t), indossato: !altro && [...(S.indossati || []), ...(S.addosso || [])].includes(k), armi: vanno, dal, ...(m ? { scorta: { id: m.id, n: m.n } } : {}) };
   return { nome: rigaZaino(t, []).nome, campi: {

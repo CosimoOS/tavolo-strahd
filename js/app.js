@@ -6,7 +6,7 @@ import { CONFIG } from "./config.js";
 import { creaArchivio, nellaCampagna } from "./archivio.js";
 import { mostraProfili, nascondiProfili } from "./accesso.js";
 import { aggiornaCarta, apriNuovaCampagna, avviaCampagne, campagnaRicordata, carte, ricordaCampagna, suCarte } from "./campagne.js";
-import { apriChiSei, avviaChiSei, chiSeiAperto, chiudiChiSei } from "./chiSei.js";
+import { apriChiSei, avviaChiSei, chiudiChiSei } from "./chiSei.js";
 import { avviaGruppo, motivoCongedo, PERCORSO_GRUPPO, richiamaPg } from "./gruppo.js";
 import { apriPg } from "./gruppoMaster.js";
 import { apriCreazione } from "./creazioneGuidata.js";
@@ -20,10 +20,11 @@ import { avviaScontro, fermaScontro, mostraVista, scontroPerMe, statoScontroBrev
 import { PERSONAGGI, profilo, impostaGruppo, gruppoAttuale, scegliCampagna } from "./personaggi/index.js";
 import { CAMPAGNA_BASE, ordina } from "./regole/campagne.js";
 import { eMaster, perArchivio } from "./regole/gruppo.js";
-import { stemma, stemmaDi } from "./stemmi.js";
+import { stemmaDi } from "./stemmi.js";
+import { esc, lista, riga, stemma, sten, tinte } from "./disegno/pezzi.js";
 import { impostaOggetti, impostaOpzioni, opzioni } from "./campagna.js";
 import { aggiungiOggetti, avviaCatalogo, fermaCatalogo } from "./oggettiCampagna.js";
-import { avviaSchermo, avviaTocchi, tieniSveglio } from "./schermo.js";
+import { alCambioSchermo, avviaSchermo, avviaTocchi, suComputer, tieniSveglio } from "./schermo.js";
 import { occupata } from "./passi.js";
 import { avviaAggiornamenti } from "./aggiorna.js";
 import { avviaComputer } from "./computer.js";
@@ -32,7 +33,6 @@ import { mostraOggetti } from "./pagine/oggetti.js";
 import { impostaRicerca } from "./ricerca.js";
 
 const $ = id => document.getElementById(id);
-function esc(t) { const e = document.createElement("span"); e.textContent = t ?? ""; return e.innerHTML.replace(/"/g, "&quot;"); }
 /* iPhone: la pagina alta quanto lo schermo vero, prima di tutto il resto (altrimenti la barra in basso resta sollevata) */
 avviaSchermo();
 avviaTocchi(t => toast(t));
@@ -84,12 +84,11 @@ function gruppoCambiato() {
   if (!attivo) return;
   if (firmaDi(profilo(attivo.id)) !== firma) rientra(); else tieniCarta();
 }
-/* una finestra aperta (un tiro, il passaggio di livello, una modifica): si aspetta che la chiuda */
-const occupato = () => occupata() || [...document.querySelectorAll(".veil")].some(v => !v.hidden) || chiSeiAperto();
 /** Le schede di chi è entrato sono cambiate: si chiude e si riapre tutto da soli, restando dove si era. */
 async function rientra() {
   if (rientrando || !attivo) return;
-  if (occupato()) { if (!tRientro) tRientro = setInterval(rientra, 700); return; }
+  /* con una finestra aperta (un tiro, il passaggio di livello, una modifica) si aspetta che la chiuda */
+  if (occupata()) { if (!tRientro) tRientro = setInterval(rientra, 700); return; }
   clearInterval(tRientro); tRientro = null; rientrando = true;
   const id = attivo.id, mia = visita, nuova = prossima; prossima = null;
   try {
@@ -113,31 +112,40 @@ function tieniCarta() {
 /* i nomi cambiati con «Modifica scheda» arrivano con le schede: anche le tessere d'ingresso si aggiornano */
 document.addEventListener("schede:cambiate", tieniCarta);
 
-/* ---------- entrati, ma senza una scheda da aprire ---------- */
-function mostraAttesa({ stemma: st = "", titolo = "", testo = "", azioni = "", uscita = true }) {
-  $("aStemma").innerHTML = st ? stemma(st, { piena: true }) : "";
-  $("aNome").textContent = titolo; $("aTesto").textContent = testo; $("aAzioni").innerHTML = azioni; $("aEsci").hidden = !uscita;
-  document.title = titolo || "Il tavolo";
-  $("vistaAttesa").hidden = false;
+/* ---------- entrati, ma senza una scheda da aprire ----------
+   La stessa pagina dell'ingresso con uno stendardo solo, quello di chi è entrato: che cosa manca, e che cosa può fare. */
+let attesa = null;
+function mostraAttesa(a) {
+  attesa = a; const { stemma: st = "", titolo = "", testo = "", azioni = "", altro = "", uscita = true } = a, v = $("vistaAttesa"), tel = !suComputer();
+  v.classList.toggle("tel", tel); v.classList.toggle("pc", !tel); document.title = titolo || "Il tavolo";
+  $("attesa").style.cssText = tinte(st || stemmaDi("", "ocra"));
+  const suo = st && sten({ tinta: st, nome: titolo, dentro: `${stemma(st, { piena: true })}<b class="nome">${esc(titolo)}</b>` });
+  $("attesa").innerHTML = st ? `<div class="ingresso cala attesa"><div class="titolo-i"><h1>${esc(gruppoAttuale().nome)}</h1><p>${esc(testo)}</p>${azioni ? `<div class="a-azioni">${azioni}</div>` : ""}
+      ${altro || uscita ? `<div class="altro-i">${altro}${uscita ? `<button type="button" data-attesa-esci>Cambia profilo</button>` : ""}</div>` : ""}</div>
+      <div class="fila-i">${tel ? `<div class="asta">${suo}</div>` : suo}</div></div>` : `<p class="un-attimo" role="status">${esc(testo)}</p>`;
+  v.hidden = false;
 }
+alCambioSchermo(() => { if (attesa && !$("vistaAttesa").hidden) mostraAttesa(attesa); });
+const tasto = (att, nome, pieno = false) => `<button type="button" class="b largo${pieno ? " pieno" : ""}" ${att}>${nome}</button>`;
 const altreCampagne = () => ordina(carte(), { di: attivo.id }).filter(c => c.id !== campagna);
 /* un giocatore senza personaggi in gioco: ne crea uno, ne richiama uno congedato, o passa a un'altra campagna */
 function attesaGiocatore(p) {
-  const via = p.congedati.filter(k => PERSONAGGI[k]), nome = gruppoAttuale().nome;
-  mostraAttesa({ stemma: p.stemma, titolo: p.nome,
-    testo: via.length ? `«${nome}»: adesso nessuno dei tuoi personaggi gioca.` : `«${nome}»: non hai ancora un personaggio. Crealo adesso, oppure aspetta che te lo dia il master.`,
-    azioni: via.map(k => `<button class="btn" type="button" data-attesa-richiama="${esc(k)}"><span>Richiama ${esc(PERSONAGGI[k].name)}<small>${esc(motivoCongedo(k))}</small></span></button>`).join("") +
-      `<button class="btn up" type="button" data-attesa-crea>${via.length ? "Crea un nuovo personaggio" : "Crea il tuo personaggio"}</button>` +
-      (altreCampagne().length ? `<button class="btn" type="button" data-attesa-campagna>Cambia campagna</button>` : "") });
+  const via = p.congedati.filter(k => PERSONAGGI[k]);
+  mostraAttesa({ stemma: p.stemma, titolo: p.persona || p.nome, giocatore: true,
+    testo: via.length ? "Adesso nessuno dei tuoi personaggi gioca." : "Non hai ancora un personaggio. Crealo adesso, oppure aspetta che te lo dia il master.",
+    azioni: (via.length ? lista(via.map(k => riga({ cl: "mossa", prima: stemma(PERSONAGGI[k].stemma), n: esc(PERSONAGGI[k].name), s: esc(motivoCongedo(k)), dopo: `<button type="button" class="b piccolo" data-attesa-richiama="${esc(k)}" aria-label="Richiama ${esc(PERSONAGGI[k].name)}">Richiama</button>` }))) : "")
+      + tasto("data-attesa-crea", via.length ? "Crea un nuovo personaggio" : "Crea il tuo personaggio", true),
+    altro: altreCampagne().length ? `<button type="button" data-attesa-campagna>Cambia campagna</button>` : "" });
 }
-$("aAzioni").addEventListener("click", e => {
+$("vistaAttesa").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || !attivo) return;
-  if ("attesaCrea" in b.dataset) nuovoPersonaggio();
+  if ("attesaEsci" in b.dataset) esci();
+  else if ("attesaCrea" in b.dataset) nuovoPersonaggio();
   else if ("attesaCampagna" in b.dataset) apriChiSei();
   else if (b.dataset.attesaVai) cambiaCampagna(b.dataset.attesaVai);
   else if (b.dataset.attesaRichiama) { b.disabled = true; richiamaPg(b.dataset.attesaRichiama).then(ok => { if (!ok) b.disabled = false; }); }
 });
-suCarte(() => { if (attivo && !attivo.fuori && !$("vistaAttesa").hidden && $("aAzioni").childElementCount) attesaGiocatore(profilo(attivo.id) || attivo); });
+suCarte(() => { if (attivo && !$("vistaAttesa").hidden && attesa && attesa.giocatore) attesaGiocatore(profilo(attivo.id) || attivo); });
 
 /* ---------- entrare ---------- */
 /** Dopo il PIN (o se su questo telefono si era già entrati): prima il gruppo della campagna, poi la schermata giusta. */
@@ -163,13 +171,13 @@ function apri(id, dove = {}) {
   if (stopRegole) stopRegole();
   const via = [A.ascolta("campagna/impostazioni", d => impostaOpzioni(d), null, { anchePropri: true }), A.ascolta("campagna/oggetti", d => impostaOggetti(d || {}), null, { anchePropri: true })];
   stopRegole = () => via.forEach(f => f());
-  avviaGruppo({ archivio: A, avvisa: toast, accesso: id });
-  avviaChiSei({ accesso: id, campagna, scheda: schedaAttuale, livello: k => (riepilogoPg(k) || {}).livello || 1, passa: passaA, esci, nuovoPersonaggio, cambiaCampagna,
+  avviaGruppo({ archivio: A, avvisa: toast, conAnnulla: toastConAnnulla, accesso: id });
+  avviaChiSei({ accesso: id, campagna, scheda: schedaAttuale, classe: k => { const r = riepilogoPg(k); return !r ? "" : /\d/.test(r.classe) ? r.classe : `${r.classe} ${r.livello}`; }, passa: passaA, esci, nuovoPersonaggio, cambiaCampagna,
     nuovaCampagna: () => apriNuovaCampagna({ accesso: id, avvisa: toast, dopo: cambiaCampagna }) });
   impostaRicerca({ profilo: () => attivo && profilo(attivo.id), nuovoPersonaggio, conto: apriChiSei });
   tieniCarta();
-  if (!p) return mostraAttesa({ stemma: attivo.stemma, titolo: attivo.nome, testo: `«${gruppoAttuale().nome}»: questo accesso non è nel gruppo. Chiedi al master di aggiungerti: appena lo fa, questa pagina si apre da sola.`,
-    azioni: altreCampagne().map(c => `<button class="btn" type="button" data-attesa-vai="${esc(c.id)}">Vai a «${esc(c.nome)}»</button>`).join("") });
+  if (!p) return mostraAttesa({ stemma: attivo.stemma, titolo: attivo.nome, testo: "Questo accesso non è nel gruppo. Chiedi al master di aggiungerti: appena lo fa, questa pagina si apre da sola.",
+    azioni: altreCampagne().map(c => tasto(`data-attesa-vai="${esc(c.id)}"`, `Vai a «${esc(c.nome)}»`)).join("") });
   if (!p.master && !p.personaggi.length) return attesaGiocatore(p);
   /* si apre sul personaggio che si stava guardando (su quello toccato all'ingresso, o appena creato) */
   if (dove.personaggio) dove.scheda = p.personaggi.find(k => PERSONAGGI[k] && PERSONAGGI[k].name === dove.personaggio);
@@ -184,7 +192,7 @@ function apri(id, dove = {}) {
     scontro: { apri: () => mostraVista(true), chiudi: () => mostraVista(false), adesso: scontroPerMe }, altro: { apri: mostraAltro },
     tavolo: { apri: mostraTavolo }, bestiario: { apri: mostraBestiario }, oggetti: { apri: mostraOggetti } });
   avviaScontro({ archivio: A, profilo: p, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, riepilogo: riepilogoPg, modificaScheda, statoScheda, usaMunizionePg,
-    passa: passaDaSolo, aperta: schedaAttuale, alTavolo: () => vaiSezione("tavolo"), copia: () => salvaVersioni("fine scontro"), avvisa: toast, conAnnulla: toastConAnnulla });
+    passa: passaDaSolo, aperta: schedaAttuale, rientro: !!dove.rientro, alTavolo: () => vaiSezione("tavolo"), copia: () => salvaVersioni("fine scontro"), avvisa: toast, conAnnulla: toastConAnnulla });
   aperta = true;
   if (dove.sezione === "scontro") vaiSezione("scontro");
   if (dove.scorri) requestAnimationFrame(() => { const p = pagina(); if (p) p.scrollTop = dove.scorri; });
@@ -216,7 +224,6 @@ async function cambiaCampagna(id) {
   const chi = attivo.id;
   await lascia(); entraCome(chi, { campagna: id });
 }
-$("aEsci").onclick = esci;
 
 /* service worker (sw.js): rende l'app installabile e la apre subito, dalla copia; una versione nuova compare da sola (js/aggiorna.js) */
 avviaAggiornamenti({ occupata });

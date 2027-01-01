@@ -1,0 +1,357 @@
+/* =====================================================================
+   I FOGLI E LE FINESTRE con i caratteri, le misure e i pulsanti delle pagine (pezzi.css): qui dentro ci sono ancora i nomi di prima
+   (.btn, .lbl, .seg, .cosa-…), ma si vedono come là. Uguali sul telefono e sul computer: cambia solo da dove arrivano (telaio.css).
+   I pezzi dentro un'«isola» sono già quelli veri, e restano fuori da queste regole.
+   ===================================================================== */
+#passi{--bg:#100c13;--panel:#1c1521;--panel2:#29212e;--ink:#f4ecdf;--muted:#cfc4b6;--muted-2:#ab9f92;--line:rgba(255,236,214,.12);--gold:#e3bd70;--pc-ink-2:#cfc4b6;--pc-ink-3:#ab9f92;
+  --su-oro:#1d1408;--oro-vivo:#ffe0a3;--male:#ff9aa8;--velo:rgba(255,246,232,.05);--velo-2:rgba(255,246,232,.1);--velo-3:rgba(244,236,223,.18);--pozzo:#0a070c;--filo:rgba(244,236,223,.15);
+  --display:"Cinzel","Trajan Pro",Georgia,serif;--testo:"Alegreya Sans","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+body.master #passi{--bg:#0c0c14;--panel:#171726;--panel2:#23233a;--muted:#c5c5d6;--muted-2:#a3a4bb;--line:rgba(218,225,255,.13);--gold:#c9d3f8;--pc-ink-2:#c5c5d6;--pc-ink-3:#a3a4bb;
+  --su-oro:#14162c;--oro-vivo:#e6ebff;--velo:rgba(226,232,255,.055);--velo-2:rgba(226,232,255,.105);--pozzo:#07070c}
+
+/* ---------- i pulsanti: piatti, uno pieno per foglio ---------- */
+.passi :is(.btn,.bv,.bv.largo):where(:not(.app *)),.passi .passo .fondo .btn:where(:not(.app *)),.passi .passi-chiedi .btn:where(:not(.app *)){min-height:46px;padding:0 18px;border:0;border-radius:13px;font:700 17px/1.2 var(--testo);letter-spacing:0;color:var(--ink);background:var(--velo-2);box-shadow:none;transition:background-color .15s,transform .12s}
+@media (hover:hover){.passi :is(.btn,.bv):hover:not(:disabled):where(:not(.app *)),.passi .passo .fondo .btn:hover:not(:disabled):where(:not(.app *)){background:var(--velo-3)}}
+.passi :is(.btn,.bv):active:not(:disabled):where(:not(.app *)){transform:scale(.97);filter:none;opacity:1}
+.passi :is(.btn,.bv):disabled:where(:not(.app *)),.passi .passo .fondo .btn:disabled:where(:not(.app *)){opacity:1;color:var(--muted-2);background:var(--velo-2)}
+.passi :is(.btn.up,.bv.oro):not(:disabled):where(:not(.app *)),.passi .passo .fondo .btn.up:not(:disabled):where(:not(.app *)),.passi .passi-chiedi .btn.up:where(:not(.app *)),body.master .passi :is(.btn.up,.bv.oro):not(:disabled):where(:not(.app *)){color:var(--su-oro);background:var(--gold);box-shadow:none}
+@media (hover:hover){.passi :is(.btn.up,.bv.oro):hover:not(:disabled):where(:not(.app *)),.passi .passo .fondo .btn.up:hover:not(:disabled):where(:not(.app *)),body.master .passi :is(.btn.up,.bv.oro):hover:not(:disabled):where(:not(.app *)){background:var(--oro-vivo)}}
+.passi .btn.rosso:not(:disabled):where(:not(.app *)),.passi .passo .fondo .btn.rosso:not(:disabled):where(:not(.app *)),.passi .passi-chiedi .btn.rosso:where(:not(.app *)){color:var(--male);background:rgba(212,70,92,.17);box-shadow:none}
+@media (hover:hover){.passi .btn.rosso:hover:not(:disabled):where(:not(.app *)),.passi .passo .fondo .btn.rosso:hover:not(:disabled):where(:not(.app *)){background:rgba(212,70,92,.28)}}
+.passi .btn.rosso.armed:not(:disabled):where(:not(.app *)),.passi .passo .fondo .btn.rosso.armed:not(:disabled):where(:not(.app *)){color:#fff;background:#b8283f}
+.passi .bv.piccolo:where(:not(.app *)){min-height:38px;padding:0 15px;border-radius:19px;font-size:16px}
+.passi .btn.step:where(:not(.app *)){flex:none;width:46px;min-width:46px;height:46px;min-height:46px;padding:0;border-radius:13px;font:600 22px/1 var(--mono)}
+/* un comando in mezzo alle parole: dorato, mai sottolineato */
+.passi .btn.link:where(:not(.app *)),.passi .passo .fondo .btn.link:where(:not(.app *)){min-height:44px;padding:0 6px;color:var(--gold);background:none;text-decoration:none}
+@media (hover:hover){.passi .btn.link:hover:not(:disabled):where(:not(.app *)),.passi .passo .fondo .btn.link:hover:not(:disabled):where(:not(.app *)){background:none;color:var(--oro-vivo)}}
+.passi .btn.link.rosso:where(:not(.app *)),.passi .passo .fondo .btn.link.rosso:where(:not(.app *)){color:var(--male);background:none}
+.passi .btn svg:where(:not(.app *)){width:18px;height:18px}
+
+/* ---------- i campi ---------- */
+.passi :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea):where(:not(.app *)){min-height:46px;padding:9px 14px;border:0;border-radius:13px;font:400 17px/1.4 var(--testo);color:var(--ink);background-color:var(--pozzo);box-shadow:inset 0 0 0 1px var(--filo)}
+.passi :is(input,select,textarea):focus:where(:not(.app *)){outline:2px solid var(--gold);outline-offset:0}
+.passi ::placeholder:where(:not(.app *)),.passi :is(input,textarea):where(:not(.app *))::placeholder{color:var(--muted-2);opacity:.85}
+.passi .lbl:where(:not(.app *)){font:400 16px/1.25 var(--testo)!important;letter-spacing:0!important;text-transform:none;color:var(--muted-2)}
+.passi .campo-m:where(:not(.app *)){gap:8px}
+.passi .m-num:where(:not(.app *)){grid-template-columns:46px minmax(0,1fr) 46px;gap:6px}
+.passi .mag-modulo .m-num input:where(:not(.app *)){padding:0 4px;font:600 19px/1 var(--mono);letter-spacing:-.03em;text-align:center}
+.passi .mag-modulo .m-num input:where(:not(.app *))::placeholder{font:400 16px/1 var(--testo);letter-spacing:0}
+.passi .m-aiuto:where(:not(.app *)){font-size:16px;line-height:1.4;color:var(--muted-2)}
+.passi .m-titolo:where(:not(.app *)){margin:16px 0 -4px;font:700 22px/1.25 var(--testo)}
+/* un sì o un no: l'interruttore delle pagine, con il nome a sinistra */
+.passi .spunta:where(:not(.app *)){display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:18px;min-height:48px;margin:0;font-size:17px;line-height:1.35}
+.passi .spunta > span:where(:not(.app *)){flex:1;min-width:0;padding:0}
+.passi .m-si .lbl:where(:not(.app *)){font:700 17px/1.3 var(--testo)!important;color:var(--ink)}
+.passi input[type=checkbox]:where(:not(.app *)),.passi .mag-modulo .spunta input[type=checkbox]:where(:not(.app *)){-webkit-appearance:none;appearance:none;flex:none;width:51px!important;height:31px!important;min-height:0!important;margin:0!important;padding:0!important;border:0;border-radius:16px;cursor:pointer;
+  background:radial-gradient(circle at 50% 50%,#fffaf0 13px,rgba(255,250,240,0) 13.8px) 2px 2px/27px 27px no-repeat var(--velo-3);box-shadow:none;transition:background-position .28s cubic-bezier(.32,.72,0,1),background-color .25s}
+.passi input[type=checkbox]:checked:where(:not(.app *)),.passi .mag-modulo .spunta input[type=checkbox]:checked:where(:not(.app *)){background-color:#d9a441;background-position:22px 2px}
+body.master .passi input[type=checkbox]:checked:where(:not(.app *)){background-color:#7f8fe0}
+.passi input[type=checkbox]:active:where(:not(.app *)){transform:none}
+.passi input[type=checkbox]:focus-visible:where(:not(.app *)){outline:2px solid var(--gold);outline-offset:3px}
+/* una scelta tra poche: le stesse pillole delle pagine */
+.passi .seg:where(:not(.app *)){gap:8px;margin:0}
+.passi .seg button:where(:not(.app *)),.passi .passo .seg button:where(:not(.app *)){min-height:42px;padding:0 13px;border:0;border-radius:21px;font:500 17px/1.2 var(--testo);color:var(--ink);background:var(--velo-2);box-shadow:none;transition:background-color .15s}
+@media (hover:hover){.passi .seg button:hover:not(:disabled):where(:not(.app *)){background:var(--velo-3)}}
+.passi .seg button[aria-pressed=true]:where(:not(.app *)),.passi .passo .seg button[aria-pressed=true]:where(:not(.app *)),body.master .passi .seg button[aria-pressed=true]:where(:not(.app *)){font-weight:700;color:var(--bg);background:var(--ink)}
+
+/* ---------- il titolo, le parole, le parti ---------- */
+@media (max-width:999px){.passi .passi-tit b:where(:not(.app *)){font:700 20px/1.2 var(--display);letter-spacing:0;text-transform:none}}
+.passi .domanda:where(:not(.app *)){font:700 28px/1.15 var(--display);letter-spacing:0;text-transform:none;text-wrap:balance;color:var(--ink)}
+.passi .passo .aiuto:where(:not(.app *)){font-size:17px;line-height:1.4;color:var(--muted-2)}
+.passi .domanda + .aiuto:where(:not(.app *)){margin-top:-8px}
+/* le finestre del master sul telefono, a tutto schermo: il suo blu, non il viola di chi gioca */
+@media (max-width:999px){body.master .passi:not(.dal-basso,[data-tono="rosso"]) .passi-scheda:where(:not(.app *)){--fondo-passi:#12121d;background:var(--fondo-passi)}}
+.passi .cosa-testa .aiuto:where(:not(.app *)){margin-top:5px}
+.passi .cosa-valore:where(:not(.app *)){flex:none;font:600 28px/1.15 var(--mono);letter-spacing:-.04em}
+.passi .cosa-valore:not(.num):where(:not(.app *)){font:700 17px/1.9 var(--testo);letter-spacing:0;color:var(--muted-2)}
+.passi .cosa-testo:where(:not(.app *)){font-size:17px;line-height:1.5;color:var(--muted)}
+.passi .cosa-nota:where(:not(.app *)){font-size:16px;line-height:1.45;color:var(--muted-2)}
+.passi .cosa-nota .btn.link:where(:not(.app *)){min-height:0;padding:0;font-size:16px;white-space:nowrap}
+.passi .modulo > .due:where(:not(.app *)){display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
+@media (min-width:1000px){.passi .modulo > .due:where(:not(.app *)){display:contents}.passi .modulo > .due > *:where(:not(.app *)){grid-column:span 6}}
+.passi section.cosa-parte:where(:not(.app *)){margin-top:10px}
+.passi .cosa-parte h3:where(:not(.app *)){align-items:center;margin-bottom:6px;font:700 20px/1.3 var(--testo);color:var(--ink)}
+.passi .cosa-parte h3 .num:where(:not(.app *)){font:600 20px/1 var(--mono);letter-spacing:-.03em}
+.passi .cosa-voci > div:where(:not(.app *)){min-height:44px;padding:9px 0;align-items:center}
+.passi .cosa-voci dt:where(:not(.app *)){font-size:17px;line-height:1.35;color:var(--muted)}
+.passi .cosa-voci dd:where(:not(.app *)){flex:none;max-width:60%;font-size:17px;font-weight:700;line-height:1.35}
+.passi .cosa-voci dd.num:where(:not(.app *)){font:600 19px/1 var(--mono);letter-spacing:-.03em}
+.passi .orig-livelli :is(dt,dd):where(:not(.app *)){font-size:17px;line-height:1.45}
+.passi .orig-livelli dt:where(:not(.app *)){font:600 17px/1.45 var(--mono);color:var(--muted-2)}
+.passi .cosa-avviso:where(:not(.app *)){padding:14px 16px;border-radius:16px;background:var(--velo-2);box-shadow:none}
+.passi .cosa-avviso p:where(:not(.app *)){font-size:17px;line-height:1.4}
+.passi .cambia-num:where(:not(.app *)),.passi .m-manca:where(:not(.app *)){font-size:16px;line-height:1.4}
+.passi .m-manca:where(:not(.app *)){color:var(--male)}
+/* il numero in mezzo, meno e più ai lati */
+.passi .cosa-num:where(:not(.app *)){gap:18px;padding:4px 0}
+.passi .cosa-num .btn.step:where(:not(.app *)){width:56px;height:56px;border-radius:16px;font-size:26px}
+.passi .cosa-num :is(b,input):where(:not(.app *)){min-width:3ch;font:600 48px/1.1 var(--mono)!important;letter-spacing:-.05em;text-align:center}
+.passi .cosa-num input:where(:not(.app *)){width:max(3.6ch,calc(var(--car,3)*.95ch + .8ch));padding:6px 0;border-radius:16px}
+.passi .cosa-num b small:where(:not(.app *)){font:500 18px/1 var(--testo);letter-spacing:0;color:var(--muted-2)}
+/* le righe che portano altrove */
+.passi :is(.cosa-menu,.cosa-lista):where(:not(.app *)){border:0}
+.passi :is(.cosa-menu,.cosa-lista) > :is(.riga,.eff-riga):where(:not(.app *)){position:relative;width:calc(100% + 24px);min-height:58px;margin:0 -12px;padding:8px 12px;border:0;border-radius:13px;transition:background-color .15s}
+.passi :is(.cosa-menu,.cosa-lista) > * + *:where(:not(.app *))::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:var(--line)}
+@media (hover:hover){.passi :is(.cosa-menu,.cosa-lista) > button.riga:hover:where(:not(.app *)){background:var(--velo)}}
+.passi :is(.riga-t,.eff-riga) b:where(:not(.app *)){font-size:18px;font-weight:700;line-height:1.3}
+.passi :is(.riga-t,.eff-riga) small:where(:not(.app *)){font-size:16px;line-height:1.35;color:var(--muted-2)}
+.passi .freccia:where(:not(.app *)){flex:none;width:17px;height:17px;color:var(--muted-2);opacity:.75}
+.passi .cosa-q:where(:not(.app *)){font:600 19px/1 var(--mono);letter-spacing:-.03em;color:var(--muted-2)}
+.passi .cosa-q.si:where(:not(.app *)){color:var(--gold)}
+.passi .piu-sez:where(:not(.app *)){font-size:16px;color:var(--gold)}
+.passi .vuoto:where(:not(.app *)){font-size:16px;color:var(--muted-2)}
+.passi .ogg-quanti:where(:not(.app *)){font-size:17px}
+.passi .ogg-quanti small:where(:not(.app *)){font-size:16px;color:var(--muted-2)}
+.passi .ogg-passi .num:where(:not(.app *)){font:600 19px/1 var(--mono)}
+
+/* ---------- i comandi in fondo: su una riga sola, ognuno largo quanto il suo nome ---------- */
+.passi:is([data-chiave="cosa"],.dal-basso) .passo > .fondo:not(.colonna) > .btn:where(:not(.app *)){order:0;flex:1 1 auto;min-width:0;min-height:50px;padding:0 14px;white-space:nowrap}
+.passi:is([data-chiave="cosa"],.dal-basso) .passo > .fondo:where(:not(.app *)){gap:10px}
+/* in una finestra al centro, sul computer, stanno a destra e sono larghi il giusto */
+@media (min-width:1000px){
+  .passi.dal-basso:not(.a-lato) .passo > .fondo:not(.colonna) > .btn:where(:not(.app *)){flex:0 1 auto;min-width:136px;min-height:46px}
+  /* i pulsanti che sul telefono stanno uno sotto l'altro qui stanno in fila, e il secondo è un pulsante anche lui */
+  .passi.dal-basso .passo > .fondo.colonna > .btn.up:where(:not(.app *)){min-width:136px}
+  .passi.dal-basso .passo > .fondo.colonna > .btn.link:not(.rosso):where(:not(.app *)){min-height:46px;padding:0 18px;color:var(--ink);background:var(--velo-2);box-shadow:none}
+}
+@media (min-width:1000px) and (hover:hover){.passi.dal-basso .passo > .fondo.colonna > .btn.link:not(.rosso):hover:where(:not(.app *)){color:var(--ink);background:var(--velo-3)}}
+
+/* ---------- cercare in un elenco: oggetti, incantesimi ---------- */
+.passi .mag-cerca input:where(:not(.app *)){padding-left:44px;border-radius:14px}
+.passi .mag-lista .sez:where(:not(.app *)){margin:28px 0 6px;font:700 20px/1.3 var(--testo);letter-spacing:0;text-transform:none;color:var(--ink)}
+.passi .mag-lista .sez:first-child:where(:not(.app *)){margin-top:8px}
+.passi .mag-lista .sez small:where(:not(.app *)){margin-left:0;font-size:16px;font-weight:500;color:var(--muted)}
+.passi .mag-riga:where(:not(.app *)){border-color:var(--line)}
+.passi .mag-apri small:where(:not(.app *)),.passi .mag-testo p:where(:not(.app *)),.passi .mag-nota:where(:not(.app *)),.passi .mag-fissi:where(:not(.app *)){font-size:16px;line-height:1.45;color:var(--muted)}
+.passi .mag-testo p:where(:not(.app *)){opacity:1;color:var(--muted-2)}
+.passi .mag-tasto:where(:not(.app *)){background:var(--velo-2);box-shadow:none}
+.passi .mag-tasto[aria-pressed="true"]:where(:not(.app *)){color:var(--su-oro);background:var(--gold)}
+@media (max-width:999px){
+  .passi .mag:where(:not(.app *)){gap:16px}
+  .passi .mag-testa:where(:not(.app *)){gap:12px;background:linear-gradient(180deg,var(--fondo-passi) 86%,transparent)}
+  .passi .mag-parti button:where(:not(.app *)),.passi .mag-parti button[aria-pressed="true"]:where(:not(.app *)){min-height:50px;border-radius:14px;font-size:17px;color:var(--ink);background:var(--velo-2);box-shadow:none;align-items:center}
+  .passi .mag-parti button[aria-pressed="true"]:where(:not(.app *)){color:var(--bg);background:var(--ink)}
+  .passi .mag-parti button[aria-pressed="true"] b:where(:not(.app *)){color:inherit}
+  .passi .mag-scelto:where(:not(.app *)){min-height:42px;font-size:16px;background:var(--velo-2);box-shadow:none}
+  /* da quale elenco: pillole che scorrono, come le altre scelte */
+  .passi .mag-da:where(:not(.app *)){gap:8px;margin:0 -20px;padding:0 20px;border:0;overflow-x:auto;scrollbar-width:none}
+  .passi .mag-da:where(:not(.app *))::-webkit-scrollbar{display:none}
+  .passi .mag-da button:where(:not(.app *)){flex:none;min-height:42px;padding:0 15px;border:0;border-radius:21px;font:500 17px/1.2 var(--testo);white-space:nowrap;color:var(--ink);background:var(--velo-2)}
+  .passi .mag-da button[aria-pressed="true"]:where(:not(.app *)){font-weight:700;color:var(--bg);background:var(--ink)}
+}
+.passi :is(.mag-nota,.mag-testo) .btn.link:where(:not(.app *)){min-height:32px;padding:0}
+@media (min-width:1000px){
+  .passi .mag-classi:where(:not(.app *)){margin:16px 14px 0;gap:6px}
+  .passi .mag-classi button:where(:not(.app *)),.passi .passo .mag-classi button:where(:not(.app *)){min-height:38px;border-radius:19px}
+  .passi[data-chiave="incantesimi"] .mag-tasto[aria-pressed="false"]:where(:not(.app *)){background:none;box-shadow:inset 0 0 0 1.5px rgba(255,236,214,.32)}
+}
+
+/* ---------- scegliere: le opzioni di un livello, le carte, i passi di chi nasce ---------- */
+.passi .lbl-sez:where(:not(.app *)),.passi .passo .lbl-sez:where(:not(.app *)){margin:14px 0 -4px;font:700 20px/1.3 var(--testo)!important;letter-spacing:0!important;text-transform:none;color:var(--ink)}
+.passi .hint:where(:not(.app *)),.passi .passo .hint:where(:not(.app *)){font-size:16px;line-height:1.45;color:var(--muted-2)}
+.passi .passo > .campo-m + .hint:where(:not(.app *)){margin-top:-8px}      /* la spiegazione è del campo sopra, non di quello dopo */
+.passi .passo > :is(.hint,.aiuto) + .campo-m:where(:not(.app *)){margin-top:8px}
+.passi .gr-msg:where(:not(.app *)){font-size:16px;color:var(--male)}
+.passi .choice:where(:not(.app *)){margin:0;padding:0;border:0;border-radius:0;background:none}
+.passi .choice > .lbl:where(:not(.app *)),.passi .tal-gruppo > .lbl:where(:not(.app *)){margin:0 0 8px;font:700 20px/1.3 var(--testo)!important;color:var(--ink)}
+.passi .choice .lbl small:where(:not(.app *)){margin-left:6px;font-size:16px;font-weight:500;color:var(--muted-2)}
+.passi .choice > .seg + *:where(:not(.app *)){margin-top:14px}
+/* i sei punteggi: il nome intero e il numero; quello che cresce dice da quanto a quanto */
+.passi .abpick:where(:not(.app *)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.passi .abpick button:where(:not(.app *)){display:grid;gap:4px;justify-items:center;min-height:88px;padding:11px 4px 9px;border:0;border-radius:14px;font:500 16px/1.2 var(--testo);color:var(--muted);background:var(--velo-2);transition:background-color .15s,box-shadow .15s}
+@media (hover:hover){.passi .abpick button:hover:not(:disabled):where(:not(.app *)){background:var(--velo-3)}}
+.passi .abpick b:where(:not(.app *)){display:flex;align-items:center;gap:5px;font:600 22px/1 var(--mono);letter-spacing:-.04em;color:var(--ink)}
+.passi .abpick small:where(:not(.app *)){display:flex;align-items:center;gap:4px;font:500 16px/1.2 var(--mono);letter-spacing:-.03em;color:var(--muted-2)}
+.passi .abpick i:where(:not(.app *)){font-style:normal;font-weight:500;color:var(--muted-2)}
+.passi .abpick svg:where(:not(.app *)){width:14px;height:14px;color:var(--muted-2)}
+.passi .abpick button[aria-pressed="true"]:where(:not(.app *)){color:var(--ink);background:rgba(227,189,112,.14);box-shadow:inset 0 0 0 2px var(--gold)}
+.passi .abpick button:disabled:where(:not(.app *)){cursor:default;color:var(--muted-2);background:var(--velo)}
+.passi .abpick button:disabled b:where(:not(.app *)){color:var(--muted-2)}
+.passi .opz-riga b:where(:not(.app *)){font-size:18px;font-weight:700;line-height:1.3}
+.passi .opz-riga small:where(:not(.app *)){margin-top:3px;font-size:16px;line-height:1.4;color:var(--muted-2)}
+.passi .porta p:where(:not(.app *)){font-size:16px;line-height:1.45;opacity:1;color:var(--muted)}
+.passi .carta:where(:not(.app *)){border:0;border-radius:16px;background:var(--velo-2);box-shadow:none}
+@media (hover:hover){.passi button.carta:hover:not(:disabled):where(:not(.app *)){background:var(--velo-3)}}
+.passi .carta[aria-pressed="true"]:where(:not(.app *)),.passi .carta.scelta-si:where(:not(.app *)){background:rgba(227,189,112,.14);box-shadow:inset 0 0 0 2px var(--gold)}
+body.master .passi .carta[aria-pressed="true"]:where(:not(.app *)),body.master .passi .carta.scelta-si:where(:not(.app *)){background:rgba(201,211,248,.13)}
+.passi .carta .c-nome b:where(:not(.app *)){font-size:18px;font-weight:700;line-height:1.3}
+.passi .carta .c-nome small:where(:not(.app *)){font-size:16px;line-height:1.4;color:var(--muted-2)}
+.passi .carta .c-motivo:where(:not(.app *)){font-size:16px;color:var(--male)}
+.passi .carta .c-num:where(:not(.app *)){font:600 21px/1 var(--mono);letter-spacing:-.03em}
+.passi .carta.c-segno:where(:not(.app *)){position:relative;align-items:flex-start;gap:14px}
+.passi .c-segno > .isola{--med:46px;flex:none}
+.passi .c-segno .c-num:where(:not(.app *)){position:absolute;top:13px;right:16px}
+.passi .cg-car small:where(:not(.app *)){font-size:16px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted-2)}
+.passi .cg-car i:where(:not(.app *)){font-size:16px}
+/* il riepilogo: lo stendardo com'è sul Tavolo, e sotto le righe con nome e valore */
+.passi .cg-voci{margin:0;font-size:17px;line-height:1.45}
+.cg-voci > div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 14px;padding:12px 0;border-top:1px solid var(--line)}
+.cg-voci > div:first-child{border-top:0}
+.cg-voci dt{color:var(--muted-2)}
+.cg-voci dd{margin:0;text-wrap:pretty}
+.passi .cg-nome small:where(:not(.app *)),.passi .cg-lista small:where(:not(.app *)){font-size:16px;color:var(--muted-2)}
+@media (max-width:999px){
+  .passi .teso{--coda:17px;--nome:25px;--intorno:236px;--st:50px;--fig:54px;gap:0 12px;min-height:104px;padding:10px 30px 10px 14px}
+  .passi .opz-riga:where(:not(.app *)),.passi .passo .opz-riga:where(:not(.app *)){min-height:58px;padding:13px 0;border-top-color:var(--line)}
+  .passi .carta:where(:not(.app *)){min-height:64px;padding:12px 16px}
+  /* una scelta sola da confermare: i comandi stanno su una riga, come negli altri fogli */
+  .passi[data-chiave="scelta"] .passo > .fondo > .btn:where(:not(.app *)){order:0;flex:1 1 auto;min-width:0;min-height:50px;padding:0 14px;white-space:nowrap}
+}
+
+/* ---------- il livello nuovo: l'annuncio, le scelte, la carta di quando è fatto (js/salita.js) ---------- */
+/* l'annuncio e la carta: la losanga con il numero in mezzo, e le scintille che partono da lì una volta sola */
+.festa{display:grid;justify-items:center;padding:22px 0 4px;text-align:center}
+.festa > :is(.scintille,.lvn,.lv-gira,.med,.fig){grid-area:1/1}
+.festa :is(.lvn,.lv-gira){--lvn:124px}
+.festa > .med{--med:116px;filter:none}
+.festa > .fig{--fig:116px}
+.festa h2{grid-row:2;margin-top:22px;font:700 var(--t2)/1.15 var(--display);text-wrap:balance}
+.festa h2.n{margin-top:14px;font:600 var(--n1)/1 var(--mono);letter-spacing:-.05em}
+.festa p{grid-row:3;max-width:34ch;margin-top:10px;font-size:var(--t5);line-height:1.45;color:var(--ink-2);text-wrap:pretty}
+.festa p b{color:var(--ink)}
+.scintille{place-self:center;position:relative;width:0;height:0}
+.scintille i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;background:#f0d391;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);opacity:0}
+.lv-gira{display:grid;perspective:640px}
+.lv-gira > *{grid-area:1/1;backface-visibility:hidden}
+.lv-gira > .spenta{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .lvn.cala,.entra .festa > .med{animation:lv-cala .62s cubic-bezier(.16,1,.3,1) .12s both}
+  .scintille i{animation:lv-scintilla .95s cubic-bezier(.16,.75,.3,1) calc(.42s + var(--t)) both}
+  .lv-gira > .spenta{visibility:visible;animation:lv-esce .26s cubic-bezier(.5,0,.9,.5) .45s both}
+  .lv-gira > .lvn:not(.spenta){animation:lv-entra .5s cubic-bezier(.16,1,.3,1) .71s both}
+  .giunto .scintille i{animation-delay:calc(.8s + var(--t))}
+  @keyframes lv-cala{from{opacity:0;transform:translateY(-46px) scale(.7)}}
+  @keyframes lv-scintilla{from{opacity:0;transform:rotate(var(--a)) translateX(34px) scale(.5)}22%{opacity:1}to{opacity:0;transform:rotate(var(--a)) translateX(var(--r)) scale(1)}}
+  @keyframes lv-esce{to{transform:rotateY(90deg)}}
+  @keyframes lv-entra{from{transform:rotateY(-90deg)}}
+}
+.lv-cose{margin-top:26px}
+.lv-cose > .d-voci{margin-top:0}
+.lv-cose > h3{margin:28px 0 6px;font:700 20px/1.3 var(--testo)}
+@media (min-width:1000px){.passi .passo:has(.festa) > .fondo:where(:not(.app *)){justify-content:center}}
+.lv-resta{margin-top:22px;font-size:var(--t5);line-height:1.45;color:var(--ink-2)}
+/* le scelte: che cosa arriva, che cosa si sceglie, che cosa darà il livello dopo. Sul telefono uno sotto l'altro */
+.isola .ste-t > .lvn{--lvn:78px}
+.sali{display:flex;flex-direction:column;gap:28px}
+.sali-sin{display:contents}
+.sali-scelte{order:1;display:flex;flex-direction:column;gap:30px;min-width:0}
+.sali-poi{order:2}
+.sali :is(.sali-arriva,.sali-poi,.sali-scelte):empty{display:none}
+.sali-arriva .d-voci + ul{margin-top:14px}
+.sali-poi b{color:var(--ink-2)}
+@media (min-width:1000px){
+  .passi[data-chiave="sali"] .passi-scheda:where(:not(.app *)){max-width:480px}
+  /* se c'è da scegliere: a sinistra che cosa arriva, a destra le scelte; ognuna scorre per conto suo */
+  .passi[data-chiave="sali"]:has(.sali.chiede) .passi-scheda:where(:not(.app *)){max-width:1000px;height:min(740px,calc(100dvh - 48px));background:linear-gradient(90deg,var(--pc-piano) 320px,var(--pc-piano-2) 0)}
+  .passi[data-chiave="sali"]:has(.sali.chiede) .passi-corpo:where(:not(.app *)){padding:0;overflow:hidden}
+  .passi[data-chiave="sali"] .passo:has(.sali.chiede):where(:not(.app *)){display:grid;grid-template:minmax(0,1fr) auto/320px minmax(0,1fr);gap:0;height:100%;min-height:0}
+  .sali.chiede{display:contents}
+  .chiede :is(.sali-sin,.sali-scelte){overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--pc-linea-2) transparent}
+  .chiede .sali-sin{grid-area:1/1/3/2;display:flex;flex-direction:column;gap:24px;padding:30px 26px 26px}
+  .chiede .sali-scelte{grid-area:1/2;padding:30px 32px 14px}
+  .chiede .sali-scelte > *{flex:none}
+  .chiede .ste-t{grid-template-columns:64px minmax(0,1fr);gap:16px}
+  .chiede .ste-t > .lvn{--lvn:64px}
+  .chiede .ste-t > div{padding-right:0}
+  .passi[data-chiave="sali"] .passo:has(.sali.chiede) > .fondo:where(:not(.app *)){grid-area:2/2;position:static;margin:0;padding:14px 32px 22px;background:none}
+  .passi[data-chiave="sali"] .passo:has(.sali.chiede) > .fondo:where(:not(.app *))::before{display:none}
+}
+
+/* ---------- i dadi e com'è andata: l'iniziativa, il tiro contro la morte, i danni, una cura (js/passi.js, js/disegno/dadi.js) ---------- */
+/* il dado ha la sua forma vera; il numero uscito sta nella faccia davanti */
+.dado{--d:76px;position:relative;display:block;width:var(--d);height:var(--d)}
+.dado svg{display:block;width:100%;height:100%;overflow:visible}
+.dado b{position:absolute;left:50%;top:var(--y);transform:translate(-50%,-50%);font:600 calc(var(--d)*.34)/1 var(--mono);letter-spacing:-.06em;text-indent:-.05em;color:#fff8ee;text-shadow:0 2px 0 rgba(20,8,12,.75),0 2px 9px rgba(12,6,10,.7)}
+.dado.scartato{opacity:.42}
+.caselle{display:flex;flex-wrap:wrap;gap:12px}
+.caselle.tante .dado{--d:58px}
+.casella{display:block;padding:0;border:0;border-radius:16px;background:none;transition:transform .12s}
+.casella:active{transform:scale(.95)}
+.casella:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+/* il dado e, accanto, quanto fa */
+.conto-d{display:flex;align-items:center;gap:18px;min-height:80px}
+.conto-d .caselle{flex:none;max-width:62%}
+.conto-d:has(.tante){flex-direction:column;align-items:stretch;gap:14px}.conto-d .caselle.tante{max-width:none;gap:10px}   /* tanti dadi: il totale va sotto, e loro prendono tutta la riga */
+.totale{flex:1;min-width:0;font-size:17px;line-height:1.4;color:var(--muted)}
+.totale b{display:block;font:600 44px/1 var(--mono);letter-spacing:-.05em;color:var(--gold)}
+.totale b + span{display:block;margin-top:5px}
+.totale.in-riga{display:flex;align-items:baseline;gap:12px}
+.totale.in-riga b + span{margin:0}
+/* i tasti: tutte le facce del dado. Il massimo è dorato, l'uno è rosso */
+.passi .tasti:where(:not(.app *)){display:grid;grid-template-columns:repeat(var(--col),minmax(0,1fr));gap:8px}
+.passi .tasto:where(:not(.app *)){height:50px;padding:0;border:0;border-radius:13px;font:600 21px/1 var(--mono);letter-spacing:-.04em;color:var(--ink);background:var(--velo-2);transition:background-color .15s,transform .12s}
+@media (hover:hover){.passi .tasto:hover:where(:not(.app *)){background:var(--velo-3)}}
+.passi .tasto:active:where(:not(.app *)){transform:scale(.95);background:var(--velo-3)}
+.passi .tasto.max:where(:not(.app *)){color:var(--oro-vivo)}
+.passi .tasto.min:where(:not(.app *)){color:var(--male)}
+.passi .tasto.su:where(:not(.app *)){color:var(--su-oro);background:var(--gold)}
+@media (min-width:1000px){.passi .tasto:where(:not(.app *)){height:44px}}
+@media (max-height:740px){.passi .tasto:where(:not(.app *)){height:45px}}
+@media (max-height:600px){.passi .tasto:where(:not(.app *)){height:40px}.passi .tasti:where(:not(.app *)){gap:6px}.conto-d{min-height:68px}}   /* il telefono più corto, con la barra di Safari: venti numeri, l'ispirazione e «Conferma» in una schermata */
+/* un sì o un no che aggiunge qualcosa al tiro: la riga intera, con l'interruttore a destra */
+.passi .extra:where(:not(.app *)){display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:5px 0;border:0;text-align:left;font:700 17px/1.3 var(--testo);color:var(--ink);background:none}
+.passi .ex-testo:where(:not(.app *)){flex:1;min-width:0}
+.passi .ex-testo small:where(:not(.app *)){display:block;margin-top:2px;font-size:16px;font-weight:400;line-height:1.35;color:var(--muted-2)}
+.passi .ex-dadi:where(:not(.app *)){flex:none;font:600 19px/1 var(--mono);letter-spacing:-.03em;color:var(--gold)}
+.passi .ex-spia:where(:not(.app *)){order:1;flex:none;position:relative;width:51px;height:31px;border-radius:16px;background:var(--velo-3);transition:background-color .25s}
+.passi .ex-spia:where(:not(.app *))::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fffaf0;box-shadow:0 3px 8px rgba(0,0,0,.24),0 1px 1px rgba(0,0,0,.2);transition:transform .32s cubic-bezier(.32,.72,0,1)}
+.passi .extra[aria-pressed="true"] .ex-spia:where(:not(.app *)){background:#d9a441}
+body.master .passi .extra[aria-pressed="true"] .ex-spia:where(:not(.app *)){background:#7f8fe0}
+.passi .extra[aria-pressed="true"] .ex-spia:where(:not(.app *))::after{transform:translateX(20px)}
+.passi .extra:disabled:where(:not(.app *)){opacity:.5}
+/* i dadi dei danni, una parte sotto l'altra */
+.riga-danni{display:grid;gap:12px}
+.riga-danni + .riga-danni{padding-top:16px;border-top:1px solid var(--line)}
+.riga-danni > b{font-size:18px}
+.riga-danni > b small{margin-left:6px;font-size:16px;font-weight:400;color:var(--muted-2)}
+/* chi resiste e chi no; le difese di chi è colpito; e i tre modi di contare i danni */
+.esiti-ts{margin:0;padding:0;list-style:none}
+.esiti-ts li{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:50px;font-size:17px;border-top:1px solid var(--line)}
+.esiti-ts li:first-child{border-top:0}
+.esiti-ts small{font-size:16px;color:var(--muted-2)}
+.esiti-ts .fallisce b{color:var(--male)}
+.difese-nota{margin:0;font-size:17px;line-height:1.45;text-align:center;color:var(--muted)}
+.tre-btn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.passi .passo .fondo .tre-btn .btn:where(:not(.app *)){display:grid;gap:3px;min-height:62px;padding:8px 4px}
+.passi .tre-btn small:where(:not(.app *)){display:block;font-size:16px;font-weight:400;color:var(--muted-2)}
+/* nelle finestre a tutto schermo un momento sta a metà, non incollato in cima */
+@media (max-width:999px){.passi:not(.dal-basso) .passo > .app:has(> .festa){margin-block:auto}}
+
+/* ---------- il PIN e il nome d'accesso (js/accesso.js) ---------- */
+.pin-l{display:flex;justify-content:center;gap:21px;margin:30px 0 0}
+.pin-l i{width:17px;height:17px;transform:rotate(45deg);border:1.700px solid #cfa04c;border-radius:2px;transition:background-color .14s,box-shadow .14s}
+.pin-l .si{background:linear-gradient(135deg,#ffe9bd,#dcae58);border-color:#f0d391}
+.pin-m{min-height:1.4em;margin-top:18px;text-align:center;font-size:var(--t5);line-height:1.4;color:var(--ink-2)}
+.pin-m.no{color:var(--male)}
+#nomeForm .gr-msg:where(:not(.app *)){margin-top:9px}
+.pin .tasti-n{margin-top:12px}
+.pin[aria-busy] .tasti-n{opacity:.45;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.pin-l.no{animation:pin-no .36s}@keyframes pin-no{25%{transform:translateX(-9px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}}
+@media (min-width:1000px){
+  .passi:is([data-chiave="pin"],[data-chiave="accesso"]) .passi-scheda:where(:not(.app *)){max-width:430px}
+}
+/* con il mouse c'è anche la tastiera: sei caselle da riempire, senza i tasti */
+@media (min-width:1000px) and (hover:hover) and (pointer:fine){
+  .pin .tasti-n{display:none}
+  .pin-l{gap:8px}
+  .pin-l i,.pin-l .si{flex:1;display:grid;place-items:center;width:auto;height:60px;transform:none;border:0;border-radius:13px;background:#0a070c;box-shadow:inset 0 0 0 1px rgba(244,236,223,.17)}
+  .pin-l i::before{content:"";width:15px;height:15px;border-radius:2px;background:linear-gradient(135deg,#ffe9bd,#dcae58);transform:rotate(45deg) scale(0);transition:transform .16s var(--esce)}
+  .pin-l .si::before{transform:rotate(45deg)}
+  .pin-l .ora{box-shadow:inset 0 0 0 2px var(--oro)}
+}
+
+/* ---------- «Chi sei» (js/chiSei.js) ---------- */
+.chi-sei .ste-t .b{margin-top:12px}
+.chi-sei section{margin-top:30px}
+.chi-sei h3{margin-bottom:4px;font:700 20px/1.3 var(--testo)}
+.chi-sei section > .b{margin-top:14px}
+.chi-sei .dopo{display:flex;align-items:center;gap:10px}
+.chi-sei .questo{display:grid;color:var(--oro)}
+.chi-sei .questo svg{width:21px;height:21px}
+.chi-sei .via-l .ste{opacity:.55}
+.chi-sei .in-calce{margin-top:32px;padding-top:16px;border-top:1px solid var(--linea);font-size:var(--t6);line-height:1.45;color:var(--ink-3)}
+.in-calce button{min-height:44px;color:var(--ink-2)}
+@media (hover:hover){.in-calce button:hover{color:var(--oro)}}
+.in-calce a{color:var(--oro);text-decoration:none}
+.in-calce pre{padding:12px 14px;border-radius:13px;font:500 16px/1.6 var(--mono);letter-spacing:-.03em;white-space:pre-wrap;color:var(--ink-2);background:#0a070c;user-select:text;-webkit-user-select:text}
+@media (min-width:1000px){.passi[data-chiave="chi"] .passi-scheda:where(:not(.app *)){max-width:500px}}
