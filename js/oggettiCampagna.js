@@ -8,19 +8,18 @@
 import { impostaOggetti } from "./campagna.js";
 import { icona } from "./icone.js";
 import { chiudiCosa } from "./passi.js";
-import { apriOggettoNuovo, cheDa, moduloOggetto, tornano } from "./cose/oggetto.js";
+import { apriOggettoNuovo, cheDa, moduloNuovo, moduloOggetto, tornano } from "./cose/oggetto.js";
 import { apriPagina, esc, isola, rinfresca, testa, testaCon } from "./cose/pagina.js";
 import { aggiungi, interr, lista, riga } from "./disegno/pezzi.js";
 import { apriOggetti } from "./sceltaOggetti.js";
 import { differenze, rimetti } from "./regole/annulla.js";
 import { chiave } from "./regole/armature.js";
 import { clone } from "./regole/base.js";
-import { conAltroNome, conNomiDiPrima, conNoto, daDescrivere, daScheda, daiA, importaOggetti, perIlGruppo, righeCatalogo, schedaFinta, segreto, senzaVoce } from "./regole/catalogo.js";
+import { conNomiDiPrima, conNoto, consegna, daDescrivere, daScheda, importaOggetti, perIlGruppo, righeCatalogo, schedaFinta, segreto, senzaVoce } from "./regole/catalogo.js";
 import { aiPunti } from "./regole/testo.js";
 import { elencoNomi } from "./regole/gruppo.js";
 import { cercaOggetti, sottoOggetto } from "./regole/oggetti.js";
 import { scriviOggetto, valoriOggetto } from "./regole/oggettoMio.js";
-import { conMassimo } from "./regole/pf.js";
 
 const TUTTI = "dm/oggetti", NOTI = "campagna/oggetti", FRECCIA = icona("destra", "freccia");
 /* D: ciò che dà l'app. E: il catalogo, null finché non è arrivato (e allora non si scrive niente). S: la scheda finta che ne viene */
@@ -29,7 +28,7 @@ const ascoltatori = new Set();
 export const suCatalogo = f => { ascoltatori.add(f); return () => ascoltatori.delete(f); };
 
 function arrivato(elenco) { E = elenco; S = schedaFinta(E); ascoltatori.forEach(f => f()); rinfresca(); }
-/** Quando entra un master. D: { archivio, avvisa(testo, ms), conAnnulla(testo, fai), personaggi(): [{ k, nome, S }], modifica(k, fn) } */
+/** Quando entra un master. D: { archivio, avvisa(testo, ms), conAnnulla(testo, fai), personaggi(): [{ k, nome, S }], riepilogo(k), modifica(k, fn) } */
 export function avviaCatalogo(d) {
   /* uno zaino cambiato da qui non torna da solo: chi elenca chi ha che cosa (la tabella, il Tavolo) va avvisato */
   fermaCatalogo(); D = { ...d, modifica(k, fn) { d.modifica(k, fn); document.dispatchEvent(new Event("schede:cambiate")); } };
@@ -90,9 +89,9 @@ export const elimina = k => cambia(senzaVoce(E, k), `Tolto dal catalogo: ${E[k].
 /** Il modulo per descrivere una cosa che qualcuno ha già nello zaino. poi: dove si va quando è scritta; se no alla sua pagina nel catalogo. */
 export const descrivi = (nome, { indietro = null, poi = null } = {}) => apriOggettoNuovo(ctx, { nome, indietro, finito: v => { if (poi) return poi(); apriVoce(chiave(v.nome), { indietro: null }); aperta(chiave(v.nome)); } });
 
-/* da dove si parte per un oggetto nuovo */
-export function apriAggiungi({ indietro = null, nome = "" } = {}) {
-  const qui = () => apriAggiungi({ indietro, nome }), finito = v => { apriVoce(chiave(v.nome), { indietro }); aperta(chiave(v.nome)); };
+/* da dove si parte per un oggetto nuovo. scrivi: dove si scrive, se non è questo foglio (sul computer, js/pagine/editorOggetto.js) */
+export function apriAggiungi({ indietro = null, nome = "", scrivi = null } = {}) {
+  const qui = () => apriAggiungi({ indietro, nome, scrivi }), finito = v => { apriVoce(chiave(v.nome), { indietro }); aperta(chiave(v.nome)); };
   const riga = (dati, titolo, sotto) => `<button type="button" class="riga riga-scelta" ${dati}><span class="riga-t"><b>${titolo}</b><small>${sotto}</small></span>${FRECCIA}</button>`;
   apriPagina(ctx, {
     indietro,
@@ -101,8 +100,9 @@ export function apriAggiungi({ indietro = null, nome = "" } = {}) {
       ${riga(`data-cat-da="app"`, "Parti da uno dell'app", "Ne ha già i numeri: cambi il nome, la storia e quello che vuoi")}
       <label class="riga riga-scelta"><span class="riga-t"><b>Leggili da un file</b><small>Quelli già nel catalogo si aggiornano, gli altri si aggiungono</small></span>${icona("file", "freccia")}<input type="file" accept=".json,application/json" hidden></label></div>`,
     tocco(b) {
-      if (b.dataset.catDa === "mano") apriOggettoNuovo(ctx, { nome, indietro: qui, finito });
-      else if (b.dataset.catDa === "app") apriOggetti(ctx, { cerca: nome, indietro: qui, questo: "Parti da questo", scegli: o => apriOggettoNuovo(ctx, { nome: o.n, da: o, indietro: qui, finito }) });
+      const nuovo = scrivi || (x => apriOggettoNuovo(ctx, { ...x, indietro: qui, finito }));
+      if (b.dataset.catDa === "mano") nuovo({ nome });
+      else if (b.dataset.catDa === "app") apriOggetti(ctx, { cerca: nome, indietro: qui, questo: "Parti da questo", scegli: o => nuovo({ nome: o.n, da: o }) });
       else return false;
       return true;
     },
@@ -122,8 +122,13 @@ export function aggiungiOggetti(dati) {
 }
 
 /* ---------- un oggetto ---------- */
+/* il modulo per correggere una voce che c'è già */
+function moduloVoce(k) {
+  const posto = () => S.inv.findIndex(t => chiave(t) === k);
+  return { ...moduloOggetto(ctx, k), valori: () => valoriOggetto(S, posto()), dopo: v => scriviOggetto(S, posto(), v) };
+}
 export function apriVoce(k, { indietro = null, subito = false } = {}) {
-  const via = indietro || chiudiCosa, d = () => E[k], posto = () => S.inv.findIndex(t => chiave(t) === k), qui = () => apriVoce(k, { indietro }), m = moduloOggetto(ctx, k);
+  const via = indietro || chiudiCosa, d = () => E[k], qui = () => apriVoce(k, { indietro });
   if (!d()) return via();
   return apriPagina(ctx, {
     indietro, subito, finito: v => { if (!v) return via(); aperta(chiave(v.nome)); if (subito) via(); else apriVoce(chiave(v.nome), { indietro }); },
@@ -142,8 +147,24 @@ export function apriVoce(k, { indietro = null, subito = false } = {}) {
       { id: "togli", nome: "Elimina", tono: "rosso", fai: () => { cambia(senzaVoce(E, k), `Tolto dal catalogo: ${d().n}`); via(); } },
       { id: "modifica", nome: "Modifica", tono: "up" },
     ],
-    modulo: { ...m, titolo: () => d().n, aiuto: d().noto ? "Il gruppo lo conosce già: legge subito quello che cambi." : "", valori: () => valoriOggetto(S, posto()), dopo: v => scriviOggetto(S, posto(), v), detto: () => "" },
+    modulo: { ...moduloVoce(k), titolo: () => d().n, aiuto: d().noto ? "Il gruppo lo conosce già: legge subito quello che cambi." : "", detto: () => "" },
   });
+}
+
+/* N: il catalogo com'è adesso, o con un oggetto appena scritto. «Annulla» riporta tutti e due: il catalogo e l'inventario */
+function dai(N, k, { chi, come, noto = false }) {
+  const p = D.personaggi().find(x => x.k === chi), era = E, prima = clone(p.S), { elenco, nome } = consegna(N, k, prima, come, noto); let com = null;
+  if (JSON.stringify(elenco) !== JSON.stringify(E)) scrivi(elenco);
+  D.modifica(chi, St => { Object.assign(St, consegna(N, k, St, come, noto).S); com = differenze(prima, St); });
+  D.conAnnulla(`Nell'inventario di ${p.nome}: ${nome}`, () => { D.modifica(chi, St => rimetti(St, com)); if (E !== era) scrivi(era); });
+}
+/** L'oggetto che si scrive sul computer, in una pagina sua (js/pagine/editorOggetto.js). k: quello da correggere; se no nome e da, come per
+    uno nuovo. elenco(v): il catalogo come sarebbe salvando; salva(v, a): lo scrive, e con a { chi, come } lo mette anche in un inventario. Risponde con la sua chiave. */
+export function schedaEditor({ k = null, nome = "", da = null }) {
+  const mio = D, m = k ? moduloVoce(k) : moduloNuovo(ctx, { nome, da }), elenco = v => conNoto(salvata(m.dopo(v)), chiave(v.nome), v.noto);
+  return { ...m, nuovo: !k, elenco, vivo: () => !!E && D === mio && (!k || !!E[k]), valori: () => ({ ...m.valori(), noto: !!(k && E[k].noto) }),
+    riepilogo: D.riepilogo, personaggi: () => { const suo = k && righeCatalogo(E, D.personaggi()).find(r => r.k === k); return D.personaggi().map(p => ({ ...p, ha: !!suo && suo.chi.includes(p.nome) })); },
+    salva(v, a = null) { const N = elenco(v), K = chiave(v.nome); if (a) dai(N, K, a); else cambia(N, `${k ? "Salvato" : "Nel catalogo"}: ${N[K].n}`); return K; } };
 }
 
 /* nello zaino di qualcuno. Se il gruppo non sa che cos'è gli si può dare con il nome di quello che si vede */
@@ -151,10 +172,7 @@ export function apriDai(k, { indietro = null } = {}) {
   const d = E[k], pg = D.personaggi(), hanno = righeCatalogo(E, pg).find(r => r.k === k).chi;
   if (!pg.length) return D.avvisa("In questa campagna non c'è ancora un personaggio in gioco.", 4000);
   return apriPagina(ctx, { indietro, finito: v => {
-    const p = pg.find(x => x.k === v.chi), nome = v.come.replace(/\s+/g, " ").trim(), era = E, sa = !!d.noto || v.noto, prima = clone(p.S); let com = null;
-    const N = conNoto(conAltroNome(E, k, nome), k, sa); if (JSON.stringify(N) !== JSON.stringify(E)) scrivi(N);
-    D.modifica(v.chi, St => { Object.assign(St, conMassimo(St, daiA(St, nome, sa ? d : null))); com = differenze(prima, St); });
-    (indietro || chiudiCosa)(); D.conAnnulla(`Nell'inventario di ${p.nome}: ${nome}`, () => { D.modifica(v.chi, St => rimetti(St, com)); if (E !== era) scrivi(era); });
+    dai(E, k, v); (indietro || chiudiCosa)();
   }, modulo: {
     titolo: `A chi va ${d.n}?`, si: "Mettilo nel suo inventario",
     campi: [

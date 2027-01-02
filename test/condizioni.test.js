@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CONDS } from "../js/regole/base.js";
-import { COSA_FA, conCondizione, conDurata, dettoConcentrazione, spiega, vociDurata } from "../js/regole/condizioni.js";
+import { COSA_FA, conCondizione, conDurata, dettoConcentrazione, spiega, velocitaOra, vociDurata } from "../js/regole/condizioni.js";
 
 test("ogni condizione della scheda ha la sua spiegazione", () => {
   for (const c of CONDS) assert.ok((COSA_FA[c] || "").length > 10, `manca la spiegazione di ${c}`);
@@ -81,4 +81,16 @@ test("quando la concentrazione finisce così, l'avviso dice quale incantesimo e 
   const S = { conds: [], conc: "Marchio del cacciatore" };
   assert.equal(dettoConcentrazione(S, conCondizione(S, "Stordito"), "Stordito"), "Stordito: finisce la concentrazione su Marchio del cacciatore");
   assert.equal(dettoConcentrazione(S, conCondizione(S, "Prono"), "Prono"), "");
+});
+
+/* ---------- la velocità di adesso ---------- */
+test("la velocità di adesso: indebolimento 0, 2 e 5, e chi è afferrato", () => {
+  const v = (exh, conds = []) => velocitaOra({ vel: "9 m", conds, exh });
+  assert.deepEqual(v(0), { metri: "9 m", per: "", che: "" });
+  assert.equal(v(1).metri, "9 m");
+  assert.deepEqual(v(2), { metri: "4,5 m", per: "Indebolimento 2", che: "Velocità a metà" });
+  assert.deepEqual(v(5), { metri: "0 m", per: "Indebolimento 5", che: "Velocità 0" });
+  assert.deepEqual(v(0, ["Afferrato"]), { metri: "0 m", per: "Afferrato", che: "Velocità 0" });
+  assert.equal(v(2, ["Prono", "Trattenuto"]).per, "Trattenuto");
+  assert.equal(v(0, ["Prono"]).metri, "9 m");
 });

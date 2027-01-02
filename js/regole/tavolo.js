@@ -90,11 +90,12 @@ export function dettoPf({ nome, modo, n, prima, dopo, conc = "", fallimenti = 0,
 }
 
 /** Gli avvisi in cima al Tavolo: ciò che aspetta il master, dal più urgente: [{ fa, k, titolo, sotto }]. fa dice che cosa apre il tocco,
-    k di chi è lo stemma. consegne: i file mandati dai giocatori ancora da aprire · attesa: chi ha il via e non è ancora salito, [{ id, nome }].
+    k di chi è lo stemma. consegne: i file mandati dai giocatori ancora da aprire · attesa: chi ha il via e non è ancora salito, [{ id, nome }] · proposte: quante note per il Diario da leggere.
     Un avviso nuovo (il diario, il bottino…) si aggiunge qui, e la pagina lo mostra da sola. */
-export const avvisiMaster = ({ consegne = [], attesa = [], caduti = [] }) => [
+export const avvisiMaster = ({ consegne = [], attesa = [], caduti = [], proposte = 0 }) => [
   ...caduti.map(c => ({ fa: "caduto", k: c.id, titolo: `${c.nome}: tre fallimenti contro la morte`, sotto: "Torna in vita, o ditegli addio" })),
   ...consegne.map(c => ({ fa: "consegna", k: c.k, titolo: c.titolo, sotto: c.quando })),
+  ...(proposte ? [{ fa: "diario", k: "", titolo: proposte === 1 ? "Una proposta per il Diario" : `${proposte} proposte per il Diario`, sotto: "Leggi e scegli che cosa pubblicare" }] : []),
   ...(attesa.length ? [{ fa: "livelli", k: attesa[0].id, titolo: `${elencoNomi(attesa.map(a => a.nome))} ${attesa.length === 1 ? "deve" : "devono"} ancora salire di livello`,
     sotto: `${attesa.length === 1 ? "ha" : "hanno"} già il tuo via` }] : []),
 ];

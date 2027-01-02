@@ -6,7 +6,7 @@ import { caricheDi, segnoMagico } from "./attacchi.js";
 import { quandoTorna, senzaRiposo } from "./aMano.js";
 import { comeSiLancia, livelloDi } from "./magia.js";
 import { inBreve } from "./magiaBreve.js";
-import { altriIncantesimi, conto, daScegliere } from "./magieScelte.js";
+import { altriIncantesimi, conto, daScegliere, residuo } from "./magieScelte.js";
 import { scorte } from "./munizioni.js";
 import { perOggetto, quantoCosta } from "./oggetti.js";
 import { massimo } from "./pf.js";
@@ -37,7 +37,7 @@ export function tabellaMagie(C, S, X) {
   const magie = C.magie ? C.magie(X.L, X, S) : [], altri = altriIncantesimi(S), piu = magie.length > 1, slot = slotDi(C, S, X);
   const conti = m => [...(m.trucchetti ? [{ parte: "trucchetti", che: "trucchetti", ...conto(m.trucchetti.scelti.length, m.trucchetti.limite) }] : []),
     { parte: "incantesimi", che: m.preparati ? "preparati" : "conosciuti", ...conto(m.scelti.length, m.limite) }];
-  const classi = magie.map(m => ({ id: m.id, nome: m.nome, colpire: sg(m.colpire), cd: m.cd, manca: daScegliere([m]).length > 0, conti: conti(m) }));
+  const classi = magie.map(m => ({ id: m.id, nome: m.nome, colpire: sg(m.colpire), cd: m.cd, manca: daScegliere([m]).length > 0, conti: conti(m), detto: residuo(conti(m)) }));
   /* di tutte le classi insieme, divisi per livello: gli slot sono in comune */
   const voci = [], visti = new Set();
   magie.forEach(m => [...(m.trucchetti ? m.trucchetti.scelti : []), ...m.fissi, ...m.scelti].forEach(i => {

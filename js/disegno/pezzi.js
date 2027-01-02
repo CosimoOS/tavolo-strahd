@@ -66,6 +66,8 @@ export const fatti = l => `<div class="fatti" style="--n:${l.length}">${l.map(([
 /** I comandi di una pagina, tutti in un elenco: sul telefono una riga ciascuno, sul computer in fila. In fondo quello che chiude o toglie («male»: si
     legge in rosso; «rosso»: aspetta la conferma). voci: [attributi, icona, nome, tono]; quelle che adesso non servono si passano vuote. */
 export const comandi = voci => { const v = voci.filter(Boolean); return v.length ? `<ul class="fare">${v.map(([att, f, nome, tono]) => `<li><button type="button" class="b${tono ? ` ${tono}` : ""}" ${att}>${ico(f)}<span>${nome}</span></button></li>`).join("")}</ul>` : ""; };
+/** Il filo d'oro con la losanga in mezzo. */
+export const FREGIO = `<i class="fregio" aria-hidden="true"></i>`;
 export const lista = l => `<ul>${l.map(x => `<li>${x}</li>`).join("")}</ul>`;
 /** Il segno del tasto che toglie l'ultima cifra, nei tastierini. */
 export const CANCELLA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/></svg>`;

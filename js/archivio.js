@@ -10,9 +10,12 @@
      scrivi(percorso, dati)   → salva un documento intero
      aggiorna(percorso, campi)→ cambia solo alcuni campi di un documento che esiste già; il nome può entrare in profondità
                                 ("personaggi.lia") e CANCELLA al posto del valore toglie la voce (js/regole/campi.js)
+     transazione([p…], fn)    → legge e scrive in un colpo solo: fn(i documenti di adesso, null se non ci sono) dice che cosa fare di ognuno,
+                                { campi } o { dati } (null = niente), oppure null per non scrivere. Se intanto qualcuno li cambia fn si rifà da
+                                capo, quindi deve solo decidere. Vero se ha scritto. Serve la rete: senza, è un errore (non resta in coda)
 
-   Opzione {anchePropri:true} di ascolta: avvisa anche delle modifiche fatte da questo telefono.
-   La scheda non la usa (si aggiorna da sola), lo scontro sì (aspetta la conferma dall'archivio).
+   Opzione {anchePropri:true} di ascolta: avvisa anche delle modifiche fatte da questo telefono. Senza, mentre una modifica propria è in
+   viaggio si perdono anche quelle degli altri: la scheda e lo scontro la usano.
 
    Un "percorso" è tipo "personaggi/ireena": raccolta/documento, come cartella/file. */
 
@@ -26,7 +29,7 @@ export class ErroreAccesso extends Error {}
     (js/regole/campagne.js: la prima campagna resta dov'è, le altre stanno sotto campagne/<id>/). */
 export function nellaCampagna(a, campagna = CAMPAGNA_BASE) {
   const via = nome => (p, ...altro) => a[nome](percorso(campagna, p), ...altro);
-  return { ...a, campagna, ...Object.fromEntries(["leggi", "leggiRaccolta", "ascolta", "ascoltaRaccolta", "scrivi", "aggiorna"].map(n => [n, via(n)])) };
+  return { ...a, campagna, transazione: (ps, fn) => a.transazione(ps.map(p => percorso(campagna, p)), fn), ...Object.fromEntries(["leggi", "leggiRaccolta", "ascolta", "ascoltaRaccolta", "scrivi", "aggiorna"].map(n => [n, via(n)])) };
 }
 
 export async function creaArchivio(cfg) {
@@ -93,6 +96,12 @@ function archivioLocale(cfg) {
       const v = leggi(p); if (!v) throw new Error("Documento assente: " + p);
       localStorage.setItem(PREF + p, JSON.stringify(conCampi(v, campi))); avvisa(p, true);
     },
+    async transazione(ps, fn) {
+      const azioni = fn(ps.map(leggi)); if (!azioni) return false;
+      ps.forEach((p, i) => { const a = azioni[i]; if (a) localStorage.setItem(PREF + p, JSON.stringify(a.dati || conCampi(leggi(p), a.campi))); });
+      ps.forEach((p, i) => { if (azioni[i]) avvisa(p, true); });
+      return true;
+    },
   };
 }
 
@@ -112,6 +121,7 @@ async function archivioFirebase(cfg) {
     localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }),
     ...(cfg.collegamentoRobusto ? { experimentalForceLongPolling: true } : {}),
   });
+  const pronti = campi => Object.fromEntries(Object.entries(campi).map(([k, v]) => [k, v === CANCELLA ? F.deleteField() : incarta(v)]));
   const email = profilo => `${profilo}@${cfg.dominioEmail}`;
   const profiloDi = u => (u && u.email ? u.email.split("@")[0] : null);
 
@@ -146,9 +156,19 @@ async function archivioFirebase(cfg) {
       catch (e) { if (e && e.code === "permission-denied") e.solaLettura = true; throw e; }
     },
     async aggiorna(p, campi) {
-      const pronti = Object.fromEntries(Object.entries(campi).map(([k, v]) => [k, v === CANCELLA ? F.deleteField() : incarta(v)]));
-      try { await F.updateDoc(F.doc(db, p), pronti); }
+      try { await F.updateDoc(F.doc(db, p), pronti(campi)); }
       catch (e) { if (e && e.code === "permission-denied") e.solaLettura = true; throw e; }
+    },
+    async transazione(ps, fn) {
+      const rif = ps.map(p => F.doc(db, p));
+      try {
+        return await F.runTransaction(db, async t => {
+          const azioni = fn((await Promise.all(rif.map(r => t.get(r)))).map(d => d.exists() ? scarta(d.data()) : null));
+          if (!azioni) return false;
+          azioni.forEach((a, i) => { if (a) a.dati ? t.set(rif[i], incarta(a.dati)) : t.update(rif[i], pronti(a.campi)); });
+          return true;
+        });
+      } catch (e) { if (e && e.code === "permission-denied") e.solaLettura = true; throw e; }
     },
   };
 }
@@ -156,5 +176,5 @@ async function archivioFirebase(cfg) {
 /** Sola lettura (?sololettura nell'indirizzo): l'app legge e mostra tutto, ma non scrive niente nell'archivio,
     nemmeno le correzioni automatiche. Serve per scaricare una copia dei dati veri prima di pubblicare una versione nuova. */
 export function soloLettura(a) {
-  return { ...a, solaLettura: true, async scrivi() {}, async aggiorna() {} };
+  return { ...a, solaLettura: true, async scrivi() {}, async aggiorna() {}, async transazione() { return true; } };
 }

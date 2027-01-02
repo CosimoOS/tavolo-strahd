@@ -1,7 +1,7 @@
 /* Gli oggetti della campagna: li descrive il master, e il gruppo li conosce solo quando lui lo decide. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { perIlGruppo, righeCatalogo, conNoto, senzaVoce, importaOggetti, schedaFinta, daScheda, segreto, daiA, daDescrivere, appenaNoti, conAltroNome, conNomiDiPrima, dettoCatalogo } from "../js/regole/catalogo.js";
+import { consegna, riceve, perIlGruppo, righeCatalogo, conNoto, senzaVoce, importaOggetti, schedaFinta, daScheda, segreto, daiA, daDescrivere, appenaNoti, conAltroNome, conNomiDiPrima, dettoCatalogo } from "../js/regole/catalogo.js";
 import { conosci, definizione } from "../js/regole/oggetti.js";
 import { conPezzo, scriviOggetto, nuovoOggetto, valoriOggetto } from "../js/regole/oggettoMio.js";
 
@@ -166,4 +166,29 @@ test("la scheda finta tiene gli oggetti sempre nello stesso ordine, comunque arr
 test("aggiungendo un bonus o un incantesimo a un oggetto del catalogo restano gli altri nomi, la nota e se il gruppo lo conosce", () => {
   const N = daScheda(conPezzo(schedaFinta(E), 1, "eff", null, { cosa: "ca", come: "piu", n: 1 }))["statuetta di giada"];
   assert.deepEqual(N.di, statua.di); assert.equal(N.nota, statua.nota); assert.equal(N.noto, false); assert.equal(N.eff.length, 1);
+});
+
+/* ---------- l'anteprima e la consegna: quello che si vede prima è quello che arriva ---------- */
+const LANTERNA = { n: "La lanterna del guado", tipo: "altro", t: "Sulla base è inciso il sigillo della torre.", di: ["Vecchia lanterna"], nota: "Apre la cripta." };
+const SEGRETI = ["guado", "sigillo", "cripta"], dice = x => SEGRETI.filter(s => JSON.stringify(x).includes(s));
+
+test("chi riceve un oggetto che il gruppo non conosce vede solo il nome scelto", () => {
+  assert.deepEqual(riceve(LANTERNA, "Vecchia lanterna"), { nome: "Vecchia lanterna", d: null });
+  assert.deepEqual(dice(riceve(LANTERNA, "Vecchia lanterna")), []);
+});
+test("se il gruppo lo conosce legge nome vero e descrizione, mai la nota del master", () => {
+  const r = riceve({ ...LANTERNA, noto: true }, "Vecchia lanterna");
+  assert.equal(r.nome, "La lanterna del guado"); assert.equal(r.d.t, LANTERNA.t); assert.deepEqual(dice(r), ["guado", "sigillo"]);
+});
+test("consegnare un segreto: né sulla scheda né in quello che legge il gruppo c'è una parola in più", () => {
+  const prima = { lanterna: LANTERNA }, S0 = scheda(["Torcia"]), copia = JSON.stringify([prima, S0]);
+  const { elenco, S } = consegna(prima, "lanterna", S0, "  Cosa di   ottone ");
+  assert.deepEqual(S.inv, ["Torcia", "Cosa di ottone"]);
+  assert.deepEqual(dice([S, perIlGruppo(elenco)]), []);
+  assert.deepEqual(elenco.lanterna.di, ["Vecchia lanterna", "Cosa di ottone"], "il nome dato resta tra i suoi, per riconoscerlo dopo");
+  assert.equal(JSON.stringify([prima, S0]), copia, "quello che c'era non si tocca");
+});
+test("consegnare facendolo conoscere: arriva esattamente quello che mostrava l'anteprima", () => {
+  const { elenco, S } = consegna({ lanterna: LANTERNA }, "lanterna", scheda([]), "Vecchia lanterna", true), r = riceve(elenco.lanterna, "Vecchia lanterna");
+  assert.deepEqual(S.inv, [r.nome]); assert.deepEqual(perIlGruppo(elenco).lanterna, r.d); assert.deepEqual(dice(S), ["guado"], "sulla scheda c'è il nome: il resto lo legge dal catalogo");
 });

@@ -59,7 +59,7 @@ test("master che guarda la scheda di un giocatore: il titolo è il nome di quel 
 });
 
 test("senza un nome (scheda non ancora pronta) resta il nome dell'app", () => {
-  assert.equal(titoloFinestra({ master: false, sezione: "scheda", nome: "", titoli: TITOLI }), "Il tavolo");
+  assert.equal(titoloFinestra({ master: false, sezione: "scheda", nome: "", titoli: TITOLI }), "Rollbound");
 });
 
 /* sul telefono, quando un tocco fa ridisegnare la pagina, il comando toccato deve restare sotto il dito */

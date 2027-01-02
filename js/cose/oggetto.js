@@ -38,8 +38,8 @@ const NON_CE = "Questo oggetto non è più nell'inventario.";
 const veste = v => v.tipo === "armatura" || v.tipo === "scudo", conta = v => v.max > 0;
 const CAMPI = [
   { id: "nome", tipo: "testo", etichetta: "Nome", max: 80, segnaposto: "Es. Corno del custode" },
-  { id: "tipo", tipo: "scelta", etichetta: "Che cos'è", opzioni: Object.entries(CATEGORIE) },
-  { id: "fig", tipo: "figura", etichetta: "Disegno", opzioni: FIGURE_OGGETTI, ora: v => figuraOggetto(v.nome, { tipo: v.tipo, arma: { da: v.da }, fig: v.fig }) },
+  { id: "tipo", tipo: "scelta", etichetta: "Tipo", opzioni: Object.entries(CATEGORIE) },
+  { id: "fig", tipo: "figura", etichetta: "Simbolo", opzioni: FIGURE_OGGETTI, ora: v => figuraOggetto(v.nome, { tipo: v.tipo, arma: { da: v.da }, fig: v.fig }) },
   { id: "raro", tipo: "scelta", etichetta: "Rarità", opzioni: [["", "Non è magico"], ...RARITA.map(r => [r, maiuscola(r)])] },
   { id: "t", tipo: "area", etichetta: "Descrizione", righe: 5, max: 2000, segnaposto: "Com'è fatto, che cosa fa, da dove viene…" },
   { id: "base", tipo: "numero", etichetta: v => v.tipo === "scudo" ? "Quanto dà alla CA" : "CA di base", mezza: true, min: 0, max: 30, se: veste },
@@ -57,7 +57,7 @@ const CAMPI = [
   { id: "torna", tipo: "testo", etichetta: "Quante ne tornano", max: 12, segnaposto: "Tutte", aiuto: "Un tiro o un numero: 1d6+1, oppure 2. Se tornano tutte lascialo vuoto.", se: v => conta(v) && v.riposo === "lungo" },
 ];
 /* nel catalogo del master ci sono due cose in più: come altro lo si chiama, e quello che non deve sapere nessuno */
-const CAMPI_MASTER = [...CAMPI.slice(0, 5), { id: "altri", tipo: "testo", etichetta: "Altri nomi", max: 400, segnaposto: "Es. corno di bronzo, il corno verde", aiuto: "Separati da una virgola. Chi ha nell'inventario una cosa che si chiama così è come se avesse questa." }, ...CAMPI.slice(5),
+const CAMPI_MASTER = [{ ...CAMPI[0], etichetta: "Nome vero" }, ...CAMPI.slice(1, 5), { id: "altri", tipo: "testo", etichetta: "Altri nomi", max: 400, segnaposto: "Es. corno di bronzo, il corno verde", aiuto: "Separati da una virgola. Chi ne ha uno nell'inventario ha questo oggetto." }, ...CAMPI.slice(5),
   { id: "titNota", tipo: "titolo", etichetta: "Lo sai solo tu" }, { id: "nota", tipo: "area", etichetta: "Nota", righe: 3, max: 1200, segnaposto: "Dove si trova, chi lo cerca, che cosa succede se…", aiuto: "I giocatori non la leggono mai, nemmeno dopo che conoscono l'oggetto." }];
 const QUANTI = { id: "quanti", tipo: "numero", etichetta: "Quanti", min: 1, max: 999 };
 /* scelto che è uno scudo o un'armatura, i numeri partono da quelli giusti */
@@ -70,14 +70,17 @@ export function moduloOggetto(ctx, k = null) {
   return { campi: CAMPI_MASTER, cambia, manca: v => manca(v) || doppio(v), anteprima: () => "" };
 }
 
-/** Un oggetto nuovo, scritto a mano: entra nello zaino con la sua descrizione. nome: già scritto (cercandolo). da: quello da cui si parte. */
+/** Il modulo di un oggetto nuovo. nome: già scritto (cercandolo). da: quello da cui si parte. */
+export function moduloNuovo(ctx, { nome = "", da = null } = {}) {
+  const d = da && daScrivere({ oggetti: { [chiave(da.n)]: da } }, da.n);
+  return { ...moduloOggetto(ctx), valori: () => ({ ...valoriDi(d, maiuscola(nome)), altri: "", quanti: 1 }), dopo: v => { const r = nuovoOggetto(ctx.S, v, v.quanti, d); return r && conMassimo(ctx.S, r.S); } };
+}
+/** Un oggetto nuovo, scritto a mano: entra nello zaino con la sua descrizione. */
 export function apriOggettoNuovo(ctx, { nome = "", da = null, indietro = null, finito = null } = {}) {
-  const d = da && daScrivere({ oggetti: { [chiave(da.n)]: da } }, da.n), m = moduloOggetto(ctx);
-  const N = v => { const r = nuovoOggetto(ctx.S, v, v.quanti, d); return r && conMassimo(ctx.S, r.S); };
+  const m = moduloNuovo(ctx, { nome, da });
   return apriPagina(ctx, { indietro, finito, modulo: { ...m,
     titolo: "Un oggetto", si: "Aggiungi", aiuto: ctx.catalogo ? "Lo vedi solo tu, finché non lo fai conoscere al gruppo." : "Scrivi quello che sai: il resto lo aggiungi quando lo scopri.",
-    campi: ctx.catalogo ? m.campi : [...CAMPI.slice(0, 5), QUANTI, ...CAMPI.slice(5)],
-    valori: () => ({ ...valoriDi(d, maiuscola(nome)), altri: "", quanti: 1 }), dopo: N, detto: v => `Nell'inventario: ${v.nome.trim()}` } });
+    campi: ctx.catalogo ? m.campi : [...CAMPI.slice(0, 5), QUANTI, ...CAMPI.slice(5)], detto: v => `Nell'inventario: ${v.nome.trim()}` } });
 }
 
 /* ---------- la pagina ---------- */

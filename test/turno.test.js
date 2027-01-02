@@ -163,3 +163,23 @@ test("incantesimi a raggi (Deflagrazione occulta): un'azione sola, un raggio per
   /* il gettone Azione toccato a mano chiude i raggi rimasti */
   assert.equal(statoTurno(giraAzione(dopoRaggio(null, K, 3, EB), K), K, 1).raggio, null);
 });
+
+/* ---- chi di un gruppo ha già agito ---- */
+test("chi ha agito: per creatura, per turno del gruppo, senza confondere i turni", async () => {
+  const { haAgito, segnaAgito } = await import("../js/regole/turno.js");
+  const scontro = (round, turno) => ({ id: "s1", round, turno, ordine: [{ id: "rex" }, { id: "gn1" }, { id: "gn3" }] }), K1 = chiaveTurno(scontro(1, 1));
+  let a = {};
+  assert.deepEqual(haAgito(undefined, "gn1", K1), [], "all'inizio nessuno");
+  a = { ...a, gn1: segnaAgito(a, "gn1", K1, "n1", true) };
+  assert.deepEqual(haAgito(a, "gn1", K1), ["n1"]);
+  assert.deepEqual(segnaAgito(a, "gn1", K1, "n1", true).ids, ["n1"], "un doppio tocco non la conta due volte");
+  a = { ...a, gn1: segnaAgito(a, "gn1", K1, "n2", true) };
+  assert.deepEqual(haAgito(a, "gn1", K1), ["n1", "n2"]);
+  a = { ...a, gn1: segnaAgito(a, "gn1", K1, "n1", false) };
+  assert.deepEqual(haAgito(a, "gn1", K1), ["n2"], "annullare riguarda solo quella");
+  /* un altro gruppo segna i suoi, poi si torna indietro: il primo ritrova i propri */
+  a = { ...a, gn3: segnaAgito(a, "gn3", chiaveTurno(scontro(1, 2)), "n3", true) };
+  assert.deepEqual(haAgito(a, "gn1", K1), ["n2"]);
+  assert.deepEqual(haAgito(a, "gn1", chiaveTurno(scontro(2, 1))), [], "al round dopo si ricomincia");
+  assert.deepEqual(haAgito(a, "gn1", chiaveTurno({ ...scontro(1, 1), id: "s2" })), [], "e in un altro scontro anche");
+});

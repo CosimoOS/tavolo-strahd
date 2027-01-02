@@ -39,6 +39,13 @@ export const carte = () => ({ [CAMPAGNA_BASE]: BASE, ...CARTE });
 /** La campagna che questo telefono sta giocando ("" = non si è ancora scelto). */
 export const campagnaRicordata = () => scelta;
 export function ricordaCampagna(id) { scelta = id; scriviTelefono(SCELTA, id); }
+/* l'ultimo eroe aperto su questo telefono, campagna per campagna: di chi è e come si chiama, le due cose che stanno già sulla carta pubblica */
+const ULTIMI = RICORDO + "-ultimi";
+export const ultimoRicordato = campagna => (leggiTelefono(ULTIMI) || {})[campagna];
+export function ricordaUltimo(accesso, personaggio) {
+  const tutti = leggiTelefono(ULTIMI) || {}, c = scelta || CAMPAGNA_BASE, ora = tutti[c];
+  if (!ora || ora.accesso !== accesso || ora.personaggio !== personaggio) scriviTelefono(ULTIMI, { ...tutti, [c]: { accesso, personaggio } });
+}
 /** Chiama f a ogni cambio delle carte; restituisce la funzione per smettere. */
 export const suCarte = f => { ascoltatori.add(f); return () => ascoltatori.delete(f); };
 

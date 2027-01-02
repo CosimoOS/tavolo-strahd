@@ -20,6 +20,11 @@
     (o arriva un rinforzo) i posti cambiano, ma il turno resta quello di chi lo sta giocando. */
 export const chiaveTurno = SC => { const v = (SC.ordine || [])[SC.turno]; return `${SC.id}:${SC.round}:${v ? v.id : SC.turno}`; };
 
+/** Chi di un gruppo del master ha già agito. Si tiene accanto alle creature (dm/campo, che i giocatori non leggono), gruppo per gruppo e con la chiave del
+    suo turno: al round dopo si riparte da zero, e tornando indietro si ritrova com'era. */
+export const haAgito = (agito, gruppo, chiave) => { const a = (agito || {})[gruppo]; return a && a.chiave === chiave ? a.ids : []; };
+export const segnaAgito = (agito, gruppo, chiave, id, si) => ({ chiave, ids: [...haAgito(agito, gruppo, chiave).filter(x => x !== id), ...(si ? [id] : [])] });
+
 /** Il conto del turno: se è di un altro turno (o di una versione vecchia dell'app) si riparte da zero. */
 export function contoTurno(az, chiave) {
   return az && az.chiave === chiave && "restano" in az ? { extra: 0, bonus: false, ...az } : { chiave, azioni: 0, restano: 0, extra: 0, bonus: false };

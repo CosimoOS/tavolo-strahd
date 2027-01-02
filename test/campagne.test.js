@@ -1,7 +1,7 @@
 /* Test delle campagne: la carta che si legge all'ingresso (nome, inizio, persone, personaggi), la scelta e una campagna nuova. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { stendardiIngresso, CAMPAGNA_BASE, percorso, cartaCampagna, cartaValida, tessere, chiGioca, dataEstesa, iniziata, dalGiorno, ordina, daScegliere, nuovaCampagna, nuovoIdCampagna, conPersonaDi, chiaveRicordo, stemmaSullaCarta } from "../js/regole/campagne.js";
+import { inVigore, stendardiIngresso, CAMPAGNA_BASE, percorso, cartaCampagna, cartaValida, tessere, chiGioca, dataEstesa, iniziata, dalGiorno, ordina, daScegliere, nuovaCampagna, nuovoIdCampagna, conPersonaDi, chiaveRicordo, stemmaSullaCarta, ultimoEroe } from "../js/regole/campagne.js";
 import { normalizzaGruppo, conPersona, conPersonaggio, congeda, conInizio, conChiusa, accessi, schedeDi, eMaster } from "../js/regole/gruppo.js";
 
 const BASE = { nome: "La maledizione di Strahd", master: "dm",
@@ -134,4 +134,25 @@ test("gli stendardi dell'ingresso: uno per ogni personaggio in gioco, il master 
 test("all'ingresso chi non ha ancora un personaggio ha lo stendardo con il suo nome", () => {
   const g = nuovaCampagna({ nome: "Le cripte", master: "rex", giocatori: ["petrus"], nomi: { petrus: "Eva" } });
   assert.deepEqual(stendardiIngresso(cartaCampagna(g, info)).map(t => [t.titolo, t.sotto, t.personaggio]), [["Eva", "ancora senza personaggio", ""], ["Master", "", ""]]);
+});
+
+test("l'ultimo eroe da riprendere: solo se è ancora una delle carte, e una sola", () => {
+  const carte = stendardiIngresso(cartaCampagna(base(), info)), posto = (accesso, personaggio) => ultimoEroe(carte, { accesso, personaggio });
+  assert.equal(carte[posto("rombosogliola", "Rombosogliola")].titolo, "Rombosogliola");
+  assert.equal(carte[posto("rombosogliola", "Ireena")].titolo, "Ireena", "stesso accesso, un altro eroe: il profilo da solo non basta");
+  assert.equal(posto("rex", "Ireena"), -1, "non è più sua");
+  assert.equal(posto("petrus", "Gandalf"), -1, "non c'è più, o ha cambiato nome");
+  assert.equal(posto("dm", ""), -1, "il master non è un eroe");
+  for (const r of [undefined, null, "", 3, {}, []]) assert.equal(ultimoEroe(carte, r), -1, "un ricordo che non si legge");
+  assert.equal(ultimoEroe([carte[0], { ...carte[0] }], { accesso: carte[0].accesso, personaggio: carte[0].personaggio }), -1, "due uguali: non si sa quale");
+  const senza = stendardiIngresso(cartaCampagna(congeda(base(), "rex", { motivo: "", dal: 1 }), info));
+  assert.equal(ultimoEroe(senza, { accesso: "rex", personaggio: "Rex" }), -1, "in congedo non si riprende"); assert.equal(ultimoEroe(senza, { accesso: "rex", personaggio: "" }), -1);
+});
+
+test("le regole del tavolo si leggono per nome, con quante sono", () => {
+  const R = [["tasha", "Tasha"], ["infinite", "munizioni comuni infinite"], ["libera", "salita libera"]];
+  assert.deepEqual(inVigore(R, { tasha: true, infinite: true, salite: {} }), { nomi: "Tasha, munizioni comuni infinite", quante: "2 su 3" });
+  assert.deepEqual(inVigore(R, { infinite: true }), { nomi: "Munizioni comuni infinite", quante: "1 su 3" });
+  assert.deepEqual(inVigore(R, {}), { nomi: "Nessuna accesa", quante: "0 su 3" });
+  assert.deepEqual(inVigore(R, { tasha: true, infinite: true, libera: true }), { nomi: "Tutte accese", quante: "3 su 3" });
 });

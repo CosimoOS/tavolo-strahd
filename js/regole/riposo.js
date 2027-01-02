@@ -43,6 +43,11 @@ export function dadiDelRiposo(C, S, n = 0, cos = null) {
   return { restano: Math.max(0, (r ? r.max : S.level) - (S.dv || 0)), detto: n ? `${tira}${piu ? ` e ${piu > 0 ? "aggiungi" : "togli"} ${Math.abs(piu)}` : ""}` : "" };
 }
 
+/** Che cosa ridà ogni dado vita speso: «1d10 + 2», o «1d10 + 2 o 1d8 + 2» per chi ha due classi. */
+export const perDado = (C, S) => { const m = calcola(C, S).M.cos; return C.dadi(S).map(([d]) => `1d${d}${m ? ` ${m > 0 ? "+" : "−"} ${Math.abs(m)}` : ""}`).join(" o "); };
+/** Quanti dadi vita spesi ridà al massimo un riposo lungo: metà dei livelli, almeno uno. */
+export const dadiColLungo = S => Math.max(1, Math.floor(S.level / 2));
+
 export function riposoConDadi(C, S, { dadi = 0, pf = 0 } = {}) {
   const n = Math.min(dadi, dadiDelRiposo(C, S).restano); if (!n) return riposo(C, S, "breve");
   const r = ricaricato(C, S, "breve"), campi = { ...r.campi, dv: (S.dv || 0) + n, ...(pf ? cura(S, pf) : {}), ...(pf && S.hp === 0 ? { deathS: 0, deathF: 0 } : {}) };
@@ -52,7 +57,7 @@ export function riposoConDadi(C, S, { dadi = 0, pf = 0 } = {}) {
 export function riposo(C, S, quale, tira) {
   const { campi, torna, coda } = ricaricato(C, S, quale, tira);
   if (quale === "breve") return { campi, testo: `Riposo breve: ${torna || "non c'era niente da ricaricare"}${coda}` };
-  const dadi = Math.min(S.dv || 0, Math.max(1, Math.floor(S.level / 2)));
+  const dadi = Math.min(S.dv || 0, dadiColLungo(S));
   Object.assign(campi, dopoRiposoLungo(S), { effetti: effettiDopo(S), conc: "", dv: (S.dv || 0) - dadi, deathS: 0, deathF: 0, exh: Math.max(0, (S.exh || 0) - 1) });
   const resta = "riduzione" in campi ? campi.riduzione : S.riduzione;
   return { campi, testo: `Riposo lungo: PF pieni${dadi ? ` e ${dadi} ${dadi === 1 ? "dado" : "dadi"} vita di nuovo pronti` : ""}${resta ? ` · il massimo resta ridotto di ${resta}` : ""}${coda}` };

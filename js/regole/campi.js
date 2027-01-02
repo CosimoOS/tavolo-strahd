@@ -21,3 +21,14 @@ function metti(o, [k, ...resto], v) {
   const { [k]: via, ...altri } = o;
   return altri;
 }
+
+/** Due valori sono lo stesso valore? L'archivio può ridare le voci di un oggetto in un altro ordine: non conta. */
+export function uguali(a, b) {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+  const k = Object.keys(a); return k.length === Object.keys(b).length && k.every(x => x in b && uguali(a[x], b[x]));
+}
+/** I campi da passare ad aggiorna() per andare da un documento all'altro: solo le voci diverse, CANCELLA per quelle tolte.
+    shortcut: ogni voce della scheda va intera (le monete, l'inventario); se due persone cambiano la stessa voce nello stesso momento resta l'ultima. */
+export const cambiati = (prima, dopo) => Object.fromEntries([...new Set([...Object.keys(prima), ...Object.keys(dopo)])]
+  .filter(k => !uguali(prima[k], dopo[k])).map(k => [k, k in dopo ? dopo[k] : CANCELLA]));

@@ -55,7 +55,9 @@ const fatta = (v, r) => v.fatti.some(f => f.id === r.id);
 function riga(q, v, r, motivo = true) {
   const su = v.aperta === r.id, ok = fatta(v, r);
   const testo = ok ? `<span class="fatta">${ico("fatto")}fatto in questo turno</span>` : motivo ? "" : esc(conUnita(r.breve));
-  return `<li class="tt-voce${su ? " su" : ""}">${mossa(q, ok ? { ...r, spenta: "" } : r, { att: `data-tt="apri" data-id="${esc(r.id)}" aria-expanded="${su}"`, sotto: testo, ferme: true, giu: true })}${su ? `<div class="tt-corpo">${corpo(q, v, r)}</div>` : ""}</li>`;
+  /* qui la concentrazione si dice a parole: chi sta per lanciare deve saperlo prima */
+  const conc = r.conc && !r.num && !ok && !r.spenta ? `${testo || esc(conUnita(r.breve))}<span class="e-conc">richiede concentrazione</span>` : testo;
+  return `<li class="tt-voce${su ? " su" : ""}">${mossa(q, ok ? { ...r, spenta: "" } : conc === testo ? r : { ...r, conc: false }, { att: `data-tt="apri" data-id="${esc(r.id)}" aria-expanded="${su}"`, sotto: conc, ferme: true, giu: true })}${su ? `<div class="tt-corpo">${corpo(q, v, r)}</div>` : ""}</li>`;
 }
 /* si può usare adesso? Fuori dal proprio turno solo la reazione, e ciò che non costa niente */
 const adesso = (q, x) => q.mio || x.costo === null || x.costo === "reazione";
@@ -118,7 +120,7 @@ function parte(q, v, k, { nome = "", prima = [], destra = "", sotto = "", dopo =
   s.gruppi.forEach(g => g.voci.every(via) ? andate.push(...g.voci) : righe.push(insieme(q, v, g)));
   if (andate.length) { const id = `no-${k}`, su = v.gruppi.has(id), motivi = [...new Set(andate.map(r => r.spenta))];
     righe.push(`<li>${gruppo({ nomi: andate.map(r => r.nome), nota: perche || motivi.length > 1 ? "" : motivi[0] }, { att: `data-tt="andate" data-id="${id}"`, su, cl: " andate", dentro: `<ul>${su ? andate.map(r => riga(q, v, r, !perche)).join("") : ""}</ul>` })}</li>`); }
-  return `<section data-mk="t-${k}"><header><div><h2>${nome || s.titolo}</h2>${sotto}</div>${destra || (perche ? `<span class="tt-nota">${perche}</span>` : "")}</header><ul>${prima.join("")}${righe.join("")}</ul>${dopo}</section>`;
+  return `<section data-mk="t-${k}"><header><h2>${nome || s.titolo}</h2>${destra || (perche ? `<span class="tt-nota">${perche}</span>` : "")}</header>${sotto}<ul>${prima.join("")}${righe.join("")}</ul>${dopo}</section>`;
 }
 /* gli incantesimi e le azioni di tutti: chiusi dicono i nomi, si aprono lì */
 function insieme(q, v, g) {
@@ -135,9 +137,9 @@ function conArma(q, w) {
 function attacchi(q, v) {
   const { p, mio } = q, { fatti, tot, segnati } = p.attacchi, s = q.parti.get("attacchi"), numeri = p.armi.length || s.voci.some(r => r.num);
   const losanga = i => { const on = segnati.includes(i); return `<button class="pip${on ? " on" : ""}" type="button" data-tt="conto" data-i="${i}" data-n="${on ? -1 : 1}" aria-label="${on ? "Attacco fatto: tocca per riaverlo" : "Attacco da fare: tocca per segnarlo"}"><i></i></button>`; };
-  const conto = mio && tot ? `<p class="conto-a">${fatti} di ${tot} ${tot === 1 ? "fatto" : "fatti"}<span class="los pips">${Array.from({ length: tot }, (_, i) => losanga(i)).join("")}</span></p>` : !mio && tot > 1 ? `<p class="conto-a">${tot} in un turno</p>` : "";
+  const resta = tot - fatti, conto = mio && tot ? `<p class="conto-a">${!resta ? "Attacchi finiti" : `${resta} ${resta === 1 ? "attacco" : "attacchi"}${fatti ? resta === 1 ? " rimasto" : " rimasti" : ""}`}<span class="los pips">${Array.from({ length: tot }, (_, i) => losanga(i)).join("")}</span></p>` : !mio && tot > 1 ? `<p class="conto-a">${tot} attacchi</p>` : "";
   const impetuosa = mio && p.impetuosa ? `<button class="b impetuosa" type="button" data-tt="impetuosa">${medaglio("fulmine", colore(q.C), { piatto: true })}<span>Azione impetuosa<small>un'altra azione in questo turno</small></span></button>` : "";
-  return parte(q, v, "attacchi", { prima: p.armi.map(w => conArma(q, w)), sotto: conto, destra: numeri ? `<div class="colonne"><span>colpire</span><span>danni</span></div>` : "",
+  return parte(q, v, "attacchi", { prima: p.armi.map(w => conArma(q, w)), destra: conto, sotto: numeri ? `<div class="colonne"><span>colpire</span><span>danni</span></div>` : "",
     dopo: (mio && !fatti && p.armi.length ? `<p class="poco tt-come">${invito("Tocca")} l'arma ogni volta che attacchi.</p>` : "") + impetuosa });
 }
 /* le condizioni che contano adesso, e la concentrazione in corso */
@@ -173,9 +175,9 @@ export function htmlAttesa(miei, scontro, scheda) {
   if (!Q || Q.chiave !== SC.id) Q = { chiave: SC.id, per: {} };
   const v = inPagina = Q.per[pg.id] || (Q.per[pg.id] = nuova(pg, "attesa")), chi = lista.length > 1 ? scelta(k => `data-passa="${esc(k)}"`, lista.map(x => [x.id, esc(x.nome)]), pg.id) : "";
   if (d.morte && d.morte.stato !== "in-piedi") return `<div class="tt attesa">${chi}<p class="tt-fermo">${esc(pg.nome)} è a terra: finché non recupera punti ferita non può fare niente.</p></div>`;
-  const q = quadro(v, false), di = k => parte(q, v, k);
+  const q = quadro(v, false), di = (k, x) => parte(q, v, k, x), pronta = !q.p.stato.reazione ? {} : { destra: `<span class="tt-nota pronta">Disponibile</span>` };
   /* prima ciò che si può fare adesso, poi il proprio turno con ogni cosa nello stesso posto di quando tocca a lui */
-  return `<div class="tt attesa" data-mk="tt-${esc(pg.id)}">${chi}${avvisi(q.p)}${inCorso(q)}${ultimo(v)}${colonne(di("reazione"), di("quando"))}
+  return `<div class="tt attesa" data-mk="tt-${esc(pg.id)}">${chi}${avvisi(q.p)}${inCorso(q)}${ultimo(v)}${colonne(di("reazione", pronta), di("quando"))}
     <h2 class="tt-poi">Nel tuo turno</h2>${colonne(di("prima") + attacchi(q, v) + di("colpisci") + di("bonus"), di("azione"))}</div>`;
 }
 

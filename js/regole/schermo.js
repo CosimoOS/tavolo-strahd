@@ -43,5 +43,5 @@ export const righeTesto = (testo, minimo = 3, colonne = 38, tetto = 12) =>
 const PAGINE_SCHEDA = ["scheda", "azioni", "magia", "abilita", "privilegi", "zaino", "note"];
 export function titoloFinestra({ master, sezione, nome, titoli = {} }) {
   if (master && !PAGINE_SCHEDA.includes(sezione) && titoli[sezione]) return titoli[sezione];
-  return nome || "Il tavolo";
+  return nome || "Rollbound";
 }

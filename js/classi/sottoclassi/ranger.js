@@ -36,7 +36,7 @@ const conBestia = { fonte: PHB, ...compatta({
     15: [["Condividere incantesimi", "Un incantesimo che lanci su di te vale anche per il compagno, se è entro 9 m."]],
   },
 }),
-  scelte: (l, S, opz) => l === 3 && opz && opz.tasha ? [{ id: "compagno", titolo: "Che compagno hai?", opzioni: [
+  scelte: (l, S, opz) => l === 3 && opz && opz.tasha ? [{ id: "compagno", titolo: "Che compagno hai?", breve: "compagno", opzioni: [
     { id: "bestia", nome: "Una bestia vera", testo: "Un lupo, una pantera, un falco… con i numeri del Manuale dei Mostri. Attacca quando gliel'ordini con la tua azione." },
     ...Object.entries(BESTIE).map(([id, b]) => ({ id, nome: `${b.nome} (Tasha)`, testo: `Compagno primordiale, con i numeri che crescono con te e gli ordini con l'azione bonus. ${b.testo}` })),
   ] }] : [],
@@ -88,7 +88,7 @@ const sciami = { fonte: TASHA, ...compatta({
       (L, X) => `Reazione, quando subisci danni: resisti a quei danni, sparisci nello sciame e ricompari in un posto libero che vedi entro 9 m. ${perRiposo(X.P)}`]],
   }),
   voci: (L, X, S) => { const a = scelta(S, "aspetto-sciame"); return a ? [["Aspetto dello sciame", `${a}.`]] : []; },
-  scelte: l => l === 3 ? [{ id: "aspetto-sciame", tipo: "testo", titolo: "Che aspetto ha il tuo sciame?", segnaposto: "Insetti, uccellini, rametti, folletti…" }] : [],
+  scelte: l => l === 3 ? [{ id: "aspetto-sciame", tipo: "testo", titolo: "Che aspetto ha il tuo sciame?", breve: "aspetto dello sciame", segnaposto: "Insetti, uccellini, rametti, folletti…" }] : [],
   extraDanni: L => L >= 3 ? [{ id: "sciame", nome: "Sciame riunito", parti: [{ n: 1, f: L >= 11 ? 8 : 6, t: "perforanti" }], volte: "turno", nota: "una volta per turno, al posto di spostare qualcuno" }] : [],
   risorse: (L, X) => [...(L >= 7 ? [{ k: "mareaAvvolgente", nome: "Marea avvolgente", testo: "Azione bonus: voli per 1 minuto · riposo lungo", max: X.P, riposo: "lungo" }] : []),
     ...(L >= 15 ? [{ k: "dispersione", nome: "Dispersione brulicante", testo: "Reazione: resisti e ti sposti · riposo lungo", max: X.P, riposo: "lungo" }] : [])],

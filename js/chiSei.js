@@ -7,7 +7,7 @@ import { carte, suCarte } from "./campagne.js";
 import { dalGiorno, ordina } from "./regole/campagne.js";
 import { parolaPiuLunga } from "./regole/testo.js";
 import { apriCongedo, apriPersona, motivoCongedo, richiamaPg } from "./gruppo.js";
-import { aggiungi, esc, ico, lista, riga, stemma, tinte } from "./disegno/pezzi.js";
+import { FREGIO, aggiungi, esc, ico, lista, riga, stemma, tinte } from "./disegno/pezzi.js";
 import { metti } from "./disegno/morph.js";
 import { apriManda, puoMandare } from "./consegne.js";
 import { finestra, finestraAperta } from "./passi.js";
@@ -17,22 +17,24 @@ import { misure } from "./schermo.js";
 const CREDITI = `Questo lavoro include materiale del <a href="https://dnd.wizards.com/it/resources/systems-reference-document" target="_blank" rel="noopener">System Reference Document 5.1</a> («SRD 5.1») di Wizards of the Coast LLC, concesso in licenza <a href="https://creativecommons.org/licenses/by/4.0/legalcode.it" target="_blank" rel="noopener">Creative Commons Attribuzione 4.0 Internazionale</a>.`;
 
 /* { accesso, campagna, scheda: () => id aperto, classe: id → «Guerriero 7», passa: id →, esci, nuovoPersonaggio, cambiaCampagna: id →, nuovaCampagna } */
-let D = null, giu = {};   // giu: che cosa si è aperto in fondo, i crediti e le misure dello schermo
+let D = null, giu = {};   // giu: che cosa si è aperto: i crediti e le misure dello schermo in fondo, e «Gestisci» accanto ai personaggi
 export function avviaChiSei(d) { D = d; }
 const aperto = () => { const f = finestraAperta(); return f && f.chiave === "chi" && f.aperta ? f : null; };
 
 const QUESTO = `<span class="questo">${ico("fatto")}<span class="sr">quello di adesso</span></span>`;
-const parte = (titolo, dentro) => dentro ? `<section><h3>${titolo}</h3>${dentro}</section>` : "";
-const pg = (k, che, dopo) => riga({ ...che, cl: "mossa", prima: stemma(PERSONAGGI[k].stemma), n: esc(PERSONAGGI[k].name), dopo });
-const pulsante = (att, k, nome) => `<button type="button" class="b piccolo" ${att}="${esc(k)}" aria-label="${nome} ${esc(PERSONAGGI[k].name)}">${nome}</button>`;
+const parte = (titolo, dentro, accanto = "") => dentro ? `<section><header><h3>${titolo}</h3>${accanto}</header>${dentro}</section>` : "";
+const pg = (k, che, dopo) => riga({ ...che, cl: "mossa", prima: stemma(PERSONAGGI[k].stemma, { piena: true }), n: esc(PERSONAGGI[k].name), dopo });
+const pulsante = (att, k, nome, tono = "") => `<button type="button" class="b piccolo${tono}" ${att}="${esc(k)}" aria-label="${nome} ${esc(PERSONAGGI[k].name)}">${nome}</button>`;
 
 function personaggi(p) {
   if (p.master) return "";
   const ora = D.scheda(), vis = p.personaggi.filter(k => PERSONAGGI[k]), { via, caduti } = divisi(gruppoAttuale(), p.congedati.filter(k => PERSONAGGI[k])), fuori = (titolo, v) => parte(titolo, v.length ? `<div class="via-l">${lista(v.map(k => pg(k, { s: esc(motivoCongedo(k)) }, pulsante("data-fc-richiama", k, "Richiama"))))}</div>` : "");
-  /* con un personaggio solo la riga non porta da nessuna parte: si legge e basta */
-  return parte("I tuoi personaggi", lista(vis.map(k => pg(k, { apre: vis.length > 1 ? `data-fc-passa="${esc(k)}"${k === ora ? ' aria-current="true"' : ""}` : "", s: esc(D.classe(k)) },
-      `<span class="dopo">${k === ora && vis.length > 1 ? QUESTO : ""}${pulsante("data-fc-congeda", k, "Congeda")}</span>`))) + aggiungi("data-fc-nuovo", "Nuovo personaggio"))
-    + fuori("Congedati", via) + fuori("Caduti", caduti);
+  /* di solito si sceglie con chi giocare. Congedare e richiamare stanno dietro «Gestisci»; se in gioco non c'è più nessuno sono già davanti */
+  const cura = giu.gestisci || !vis.length, altri = via.length + caduti.length;
+  const stato = k => cura ? pulsante("data-fc-congeda", k, "Congeda") : k === ora ? `<span class="in-uso">In uso</span>` : pulsante("data-fc-passa", k, "Usa", " pieno");
+  return parte("I tuoi personaggi", (vis.length ? `<div class="carta">${lista(vis.map(k => pg(k, { s: esc(D.classe(k)) }, stato(k))))}</div>` : "") + aggiungi("data-fc-nuovo", "Nuovo personaggio"),
+      vis.length ? `<button type="button" class="b piccolo" data-fc-gestisci aria-expanded="${!!cura}">${cura ? "Fatto" : "Gestisci"}</button>` : "")
+    + (cura && altri ? fuori("Congedati", via) + fuori("Caduti", caduti) : "");
 }
 function campagne(accesso) {
   const g = gruppoAttuale(), altre = ordina(carte(), { di: accesso }).filter(c => c.id !== D.campagna);
@@ -45,9 +47,9 @@ function html() {
   const p = profilo(D.accesso); if (!p) return "";
   const nome = p.persona || (p.master ? "Master" : "Chi sei?");
   return `<div class="app isola chi-sei${p.master ? " argento" : ""}" style="${tinte(p.stemma)}">
-      <div class="ste-t"><div class="ste-g">${stemma(p.stemma, { piena: true })}</div><div><h2 style="--lettere:${Math.max(1, parolaPiuLunga(nome))}">${esc(nome)}</h2>
-        <p class="poco">${p.master && p.persona ? "Master, entri" : "Entri"} come «${esc(p.id)}»</p><button type="button" class="b piccolo${p.persona ? "" : " pieno"}" data-fc-nome>${p.persona ? "Cambia nome" : "Scrivi il tuo nome"}</button></div></div>
-      ${personaggi(p)}${campagne(p.id)}
+      <div class="ste-t"><div><h2 style="--lettere:${Math.max(1, parolaPiuLunga(nome))}">${esc(nome)}</h2>
+        <p class="poco">${p.master && p.persona ? "Master, entri" : "Entri"} come «${esc(p.id)}»</p><button type="button" class="b piccolo${p.persona ? "" : " pieno"}" data-fc-nome>${p.persona ? "Cambia nome" : "Scrivi il tuo nome"}</button></div></div>${FREGIO}
+      ${p.master ? "" : personaggi(p) + FREGIO}${campagne(p.id)}
       <section class="in-calce"><p>Cambiando profilo, per rientrare servirà di nuovo il PIN.</p><button type="button" data-fc-crediti aria-expanded="${!!giu.crediti}">Crediti</button>
         ${giu.crediti ? `<p>${CREDITI}</p><button type="button" data-fc-misure aria-expanded="${!!giu.misure}">Misure dello schermo</button>${giu.misure ? `<pre>${misure().map(esc).join("\n")}</pre>` : ""}` : ""}</section>
     </div><div class="fondo"><button type="button" class="btn" data-fc-esci>Cambia profilo</button></div>`;
@@ -80,6 +82,7 @@ function tocco(e) {
   /* un tocco solo: il foglio dice già che servirà di nuovo il PIN, niente seconda conferma */
   if (ha("fcEsci")) { f.chiudi(true); return D.esci(); }
   /* le misure dello schermo servono solo per capire, da una foto, un difetto che si vede su un telefono */
-  if (ha("fcCrediti")) { giu = { crediti: !giu.crediti }; return disegna(); }
+  if (ha("fcCrediti")) { giu = { ...giu, crediti: !giu.crediti, misure: false }; return disegna(); }
+  if (ha("fcGestisci")) { giu.gestisci = !giu.gestisci; return disegna(); }
   if (ha("fcMisure")) { giu.misure = !giu.misure; return disegna(); }
 }

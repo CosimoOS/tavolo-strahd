@@ -9,6 +9,7 @@ import { GRUPPO_BASE } from "../js/personaggi/index.js";
 import { CAMPAGNA_BASE, cartaCampagna, cartaDi, conPersonaDi, nuovaCampagna, percorso } from "../js/regole/campagne.js";
 import { assegna, conGiocatore, congeda, conPersona, conPersonaggio, conRitratto, conInizio, differenza, normalizzaGruppo, perArchivio, richiama, senzaGiocatore, senzaPersonaggio } from "../js/regole/gruppo.js";
 import { conCampi } from "../js/regole/campi.js";
+import { proponi } from "../js/regole/diario.js";
 
 const R = leggiRegole(readFileSync(new URL("../firestore.rules", import.meta.url), "utf8"));
 const chi = (a, dominio = "example.com") => a ? { uid: a, token: { email: `${a}@${dominio}` } } : null;
@@ -19,7 +20,7 @@ const SCHEDA = { name: "Lia", classe: "mago", def: { level: 1 } };
 function archivio(campagna, documenti) {
   const db = Object.fromEntries(Object.entries(documenti).map(([p, d]) => [percorso(campagna, p), d])), op = (a, metodo, p, dati) => permette(R, { db, auth: typeof a === "string" || !a ? chi(a) : a, metodo, percorso: percorso(campagna, p), dati });
   return {
-    db,
+    db, metti: (p, dati) => { db[percorso(campagna, p)] = dati; },
     legge: (a, p) => op(a, "get", p), elenca: (a, r) => op(a, "list", r + "/qualcosa"), cancella: (a, p) => op(a, "delete", p),
     scrive: (a, p, dati) => op(a, db[percorso(campagna, p)] === undefined ? "create" : "update", p, dati),
     aggiorna: (a, p, campi) => op(a, "update", p, conCampi(db[percorso(campagna, p)], campi)),
@@ -174,6 +175,34 @@ perOgnuna("allo storico si aggiunge e basta: nemmeno il master lo cambia", (c, a
 perOgnuna("ultimi accessi: ognuno il suo, il master li legge tutti", (c, a) => {
   assert.equal(a.scrive(c.altro, `accessi/${c.altro}`, { lista: [] }), true); assert.equal(a.scrive(c.io, `accessi/${c.altro}`, { lista: [] }), false); assert.equal(a.legge(c.io, `accessi/${c.altro}`), false); assert.equal(a.legge(c.master, `accessi/${c.altro}`), true); assert.equal(a.scrive(c.master, `accessi/${c.master}`, { lista: [] }), true);
 });
+/* ---------- il Diario del gruppo ---------- */
+const PROPOSTA = { titolo: "Il ponte", testo: "Siamo passati di notte.", spunto: "", t: 100, stato: "proposta" };
+perOgnuna("il Diario lo leggono tutti quelli del gruppo e lo scrive solo il master", (c, a) => {
+  assert.equal(a.scrive(c.master, "diario/1", { titolo: "x", testo: "y", t: 1 }), true);
+  for (const x of [c.master, c.io, c.altro]) { assert.equal(a.legge(x, "diario/1"), true); assert.equal(a.elenca(x, "diario"), true); }
+  for (const x of [c.io, c.altro, null, "sconosciuto"]) { assert.equal(a.scrive(x, "diario/2", { titolo: "x" }), false); assert.equal(a.cancella(x, "diario/1"), false); }
+  for (const x of [null, "sconosciuto", chi(c.io, "gmail.com")]) { assert.equal(a.legge(x, "diario/1"), false); assert.equal(a.elenca(x, "diario"), false); }
+});
+perOgnuna("una proposta la firma chi la manda: nessuno la può mandare, leggere o cambiare al posto suo", (c, a) => {
+  const mia = `proposte/${c.io}/voci/100`, sua = `proposte/${c.altro}/voci/100`;
+  assert.equal(a.scrive(c.io, mia, PROPOSTA), true); assert.equal(a.scrive(c.io, sua, PROPOSTA), false); assert.equal(a.scrive(null, mia, PROPOSTA), false); assert.equal(a.scrive("sconosciuto", "proposte/sconosciuto/voci/1", PROPOSTA), false);
+  a.metti(mia, PROPOSTA);
+  assert.equal(a.legge(c.io, mia), true); assert.equal(a.legge(c.master, mia), true); assert.equal(a.legge(c.altro, mia), false);
+  assert.equal(a.elenca(c.io, `proposte/${c.io}/voci`), true); assert.equal(a.elenca(c.master, `proposte/${c.io}/voci`), true); assert.equal(a.elenca(c.altro, `proposte/${c.io}/voci`), false);
+  assert.equal(a.aggiorna(c.io, mia, { stato: "pubblicata" }), false, "non se la pubblica da solo"); assert.equal(a.aggiorna(c.io, mia, { testo: "altro" }), false);
+  assert.equal(a.aggiorna(c.master, mia, { stato: "pubblicata" }), true); assert.equal(a.aggiorna(c.master, mia, { testo: "altro" }), false, "il master non cambia le parole di chi propone");
+  assert.equal(a.cancella(c.io, mia), false);
+});
+perOgnuna("una proposta è fatta com'è fatta quella dell'app, e non è già pubblicata", (c, a) => {
+  const p = altro => a.scrive(c.io, `proposte/${c.io}/voci/1`, { ...PROPOSTA, ...altro });
+  assert.equal(p({}), true); assert.equal(p({ stato: "pubblicata" }), false); assert.equal(p({ da: c.altro }), false); assert.equal(p({ titolo: "" }), false); assert.equal(p({ testo: "x".repeat(2001) }), false); assert.equal(p({ spunto: 3 }), false);
+  const { titolo, ...senza } = PROPOSTA; assert.equal(a.scrive(c.io, `proposte/${c.io}/voci/1`, senza), false);
+});
+perOgnuna("le proposte che scrive l'app rispettano queste regole", async (c, a) => {
+  const scritte = []; await proponi({ transazione: async (ps, fn) => { scritte.push([ps[0], fn([null])[0].dati]); return true; } }, c.io, { titolo: "a".repeat(90), testo: "b".repeat(4000), spunto: "c".repeat(900) }, 100);
+  assert.equal(a.scrive(c.io, ...scritte[0]), true);
+});
+
 test("tutto il resto è chiuso", () => {
   const a = conTutto(CASI[0]);
   for (const x of ["dm", "rex", null]) { assert.equal(a.legge(x, "altro/cosa"), false); assert.equal(a.scrive(x, "altro/cosa", {}), false); assert.equal(a.scrive(x, "campagne/miniera", {}), false); }

@@ -4,12 +4,14 @@
       mentre la si usa, e sempre prima di salire di livello, a fine scontro e prima di un ripristino.
       Le regole di Firestore permettono solo di aggiungere copie: nessuno le può modificare o cancellare,
       nemmeno con il PIN giusto. Il master può rimettere una versione vecchia.
+      Un ripristino parte solo se la copia di adesso è riuscita.
    2. Copia su file: il master scarica un file con tutto (schede, bestiario, regole) e lo può ripristinare.
    3. Ultimi accessi (accessi/<profilo>): ogni telefono lascia scritto quando è entrato; il master li vede. */
 import { PERSONAGGI, PROFILI } from "./personaggi/index.js";
 import { STORICO_GRUPPO } from "./regole/gruppo.js";
 import { CAMPAGNA_BASE } from "./regole/campagne.js";
 import { senzaRitratti, tieniRitratti } from "./regole/ritratti.js";
+import { uguali } from "./regole/campi.js";
 
 const OGNI = 30 * 60 * 1000;
 const STORICO = id => `storico/${id}/versioni`;
@@ -20,6 +22,7 @@ export function avviaCopie({ archivio, profilo }) { arch = archivio; chi = profi
 
 /* le copie del gruppo sono tante (una a ogni modifica) e i ritratti pesano: non ci vanno, e rimettendo una copia restano quelli di adesso */
 const GRUPPO = "campagna/gruppo";
+const daTenere = (id, dati, motivo, t) => ({ t, motivo, da: chi, dati: JSON.parse(JSON.stringify(id === STORICO_GRUPPO ? senzaRitratti(dati) : dati)) });
 /** Una copia nello storico. forza: subito; altrimenti solo se l'ultima di questo telefono ha più di mezz'ora. */
 export async function versione(id, dati, motivo = "uso", forza = false) {
   if (!arch || !dati) return;
@@ -29,7 +32,7 @@ export async function versione(id, dati, motivo = "uso", forza = false) {
   if (!forza && Date.now() - ultima < OGNI) return;
   const t = Date.now();
   try {
-    await arch.scrivi(`${STORICO(id)}/${t}`, { t, motivo, da: chi, dati: JSON.parse(JSON.stringify(id === STORICO_GRUPPO ? senzaRitratti(dati) : dati)) });
+    await arch.scrivi(`${STORICO(id)}/${t}`, daTenere(id, dati, motivo, t));
     try { localStorage.setItem(k, String(t)); } catch (_) {}
   } catch (_) { /* senza rete riprova alla prossima occasione */ }
 }
@@ -40,12 +43,21 @@ export async function versioni(id) {
   return l.map(x => x.dati).filter(v => v && v.t).sort((a, b) => b.t - a.t);
 }
 const percorsoDi = id => id === "dm-bestiario" ? "dm/bestiario" : id === STORICO_GRUPPO ? GRUPPO : `personaggi/${id}`;
-/** Rimette una versione: prima copia lo stato di adesso, così anche il ripristino si può annullare. */
-export async function rimetti(id, v) {
-  const p = percorsoDi(id), ora = await arch.leggi(p);
-  if (ora) await versione(id, ora, "prima del ripristino", true);
-  await arch.scrivi(p, p === GRUPPO ? tieniRitratti(v.dati, ora) : v.dati);
+/* di quali documenti si tengono le versioni: il nome nello storico, o null */
+const storicoDi = p => p.startsWith("personaggi/") ? p.slice(11) : p === "dm/bestiario" ? "dm-bestiario" : p === GRUPPO ? STORICO_GRUPPO : null;
+/* Il ripristino, tutto o niente: la copia di adesso e i documenti che tornano si scrivono in un colpo solo, quindi se la copia non riesce (o manca la
+   rete) non cambia niente, ed è un errore. vista: com'erano i documenti quando si è scelto. Falso se intanto uno è cambiato: non si è scritto. */
+async function sostituisci(ps, nuovi, vista, motivo) {
+  const t = Date.now(), con = ps.filter((p, i) => storicoDi(p) && vista[i]), copie = con.map(p => `${STORICO(storicoDi(p))}/${t}`);
+  return arch.transazione([...copie, ...ps], lette => {
+    const ora = lette.slice(copie.length); if (!ora.every((d, i) => uguali(d, vista[i]))) return null;
+    return [...con.map(p => ({ dati: daTenere(storicoDi(p), ora[ps.indexOf(p)], motivo, t) })), ...ps.map((p, i) => ({ dati: p === GRUPPO ? tieniRitratti(nuovi[i], ora[i]) : nuovi[i] }))];
+  });
 }
+/** Com'è adesso una cosa che ha delle versioni: la si fa vedere prima di rimetterne una, e poi si passa a rimetti. */
+export const adesso = id => arch.leggi(percorsoDi(id));
+/** Rimette una versione: prima copia lo stato di adesso, così anche il ripristino si può annullare. Errore se la copia non riesce, falso se intanto è cambiata. */
+export const rimetti = (id, v, vista) => sostituisci([percorsoDi(id)], [v.dati], [vista], "prima del ripristino");
 
 /* ---------- copia su file ---------- */
 const SCHEDE = () => Object.keys(PERSONAGGI);
@@ -74,14 +86,12 @@ export async function leggiCopia(file) {
   if ((c.campagna || CAMPAGNA_BASE) !== qui()) throw new Error("Questa copia è di un'altra campagna: aprila, poi ripristina da lì");
   return { creata: c.creata, documenti: c.documenti, percorsi: Object.keys(c.documenti).filter(DA_RIPRISTINARE) };
 }
-/** Ripristina una copia letta da file. Prima copia nello storico ogni scheda com'è adesso. */
+/** Ripristina una copia letta da file: copia nello storico ogni scheda com'è adesso e le rimette, tutte o nessuna. Dice quanti documenti sono tornati, 0 se intanto
+    qualcosa è cambiato. */
 export async function ripristinaCopia(copia) {
-  for (const p of copia.percorsi) {
-    const id = p.startsWith("personaggi/") ? p.slice(11) : p === "dm/bestiario" ? "dm-bestiario" : p === GRUPPO ? STORICO_GRUPPO : null, ora = id ? await arch.leggi(p) : null;
-    if (ora) await versione(id, ora, "prima del ripristino da file", true);
-    await arch.scrivi(p, p === GRUPPO ? tieniRitratti(copia.documenti[p], ora) : copia.documenti[p]);
-  }
-  return copia.percorsi.length;
+  /* shortcut: una scrittura sola arriva a 10 mega; se un giorno un gruppo intero con le sue copie pesasse di più, qui servirebbero due passi */
+  const ps = copia.percorsi, vista = await Promise.all(ps.map(p => arch.leggi(p)));
+  return await sostituisci(ps, ps.map(p => copia.documenti[p]), vista, "prima del ripristino da file") ? ps.length : 0;
 }
 
 /* ---------- ultimi accessi ---------- */

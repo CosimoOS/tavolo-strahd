@@ -3,11 +3,12 @@
 import { metti } from "../disegno/morph.js";
 import { aggiungi, cerca as campoCerca, esc, FR, ico, medaglio, scelta, testa } from "../disegno/pezzi.js";
 import { apriAggiungi, apriDai, apriVoce, contaCatalogo, corpoVoce, descrivi, elencoCatalogo, elimina, faiSapere, suAperta, suCatalogo, voceCatalogo } from "../oggettiCampagna.js";
-import { lasciando } from "../passi.js";
+import { chiudiCosa, lasciando } from "../passi.js";
 import { dettoChi } from "../regole/catalogo.js";
 import { figuraOggetto } from "../regole/qualeFigura.js";
 import { aiPunti, parolaPiuLunga } from "../regole/testo.js";
 import { alCambioSchermo, suComputer } from "../schermo.js";
+import { aggiornaEditor, apriEditor, editorAperto } from "./editorOggetto.js";
 
 const el = document.getElementById("vistaOggetti");
 const QUALI = [["tutti", "Tutti"], ["segreti", "Segreti"], ["noti", "Conosciuti"]];
@@ -39,6 +40,7 @@ function aVuoto(conta) {
   return quali === "noti" ? "Il gruppo non ne conosce ancora nessuno." : quali === "segreti" ? "Il gruppo li conosce tutti." : "Ancora niente nel catalogo.";
 }
 export function mostraOggetti() {
+  if (editorAperto()) return aggiornaEditor();
   const pc = suComputer(), conta = contaCatalogo(), v = righe() || { mancano: [], sue: [] };
   if (conta && !conta.tutti && !conta.mancano) { cerca = scelto = ""; quali = "tutti"; return metti(el, deserto()); }
   if (pc && !v.sue.some(r => r.k === scelto)) scelto = (v.sue[0] || {}).k || "";
@@ -52,32 +54,38 @@ export function mostraOggetti() {
     ${pc ? `<div class="foglio" data-mk="${esc(scelto) || "nessuno"}"><div>${foglio(scelto)}</div></div>` : ""}</div></div>`);
 }
 
+/* sul computer un oggetto si scrive a tutta pagina (js/pagine/editorOggetto.js); finito, si torna all'elenco su quello */
+const scrive = cosa => apriEditor(cosa, k => {
+  if (k) scelto = k; el.replaceChildren(); mostraOggetti();
+  const b = [...el.querySelectorAll(`[data-og="vedi"]`)].find(x => x.dataset.k === scelto) || el.querySelector(`[data-og="nuovo"]`); if (b) b.focus({ preventScroll: true });
+});
 /** Apre un oggetto del catalogo (la usa anche la ricerca): sul computer accanto all'elenco, sul telefono in un foglio. */
 export function apriOggetto(k) {
+  if (editorAperto()) return;   // prima si finisce quello che si sta scrivendo: la pagina lo mostra
   scelto = k; via = "";
   if (!suComputer()) return lasciando(() => apriVoce(k));
   const v = righe(); if (v && !v.sue.some(r => r.k === k)) { cerca = ""; quali = "tutti"; }
   mostraOggetti();
   const b = [...el.querySelectorAll(`[data-og="vedi"]`)].find(x => x.dataset.k === k); if (b) b.scrollIntoView({ block: "nearest" });
 }
-export const nuovoOggetto = (nome = "") => lasciando(() => apriAggiungi({ nome }));
+export const nuovoOggetto = (nome = "") => { if (!editorAperto()) lasciando(() => apriAggiungi({ nome, scrivi: suComputer() ? cosa => { chiudiCosa(); scrive(cosa); } : null })); };
 
 suAperta(k => { scelto = k; seSiVede(); });
 suCatalogo(seSiVede); alCambioSchermo(seSiVede);
 document.addEventListener("schede:cambiate", seSiVede);   // chi ce l'ha: uno zaino è cambiato
 el.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
+  const b = e.target.closest("button"); if (!b || editorAperto()) return;
   const { og, k } = b.dataset;
   if (og !== "elimina" && via) { via = ""; mostraOggetti(); }
   if (og === "vedi") return apriOggetto(k);
-  if (og === "descrivi") return lasciando(() => descrivi(k));
+  if (og === "descrivi") return lasciando(() => suComputer() ? scrive({ nome: k }) : descrivi(k));
   if (og === "quali") { quali = k; return mostraOggetti(); }
   if (og === "nuovo") return nuovoOggetto(cerca.trim());
   const o = voceCatalogo(scelto); if (!o) return;
   if (og === "noto") return faiSapere(scelto, !o.d.noto);
   if (og === "elimina") { if (via !== scelto) { via = scelto; return mostraOggetti(); } via = ""; return elimina(scelto); }
   if (og === "dai") return lasciando(() => apriDai(scelto));
-  if (og === "modifica" || b.dataset.cosa === "modifica") return lasciando(() => apriVoce(scelto, { subito: true }));
+  if (og === "modifica" || b.dataset.cosa === "modifica") return lasciando(() => suComputer() ? scrive({ k: scelto }) : apriVoce(scelto, { subito: true }));
   lasciando(() => o.tocco(b));
 });
 el.addEventListener("input", e => { if (e.target.matches("[data-og-cerca]")) { cerca = e.target.value; mostraOggetti(); } });

@@ -1,39 +1,45 @@
-/* Il passaggio di livello: l'annuncio quando il master dà il via, le scelte, e la carta di quando è fatto. È una finestra sola che cambia
-   contenuto (sul telefono il foglio che sale dal basso), e in tutti e tre i momenti c'è la stessa losanga d'oro con il numero.
-   La stessa finestra completa il 1° livello di un personaggio appena creato: lì entrano solo le scelte.
+/* Il passaggio di livello: l'annuncio quando il master dà il via (la losanga d'oro con il numero), le scelte, e la carta di quando è fatto. È una
+   finestra sola che cambia contenuto (sul telefono il foglio che sale dal basso). Il pulsante in fondo dice che cosa manca e ci porta; conferma solo
+   quando non manca più niente. La stessa finestra completa il 1° livello di un personaggio appena creato: lì entrano solo le scelte.
    I conti stanno in regole/scelte.js (le scelte) e regole/salita.js (che cosa cambia sulla scheda).
 
    ctx: la scheda aperta { C, S, X, salva(N, motivo), avvisa(t) } */
 import { finestra, vibra } from "./passi.js";
 import { suComputer } from "./schermo.js";
-import { icona } from "./icone.js";
 import { opzioni } from "./campagna.js";
 import { metti } from "./disegno/morph.js";
-import { SCINTILLE, esc, ico, lista, losanga, medaglio, riga } from "./disegno/pezzi.js";
+import { FREGIO, SCINTILLE, esc, figura, ico, lista, losanga, medaglio, riga, sten } from "./disegno/pezzi.js";
+import { apriPrivilegio } from "./cose/privilegio.js";
 import { vociStemma } from "./stemmi.js";
 import { isola } from "./cose/pagina.js";
 import { asiHtml, asiScritto, asiTocco, talentoInVista } from "./aumento.js";
 import { giaTutte, portaHtml, sceltaHtml } from "./scelteFinestra.js";
 import { inUnaRiga } from "./classi/inUnaRiga.js";
+import { maiuscola } from "./regole/testo.js";
+import { nudo } from "./regole/origine.js";
 import { SK, prof, sg } from "./regole/base.js";
 import { breve } from "./regole/azioni.js";
 import { stiliPer } from "./regole/stili.js";
 import { talento } from "./regole/talenti.js";
-import { aElenco, attive, opzioniDi, quanteDi, raccogli, ripulisci, tocca } from "./regole/scelte.js";
+import { aElenco, attive, invitoScelte, opzioniDi, quanteDi, raccogli, ripulisci, tocca } from "./regole/scelte.js";
 import { prontoAsi, riconosciAsi, statoAsi, voceAsi } from "./regole/aumenti.js";
 import { comeNovita } from "./regole/percorso.js";
-import { daScegliere, fraseMancanti } from "./regole/magieScelte.js";
-import { figuraDi } from "./regole/qualeFigura.js";
+import { daScegliere, fraseMancanti, invitoMagie } from "./regole/magieScelte.js";
+import { figuraClasse, figuraDi } from "./regole/qualeFigura.js";
 import { slotDi } from "./regole/tabelle.js";
-import { aZero, annuncio, cheArriva, completaPrimo, conTesto, numeriCambiati, pfDelLivello, sali } from "./regole/salita.js";
+import { aZero, annuncio, cheArriva, comeSiUsa, completaPrimo, conTesto, numeriCambiati, pfDelLivello, sali } from "./regole/salita.js";
 
 const colore = ctx => vociStemma(ctx.C.stemma).colore;
 const fondo = (h, cl = "") => `<div class="fondo${cl}">${h}</div>`, tasto = (att, nome, cl = "") => `<button type="button" class="btn${cl}" ${att}>${nome}</button>`;
 /* un numero che cambia: quello di prima, spento, e quello nuovo. Uno che nasce adesso (uno slot che non c'era) parte da zero */
 const daA = v => { const [a, b] = String(v).split(" → "); return b == null ? `<span class="n">${esc(a)}</span>` : `<span class="n da-a"><span><span class="sr">da </span>${esc(a)}</span>${ico("destra")}<b><span class="sr">a </span>${esc(b)}</b></span>`; };
 const numeri = v => v.length ? `<div class="d-voci"><ul>${v.map(([n, x]) => `<li><span>${esc(n)}</span>${daA(x)}</li>`).join("")}</ul></div>` : "";
-/* i privilegi, con il medaglione che avranno sulla scheda. accende: partono spenti e si accendono uno alla volta (css/fogli.css) */
-const poteri = (ctx, v, gruppo, accende = false) => v.length ? lista(v.map(({ nome, testo }) => riga({ cl: "mossa lunga", prima: medaglio(figuraDi(nome, gruppo), colore(ctx), accende ? { usi: 1 } : { piatto: true }), n: esc(nome), s: esc(testo) }))) : "";
+/* i privilegi, con il medaglione che avranno sulla scheda, quanto costano e che cosa fanno. accende: partono spenti e si accendono uno alla volta (css/fogli.css);
+   posto: dove stanno sulla scheda, e toccandoli si aprono */
+const poteri = (ctx, v, gruppo, accende = false) => v.length ? lista(v.map(({ nome, testo, costo, posto }) => riga({ cl: "mossa lunga", apre: posto && `data-liv-v="${posto}"`, prima: medaglio(figuraDi(nome, gruppo), colore(ctx), accende ? { usi: 1 } : { piatto: true }), n: esc(nome),
+  s: `${costo ? `<i>${esc(costo)}</i>` : ""}${esc(testo)}` }))) : "";
+/* in cima: di chi si parla e a che livello arriva, e sotto la domanda o il risultato */
+const testa = (ctx, voci, titolo) => `<header class="lv-testa"><p>${[ctx.C.name, ...voci].map(v => `<span>${esc(v)}</span>`).join("")}</p><h2>${esc(titolo)}</h2></header>`;
 
 /** Il master ha dato il via: la finestra si apre da sola, una volta; poi resta la riga sulla scheda. sale(): si comincia. */
 export function annunciaLivello(ctx, sale) {
@@ -67,10 +73,12 @@ export function apriLivello(ctx, { primo = false, ancora = () => false, allaMagi
     if (senzaClasse()) return;
     const st = passo(); pick.asi = st.asi ? pick.asi || statoAsi() : null; pick.style = (st.stile && st.stilePronto) || null;
   }
-  function completa() {
-    if (senzaClasse()) return false;
+  /* le scelte che mancano, nell'ordine in cui si leggono: la prima è quella a cui porta il pulsante */
+  function mancano() {
+    if (senzaClasse()) return [{ id: suComputer() ? "classe-nuova" : "classe", titolo: "La classe nuova", breve: "la classe" }];
     const st = passo();
-    return !(st.asi && !prontoAsi(pick.asi)) && !(st.stile && !pick.style) && raccogli(st.scelte, pick, chiSceglie()).completa && !(pick.togli && !pick.metti);
+    return [st.asi && !prontoAsi(pick.asi) && { id: "asi", titolo: "Aumento dei punteggi o talento", breve: "aumento o talento" }, st.stile && !pick.style && { id: "stile", titolo: "Stile di combattimento", breve: "stile" },
+      ...raccogli(st.scelte, pick, chiSceglie()).mancano, pick.togli && !pick.metti && { id: "stile-nuovo", titolo: "Stile nuovo" }].filter(Boolean);
   }
 
   /* ---------- il disegno ---------- */
@@ -79,9 +87,10 @@ export function apriLivello(ctx, { primo = false, ancora = () => false, allaMagi
   const classiNuove = () => primo ? [] : ctx.C.classiNuove(ctx.S);
   function qualeClasse(nuove) {
     if (primo || !(ctx.C.multiclasse || nuove.length)) return "";
-    const c = nuove.find(x => x.id === pick.classe), largo = suComputer(), ora = pick.nuova ? "+" : pick.classe;
-    const voci = [...ctx.C.classiPerLivello(ctx.S).map(x => [x.id, `${x.nome} ${x.livello} → ${x.livello + 1}`]), ...(nuove.length ? [["+", "Nuova classe…"]] : [])];
-    return `<div class="choice quale-classe"><div class="lbl">Quale classe sale di livello?</div><div class="seg">${voci.map(([v, t]) => `<button type="button" data-classe="${esc(v)}" aria-pressed="${ora === v}">${esc(t)}</button>`).join("")}</div>
+    const c = nuove.find(x => x.id === pick.classe), largo = suComputer(), sue = ctx.C.classiPerLivello(ctx.S), su = x => !pick.nuova && pick.classe === x.id;
+    const vessilli = sue.map(x => sten({ el: "button", cl: "vessillo", tinta: ctx.C.stemma, quanto: su(x) ? 1 : 0, att: `data-classe="${esc(x.id)}" aria-pressed="${su(x)}"`,
+      dentro: `${figura(figuraClasse(x.id))}<b>${esc(x.nome)} ${x.livello}${ico("destra")}<span class="sr">sale al</span>${x.livello + 1}</b><small>${su(x) ? "Selezionato" : "Scegli"}</small>` })).join("");
+    return `<div class="choice quale-classe" data-mk="sc-classe">${isola(ctx, `<div class="vessilli" style="--n:${sue.length > 3 ? 2 : sue.length}" role="group" aria-label="Quale classe sale?">${vessilli}</div>${nuove.length ? `<button type="button" class="b" data-classe="+" aria-pressed="${!!pick.nuova}">${ico("piu")}Nuova classe</button>` : ""}`)}
       ${!pick.nuova ? "" : `${largo ? "" : `<select id="clNuova" class="sel-talento" data-mk="cl-${esc(pick.classe)}" aria-label="Classe nuova"><option value="">Scegli la classe…</option>${nuove.map(x =>
         `<option value="${x.id}"${x.ok ? "" : " disabled"}${x === c ? " selected" : ""}>${esc(x.nome)}${x.inArrivo ? " (in arrivo)" : x.manca ? ` (servirebbe ${esc(x.manca)})` : ""}</option>`).join("")}</select>`}
       <div class="hint">${largo || !c ? "Parti dal 1° livello di una seconda classe. Il manuale chiede almeno 13 in certe caratteristiche: dove ti manca qualcosa c'è scritto, e decide il master."
@@ -90,12 +99,13 @@ export function apriLivello(ctx, { primo = false, ancora = () => false, allaMagi
   /* che cosa arriva da solo: i numeri e i privilegi. Ciò che porta la sottoclasse scelta qui si legge sotto il suo nome, e l'aumento dei punteggi o
      lo stile da cambiare sono già le domande più in basso: non si dicono due volte */
   const giaChiesto = (nome, st) => (st.asi && /^Aumento dei punteggi/.test(nome)) || (/^Versatilità marziale/.test(nome) && st.scelte.some(c => c.tipo === "cambio-stile"));
+  /* → [i numeri, i privilegi]: in mezzo si dice che cosa manca, che così si vede subito */
   function arriva(st) {
     const { C, S, X } = ctx, senza = st.scelte.some(c => c.tipo === "sottoclasse") ? C.passo(base(), pick.classe) : st;
-    if (primo) { const pf = Math.max(0, st.pfExtra - senza.pfExtra); return numeri(pf ? [["Punti ferita massimi", `${S.maxhp} → ${S.maxhp + pf}`]] : []); }
+    if (primo) { const pf = Math.max(0, st.pfExtra - senza.pfExtra); return [numeri(pf ? [["Punti ferita massimi", `${S.maxhp} → ${S.maxhp + pf}`]] : []), ""]; }
     const L = S.level + 1, P2 = prof(L), dopo = C.livelliDopo(S, st.id), dadi = dopo ? [C.dadiVita(S), C.dadiVita({ ...S, livelli: dopo })] : [`${S.level}d${st.dado}`, `${L}d${st.dado}`];
-    return numeri([["Punti ferita massimi", `${S.maxhp} → ${S.maxhp + pfDelLivello(S, st)}`], ["Dadi vita", `${dadi[0]} → ${dadi[1]}`], ...(P2 !== X.P ? [["Bonus di competenza", `${sg(X.P)} → ${sg(P2)}`]] : [])])
-      + poteri(ctx, st.novita.slice(0, senza.novita.length).filter(([nome]) => !giaChiesto(nome, st)).map(([nome, testo]) => ({ nome, testo: suComputer() ? testo.replace("qui sotto", "qui accanto") : testo })), st.id);   // lì le scelte sono a destra
+    return [numeri([["Punti ferita massimi", `${S.maxhp} → ${S.maxhp + pfDelLivello(S, st)}`], ["Dadi vita", `${dadi[0]} → ${dadi[1]}`], ...(P2 !== X.P ? [["Bonus di competenza", `${sg(X.P)} → ${sg(P2)}`]] : [])]),
+      poteri(ctx, st.novita.slice(0, senza.novita.length).filter(([nome]) => !giaChiesto(nome, st)).map(([nome, testo]) => ({ nome, testo: suComputer() ? testo.replace("qui sotto", "qui accanto") : testo })), st.id)];   // lì le scelte sono a destra
   }
   /* che cosa darà il livello dopo questo, nella stessa classe: la scheda sale per finta, con la sottoclasse che si sta scegliendo */
   function poi(st) {
@@ -107,7 +117,7 @@ export function apriLivello(ctx, { primo = false, ancora = () => false, allaMagi
   function scelte(st) {
     const { C, S, X } = ctx, { tasha } = opzioni(), chi = chiSceglie(), stili = v => v.map(x => ({ id: x.nome, nome: x.nome, testo: x.testo }));
     let h = "";
-    if (st.asi) h += `<div class="choice"><div class="lbl">Aumento dei punteggi o talento</div>${asiHtml(pick.asi, { S, X, magia: C.magiaDa(S.level + 1), armature: C.armature || [], etichette: C.tags, tasha })}</div>`;
+    if (st.asi) h += `<div class="choice" data-mk="sc-asi"><div class="lbl">Aumento dei punteggi o talento</div>${asiHtml(pick.asi, { S, X, magia: C.magiaDa(S.level + 1), armature: C.armature || [], etichette: C.tags, tasha })}</div>`;
     /* lo stile di combattimento: una riga per stile, con quello che fa. Quello già aggiunto a mano sta tra gli altri, scelto */
     if (st.stile) h += sceltaHtml({ id: "stile", titolo: S.styles.some(x => x !== st.stilePronto) ? "Stile di combattimento aggiuntivo" : "Stile di combattimento" }, { opzioni: stili(stiliPer(st.id, S.styles.filter(x => x !== st.stilePronto), tasha)), valore: pick.style });
     attive(st.scelte, pick.scelte).forEach(c => {
@@ -117,12 +127,21 @@ export function apriLivello(ctx, { primo = false, ancora = () => false, allaMagi
     });
     return h + (tasha === false && st.asi ? `<p class="hint">Le opzioni del Calderone di Tasha sono spente: le accende il master.</p>` : "");
   }
+  /* che cosa manca, detto in alto, e il pulsante che ci porta. Scrivendo a mano si rifanno solo questi due */
+  const manca = i => i ? `<b>Per continuare</b><p>${esc(i.frase)}</p>` : "";
+  const comandi = i => tasto("data-lv-no", "Annulla") + (i ? tasto("data-lv-vai", esc(i.tasto), " up") : tasto("data-lv-ok", "Conferma", " up"));
   function pagina() {
-    const nuove = classiNuove(), st = senzaClasse() ? null : passo(), n = primo ? 1 : ctx.S.level + 1, su = isola(ctx, `<div class="ste-t">${losanga(n)}<div><h2>${primo ? "1° livello" : `Livello ${n}`}</h2><p class="poco">${esc(ctx.C.name)}</p></div></div>${primo ? `<p class="sotto">Mancano solo le scelte: conferma, e la scheda è pronta.</p>` : ""}`);
-    const cosa = st ? arriva(st) : "", dopo = st ? poi(st) : "", carte = pick.nuova && suComputer() ? sceltaHtml({ id: "classe-nuova", titolo: "Classe nuova" }, { valore: pick.classe || null, opzioni: nuove.filter(x => x.ok).map(x => ({ id: x.id, nome: x.nome, testo: x.testo, nota: x.manca ? `Servirebbe ${x.manca}` : "" })) }) : "";
+    const nuove = classiNuove(), st = senzaClasse() ? null : passo(), quale = qualeClasse(nuove), livello = primo ? "1° livello" : `Livello ${ctx.S.level + 1}`, invito = invitoScelte(mancano());
+    const su = isola(ctx, testa(ctx, quale ? [livello] : [], quale ? "Quale classe sale?" : livello) + (primo ? `<p class="sotto">Mancano solo le scelte: conferma, e la scheda è pronta.</p>` : ""));
+    const [cosa, privilegi] = st ? arriva(st) : ["", ""], dopo = st ? poi(st) : "", carte = pick.nuova && suComputer() ? sceltaHtml({ id: "classe-nuova", titolo: "Classe nuova" }, { valore: pick.classe || null, opzioni: nuove.filter(x => x.ok).map(x => ({ id: x.id, nome: x.nome, testo: x.testo, nota: x.manca ? `Servirebbe ${x.manca}` : "" })) }) : "";
     const chiede = carte + (st ? scelte(st) : "");
-    return `<div class="sali${chiede ? " chiede" : ""}"><div class="sali-sin" data-scorre="sin">${su}${qualeClasse(nuove)}<div class="sali-arriva">${cosa ? isola(ctx, cosa) : ""}</div><div class="sali-poi">${dopo ? isola(ctx, dopo) : ""}</div></div><div class="sali-scelte" data-scorre="scelte">${chiede}</div></div>`
-      + fondo(tasto("data-lv-no", "Annulla") + tasto(`data-lv-ok data-perche="${senzaClasse() ? "Prima scegli la classe" : "Prima completa le scelte"}"${completa() ? "" : " disabled"}`, "Conferma", " up"));
+    return `<div class="sali${chiede ? " chiede" : ""}"><div class="sali-sin" data-scorre="sin">${su}${quale}<div class="sali-arriva">${cosa ? isola(ctx, FREGIO + cosa) : ""}</div><div class="sali-manca" role="status">${manca(invito)}</div><div class="sali-arriva">${privilegi ? isola(ctx, privilegi) : ""}</div><div class="sali-poi">${dopo ? isola(ctx, dopo) : ""}</div></div><div class="sali-scelte" data-scorre="scelte">${chiede}</div></div>`
+      + fondo(comandi(invito));
+  }
+  /* alla prima scelta che manca: ci si arriva scorrendo, e chi usa la voce o la tastiera riparte da lì */
+  function vai() {
+    const c = mancano()[0], e = c && document.querySelector(`#passi [data-mk="sc-${CSS.escape(c.id)}"]`); if (!e) return;
+    e.tabIndex = -1; e.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); e.focus({ preventScroll: true });
   }
   const disegna = b => ferma(b, () => metti(document.querySelector("#passi .passo"), pagina()));
 
@@ -145,7 +164,7 @@ export function apriLivello(ctx, { primo = false, ancora = () => false, allaMagi
   }
   function conferma() {
     if (pick.asi) pick.asi = riconosciAsi(pick.asi);   // scritto a mano il nome di un talento dell'elenco: diventa quello, e può chiedere altro
-    if (!completa()) return disegna();
+    if (mancano().length) return disegna();
     const { C, S } = ctx, st = passo(), r = raccogli(st.scelte, pick, chiSceglie()), era = { ...foto(ctx), stile: primo ? null : st.stilePronto };
     const scelto = { stile: pick.style || null, cambio: { togli: pick.togli, metti: pick.metti }, voci: r.voci, sottoclasse: r.sottoclasse, ...(st.asi && !primo ? { asi: voceAsi(pick.asi) } : {}) };
     const { stato } = primo ? completaPrimo(S, st, scelto, C.passo(aZero(S), pick.classe).pfExtra) : sali(S, st, scelto, C.livelliDopo(S, st.id));
@@ -160,9 +179,9 @@ export function apriLivello(ctx, { primo = false, ancora = () => false, allaMagi
     /* ciò che si scrive a mano (il nome di una sottoclasse, un incantesimo): senza ridisegnare */
     onInput: e => {
       if (!(pick.asi && asiScritto(pick.asi, e.target))) { const id = e.target.dataset.scTesto; if (!id) return; pick.testi = { ...pick.testi, [id]: e.target.value }; }
-      toccato = true; document.querySelector("#passi [data-lv-ok]").disabled = !completa();
+      toccato = true; const i = invitoScelte(mancano()); metti(document.querySelector("#passi .sali-manca"), manca(i)); metti(document.querySelector("#passi .passo > .fondo"), comandi(i));
     },
-    onClick: e => { const b = e.target.closest("button"); if (!b || b.disabled) return; if ("lvNo" in b.dataset) return d.via(); if ("lvOk" in b.dataset) return conferma(); tocco(b); },
+    onClick: e => { const b = e.target.closest("button"); if (!b || b.disabled) return; if ("lvNo" in b.dataset) return d.via(); if ("lvVai" in b.dataset) return vai(); if ("lvOk" in b.dataset) return conferma(); tocco(b); },
   });
   daCapo(primo ? ctx.C.classeId : ctx.C.classiPerLivello(ctx.S)[0].id);
   d.mostra(pagina());
@@ -178,21 +197,30 @@ function ferma(b, fai) {
 }
 
 /* i numeri di un momento, per confrontare prima e dopo */
-const foto = ({ C, S, X }) => ({ maxhp: S.maxhp, P: X.P, ca: X.ca, perAzione: X.perAzione, ini: X.ini, vel: X.vel, scores: { ...S.scores }, slot: slotDi(C, S, X), talenti: (S.asi || []).length });
-/* il livello è fatto: la losanga si gira sul numero nuovo, sotto ciò che è cambiato e, se resta da scegliere qualcosa, il pulsante per farlo */
+const foto = ({ C, S, X }) => ({ maxhp: S.maxhp, P: X.P, ca: X.ca, perAzione: X.perAzione, ini: X.ini, vel: X.vel, scores: { ...S.scores }, slot: slotDi(C, S, X), talenti: (S.asi || []).length,
+  risorse: C.contate ? C.contate(X.L, X, S).filter(r => r.k !== "dv") : [] });
+/* il livello è fatto: prima i poteri nuovi, poi i numeri cambiati e, se resta da scegliere qualcosa, il pulsante per farlo */
 function livelloFatto(ctx, { era, st, cambio, primo, allaMagia, ancora }) {
   const { C, S, X } = ctx, talenti = (S.asi || []).slice(era.talenti).filter(a => a.feat).map(a => talento(a.feat) || { nome: a.feat, testo: a.testo || "" });
   const nomi = cheArriva(st, { cambio, gia: era.stile, talenti: talenti.map(t => t.nome),
     scelte: C.percorso(S).filter(r => r.classe === st.id && r.livello === st.livello && r.valore != null && r.valore !== r.def.predefinita).map(comeNovita) });
-  const nuovi = conTesto(nomi, st.novita, talenti.map(t => [t.nome, t.testo]), C.gruppiPrivilegi(X.L, X, S).flatMap(g => g.voci)).map(v => ({ nome: v.nome, testo: inUnaRiga(v.nome, v.testo) || breve(v.testo) }));
-  const magie = C.magie ? daScegliere(C.magie(S.level, X, S)) : [], frase = fraseMancanti(magie);
+  /* la sottoclasse presa adesso fa da titolo: nell'elenco resta ciò che porta, e viene prima. Il costo si legge nel testo della scheda, che è il più preciso */
+  const sotto = C.percorso(S).find(r => r.classe === st.id && r.livello === st.livello && r.def.tipo === "sottoclasse" && r.valore), titolo = sotto ? sotto.etichetta : primo ? `${C.name} è pronto` : `Livello ${S.level}`;
+  const suoi = sotto ? C.cosaPorta(S, st.id, sotto.valore, st.livello).filter(v => v.ora).map(v => nudo(v.nome)) : [], porta = v => suoi.includes(nudo(v.nome));
+  const gruppi = C.gruppiPrivilegi(X.L, X, S), posti = new Map(gruppi.flatMap((g, i) => g.voci.map((v, j) => [nudo(v[0]), { posto: `${i}.${j}`, testo: v[1] }])));
+  const nuovi = conTesto(nomi.filter(n => n !== titolo), st.novita, talenti.map(t => [t.nome, t.testo]), gruppi.flatMap(g => g.voci)).map(({ nome, testo }) => {
+    const p = posti.get(nudo(nome)) || {}, t = p.testo || testo, u = comeSiUsa(t), frase = u.fa.split(/\.(?:\s|$)/)[0];
+    return { nome, posto: p.posto, costo: u.costo, testo: maiuscola(inUnaRiga(nome, t) || (frase.length > 170 ? breve(u.fa) : frase)) };
+  }).sort((a, b) => porta(b) - porta(a));
+  const magie = C.magie ? daScegliere(C.magie(S.level, X, S)) : [], frase = fraseMancanti(magie), restano = magie.reduce((n, v) => n + v.mancano, 0);
   const d = finestra({ chiave: "sali", titolo: C.name, onClick: e => {
+    const v = e.target.closest("[data-liv-v]"); if (v) return apriPrivilegio(ctx, v.dataset.livV, { indietro: () => livelloFatto(ctx, { era, st, cambio, primo, allaMagia, ancora }) });
     if (e.target.closest("[data-liv-magia]")) { d.chiudi(); allaMagia(magie[0].classe, magie[0].parte); }
     else if (e.target.closest("[data-liv-ancora]")) ancora();
     else if (e.target.closest("[data-liv-ok]")) d.via();
   } });
-  d.mostra(isola(ctx, `<div class="festa giunto">${primo ? losanga(1, { cl: "cala" }) : `${SCINTILLE}<span class="lv-gira">${losanga(S.level - 1, { spenta: true })}${losanga(S.level)}</span>`}<h2>${primo ? `${esc(C.name)} è pronto` : `${esc(C.name)} è al livello ${S.level}`}</h2>${C.multiclasse && !primo ? `<p>${esc(st.nome)} al ${st.livello}° livello</p>` : ""}</div>
-      <div class="lv-cose">${nuovi.length ? `<h3>Di nuovo hai</h3>${poteri(ctx, nuovi, st.id, true)}` : ""}${numeri(numeriCambiati(era, foto(ctx)))}${frase ? `<p class="lv-resta">Ti resta da scegliere: ${esc(frase)}.</p>` : ""}</div>`)
-    + fondo((frase ? tasto("data-liv-magia data-invio", `${icona("magia")}Scegli gli incantesimi`, " up") : "") + (ancora ? tasto("data-liv-ancora", `Sali al livello ${S.level + 1}`, frase ? "" : " up") : "") + tasto("data-liv-ok", frase && !ancora ? "Più tardi" : "Vai alla scheda", frase || ancora ? "" : " up"), " colonna"));
+  const cambiati = numeri(numeriCambiati(era, foto(ctx))), voci = primo ? [] : [...(sotto ? [`Livello ${S.level}`] : []), ...(C.multiclasse || sotto ? [`${st.nome} ${st.livello}`] : [])];
+  d.mostra(isola(ctx, `${testa(ctx, voci, titolo)}<div class="lv-cose">${nuovi.length ? FREGIO + poteri(ctx, nuovi, st.id, true) : ""}${cambiati ? FREGIO + cambiati : ""}${frase ? `<p class="lv-resta">${restano === 1 ? "Ti resta" : "Ti restano"} ${esc(frase)} da scegliere.</p>` : ""}</div>`)
+    + fondo((frase ? tasto("data-liv-magia data-invio", esc(invitoMagie(magie)), " up") : "") + (ancora ? tasto("data-liv-ancora", `Sali al livello ${S.level + 1}`, frase ? "" : " up") : "") + tasto("data-liv-ok", frase && !ancora ? "Più tardi" : "Vai alla scheda", frase || ancora ? "" : " up"), " colonna"));
   vibra([60, 50, 140]);
 }

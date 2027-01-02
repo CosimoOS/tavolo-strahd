@@ -5,6 +5,7 @@
 import { chiave } from "./armature.js";
 import { conAttaccoDi } from "./attacchi.js";
 import { elencoNomi } from "./gruppo.js";
+import { conMassimo } from "./pf.js";
 import { CATEGORIE, cercaOggetti, cercatore, definizione, nomeOggetto, radici, sottoOggetto } from "./oggetti.js";
 import { figuraOggetto } from "./qualeFigura.js";
 import { aggiungiAlloZaino } from "./zaino.js";
@@ -103,4 +104,16 @@ export function daiA(S, nome, d = null) {
   const N = { ...S, ...aggiungiAlloZaino(S, nome).campi }; if (!d) return N;
   const { oggetti, ...con } = conAttaccoDi({ ...N, oggetti: { ...(N.oggetti || {}), [chiave(nome)]: senzaAppunti(d) } }, nome);
   return { ...con, ...(N.oggetti ? { oggetti: N.oggetti } : {}) };
+}
+/** Che cosa ne sa chi riceve l'oggetto d: { nome, d }. È ciò che legge il gruppo, e niente di più: se non lo conosce d è null, e il nome
+    è quello scelto per l'inventario. */
+export function riceve(d, come) {
+  const suo = perIlGruppo({ suo: d }).suo;
+  return suo ? { nome: suo.n, d: suo } : { nome: come.replace(/\s+/g, " ").trim(), d: null };
+}
+/** L'oggetto k messo nell'inventario della scheda S. come: il nome che ci legge, se non sa che cos'è; noto: da adesso il gruppo lo conosce.
+    → { elenco, S, nome }, senza toccare quelli di prima. */
+export function consegna(elenco, k, S, come, noto = false) {
+  const N = conNoto(elenco, k, elenco[k].noto || noto), { nome, d } = riceve(N[k], come);
+  return { elenco: conAltroNome(N, k, nome), S: { ...S, ...conMassimo(S, daiA(S, nome, d)) }, nome };
 }

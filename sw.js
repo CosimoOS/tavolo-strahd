@@ -8,7 +8,7 @@
    nuova per intero, e js/aggiorna.js la fa comparire. Per questo a ogni pubblicazione VERSIONE deve cambiare, o nessuno la riceve.
    Sul computer dove l'app si scrive (localhost) vale il contrario: prima i file veri. Le librerie di Firebase e i caratteri di Google
    hanno l'indirizzo con la versione e non cambiano mai: stanno in una copia a parte, che resta. I dati (Firestore) non passano mai di qui. */
-const VERSIONE = "tavolo-v61", LIBRERIE = "tavolo-librerie";
+const VERSIONE = "tavolo-v62", LIBRERIE = "tavolo-librerie";
 const IN_CASA = ["localhost", "127.0.0.1"].includes(self.location.hostname);
 const FILE = [
   "./", "index.html", "manifest.webmanifest",
@@ -28,8 +28,9 @@ const FILE = [
   "js/classi/ladro.js", "js/classi/mago.js", "js/classi/monaco.js", "js/classi/stregone.js", "js/classi/warlock.js",
   "js/classi/sottoclassi/barbaro.js", "js/classi/sottoclassi/bardo.js", "js/classi/sottoclassi/chierico.js", "js/classi/sottoclassi/druido.js", "js/classi/sottoclassi/guerriero.js", "js/classi/sottoclassi/ladro.js",
   "js/classi/sottoclassi/mago.js", "js/classi/sottoclassi/monaco.js", "js/classi/sottoclassi/paladino.js", "js/classi/sottoclassi/ranger.js", "js/classi/sottoclassi/stregone.js", "js/classi/sottoclassi/warlock.js",
-  "css/pezzi.css", "css/disposizione.css", "css/telaio.css", "css/fogli.css", "css/lotta.css", "js/telaio.js", "js/pagine/gioco.js", "js/pagine/gruppo.js", "js/pagine/oggetti.js", "js/disegno/figure.js", "js/disegno/gesti.js", "js/disegno/creature.js", "js/disegno/immagini.js", "js/disegno/ritratti.js", "js/regole/ritratti.js", "js/cose/ritratto.js", "js/regole/specie.js", "js/disegno/dadi.js", "js/disegno/morph.js", "js/disegno/mosse.js", "js/disegno/pezzi.js", "js/disegno/sceltaStemma.js", "js/cose/stato.js", "js/regole/cammino.js", "js/regole/sezioni.js",
-  "js/regole/azioni.js", "js/regole/gemme.js", "js/regole/inventario.js", "js/regole/insieme.js", "js/insieme.js", "js/regole/magiaBreve.js", "js/regole/qualeFigura.js", "js/regole/segnaPf.js", "js/classi/gittate.js", "js/classi/inUnaRiga.js", "js/cose/pf.js",
+  "css/pezzi.css", "css/disposizione.css", "css/telaio.css", "css/fogli.css", "css/lotta.css", "js/telaio.js", "js/pagine/gioco.js", "js/pagine/sigillo.js", "js/regole/sigillo.js", "js/pagine/gruppo.js", "js/pagine/oggetti.js", "js/pagine/editorOggetto.js", "js/disegno/figure.js", "js/disegno/gesti.js", "js/disegno/creature.js", "js/disegno/immagini.js", "js/disegno/ritratti.js", "js/regole/ritratti.js", "js/cose/ritratto.js", "js/regole/specie.js", "js/disegno/dadi.js", "js/disegno/morph.js", "js/disegno/mosse.js", "js/disegno/pezzi.js", "js/disegno/sceltaStemma.js", "js/cose/stato.js", "js/regole/cammino.js", "js/regole/sezioni.js",
+  "js/sincronia.js", "js/diario.js", "js/regole/diario.js", "js/regole/azioni.js", "js/regole/gemme.js", "js/regole/inventario.js", "js/regole/insieme.js", "js/insieme.js", "js/regole/magiaBreve.js", "js/regole/qualeFigura.js", "js/regole/segnaPf.js", "js/classi/gittate.js", "js/classi/inUnaRiga.js", "js/cose/pf.js",
+  "img/scene/fortezza.webp", "img/scene/accampamento.webp",
   "icone/icona-192.png", "icone/icona-512.png", "icone/apple-touch-icon.png",
 ];
 

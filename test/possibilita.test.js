@@ -12,6 +12,7 @@ import { normalizza } from "../js/regole/base.js";
 import { comeSiLancia } from "../js/regole/magia.js";
 import { statoTurno, conImpetuosa } from "../js/regole/turno.js";
 import { datiTurno } from "../js/regole/datiTurno.js";
+import { velocitaOra } from "../js/regole/condizioni.js";
 import { momento, possibilita, usa, conAttacco, senzaAttacco, toccaAttacco, attacchiDelTurno, attacchiSegnati, senzaCosto, differenze, annulla, tettoPunti, prezzo, spendeAnche } from "../js/regole/possibilita.js";
 
 const TASHA = { tasha: true, munizioniInfinite: true };
@@ -354,4 +355,13 @@ test("con l'Azione impetuosa le losanghe dell'azione sono due", () => {
   assert.deepEqual(l({ azioni: 0 }), [0, 0]);
   assert.deepEqual(l({ azioni: 1 }), [1, 0]);
   assert.deepEqual(l({ azioni: 2 }), [1, 1]);
+});
+
+test("la scheda e il turno dicono la stessa velocità, e tolta la causa torna quella di prima", () => {
+  for (const [cambia, metri] of [[{}, "9 m"], [{ exh: 2 }, "4,5 m"], [{ exh: 4 }, "4,5 m"], [{ exh: 5 }, "0 m"], [{ conds: ["Afferrato"] }, "0 m"], [{ conds: ["Afferrato"], exh: 2 }, "0 m"], [{ conds: [], exh: 0 }, "9 m"]]) {
+    const { S, d, p } = di("rombosogliola", cambia);
+    assert.equal(d.vel, "9 m");                                                 // la base resta com'è scritta: non si può dimezzare due volte
+    assert.equal(velocitaOra({ vel: d.vel, conds: S.conds, exh: S.exh }).metri, metri);
+    assert.equal(p.movimento.metri, metri);
+  }
 });

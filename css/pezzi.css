@@ -5,7 +5,7 @@
 .app{
   --fondo:#100c13; --alto:#1c1521; --ink:#f4ecdf; --ink-2:#cfc4b6; --ink-3:#ab9f92;
   --linea:rgba(255,236,214,.105); --velo:rgba(255,246,232,.05); --velo-2:rgba(255,246,232,.1); --pollice:#5d5262;
-  --oro:#e3bd70; --oro-vivo:#ffe0a3; --su-oro:#1d1408; --verde:#63b985; --rosso:#d4465c; --male:#ff9aa8;
+  --oro:#e3bd70; --ottone:#e3bd70; --oro-vivo:#ffe0a3; --su-oro:#1d1408; --verde:#63b985; --rosso:#d4465c; --male:#ff9aa8;
   --chiaro:#c22d43; --campo:#8e1a2c; --scuro:#5c0f1c; --filo-1:#cfa555; --filo-2:#f0d391;
   /* I CARATTERI. Cinzel per nomi e titoli, Alegreya Sans per tutto quello che si legge, Plex Mono solo per i numeri.
      Le misure sono queste e basta: --t per le parole, --n per i numeri. */
@@ -144,6 +144,10 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .fatti > *{display:grid;gap:2px;padding:2px 0;align-content:start}
 :where(.app) .fatti .n{font-size:var(--n2);line-height:1.15}
 :where(.app) .fatti > * > span:not(.n){font-size:var(--t6);line-height:1.25;color:var(--ink-3)}
+.app .fatti > * > span:not(.n)::first-letter,.app .cella .val > span::first-letter{text-transform:uppercase}
+/* il fregio: un filo d'oro con la losanga in mezzo, dove finisce chi sei e comincia ciò che si usa */
+.app .fregio{position:relative;display:block;height:1px;margin:18px 0;background:linear-gradient(90deg,rgba(233,191,107,.14),rgba(233,191,107,.5) calc(50% - 9px),transparent calc(50% - 9px) calc(50% + 9px),rgba(233,191,107,.5) calc(50% + 9px),rgba(233,191,107,.14))}
+.app .fregio::after{content:"";position:absolute;left:calc(50% - 2.500px);top:-2px;width:5px;height:5px;rotate:45deg;background:#e9bf6b}
 @media (hover:hover){.app .fatti button:hover .n{color:var(--oro)}}
 
 /* ---------- 3. COME STAI: ogni cosa con il suo nome, anche quando è a zero ---------- */
@@ -389,9 +393,6 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .cosa b{color:var(--ink)}
 
 /* i punti ferita (js/cose/pf.js): il cuore come sarà, accanto il numero che si scrive. Ogni pezzo tiene il suo posto, così i tasti non si spostano */
-:where(.app) .pf-ora{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;margin-top:16px}
-:where(.app) .pf-c{--fig:104px;position:relative;display:grid;justify-items:center;min-width:112px}
-:where(.app) .pf-c small{margin-top:7px;font-size:var(--t6);line-height:1.2;color:var(--ink-3)}
 :where(.app) .pf-q{display:grid;align-content:center;justify-items:center;gap:10px;text-align:center}
 :where(.app) .pf-q b.n{font-size:62px;line-height:1;letter-spacing:-.06em}
 .app .pf-q b.vuoto{color:color-mix(in srgb,var(--ink) 34%,transparent)}
@@ -404,13 +405,32 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .pf-q label:focus-within{box-shadow:inset 0 0 0 2px var(--oro)}
 .app .pf-q input{flex:1;width:0;min-width:0;padding:0;border:0;background:none;outline:none;letter-spacing:-.06em}
 .app .pf-q input::placeholder{color:color-mix(in srgb,var(--ink) 34%,transparent);opacity:1}
+/* il foglio dei PF: il numero che si scrive tra meno e più, e sotto da quanto a quanto */
+.app .pf-n{margin-top:18px}
+.app .pf-n > b{font-size:var(--t4)}
+.app .pf-n > div{display:grid;grid-template-columns:54px minmax(0,1fr) 54px;gap:12px;margin-top:8px}
+.app .pf-n .b{min-height:54px;padding:0;font:600 24px/1 var(--mono)}
+.app .pf-n .n{display:grid;place-items:center;width:100%;height:54px;padding:0;border:0;border-radius:13px;font:600 28px/1 var(--mono);letter-spacing:-.04em;text-align:center;background:color-mix(in srgb,var(--fondo) 60%,#000);box-shadow:inset 0 0 0 1.5px #cfa555}
+.app .pf-n .n:focus{outline:none;box-shadow:inset 0 0 0 2.5px #e9bf6b}
+.app .pf-n .vuoto,.app .pf-n .n::placeholder{color:color-mix(in srgb,var(--ink) 50%,transparent);opacity:1}
+.app .pf-esito{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 14px;min-height:78px;margin-bottom:12px}
+.app .pf-esito .fregio{grid-column:1/-1;margin-bottom:10px}
+.app .pf-esito .pf-c{--fig:46px;display:grid}
+.app .pf-esito p b{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;font:600 25px/1.2 var(--mono);letter-spacing:-.04em}
+.app .pf-esito p b svg{width:22px;height:22px;color:var(--ink-2)}
+.app .pf-esito p b > span:first-child{color:var(--ink-2)}
+.app .pf-esito small{font:600 var(--t4)/1 var(--testo);letter-spacing:0}
+.app .pf-esito p > span{display:block;margin-top:3px;font-size:var(--t5);line-height:1.3;color:var(--ink-2)}
+.app .pf-esito .male{color:var(--male)}
+.app .pf-esito .di{font-size:var(--t5);font-weight:700;color:#ff9aa8}
+.app .pf-esito .di.su{color:#8edcad}
+.app .pf-nota [aria-pressed=true]{color:#f5d492;box-shadow:inset 0 0 0 1.5px #cfa555}
 :where(.app) .pf-nota{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:46px;margin-top:8px;font-size:var(--t6);line-height:1.35;color:var(--ink-2)}
-:where(.app) .pf-ora + .scelta{margin:14px 0 4px}
+.app .pf-n + .scelta{margin:14px 0 4px}
 :where(.app) .tasti-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .app .tasti-n button{display:grid;place-items:center;height:54px;border-radius:15px;font:600 25px/1 var(--mono);background:var(--velo-2);transition:background-color .15s}
 .app .tasti-n button:active{background:color-mix(in srgb,var(--ink) 30%,transparent);transition-duration:0s}
 .app .tasti-n .c{color:var(--ink-3)}
-:where(.app) .pf-ora + .tasti-n{margin-top:22px}
 :where(.app) .tasti-n svg{width:26px;height:26px}
 /* chi conferma resta sempre in vista: su uno schermo corto il resto gli scorre sotto */
 :where(.app) .pf-fai{margin-top:14px}
@@ -424,11 +444,17 @@ body,body *{font-variant-numeric:lining-nums!important}
   .app .pf-fai .largo{margin-top:0}
   .app .pf-max{position:relative;z-index:2;margin-top:calc(-2px - env(safe-area-inset-bottom,0px))}
 }
-@media (max-height:740px){.app .tasti-n button{height:45px}:where(.app) .pf-c{--fig:88px}:where(.app) .pf-ora{margin-top:12px}:where(.app) .pf-nota{min-height:40px;margin-top:2px}:where(.app) .pf-nota + .tasti-n{margin-top:6px}}
-@media (max-height:600px){.app .tasti-n{gap:6px}.app .tasti-n button{height:40px;border-radius:12px}:where(.app) .pf-ora{margin-top:8px}:where(.app) .pf-c{--fig:58px}:where(.app) .pf-c small{margin-top:2px}:where(.app) .pf-nota{min-height:36px;margin-top:0}:where(.app) .pf-nota + .tasti-n{margin-top:4px}:where(.app) .pf-q{gap:4px}:where(.app) .pf-q b.n{font-size:46px}.app .pf-fai{margin-top:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}}
+@media (max-height:740px){.app .tasti-n button{height:45px}.app .pf-n{margin-top:12px}.app .pf-esito{min-height:66px;margin-bottom:8px}.app .pf-esito .pf-c{--fig:38px}:where(.app) .pf-nota{min-height:40px;margin-top:2px}:where(.app) .pf-nota + .tasti-n{margin-top:6px}}
+@media (max-height:600px){.app .tasti-n{gap:6px}.app .tasti-n button{height:40px;border-radius:12px}:where(.app) .pf-nota{min-height:36px;margin-top:0}:where(.app) .pf-nota + .tasti-n{margin-top:4px}:where(.app) .pf-q{gap:4px}:where(.app) .pf-q b.n{font-size:46px}.app .pf-fai{margin-top:8px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}}
 
 /* una risorsa aperta (js/cose/risorsa.js): le losanghe grandi, da toccare una per una, e sotto quante ne restano; le riserve si spendono a numeri */
 :where(.app) .conta-g{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:20px}
+/* i dadi vita: a parole quanti se ne possono spendere, e che cosa rende ogni riposo */
+.app .dadi-v{gap:14px;padding-bottom:20px;border-bottom:1px solid var(--linea);font-size:var(--t3)}
+.app .dadi-v .poco{font-size:var(--t5)}
+.app .dadi-r{display:grid;gap:16px;margin-top:20px}
+.app .dadi-r dt{font-weight:700}
+.app .dadi-r dd{margin:3px 0 0;line-height:1.4;color:var(--ink-2);text-wrap:pretty}
 :where(.app) .conta-g > .n{flex:none;font-size:var(--n2);line-height:1}
 :where(.app) .conta-g > .n small{margin-left:.45em;font:500 var(--t6)/1 var(--testo);letter-spacing:0;word-spacing:normal;color:var(--ink-3)}
 .app .conta-g > .n + .passi{margin-top:10px}
@@ -485,9 +511,16 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .due-f > div{display:grid;justify-items:center;text-align:center}
 /* un branco: un cuore per ognuno */
 :where(.app) .membri{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 8px;margin:16px -8px 14px;--fig:46px}
-.app .membri button{display:grid;grid-template-columns:var(--fig) minmax(0,1fr);align-items:center;gap:0 12px;min-height:62px;padding:6px 8px;border-radius:14px;text-align:left;transition:background-color .15s,scale .15s}
-@media (hover:hover){.app .membri button:hover{background:var(--velo)}}
-.app .membri button:active{scale:.98;background:var(--velo-2)}
+.app .membri button:not(.b){display:grid;grid-template-columns:var(--fig) minmax(0,1fr);align-items:center;gap:0 12px;min-height:62px;padding:6px 8px;border-radius:14px;text-align:left;transition:background-color .15s,scale .15s}
+@media (hover:hover){.app .membri button:not(.b):hover{background:var(--velo)}}
+.app .membri button:not(.b):active{scale:.98;background:var(--velo-2)}
+/* quando tocca a un branco: uno per riga, con il tasto che dice se ha già agito */
+:where(.app) ul.membri{grid-template-columns:minmax(0,1fr);gap:0;margin:8px 0 0}
+:where(.app) ul.membri li{display:flex;align-items:center;gap:8px;padding:8px 0}
+:where(.app) ul.membri li + li{border-top:1px solid var(--linea)}
+.app ul.membri li > button:first-child{flex:1;min-width:0;padding-left:0}
+:where(.app) ul.membri .b{flex:none;width:128px;min-height:46px;padding-inline:8px}
+:where(.app) .agito .conto{color:var(--oro);font-variant-numeric:lining-nums tabular-nums}
 :where(.app) .membri b{display:block;line-height:1.2}
 :where(.app) .membri small{display:block;margin-top:2px;line-height:1.2;color:var(--ink-3)}
 :where(.app) .di-quale{margin-top:26px}
@@ -534,7 +567,7 @@ body,body *{font-variant-numeric:lining-nums!important}
 .app .chi-fa .scelta{width:162px;margin:0}
 .app .chi-fa .scelta button{padding:0}   /* tre parole in poco posto: la larghezza la dà la cornice */
 .app .chi-fa .riga b{overflow-wrap:anywhere}
-@media (max-width:374px){.app .chi-fa .riga{column-gap:10px}.app .chi-fa .scelta{width:140px}}
+@media (max-width:374px),(min-width:1000px){.app .chi-fa .riga{column-gap:10px}.app .chi-fa .scelta{width:140px}}
 .app .divisi > .scelta{margin-top:18px}
 /* l'ispirazione per tutti: sul telefono ogni losanga ha il posto per il dito */
 @media (max-width:999px){.app .chi-fa .los{--l:clamp(32px,9vw,36px)}.app .chi-fa .los button{width:var(--l);height:50px}.app .chi-fa .los{flex-wrap:nowrap;max-width:none;margin:-9px calc(11px - var(--l)/2) -9px 0}.app .chi-fa .los i{width:16px;height:16px}}
@@ -557,16 +590,6 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .confronta .meglio{font-weight:600;color:var(--ink)}
 :where(.app) .d-voci + .confronta{margin-top:0}
 /* sul computer una sola, con tutto: un po' d'aria tra le caratteristiche, le prove passive e i tiri salvezza */
-:where(.app) .numeri-g > header{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
-.app .confronta.tutta{margin-top:12px}
-.app .confronta.tutta .ste{width:26px}
-.app .confronta.tutta th:first-child{width:210px}
-.app .confronta.tutta tbody th{font-size:var(--t5)}
-.app .confronta.tutta .che-n th{position:relative;padding-bottom:7px;text-align:center;color:var(--ink-2)}
-.app .confronta.tutta .che-n th:nth-child(n+3)::after{content:"";position:absolute;left:26px;right:0;bottom:3px;height:1px;background:var(--linea)}
-.app .confronta.tutta .che-n th:nth-child(n+3){padding-left:26px}
-.app .confronta.tutta .che-n td{width:210px;height:auto;border:0}
-.app .confronta.tutta :is(td,th).primo{padding-left:26px}
 
 /* lo stemma da scegliere */
 /* i ritratti pronti: visi da scegliere, quello messo ha il filo d'oro */
@@ -685,7 +708,30 @@ body,body *{font-variant-numeric:lining-nums!important}
 :where(.app) .leggi{display:grid;gap:18px;margin-top:12px;max-width:62ch}
 :where(.app) .leggi h3{margin-bottom:2px}
 :where(.app) .leggi p{color:var(--ink-2)}
-.app .nota-g{display:block;width:100%;margin-top:22px;padding:0;border:0;background:none;line-height:1.65;resize:none;outline:none;max-width:66ch}
+/* le note: di chi sono e se sono salvate, poi il foglio a righe. Le righe scorrono con le parole */
+.app .nota-t{display:flex;align-items:baseline;justify-content:space-between;gap:16px;min-height:24px;margin-top:24px;font-size:var(--t5);color:var(--ink-3)}
+.app .nota-t > span:first-child{overflow-wrap:anywhere}
+.app .nota-t > [role=status]{flex:none}
+.app .nota-t .bene{color:#9be0b4}
+.app :is(.nota-t,.confronto) .male{color:var(--male)}
+.app .nota-g{--riga-n:40px;display:block;width:100%;margin-top:10px;padding:0;border:0;background:linear-gradient(transparent calc(var(--riga-n) - 1px),var(--linea) 0) local 0 0/100% var(--riga-n);line-height:var(--riga-n);resize:none;outline:none}
+.app .nota-g:focus-visible{outline:2px solid var(--oro);outline-offset:6px;border-radius:4px}
+.app .nota-chi{margin-top:12px}
+.app .nota-due{margin-top:16px;padding-bottom:20px;border-bottom:1px solid var(--linea)}
+.app .nota-due p{margin-top:6px;max-width:58ch}
+.app .nota-altra{max-height:200px;margin-top:12px;padding:12px 14px;overflow:auto;overscroll-behavior:contain;border-radius:12px;background:var(--velo);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.app .nota-due .azioni{margin-top:16px}
+/* il Diario del gruppo: una voce dopo l'altra, la più recente in cima */
+.app .diario{margin-top:28px;max-width:66ch}
+.app .voce-d > p{margin-top:12px;line-height:1.55;overflow-wrap:anywhere}
+.app .voce-d > .poco{margin-top:4px}
+.app .voce-d > h2{overflow-wrap:anywhere}
+.app .voce-d:first-child > h2{font:700 var(--t2)/1.15 var(--display);font-variant-numeric:lining-nums}
+.app .voce-d > .fregio{margin:22px 0 18px}
+.app .voce-d > h3 + p{margin-top:6px}
+.app .voce-d + .voce-d{margin-top:28px;padding-top:24px;border-top:1px solid var(--linea)}
+.app .diario > .b{display:flex;margin-top:28px}
+.app .diario > section{margin-top:32px}
 :where(.app) .nota-g::placeholder{color:var(--ink-3)}
 :where(.app) .cerca-c{position:relative;display:block}
 :where(.app) .cerca-c svg{position:absolute;left:14px;top:13px;width:19px;height:19px;color:var(--ink-3)}
@@ -701,3 +747,13 @@ body,body *{font-variant-numeric:lining-nums!important}
 .app .zaino-v{padding-top:56px}
 
 @media (prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{transition-duration:.01s!important;animation-duration:.01s!important}}
+
+/* gli incantesimi di una classe: quanti ne restano da scegliere, o quanti ne ha */
+:where(.app) .scelti{margin-top:6px}
+:where(.app) .scelti li{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px}
+:where(.app) .scelti li > button:not(.b){flex:1;display:flex;align-items:center;justify-content:space-between;min-height:44px;text-align:left}
+:where(.app) .scelti li > :first-child{min-width:0;font-size:var(--t4);line-height:1.3}
+:where(.app) .scelti b{margin-right:8px;font-weight:700}
+.app section > header.in-mezzo:has(> .los){flex-wrap:nowrap}
+.app header.in-mezzo > .poco:has(+ .los){margin-left:auto;text-align:right}
+.pc .scelti{max-width:520px}

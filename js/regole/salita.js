@@ -33,13 +33,14 @@ function conScelte(N, st, fatto, livello) {
 }
 
 /** I numeri da dire quando il livello è fatto: [[nome, "prima → dopo"]], solo quelli cambiati, anche in peggio (chi lascia lo stile
-    Difesa perde un punto di CA). a e b: { maxhp, ca, P, perAzione, ini, vel: "9 m", scores, slot: [{ liv, max }] }, prima e dopo. */
+    Difesa perde un punto di CA). a e b: { maxhp, ca, P, perAzione, ini, vel: "9 m", scores, slot: [{ liv, max }], risorse?: [{ nome, max }] }, prima e dopo. */
 export function numeriCambiati(a, b) {
   const v = [], metti = (nome, x, y) => { if (x !== y) v.push([nome, `${x} → ${y}`]); };
   metti("Punti ferita massimi", a.maxhp, b.maxhp); metti("Classe Armatura", a.ca, b.ca); metti("Bonus di competenza", sg(a.P), sg(b.P)); metti("Attacchi per azione", a.perAzione, b.perAzione);
   AB.forEach(k => metti(ABL[k], a.scores[k], b.scores[k]));
   metti("Iniziativa", sg(a.ini), sg(b.ini)); metti("Velocità", a.vel, b.vel);
   b.slot.forEach(x => metti(`Slot di ${x.liv}° livello`, (a.slot.find(y => y.liv === x.liv) || { max: 0 }).max, x.max));
+  (b.risorse || []).forEach(x => { const y = (a.risorse || []).find(r => r.nome === x.nome); if (y) metti(x.nome, y.max, x.max); });
   return v;
 }
 /** Ciò che è arrivato con il livello, per nome: i privilegi, i talenti, ciò che si è scelto. Una domanda («Circolo druidico»,
@@ -54,6 +55,12 @@ export function cheArriva(st, { talenti = [], scelte = [], cambio = {}, gia = nu
 export function conTesto(nomi, ...fonti) {
   const noti = new Map(); fonti.flat().forEach(([n, t]) => { const k = nudo(n); if (t && !noti.has(k)) noti.set(k, t); });
   return nomi.map(nome => ({ nome, testo: noti.get(nudo(nome)) || "" }));
+}
+
+/** Di un privilegio, quanto costa usarlo e che cosa fa: i testi cominciano con «Azione bonus:», «Reazione, quando…:». Chi vale sempre non ha costo. */
+export function comeSiUsa(testo) {
+  const m = /^((?:azione bonus|azione|reazione)\b[^:.;]*):\s+(.+?)(?:\.(?:\s|$)|$)/is.exec(testo || "");
+  return m ? { costo: m[1], fa: m[2] } : { costo: "", fa: testo || "" };
 }
 
 /* «Al 2° livello da paladino», «All'8° livello da mago» */

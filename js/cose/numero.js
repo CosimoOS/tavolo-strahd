@@ -8,6 +8,7 @@ import { conCompetenza, conMano, conTs, manoDi } from "../regole/aMano.js";
 import { caratteristicaDi, conNumero, numero, scriviMetri, senzaCorrezione } from "../regole/numeri.js";
 import { origineAbilita } from "../regole/origine.js";
 import { confronta, inBreve } from "../regole/confronta.js";
+import { velocitaOra } from "../regole/condizioni.js";
 import { apriPagina, esc } from "./pagina.js";
 import { apriEffetto, rigaEffetto, senzaEffetto } from "./effetto.js";
 
@@ -58,11 +59,13 @@ export function apriNumero(ctx, cosa, { classe, indietro = null, prima = clone(c
     vedi() {
       const v = n(), X = ctx.X, eff = suoi(), piu = carta && cosa === "cos" ? Math.floor((ctx.S.scores.cos - 10) / 2) - cosPrima : 0;
       const sotto = ts ? SERVE_TS[ts] : ab ? `${SERVE[ab]} Abilità di ${caratteristicaDi(cosa)}.` : carta ? `Modificatore ${sg(X.M[cosa])}` : CHE[cosa] || "";
+      const ora = cosa === "vel" ? velocitaOra({ ...ctx.S, vel: X.vel }) : {};
       return `<div class="cosa-testa"><div><h2 class="domanda">${esc(cosa === "ca" ? "Classe Armatura" : v.nome)}</h2>${sotto ? `<p class="aiuto">${esc(sotto)}</p>` : ""}</div></div>
         <div class="cosa-num" style="--car:${String(v.testo).length}"><button type="button" class="btn step" data-n-d="-1" aria-label="Meno"${v.valore <= v.min ? " disabled" : ""}>−</button>
           <input type="text" inputmode="decimal" data-n-scritto value="${esc(v.testo)}" aria-label="${esc(v.nome)}" autocomplete="off">
           <button type="button" class="btn step" data-n-d="1" aria-label="Più"${v.valore >= v.max ? " disabled" : ""}>+</button></div>
         <p class="cosa-nota centro" role="status">${v.corretto ? `Corretto a mano: ${scrivi(v.corretto)}. <button type="button" class="btn link" data-n-riporta>Riporta com'era</button>`
+          : ora.per ? `Adesso è ${esc(ora.metri)} (${esc(ora.per.toLowerCase())}: ${esc(ora.che.toLowerCase())}). Questa è la base: torna quando finisce.`
           : v.scritto ? "È scritto sulla scheda: se lo cambi resta così." : "Lo calcola l'app: se lo cambi, la differenza resta anche salendo di livello."}</p>
         ${aMano() != null ? `<p class="cosa-nota centro">La conta da ciò che ${ctx.master ? "ha" : "hai"} addosso. Prima era&nbsp;${aMano()}, scritta a mano. <button type="button" class="btn link" data-n-scritta>Torna a quella</button></p>` : ""}
         ${piu ? `<div class="cosa-avviso"><p>Con la Costituzione cambiata, ai PF massimi ${piu > 0 ? "andrebbero aggiunti" : "andrebbero tolti"} ${Math.abs(piu) * X.L} punti, ${Math.abs(piu)} per livello.</p><button type="button" class="bv piccolo oro" data-n-cos="${piu * X.L}">${piu > 0 ? "Aggiungili" : "Toglili"}</button></div>` : ""}

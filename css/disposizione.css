@@ -53,16 +53,18 @@
 .pc #purse{margin-top:28px}
 .pc .mis{margin-top:34px}
 .pc .mis > section{margin-top:40px}
-.pc .nota-g{height:calc(100cqh - 230px)}
+.pc .nota-g{height:calc(100cqh - 360px);min-height:200px;max-width:66ch}
+.pc .nota-t,.pc .nota-due,.pc .nota-chi{max-width:66ch}
 .pc .coppia{max-width:380px}
 .pc .riga.att{grid-template-columns:38px minmax(0,1fr) 72px 104px;gap:0 18px}
 .pc .riga.att > :is(span:not(.n,.med),.nota-a){margin-left:-5px;padding-left:0}
-.pc section > header > .colonne{grid-template-columns:72px 104px;gap:18px}
+.pc :is(section > header > .colonne,section > .colonne){grid-template-columns:72px 104px;gap:18px}
 .pc .comp > div{grid-template-columns:168px minmax(0,1fr);gap:0 20px}
 
 .pc .velo{display:none}
 
-/* il tavolo del master: a sinistra gli stendardi stesi da un'asta sola, accanto chi si è scelto. Quello scelto arriva più lontano degli altri */
+/* il tavolo del master: a sinistra la compagnia, accanto chi si è scelto, in fondo i comandi di tutto il gruppo, sempre a portata.
+   Quello scelto ha il filo d'oro e la losanga nella coda */
 .pc .corpo.larga{padding:54px 40px 70px 52px}
 .pc .corpo.larga .pag{width:min(1160px,100%)}
 .pc .testa .azioni{margin:0}
@@ -74,28 +76,48 @@
 .pc .due-m .riga.att{grid-template-columns:38px minmax(0,1fr) 46px 88px;gap:0 10px}
 .pc .due-m .riga.att.cd{grid-template-columns:38px minmax(0,1fr) 58px 76px}
 .pc .due-m .riga.att > span:not(.n,.med){margin-left:0;padding-left:3px}
-.pc .due-m section > header > .colonne{grid-template-columns:56px 88px;gap:10px}
+.pc .due-m :is(section > header > .colonne,section > .colonne){grid-template-columns:56px 88px;gap:10px}
 @container pag (max-width:820px){.pc .due-m{grid-template-columns:minmax(0,1fr)}.pc .due-m > div + div > section:first-child{margin-top:38px}}
-.pc .tavola{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);align-items:start;gap:36px 30px;margin-top:34px}
+.pc .tavola{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);align-items:start;gap:26px 34px;margin-top:22px}
 :where(.app) .tesi{position:relative;display:grid;gap:14px}
-.pc .tesi{padding-block:12px}
-.pc .tesi::before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:-4px;width:6px;border-radius:3px;background:linear-gradient(90deg,#dbe2ff,#6f7cc0);box-shadow:3px 0 8px rgba(0,0,0,.45)}
-.pc .teso{transition:margin-right .35s var(--esce)}
-.pc .teso:not(.via){margin-right:26px}
-.pc .teso.su{margin-right:0}
-@media (hover:hover){.pc .teso:not(.su,.via):hover{margin-right:14px}}
-:where(.app) .banda > header{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-:where(.app) .banda > header > div{flex:1 0 auto;max-width:100%}
-:where(.app) .banda > header h2{font:700 var(--t2)/1.15 var(--display)}
-.app .banda > header > span{flex:none;display:flex;gap:10px}
-.pc .banda{padding-top:14px}
+.pc .tesi{gap:11px}
+.pc .teso:not(.via){--st:52px;--fig:54px;--nome:23px;--intorno:226px;--coda:18px;gap:0 15px;min-height:97px;padding:8px 38px 8px 18px}
+.pc .teso:not(.via) .stoffa{left:3px}
+.pc .teso.su::after{content:"";position:absolute;z-index:2;top:50%;right:calc(var(--coda) - 4px);width:8px;height:8px;margin-top:-4px;rotate:45deg;background:#f5d492}
+.pc .punto{flex:1;padding-left:22px;font-size:var(--t5);font-weight:700;color:var(--ottone)}
+.pc .testa + .fregio{margin:20px 0 0}
+.app .filo-t{display:flex;align-items:center;gap:16px;font:700 var(--t5)/1.2 var(--testo);color:var(--ottone)}
+.app .filo-t::after{content:"";flex:1;height:1px;background:var(--linea)}
+.pc .tavola > .banda{--oro:var(--ottone);--filo-1:#cfa555;--filo-2:#f0d391;margin-top:0}
+:where(.app) .banda > header{display:flex;align-items:center;gap:10px}
+:where(.app) .banda > header > .ste{flex:none;width:38px}
+:where(.app) .banda > header > div:not(.menu-p){flex:1;min-width:0}
+:where(.app) .banda > header h2{font:700 clamp(20px,2.200cqi,28px)/1.15 var(--display)}
+.pc .banda > header > .b{flex:none}
+.pc .banda .filo-t{margin-top:22px}
+.pc .banda .riga.mossa{grid-template-columns:32px minmax(0,1fr) auto;gap:0 13px;min-height:46px}
+.pc .banda .riga > .med{--med:32px}
+.pc .banda .dopo{display:flex;align-items:center;gap:10px}
+.pc .banda .dopo small{display:inline;font:500 var(--t6)/1 var(--testo);letter-spacing:0;color:var(--ink-3)}
+.pc .app.argento .banda .los i{border-color:var(--filo-1)}
+.pc .app.argento .banda .los .on i{background:linear-gradient(135deg,#ffe9bd,#dcae58);border-color:var(--filo-2)}
+/* il menu di tre puntini: lo apre e lo chiude il browser, e si attacca al suo pulsante */
+.pc .b.tondo{width:44px;margin:0 -4px;padding:0;color:var(--ottone);background:none;anchor-name:--puntini}
+.pc .banda .b.tondo svg{width:26px;height:26px}
+@media (hover:hover){.pc .b.tondo:hover{background:var(--velo-2)}}
+.app .menu-p{position:fixed;position-anchor:--puntini;position-area:bottom span-left;inset:auto;margin:6px 0;padding:6px;border:0;border-radius:14px;color:var(--ink);background:#262637;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.app .menu-p button{min-height:44px;padding:0 16px;border-radius:10px;font-weight:700;text-align:left}
+@media (hover:hover){.app .menu-p button:hover{background:var(--velo-2)}}
+.app .menu-p button:focus-visible{outline:2px solid var(--oro);outline-offset:-2px}
 .pc .avvisi{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:10px;margin-top:26px}
-.pc .banda .stato{margin-top:10px}
+.pc .banda .stato{margin-top:6px}
 .pc .due-m > div > section.sint{margin-top:-8px}
-.pc .numeri-g{margin-top:44px}
-/* tutti in fila, larghi uguali */
-.pc .insieme .poteri{grid-template-columns:repeat(5,minmax(0,1fr))}
-.pc .insieme .poteri > li{grid-column:auto!important}
+/* tutti in fila, larghi uguali; restano in fondo alla finestra anche quando la pagina è più lunga */
+.pc .insieme{position:sticky;z-index:3;bottom:-70px;margin-top:26px;padding:16px 0 26px;background:linear-gradient(transparent,var(--fondo) 20px)}
+.pc .fila-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:12px}
+.pc .fila-g .b{min-height:46px;padding-inline:8px}
+.pc .app.argento .b.pieno{color:#171a30;background:#ccd6ff}
+@media (hover:hover){.pc .app.argento .b.pieno:hover{background:#dfe6ff}}
 .app .che-t{margin-top:24px;font-size:var(--t6);font-weight:500;color:var(--ink-3)}
 :where(.app) .salv{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
 :where(.app) .salv div{display:grid}
@@ -148,7 +170,7 @@
   .pc .app.con-pannello .stato{--col:2!important}
   .pc .app.con-pannello .pag > .fatti{gap:14px 28px}
 }
-@container disp (max-width:1130px){.pc .tavola{grid-template-columns:minmax(0,1fr)}}
+@container disp (max-width:1130px){.pc .tavola{grid-template-columns:minmax(0,1fr)}.pc .fila-g{gap:8px}.pc .fila-g .b{padding-inline:3px;font-size:var(--t6)}}
 /* con un pannello aperto il tavolo si mette in colonna, invece di stringersi */
 @container disp (max-width:1560px){
   .pc .app.con-pannello .tavola{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:22px}
@@ -156,6 +178,9 @@
   .pc .app.con-pannello .tesi{gap:8px;padding-block:8px}
   .pc .app.con-pannello .teso:not(.via){--st:36px;--fig:46px;--nome:22px;--intorno:230px;--coda:17px;gap:0 14px;min-height:62px;padding-block:7px}
   .pc .app.con-pannello .teso:not(.via) :is(small,.sta){display:none}
+  .pc .app.con-pannello .punto{padding-left:0;font-size:var(--t6)}
+  .pc .app.con-pannello .insieme{position:static}
+  .pc .app.con-pannello .fila-g{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 /* finestra stretta: il pannello va sopra la pagina, che si scurisce; toccandola si chiude, come sul telefono */
 @container disp (max-width:1100px){
@@ -182,9 +207,13 @@
 .tel .corpo.turni-su::before{content:"";display:block;height:calc(74px + var(--su))}
 .tel .corpo.sgombra{padding-top:calc(20px + var(--su))}
 .tel .corpo.appesa{padding-top:0}
-.tel .stato{--col:2!important;margin-top:20px}
+.tel .stato{--col:2!important;margin-top:24px;border-top:1px solid var(--linea)}
+.tel .stato .cella{min-height:76px;padding-block:14px}
 .tel .fatti{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:12px;margin-top:22px}
 .tel .fatti[style*="--n:2"]{gap:28px}
+/* Incantesimi: i due numeri di chi lancia divisi da un filo, e sotto una riga per classe */
+.tel .fatti:is(:has(+ .scelti),.scelti + *){position:relative;padding-bottom:16px;border-bottom:1px solid var(--linea)}
+.tel .fatti:is(:has(+ .scelti),.scelti + *)::after{content:"";position:absolute;left:50%;top:6px;bottom:22px;width:1px;background:var(--linea-2,var(--linea))}
 .tel .pag > .fatti > *{justify-items:center;text-align:center}
 .tel .testa + .scelta{margin-top:18px}
 .tel .mosse > section{margin-top:34px}
@@ -203,7 +232,9 @@
 .tel .stato .los:not([data-max="1"],[data-max="2"],[data-max="3"],[data-max="4"]){--l:32px;flex-wrap:wrap}
 .tel .stato .los:not([data-max="1"],[data-max="2"],[data-max="3"],[data-max="4"]) button::after{inset:0}
 .tel #purse{margin-top:22px}
-.tel .nota-g{height:calc(100cqh - 330px)}
+.tel .nota-g{height:calc(100cqh - 372px);min-height:200px}
+.tel .diario > .b{width:100%}
+.pc .diario > .vuota + .b{width:fit-content;margin-inline:auto}
 .tel .coppia{margin-top:18px}
 /* di chi agisce c'è già il nome in grande sopra: accanto al suo segno basta che cos'è */
 .tel .davanti h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -230,39 +261,68 @@
 .tel .corpo:has(.a-fondo) > .pag{min-height:100%}.tel .corpo:has(.a-fondo) > .pag,.tel .compatta:has(> .a-fondo){display:flex;flex-direction:column}.tel .compatta:has(> .a-fondo){flex:1}
 .tel .diretta{position:absolute;z-index:6;left:20px;right:20px;bottom:calc(10px + var(--barra));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--filo-2) 34%,transparent),0 10px 26px rgba(0,0,0,.4)}
 
-/* lo stendardo arrotolato: nelle altre pagine, e quando la prima scorre. Il colore dice quanti PF restano, da sinistra */
-.app .stretta{position:absolute;z-index:7;inset:0 0 auto;display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;align-items:center;gap:0 12px;width:100%;height:calc(58px + var(--su));padding:calc(2px + var(--su)) 20px 16px;color:#fff8ee;filter:drop-shadow(0 8px 14px rgba(0,0,0,.42));transition:transform .38s var(--molla)}
-:where(.app) .stretta .stoffa{inset:0;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 12px),0 100%)}
-:where(.app) .stretta::before{content:"";position:absolute;z-index:-2;inset:0 0 -2.500px;background:linear-gradient(90deg,var(--filo-1),var(--filo-2) 50%,var(--filo-1));clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 12px),0 100%)}
-:where(.app) .stretta .stoffa i{clip-path:inset(0 calc(100% - 100%*var(--quanto,1)) 0 0);background:linear-gradient(180deg,rgba(8,6,10,.5),transparent 60%),var(--trama),linear-gradient(90deg,var(--campo),color-mix(in srgb,var(--chiaro) 60%,var(--campo)))}
-:where(.app) .stretta .stoffa::after{left:calc(100%*var(--quanto,1));right:auto;top:0;bottom:0;width:2px;height:auto;background:linear-gradient(180deg,transparent,var(--filo-2) 60%);transition:left .8s var(--esce)}
-:where(.app) .stretta[data-pieno] .stoffa::after{opacity:0}
-:where(.app) .stretta .ste{width:28px}
-:where(.app) .stretta .nome{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 var(--t4)/1.2 var(--display)}
-:where(.app) .stretta .pf{font:600 var(--n3)/1 var(--mono);letter-spacing:-.05em;text-shadow:0 0 5px rgba(12,8,12,.8)}
-:where(.app) .stretta .pf span{font-size:var(--n5);font-weight:500;color:rgba(255,248,238,.92)}
-:where(.app) .stretta .fig{--fig:36px}
-.tel .stretta.via{transform:translateY(-104%)}
+/* la testata del telefono (js/pagine/sigillo.js): copertina in cima alla Scheda, barra in tutte le altre pagine. Dove sta ogni pezzo lo dice
+   js/regole/sigillo.js, punto per punto; qui c'è solo com'è fatto. Occupa sempre lo stesso posto: è il disegno che si ritira, non lo spazio */
+.tel .app:has(.sigillo){background:var(--fondo)}
+.sigillo{position:absolute;z-index:5;inset:0 0 auto;height:calc(64px + var(--su));color:#f6f0e7;pointer-events:none;contain:layout style}
+.corpo > .sigillo{position:sticky;inset:0 auto auto;height:calc(var(--alta) + var(--su));margin:0 calc(-1*var(--lati))}
+.corpo > .sciolto{position:relative}
+.sigillo .s-fondo{position:absolute;inset:0 0 auto;height:calc(var(--alta) + var(--su));overflow:hidden}
+.sigillo .s-fondo > div{position:absolute;inset:0;background:var(--fondo)}
+.sigillo .s-fondo i{position:absolute;inset:0}
+/* la fortezza guarda a destra, e prende il colore di chi gioca; se l'immagine non arriva resta lo stesso cielo */
+.sigillo .s-fondo .s-scena{bottom:auto;height:calc(131px + var(--su));background:linear-gradient(color-mix(in srgb,var(--chiaro) 82%,#4a4552) 0 0),url("../img/scene/fortezza.webp") 0 42%/cover,linear-gradient(var(--campo),var(--fondo));background-blend-mode:color,normal,normal;filter:brightness(.86);scale:-1 1}
+.sigillo .s-velo{background:linear-gradient(180deg,transparent 0 calc(var(--su)*.6),rgba(16,12,19,.12) calc(var(--su) + 24px),rgba(16,12,19,.28) calc(var(--su) + 60px),rgba(16,12,19,.62) calc(var(--su) + 90px),rgba(16,12,19,.9) calc(var(--su) + 115px),var(--fondo) calc(var(--su) + 130px))}
+.sigillo .s-fondo .s-barra{bottom:auto;height:calc(var(--ora,64px) + var(--su));background:linear-gradient(180deg,transparent 40%,rgba(16,12,19,.2) 56%,rgba(16,12,19,.68) 73.5%,rgba(16,12,19,.93) 90.5%,var(--fondo) 98%),linear-gradient(90deg,color-mix(in srgb,var(--scuro) 70%,var(--campo)),color-mix(in srgb,var(--chiaro) 45%,var(--campo)))}
+.sigillo .s-vedi{position:absolute;top:var(--su);left:0;width:100%}
+.sigillo .s-vedi > *{position:absolute;top:0;left:0;margin:0}
+.sigillo .s-volto{width:83px;height:98px;margin:-49px 0 0 -41.500px}
+.sigillo :is(.s-nome,.s-hp,.s-ca,.s-max){translate:0 -50%;transform-origin:0 50%;white-space:nowrap;line-height:1}
+.sigillo .s-nome{width:max-content;font:700 26.650px/1.16 var(--display);text-shadow:0 1px 2px rgba(10,6,10,.5)}
+.sigillo .due{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:balance}
+.sigillo .tronca{overflow:hidden;text-overflow:ellipsis}
+.sigillo :is(.s-liv,.s-cl){font-size:var(--t4);line-height:22px;text-shadow:0 1px 3px rgba(10,6,10,.7)}
+.sigillo .s-liv{display:flex;align-items:center;max-width:calc(100% - 135px);margin-top:-11px;white-space:nowrap}
+.sigillo:has(.altro) .s-liv{max-width:calc(100% - 175px)}
+.sigillo .s-liv b{color:#ffdc98;font-weight:700}
+.sigillo .s-liv::before{content:"";order:1;flex:none;width:5px;height:5px;margin:0 10px;rotate:45deg;background:#e9bf6b}
+.sigillo .s-liv.solo::after{content:"";order:2;width:58px;height:1px;margin-left:-3px;background:linear-gradient(90deg,rgba(233,191,107,.75),transparent)}
+.sigillo .s-liv > span{order:2;overflow:hidden;text-overflow:ellipsis}
+/* il punto sta davanti a ogni classe e quello in capo alla riga resta fuori: così nessuna riga comincia, o finisce, con un punto */
+.sigillo .s-cl{width:calc(100% - 135px);overflow:hidden;overflow:clip}
+.sigillo .s-cl > span{display:flex;flex-wrap:wrap;margin-left:-20px}
+.sigillo .cl{position:relative;padding-left:20px;max-width:100%}
+.sigillo .cl::before{content:"";position:absolute;left:8.500px;top:10px;width:3px;height:3px;border-radius:50%;background:var(--ink-2)}
+.sigillo .cl span{white-space:nowrap}
+.sigillo .cl b{margin-left:2px;color:#f5d797}
+.sigillo .fig [fill="url(#t-lume)"]{opacity:.3}
+.sigillo .fig{--fig:39px;margin:-20px 0 0 -19.500px}
+.sigillo :is(.s-hp,.s-ca){font:600 36px/1 var(--mono);letter-spacing:-.06em;font-variant-numeric:lining-nums}
+.sigillo .s-max{font:500 20px/1 var(--mono);letter-spacing:-.05em;color:#c5bbc1}
+.a-terra .s-hp{color:#ffb3bf}
+.sigillo small{width:max-content;translate:-50% -50%;font-size:var(--t6);line-height:1.2;color:#c5bbc1}
+.sigillo small b{color:#ffdc98}
+.sigillo .s-filo{width:1px;height:66px;margin-top:-26px;background:linear-gradient(180deg,transparent,rgba(233,191,107,.34) 50%,transparent)}
+/* si tocca qui: il disegno sta sopra e lascia passare il dito */
+.sigillo > button:not(.sten){position:absolute;top:var(--su);left:0;border-radius:14px;pointer-events:auto}
+.app .sigillo > button:not(.sten):active{opacity:1;background:rgba(255,246,232,.1)}
+.sigillo > .altro{position:absolute;top:0;right:17px;width:36px;height:calc(50px + var(--su));padding-bottom:13px;--ste:22px;--coda:9px;--buio:linear-gradient(180deg,transparent calc(var(--su) - 16px),#000 calc(var(--su) + 8px));pointer-events:auto}
+/* le righe che passano sotto alla barra sfumano, invece di tagliarsi */
+.sigillo .s-righe{position:absolute;top:calc(63px + var(--su));left:0;right:0;height:14px;background:linear-gradient(var(--fondo),transparent)}
+.turni-su ~ .sigillo .s-righe{display:none}
 
 /* sotto l'orologio la stoffa esce dal buio: il bordo non taglia mai l'ora e la batteria */
-.tel :where(.p1,.appesa > .pag > .turni,.fila-i > .asta:first-child) .sten{--buio:linear-gradient(180deg,transparent calc(4px + var(--su)),#000 calc(74px + var(--su)))}
+.tel :where(.appesa > .pag > .turni,.fila-i > .asta:first-child) .sten{--buio:linear-gradient(180deg,transparent calc(4px + var(--su)),#000 calc(74px + var(--su)))}
 .tel .sten::before,.tel .sten .stoffa{-webkit-mask-image:var(--buio,none);mask-image:var(--buio,none)}
 
-/* la prima pagina */
-.tel .p1{position:relative;margin:0 -20px}
-.tel .p1 .grande{width:286px;height:calc(364px + var(--su));margin:0 auto;padding:calc(8px + var(--su)) 14px 42px;--ste:74px}
-.tel .p1 .altro{position:absolute;top:0;right:11px;width:36px;height:calc(104px + var(--su));--ste:25px;--coda:12px}
 .tel .altro::after{content:"";position:absolute;inset:0 -8px -6px}
 
 /* il dettaglio dal basso */
 .tel .velo{position:absolute;z-index:11;inset:0;background:rgba(6,4,8,.58);opacity:0;pointer-events:none;transition:opacity .3s}
 .tel .app.con-pannello .velo{opacity:1;pointer-events:auto}
 
-/* gli stendardi dell'ingresso: due per fila. La prima fila pende dall'alto, le altre da un'asta loro */
+/* lo stendardo di chi è entrato e non ha ancora un personaggio: pende dall'alto */
 .tel .fila-i > .asta{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.tel .fila-i > .asta + .asta{margin-top:26px}
-.tel .fila-i > .asta + .asta::before{content:"";position:absolute;z-index:1;top:-5px;left:-6px;right:-6px;height:5px;border-radius:3px;background:linear-gradient(180deg,#dbe2ff,#6f7cc0);box-shadow:0 3px 8px rgba(0,0,0,.45)}
-.tel .fila-i > .asta + .asta .sten{--sopra:0px}
 /* uno solo nella sua fila: sta in mezzo, largo come gli altri */
 .tel .fila-i > .asta > :only-child{grid-column:1/-1;justify-self:center;width:calc((100% - 13px)/2)}
 /* il Tavolo sul telefono: l'asta è il bordo dello schermo, la stoffa arriva quasi in fondo; i numeri vanno sotto il nome */
@@ -292,6 +352,7 @@
 .tel .compatta .turni .pen:has(.val:not(:empty)){padding-bottom:20px}
 .tel .compatta .turni .val{margin-top:4px;font-size:var(--n5)}
 .tel .turno-t{margin-top:22px}
+.tel .turno-t h1{font-size:24px}
 .tel .turno-t .b.pieno,.tel .turno-t .b.rosso{flex:2;min-height:52px}
 .tel .chi-agisce{margin-top:26px}
 .tel .elenco .scelta{margin-top:12px}
@@ -306,43 +367,162 @@
 .pc .indietro{display:none}
 
 /* ===================== LA SCHERMATA INIZIALE ===================== */
+/* l'ingresso: in cima la campagna (con la fortezza) o, per chi torna, il nome dell'app; sotto l'eroe da riprendere, gli altri in righe, il master per conto suo */
+:where(.app) .entra{position:absolute;inset:0;overflow:hidden auto;scrollbar-width:none;background:var(--fondo)}
+.app .entra h1{line-height:1.25;text-wrap:balance}
+.app .cima-i{position:relative;isolation:isolate}
+.app .cima-i::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(16,12,19,.1),transparent 35%,var(--fondo)),url("../img/scene/fortezza.webp") 50% 30%/cover;scale:-1 1}
+.app .torna .cima-i::before{background:linear-gradient(180deg,color-mix(in srgb,var(--campo) 42%,var(--fondo)),var(--fondo))}
+.app .marchio{display:flex;align-items:center;gap:16px}
+.app .marchio .d20{flex:none;width:44px;height:44px}
+.app .marchio p{margin-top:2px;color:var(--ink-2)}
+.app .chi-i > h2{font-size:var(--t3)}
+/* la losanga e il filo accanto alla domanda, la prima volta */
+.app .entra:not(.torna) .chi-i > h2{display:flex;align-items:center;gap:0}
+.app .entra:not(.torna) .chi-i > h2::before{content:"";order:1;flex:none;width:7px;height:7px;margin-left:24px;rotate:45deg;background:var(--oro)}
+.app .entra:not(.torna) .chi-i > h2::after{content:"";order:2;flex:1;height:1px;background:linear-gradient(90deg,var(--oro),color-mix(in srgb,var(--oro) 30%,transparent))}
+.app .eroe-i{grid-template-columns:52px minmax(0,1fr) auto;gap:0 24px;min-height:86px}
+.app .torna .eroe-i{min-height:77px}
+.app .torna .eroe-i > .ste{width:47px;margin-left:3px}
+.app .eroe-i > .ste{width:52px}
+.app .eroe-i b{font:700 var(--t3)/1.2 var(--display);overflow-wrap:anywhere}
+.app .eroe-i small{margin-top:2px;font-size:var(--t5)}
+.app li + li > .eroe-i::before{left:88px}
+/* il suo colore riempie la tessera e si spegne verso destra; dietro allo scudo scende la sua stoffa */
+.app .riprendi{position:relative;display:grid;grid-template-columns:90px minmax(0,1fr);gap:0 22px;min-height:153px;margin-bottom:28px;border-radius:16px;overflow:hidden;background:linear-gradient(90deg,var(--campo),color-mix(in srgb,var(--scuro) 46%,var(--fondo)) 62%,color-mix(in srgb,var(--scuro) 22%,var(--alto)));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--chiaro) 34%,transparent)}
+.app .riprendi > .sten{--sopra:-4px;align-self:start;justify-self:end;width:84px;height:144px;padding-top:16px;filter:none}
+.app .riprendi > .sten::before,.app .riprendi .stoffa,.app .vessillo::before,.app .vessillo .stoffa{clip-path:polygon(0 0,100% 0,100% calc(100% - var(--punta,20px)),50% 100%,0 calc(100% - var(--punta,20px)));-webkit-mask-image:none;mask-image:none}
+.app .riprendi .stoffa i{background:var(--trama),linear-gradient(180deg,var(--campo),color-mix(in srgb,var(--chiaro) 60%,var(--campo)))}
+.app .riprendi .sten > .ste{flex:none;width:90px;max-width:none}
+.app .riprendi > div:last-child{container-type:inline-size;align-self:center;padding:16px 22px 16px 0}
+.app .riprendi p{font-size:var(--t5);color:var(--ink-2)}
+.app .riprendi h2{margin:6px 0 14px;font:700 min(21px,calc(100cqi/var(--l)))/1.25 var(--display)}
+.app .riprendi .b{width:100%}
+/* il master: la sua luce è blu, e non si confonde con gli eroi */
+.app .master-i{display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:center;gap:0 22px;width:100%;min-height:80px;margin-top:20px;padding:12px 20px;border-radius:16px;text-align:left;color:#f2f4ff;background:radial-gradient(60% 160% at 8% 50%,#2c3a66,transparent),linear-gradient(90deg,#222b50,#191c33);box-shadow:inset 0 0 0 1px rgba(160,174,232,.28);transition:filter .15s,transform .12s}
+.app .master-i > .ste{width:50px}
+.app .master-i b{display:block;font:700 var(--t4)/1.25 var(--display)}
+.app .master-i small{color:#c5c9e2}
+.app .master-i .freccia{color:#aeb9ee;opacity:1}
+.app .master-i:active{transform:scale(.985);filter:brightness(1.1)}
+@media (hover:hover){.app .master-i:hover{filter:brightness(1.12)}}
+.tel .entra{padding-bottom:calc(20px + var(--giu))}
+.tel .cima-i{display:grid;place-items:center;min-height:calc(138px + var(--su));padding:calc(18px + var(--su)) 24px 14px}
+.tel .cima-i h1{max-width:12em;font-size:29px;text-align:center}
+.tel .torna .cima-i{place-items:center start;min-height:0;padding:calc(16px + var(--su)) 20px 18px}
+.tel .torna .cima-i::before{bottom:-44px}
+.tel .marchio h1{font-size:24px;text-align:left}
+.tel .chi-i{position:relative;padding:0 20px}
+.tel .chi-i > h2{margin:0 4px 6px}
+.pc .entra{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:0 clamp(40px,6cqw,110px);padding-right:clamp(40px,7cqw,130px)}
+.pc .cima-i{display:grid;align-items:center;padding:0 0 8cqh clamp(48px,7cqw,130px)}
+.pc .cima-i::before,.pc .torna .cima-i::before{background:linear-gradient(90deg,transparent 46%,var(--fondo) 94%),linear-gradient(0deg,var(--fondo),transparent 46%),url("../img/scene/fortezza.webp") 11% 40%/cover}
+.pc .cima-i::before{scale:none}
+.pc .cima-i h1{max-width:11em;font-size:clamp(36px,4.200cqw,68px)}
+.pc .marchio{gap:24px}
+.pc .marchio .d20{width:clamp(64px,7cqw,104px);height:auto}
+.pc .marchio p{font-size:var(--t3)}
+.pc .chi-i{align-self:center;padding:28px 0}
+.pc .chi-i > h2{margin-bottom:8px}
+/* chi è entrato, ma non ha ancora un personaggio in gioco */
 :where(.app) .ingresso{position:absolute;inset:0;background:radial-gradient(64% 58% at 72% 0,rgba(226,189,112,.13),transparent 74%)}
 :where(.app) .ingresso h1{font-weight:900;line-height:1.06}
 :where(.app) .ingresso p{margin-top:12px;color:var(--ink-2)}
 :where(.app) .fila-i .sten{justify-content:flex-end;padding:0 9px 50px;transition:translate .28s var(--esce)}
 :where(.app) .fila-i .nome{margin-top:16px}
 :where(.app) .fila-i small{margin-top:4px}
-/* fino a quattro stendardi: il titolo a sinistra e loro a destra */
 .pc .ingresso{display:grid;grid-template-columns:minmax(0,1fr) min(56cqw,calc(var(--quanti)*206px));gap:0 clamp(36px,5cqw,96px);padding:0 clamp(40px,5.500cqw,104px)}
 .pc .titolo-i{align-self:center;padding-bottom:4cqh}
 .pc .ingresso h1{font-size:clamp(36px,3.900cqw,72px)}
-.pc .ingresso h2{margin-top:clamp(26px,5cqh,52px)}
 .pc .fila-i{display:flex;gap:16px}
 .pc .fila-i .sten{flex:1 1 0;min-width:0;max-width:196px;height:clamp(360px,72cqh,800px)}
 .pc .fila-i .sten > .ste{width:min(62cqi,104px)}
 @media (hover:hover){.pc .fila-i .sten:hover{translate:0 14px}}
-/* da cinque in su: gli stendardi prendono tutta la larghezza e il titolo va sotto */
-.pc .ingresso.tanti{grid-template:auto minmax(0,1fr)/minmax(0,1fr);background:radial-gradient(70% 58% at 50% 0,rgba(226,189,112,.13),transparent 74%)}
-.pc .tanti .fila-i{grid-row:1;justify-content:center}
-.pc .tanti .fila-i .sten{max-width:216px;height:clamp(300px,54cqh,600px)}
-.pc .tanti .titolo-i{grid-row:2;padding:0 0 3cqh;text-align:center}
-.pc .tanti h1{font-size:clamp(34px,3.300cqw,60px)}
-.pc .tanti h2{margin-top:clamp(16px,3cqh,32px)}
 .tel .ingresso{display:flex;flex-direction:column;overflow:hidden auto;scrollbar-width:none;padding:0 20px calc(26px + var(--giu));background:radial-gradient(120% 50% at 50% 0,rgba(226,189,112,.13),transparent 74%)}
 .tel .fila-i .sten{height:250px;padding:0 8px 38px;--coda:21px}
 .tel .fila-i .asta:first-child .sten{height:calc(252px + var(--su))}
 .tel .fila-i .sten > .ste{width:68px}
 .tel .fila-i .nome{margin-top:12px}
-/* tre file: un po' più basse, così sotto resta il posto per il titolo */
-.tel .ingresso[style*="--file:3"] .sten{height:174px;padding-bottom:31px}
-.tel .ingresso[style*="--file:3"] .asta:first-child .sten{height:calc(174px + var(--su))}
-.tel .ingresso[style*="--file:3"] .sten > .ste{width:54px}
-.tel .ingresso[style*="--file:3"] .nome{margin-top:8px}
-.tel .ingresso[style*="--file:3"] .asta + .asta{margin-top:22px}
-.tel .fila-i > .asta + .asta::before{background:linear-gradient(180deg,#f0d391,#8f6d2f)}
-.tel .ingresso h2{margin:28px 0 0;text-align:center}
-.tel .in-fondo{margin-top:auto;padding-top:20px;text-align:center}
 .tel .ingresso p{margin-top:8px}
 :where(.app) .cala .sten{animation:cala .8s var(--esce) calc(var(--d,0)*80ms) backwards}
 @keyframes cala{from{transform:translateY(-104%)}}
 
+
+/* ---------- un oggetto si scrive a tutta pagina (js/pagine/editorOggetto.js): a sinistra i campi, a destra che cosa ne riceve chi lo avrà ---------- */
+.app .ed{--oro:var(--ottone);display:flex;flex-direction:column;height:100%;padding:54px 40px 0 52px}
+.app .ed-dove{display:flex;align-items:center;gap:18px;min-width:0}
+.app .ed-dove .freccia{color:var(--ottone);opacity:1}
+.app .ed-dove b{font-size:var(--t3);white-space:nowrap}
+.app .ed-due{flex:1;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);min-height:0;margin-top:20px}
+.app .ed-due > section{display:flex;flex-direction:column;min-width:0;min-height:0;margin:0;padding-right:30px}
+.app .ed-due > section + section{padding:0 0 0 30px;border-left:1px solid var(--linea)}
+.app .ed-corpo{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:none;margin-inline:-4px;padding:4px 4px 24px}
+.app .ed-due footer{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 0 26px;border-top:1px solid var(--linea)}
+.app .ed-due footer .b.pieno{flex:1}
+.app .ed-manca{flex:1 0 100%;order:-1;color:var(--male)}
+.app .ed-manca:empty{display:none}
+/* i campi: gli stessi del foglio */
+.app .ed .m-griglia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;align-items:start;margin-top:14px}
+.app .ed .campo-m{grid-column:1/-1;display:flex;flex-direction:column;gap:7px;min-width:0}
+.app .ed .campo-m[hidden]{display:none}
+.app .ed .campo-m.mezza:not(:has(details[open])){grid-column:auto}
+.app .ed :is(.lbl,.m-aiuto){font-size:var(--t6);line-height:1.35;color:var(--ink-3)}
+.app .ed .m-titolo{margin-top:10px;font:700 var(--t4)/1.25 var(--testo)}
+.app .ed .campo-m :is(input[type=text],select,textarea){width:100%;min-width:0;min-height:46px;padding:9px 14px;border:0;border-radius:13px;font:400 var(--t5)/1.4 var(--testo);color:var(--ink);background-color:rgba(4,4,9,.5);box-shadow:inset 0 0 0 1px rgba(218,225,255,.2)}
+.app .ed .campo-m textarea{display:block;min-height:92px;max-height:320px;resize:vertical;field-sizing:content}
+.app .ed .campo-m select{-webkit-appearance:none;appearance:none;padding-right:38px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e3bd70' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:18px}
+.app .ed select option{color:#1b1715;background:#fff}
+.app .ed :is(input,select,textarea):focus{outline:2px solid var(--ottone);outline-offset:0}
+.app .ed ::placeholder{color:var(--ink-3);opacity:.8}
+.app .ed .m-num{display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:6px}
+.app .ed .campo-m .m-num input{padding-inline:4px;font:600 19px/1 var(--mono);text-align:center}
+.app .ed .step{min-height:46px;border-radius:13px;font:600 20px/1 var(--mono);text-align:center;background:var(--velo-2)}
+.app .ed .spunta{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:18px;min-height:48px;cursor:pointer}
+.app .ed .spunta > span{flex:1;min-width:0;display:grid;gap:2px}
+.app .ed .spunta .lbl{font-size:var(--t5);font-weight:700;color:var(--ink)}
+.app .ed .spunta input{-webkit-appearance:none;appearance:none;flex:none;width:51px;height:31px;border-radius:16px;cursor:pointer;background:radial-gradient(circle at 50% 50%,#fffaf0 13px,rgba(255,250,240,0) 13.8px) 2px 2px/27px 27px no-repeat var(--velo-2);transition:background-position .28s cubic-bezier(.32,.72,0,1),background-color .25s}
+.app .ed .spunta input:checked{background-color:#7f8fe0;background-position:22px 2px}
+/* il simbolo: chiuso è alto come gli altri campi, aperto prende tutta la riga */
+.app .ed .m-fig{position:relative;margin-top:calc(var(--t6)*1.35 + 7px);border-radius:13px;background:rgba(4,4,9,.5);box-shadow:inset 0 0 0 1px rgba(218,225,255,.2)}
+.app .ed .m-fig summary{display:flex;align-items:center;gap:10px;min-height:46px;padding:4px 12px 4px 8px;list-style:none;cursor:pointer}
+.app .ed .ap-testo b{position:absolute;left:0;bottom:calc(100% + 7px);font-size:var(--t6);font-weight:400;line-height:1.35;color:var(--ink-3)}
+.app .ed .m-fig summary::-webkit-details-marker{display:none}
+.app .ed .m-fig-ora,.app .ed .m-fig-ora .med{position:static;display:block;width:36px;height:36px;background:none;overflow:visible}
+.app .ed .ap-testo{flex:1;min-width:0}
+.app .ed .ap-testo small{display:block;overflow:hidden;font-size:var(--t5);white-space:nowrap;text-overflow:ellipsis}
+.app .ed .m-fig summary > svg{flex:none;width:18px;height:18px;color:var(--ottone)}
+.app .ed .ap-corpo{padding:4px 12px 14px}
+.app .ed .ap-corpo .isola{position:static;background:none;overflow:visible}
+/* che cosa legge chi */
+.app .ed-carta{margin:14px 0 26px;padding:20px 22px;border-radius:14px;background:var(--velo)}
+.app .ed-chi-legge{font-size:var(--t6);font-weight:700;color:var(--ottone)}
+.app .ed-nome{margin-top:8px;padding-bottom:12px;border-bottom:1px solid var(--linea);font:700 min(var(--t2),calc(100cqi/var(--lettere)))/1.2 var(--display);overflow-wrap:break-word}
+.app .ed-dice{display:grid;gap:8px;padding-top:12px;overflow-wrap:break-word}
+.app .ed-dice + .ed-chi-legge{margin-top:16px}
+/* a chi va, e con che nome */
+.app .ed-dai{container-type:inline-size;margin-top:14px;border-radius:14px;overflow:hidden;background:var(--velo)}
+.app .ed-eroe{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 16px;color:#fff8ee;background:linear-gradient(90deg,var(--scuro),color-mix(in srgb,var(--campo) 70%,var(--scuro)))}
+.app .ed-eroe > .ste{flex:none;width:36px}
+.app .ed-eroe > span{flex:1;min-width:0;display:grid;gap:2px}
+.app .ed-eroe .nome{font:700 clamp(16px,5.400cqi,var(--t3))/1.15 var(--display)}
+.app .ed-eroe small{font-size:var(--t6);color:rgba(255,248,238,.86)}
+.app .ed-cambia{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;border-radius:10px;font-weight:700;color:#ffe9b8}
+.app .ed-cambia svg{width:18px;height:18px}
+.app .ed-cambia select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.app .ed-cambia:focus-within{outline:2px solid #ffe9b8}
+.app .ed-inv{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px}
+.app .ed-inv > svg{width:26px;height:26px;justify-self:center;color:var(--ottone)}
+.app .ed-inv > svg:last-child{width:20px;height:20px}
+.app .ed-inv.fisso > svg:last-child{visibility:hidden}
+.app .ed-inv > span{display:grid;gap:2px}
+.app .ed-inv :is(input,b){width:100%;min-height:34px;border:0;padding:4px 0;font:700 var(--t4)/1.3 var(--testo);color:var(--ink);background:none}
+.app .ed-inv input{border-radius:6px}
+.app .ed-inv [hidden]{display:none}
+/* stretto: una colonna sola, che scorre intera */
+@container disp (max-width:999px){
+  .app .ed{height:auto;padding:24px 20px 110px}
+  .app .ed-due{display:block}
+  .app .ed-due > section,.app .ed-due > section + section{padding:0;border-left:0}
+  .app .ed-due > section + section{margin-top:30px}
+  .app .ed-corpo{overflow:visible}
+}

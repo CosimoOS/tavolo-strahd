@@ -40,7 +40,20 @@ body.master .app.isola{--alto:#171726}
 .isola .ste-t{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center;text-align:center}
 .isola .ste-t > div:not(.ste-g){width:100%;container-type:inline-size}
 .isola .ste-t .poco{max-width:34ch;margin-inline:auto;text-wrap:balance}
-.isola .volto > .ste-g{width:118px}   /* un ritratto merita di essere guardato */
+/* il viso e lo stemma vero di un personaggio, alti uguali, con un filo in mezzo. Chi non ha un viso ne ha il posto, da toccare */
+.isola .viso-e-stemma{display:flex;align-items:center;justify-content:center;gap:16px;container-type:normal}
+.isola .viso-e-stemma > .ste{width:auto;height:102px}
+.isola .viso-e-stemma > i{width:1px;height:94px;background:linear-gradient(transparent,rgba(233,191,107,.45),transparent)}
+.isola .senza-viso{display:grid;place-items:center;font-size:var(--t6);color:var(--ink-2)}
+.isola .senza-viso > *{grid-area:1/1}
+.isola .senza-viso > .ste{width:auto;height:102px;color:var(--oro)}
+.isola .senza-viso > span{display:grid;justify-items:center;gap:3px;margin-top:-10px}
+.isola .senza-viso span svg{width:22px;height:22px;color:var(--oro)}
+.isola .senza-viso:active{opacity:.7}
+/* un gruppo di righe che stanno insieme */
+.isola .carta{margin-top:0;padding:3px 16px;border-radius:16px;background:var(--velo)}
+.isola .carta + .carta{margin-top:14px}
+.isola .carta li:first-child,.isola .carta li:first-child > .riga{border-top:0}
 /* una parola lunga si stringe quanto basta (--lettere: quante ne ha) */
 .isola .ste-t h2,.isola .ste-t h2:first-child{font-size:min(26px,calc(100cqi/(var(--lettere,8)*.69)))}
 .isola .ste-t > .med{--med:84px;filter:none}
@@ -48,6 +61,7 @@ body.master .app.isola{--alto:#171726}
 .isola .serve .n{font-size:34px;color:var(--oro)}
 .isola .ste-t + .fatti{margin-top:22px}
 /* il foglio di un personaggio, per il master: lo stemma più piccolo di un medaglione, e il cuore e lo scudo staccati dal nome */
+.isola .ste-t.di-chi > .med{--med:48px}
 .isola .ste-t.di-chi{grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;justify-items:start;text-align:left}
 .isola .di-chi > div:not(.ste-g){padding-right:42px}   /* il posto della croce */
 .isola .di-chi .poco{margin-inline:0}
@@ -191,8 +205,6 @@ body.master .passi .app.isola:not(.argento){--ink-2:#c5c5d6;--ink-3:#a3a4bb;--li
   /* le sfumature calcolate a ogni movimento (ombre che seguono la sagoma, vetro sfocato) pesano sull'iPhone; sul fondo quasi nero non si vedevano */
   .app .sten,.app .med{filter:none}
   .app .teso.via{filter:saturate(.3) brightness(.86)}
-  .app .stretta{filter:none;will-change:transform}
-  .app .stretta::after{content:"";position:absolute;z-index:-3;left:0;right:0;top:calc(100% - 13px);height:26px;background:linear-gradient(rgba(0,0,0,.46),transparent);pointer-events:none}
   .passi:not(.dal-basso):where(:not(.app *)){background:rgba(8,5,10,.95);backdrop-filter:none;-webkit-backdrop-filter:none}
 }
 /* sul telefono non c'è il mouse che passa sopra: il segno del tocco è questo, e finisce quando si alza il dito */

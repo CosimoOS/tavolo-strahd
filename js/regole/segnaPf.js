@@ -11,6 +11,9 @@ export function battuta(v, tasto) {
   return v === "0" ? tasto : v.length < 3 ? v + tasto : v;
 }
 
+/** I danni che si prendono davvero: la metà per chi resiste, arrotondata per difetto. */
+export const presi = (n, resiste) => resiste ? Math.floor(n / 2) : n;
+
 /** Un potere che ridà punti ferita a chi lo usa: che cosa si tira. Null per gli altri. */
 export const dadoDiCura = (C, S, k) => k === "re" && C.energie ? { detto: `Tira 1d10 e aggiungi ${C.energie(S.level)}` } : null;
 

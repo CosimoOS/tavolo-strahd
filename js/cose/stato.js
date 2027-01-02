@@ -17,20 +17,20 @@ import { nuovaSezione, rinominaSezione, sezioniDi, spostaSezione, togliSezione }
 import { conUnita, parolaPiuLunga } from "../regole/testo.js";
 import { maxSintonia, rigaZaino } from "../regole/zaino.js";
 import { magicoDi, nomeMagico } from "../disegno/mosse.js";
-import { FR, esc, fatti, ico, interr, lista, medaglio, passi, riga, scelta, segno, stemma, tinte } from "../disegno/pezzi.js";
+import { FR, FREGIO, esc, fatti, ico, interr, lista, medaglio, passi, riga, scelta, segno, stemma, tinte } from "../disegno/pezzi.js";
 import { CLASSI_PRONTE } from "../disegno/immagini.js";
 import { indirizzoPronto, ritrattoDi } from "../disegno/ritratti.js";
 import { sceltaStemma, toccoStemma } from "../disegno/sceltaStemma.js";
 import { puoCongedare as suo, salvaRitratto } from "../gruppo.js";
 import { daPronto, nomePronto, prontiPer, soloStemma } from "../regole/ritratti.js";
-import { vociStemma } from "../stemmi.js";
+import { scudoVuoto, vociStemma } from "../stemmi.js";
 import { rigaEffetto, senzaEffetto, apriEffetto } from "./effetto.js";
 import { apriOggetto } from "./oggetto.js";
 import { apriPagina, isola, testaCon, titolo } from "./pagina.js";
 import { apriRitratto, scegliImmagine } from "./ritratto.js";
 import { sintonia } from "./usare.js";
 
-const voci = (t, l) => `<div class="d-voci">${t ? `<h3>${t}</h3>` : ""}<ul>${l.map(([n, v]) => `<li><span>${n}</span>${/</.test(v) ? v : `<span>${v}</span>`}</li>`).join("")}</ul></div>`;
+const voci = (t, l, cl = "") => `<div class="d-voci${cl}">${t ? `<h3>${t}</h3>` : ""}<ul>${l.map(([n, v]) => `<li><span>${n}</span>${/</.test(v) ? v : `<span>${v}</span>`}</li>`).join("")}</ul></div>`;
 const apri = (ctx, c) => apriPagina(ctx, { ...c, vedi: p => isola(ctx, c.vedi(p)) });
 /* chi legge è chi gioca, o il master che guarda la scheda di un altro */
 const tu = (ctx, a, b) => ctx.master ? b : a;
@@ -45,8 +45,12 @@ const FOGLI = {
   io: ctx => ({
     vedi() {
       const { C } = ctx, chi = ctx.chiGioca ? ctx.chiGioca() : "", [razza, ...resto] = C.tags;
-      return `<div class="ste-t${ritrattoDi(C.id) ? " volto" : ""}"><div class="ste-g">${stemma(C.stemma, { piena: true })}</div><div><h2 style="--lettere:${Math.max(1, parolaPiuLunga(C.name))}">${esc(C.name)}</h2><p class="poco">${esc([C.classe, C.sub].filter(Boolean).join(", "))}</p></div></div>
-        ${voci("", [razza && ["Razza", esc(razza)], resto.length && ["In breve", esc(resto.join(", "))], chi && ["Chi gioca", esc(chi)], ["Ritratto e stemma", `<button type="button" class="b piccolo" data-stato="stemma">Cambia</button>`], ctx.conto && [`<button type="button" class="vai" data-stato="conto">${tu(ctx, "Personaggi e campagne", "Chi sei e campagne")}</button>`, FR]].filter(Boolean))}`;
+      /* il viso e lo stemma vero, uno accanto all'altro. Senza viso, il suo posto si tocca per darglielo */
+      const viso = ritrattoDi(C.id) ? stemma(C.stemma, { piena: true }) : suo(C.id) ? `<button type="button" class="senza-viso" data-stato="stemma">${scudoVuoto}<span>${ico("piu")}Ritratto</span></button>` : "";
+      const classe = [/\d/.test(C.classe) ? C.classe : `${C.classe} ${ctx.X.L}`, C.sub].filter(Boolean), chiE = [razza && ["Razza", esc(razza)], resto.length && ["In breve", esc(resto.join(", "))], chi && ["Chi gioca", esc(chi)]].filter(Boolean);
+      return `<div class="ste-t"><div class="viso-e-stemma">${viso ? `${viso}<i></i>` : ""}${stemma(soloStemma(C.stemma), { piena: true })}</div><div><h2 style="--lettere:${Math.max(1, parolaPiuLunga(C.name))}">${esc(C.name)}</h2><p class="poco">${esc(classe.join(/·/.test(classe[0]) ? ", " : " · "))}</p></div></div>${FREGIO}
+        ${chiE.length ? voci("", chiE, " carta") : ""}
+        ${voci("", [["Ritratto e stemma", `<button type="button" class="b piccolo" data-stato="stemma">Cambia</button>`], ctx.conto && [`<button type="button" class="vai" data-stato="conto">${tu(ctx, "Personaggi e campagne", "Chi sei e campagne")}</button>`, FR]].filter(Boolean), " carta")}`;
     },
     comandi: () => [{ id: "chi", nome: "Modifica", tono: "up", fai: () => ctx.apri("chi") }],
     tocco(b, p) { const q = b.dataset.stato; if (q === "stemma") apriStato(ctx, "stemma", "", { indietro: () => apriStato(ctx, "io") }); else if (q === "conto") { p.chiudi(); ctx.conto(); } else return false; return true; },
@@ -128,7 +132,7 @@ const FOGLI = {
       const { S, C } = ctx, lungo = quale === "lungo", soloDadi = quale === "dadi", fatto = ((S.dalMaster || {}).testo || "").replace(/^Riposo breve: (.)/, (_, x) => x.toUpperCase()), torna = cheTorna(C, S, quale).map(t => esc(t[0].toUpperCase() + t.slice(1)));
       const conDadi = !lungo && S.hp < massimo(S) ? dadiDelRiposo(C, S, dadi) : null;
       const via = lungo ? [S.conc && `La concentrazione su ${esc(S.conc)}`, S.temp && "I PF temporanei"].filter(Boolean) : [];
-      return `${titolo(ctx, lungo ? "Riposo lungo" : "Riposo breve")}<p class="sotto">${soloDadi ? `Il master ha fatto riposare il gruppo.${fatto ? ` ${esc(fatto)}.` : ""}` : lungo ? "Almeno otto ore, una volta al giorno." : "Almeno un'ora senza fare niente di faticoso."}</p>
+      return `${lungo ? `<div class="campo-notte">` : ""}${titolo(ctx, lungo ? "Riposo lungo" : "Riposo breve")}<p class="sotto">${soloDadi ? `Il master ha fatto riposare il gruppo.${fatto ? ` ${esc(fatto)}.` : ""}` : lungo ? "Almeno otto ore, una volta al giorno." : "Almeno un'ora senza fare niente di faticoso."}</p>${lungo ? `</div>${FREGIO}` : ""}
         ${soloDadi ? "" : `<div class="d-voci"><h3>Che cosa torna</h3>${torna.length ? `<ul>${torna.map(t => `<li><span>${t}</span></li>`).join("")}</ul>` : `<p class="poco">Non c'è niente da ricaricare.</p>`}</div>`}
         ${via.length ? voci("Che cosa finisce", via.map(t => [t, "<span></span>"])) : ""}
         ${conDadi && conDadi.restano ? `<div class="d-voci"><h3>Vuoi curarti?</h3><ul><li><span>Dadi vita da spendere</span>${passi(`data-dadi="-1"${dadi ? "" : " disabled"}`, `data-dadi="1"${dadi < conDadi.restano ? "" : " disabled"}`, dadi, `di ${conDadi.restano}`)}</li>${dadi ? `<li><label for="pf-dadi">Quanti PF fanno in tutto<small class="poco">${conDadi.detto}</small></label><span class="campo"><input id="pf-dadi" inputmode="numeric" maxlength="3" placeholder="0" data-pf-dadi value="${pf}"></span></li>` : ""}</ul></div>` : ""}`;

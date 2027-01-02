@@ -24,6 +24,8 @@ export function stemmaDi(nome, colore) {
   const l = [...String(nome || "").trim()].find(x => /[\p{L}\p{N}]/u.test(x)) || "?";
   return `${l.toUpperCase()}-${c}-scudo`;
 }
+/** Solo il contorno dello scudo, per il posto di un ritratto che non c'è ancora. */
+export const scudoVuoto = `<svg class="ste" viewBox="0 0 100 118" aria-hidden="true"><path d="M8 5H92V55C92 83 73 103 50 114 27 103 8 83 8 55z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 5"/></svg>`;
 /** Che cosa c'è su uno stemma: { figura, colore }, { lettera, colore } o { luna: true, colore: "luna" }. */
 export function vociStemma(parola) {
   const tipo = soloStemma(parola); if (tipo === "dm") return { luna: true, colore: "luna" };
@@ -55,13 +57,18 @@ if (typeof document !== "undefined" && document.body) document.body.insertAdjace
 const incavo = (c, filo) => `--pieno:${filo};--incavo:${c}`;
 const iniziale = l => `<text x="50" y="69" text-anchor="middle" font-family="Cinzel,Georgia,serif" font-weight="900" font-size="58">${l}</text>`;
 
+/* la figura di uno stemma, incisa in oro: su un disegno di 100 × 118 */
+const inciso = (d, m, s) => `<g transform="${m} translate(0 3.200)" fill="#000" opacity=".4" style="${incavo("transparent", "#000")}">${d}</g><g transform="${m} translate(0 -1.600)" fill="#fff4d2" style="${incavo("transparent", "#fff4d2")}">${d}</g><g transform="${m}" fill="url(#t-oro)" style="${incavo(s[2], "url(#t-oro)")}">${d}</g>`;
+const posto = k => `translate(${FORME.scudo.x} ${FORME.scudo.y}) scale(${k}) translate(-50 -50)`;
+/** Il colore e la figura di uno stemma senza il suo scudo, per chi li mette in un'altra sagoma (js/pagine/sigillo.js). */
+export function segnoSolo(tipo) { const v = vociStemma(tipo); return { colore: v.colore, segno: inciso(v.figura ? disegno(v.figura) : iniziale(v.lettera || "?"), posto(FORME.scudo.k), SMALTI[v.colore]) }; }
 /** Lo stemma. piena: quello grande, con le sfumature; se no la versione semplice. */
 export function stemma(tipo, { piena = false, classe = "" } = {}) {
   const v = vociStemma(tipo), cl = classe ? ` ${classe}` : "", foto = ritrattoDi(chiE(tipo)); if (foto) return ritratto(foto, { piena, cl }); if (v.luna) return luna({ piatto: !piena, cl });
-  const f = FORME.scudo, s = SMALTI[v.colore], d = v.figura ? disegno(v.figura) : iniziale(v.lettera), m = `translate(${f.x} ${f.y}) scale(${piena ? f.k : f.kp}) translate(-50 -50)`;
+  const f = FORME.scudo, s = SMALTI[v.colore], d = v.figura ? disegno(v.figura) : iniziale(v.lettera), m = posto(piena ? f.k : f.kp);
   if (!piena) return `<svg class="ste${cl}" viewBox="0 0 100 118" aria-hidden="true"><path d="${f.fuori}" fill="${s[1]}" stroke="#d4ad5f" stroke-width="6"/><g transform="${m}" fill="#f0d391" style="${incavo(s[1], "#f0d391")}">${d}</g></svg>`;
   return `<svg class="ste${cl}" viewBox="0 0 100 118" aria-hidden="true"><path d="${f.fuori}" fill="url(#t-${v.colore})" stroke="url(#t-oro)" stroke-width="4"/><path d="${f.fuori}" fill="url(#t-lume)"/><path d="${f.dentro}" fill="none" stroke="url(#t-oro)" stroke-width="1.100" opacity=".75"/>
-    <g transform="${m} translate(0 3.200)" fill="#000" opacity=".4" style="${incavo("transparent", "#000")}">${d}</g><g transform="${m} translate(0 -1.600)" fill="#fff4d2" style="${incavo("transparent", "#fff4d2")}">${d}</g><g transform="${m}" fill="url(#t-oro)" style="${incavo(s[2], "url(#t-oro)")}">${d}</g></svg>`;
+    ${inciso(d, m, s)}</svg>`;
 }
 /** Le due cornici, per chi inquadra un'immagine (js/cose/ritratto.js): la forma, il quadrato in cui sta l'immagine, e tutto quello che c'è intorno. */
 export const CORNICI = { scudo: { d: FORME.scudo.fuori, riquadro: "-9 0 118 118", intorno: "M-9 0H109V118H-9z", filo: "oro" }, gemma: { d: GEMMA, riquadro: "0 9 100 100", intorno: "M0 9H100V109H0z", filo: "brace" } };

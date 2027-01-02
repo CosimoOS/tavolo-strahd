@@ -21,6 +21,11 @@ test("le altre leggono e scrivono nella loro cartella, con ogni funzione", () =>
     "campagne/cripte/campagna/gruppo", "campagne/cripte/campagna/gruppo", "pubblico/cripte"]);
   assert.equal(b.campagna, "cripte"); assert.equal(b.modalita, "locale");
 });
+test("una transazione tocca i documenti della sua campagna, anche più d'uno", () => {
+  const chiesti = [], b = nellaCampagna({ ...finto(), transazione: (ps, fn) => { chiesti.push(ps); return fn; } }, "cripte"), fn = () => null;
+  assert.equal(b.transazione(["personaggi/rex", "pubblico/cripte"], fn), fn);
+  assert.deepEqual(chiesti, [["campagne/cripte/personaggi/rex", "pubblico/cripte"]]);
+});
 test("in sola lettura non scrive niente, in nessuna campagna", async () => {
   const a = finto(), b = nellaCampagna(soloLettura(a), "cripte");
   await b.scrivi("personaggi/rex", {}); await b.aggiorna("personaggi/rex", {});

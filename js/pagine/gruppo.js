@@ -12,7 +12,7 @@ import { dettoDivisi } from "../regole/insieme.js";
 import { comeSta, dettoPf, salvezze as datiTs } from "../regole/tavolo.js";
 import { suComputer } from "../schermo.js";
 import { cuore, esc, scudo, sten, stemma } from "../disegno/pezzi.js";
-import { medaglioni, stato } from "./gioco.js";
+import { medaglioni, righeRisorse, stato } from "./gioco.js";
 
 let F = null;
 export function avviaGruppoMaster(f) { F = f; }
@@ -46,6 +46,9 @@ const di = k => ({ C: PERSONAGGI[k], S: F.stato(k), X: F.numeri(k) });
 export const comeStaPg = (k, col = 3) => `<div data-chi="${esc(k)}">${stato(di(k), col, k)}</div>`;
 /** Che cosa gli resta da usare: i medaglioni dei suoi poteri. Niente, se non ha niente da contare. */
 export const restanoPg = k => { const m = medaglioni(di(k), k); return m ? `<div class="restano"><h3 class="che-t">Ancora da usare</h3><ul>${m}</ul></div>` : ""; };
+
+/** Sul computer: le sei voci del telefono e, sotto, le risorse in righe. */
+export const statoRisorse = k => { const l = righeRisorse(di(k), k); return `<h3 class="filo-t">Stato</h3>${comeStaPg(k, 2)}${/<li/.test(l) ? `<h3 class="filo-t">Risorse</h3><div data-chi="${esc(k)}">${l}</div>` : ""}`; };
 
 /* ---------- segnare ---------- */
 const avvisaTutti = () => document.dispatchEvent(new Event("schede:cambiate"));

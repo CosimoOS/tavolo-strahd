@@ -165,6 +165,7 @@ test("la riga sotto «Turno di…»: se i giocatori non vedono chi gioca, il mas
 
 test("gli avvisi del master: prima ciò che aspetta una sua risposta, poi chi deve ancora salire; senza niente, nessuno", () => {
   assert.deepEqual(avvisiMaster({}), []);
+  assert.deepEqual([1, 3].map(n => avvisiMaster({ proposte: n })[0].titolo), ["Una proposta per il Diario", "3 proposte per il Diario"]);
   const v = avvisiMaster({ attesa: [{ id: "ada", nome: "Ada" }], consegne: [{ k: "bruno", titolo: "Bruno ti ha mandato 3 creature", quando: "31 dic" }] });
   assert.deepEqual(v.map(a => [a.fa, a.k, a.titolo]), [["consegna", "bruno", "Bruno ti ha mandato 3 creature"], ["livelli", "ada", "Ada deve ancora salire di livello"]]);
   assert.equal(v[0].sotto, "31 dic");

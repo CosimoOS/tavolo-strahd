@@ -2,7 +2,8 @@
    quando la scelta è completa e che valore finisce sulla scheda. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aElenco, opzioniDi, quanteDi, tocca, completa, daSalvare, raccogli, attive, piuAvanti } from "../js/regole/scelte.js";
+import { CLASSI } from "../js/classi/index.js";
+import { aElenco, opzioniDi, quanteDi, tocca, completa, daSalvare, raccogli, attive, piuAvanti, invitoScelte, nomeScelta } from "../js/regole/scelte.js";
 
 const chi = { abilita: ["Acrobazia", "Arcano", "Atletica", "Furtività", "Inganno", "Percezione"], competenti: ["Acrobazia", "Furtività", "Inganno"], maestrie: ["Furtività"] };
 const una = { id: "preda", titolo: "Preda", opzioni: [{ id: "colosso", nome: "Uccisore di colossi" }, { id: "orde", nome: "Distruttore di orde" }] };
@@ -109,7 +110,7 @@ test("raccogli: le voci da scrivere sulla scheda, la sottoclasse a parte, e se m
     "solo le scelte di questo passaggio: niente sottoclasse, niente cambio di stile, niente scelte rimaste da prima");
   const m = raccogli(elenco, { scelte: { sottoclasse: "draconica", preda: "orde", metamagia: ["a"] }, testi: {} }, chi);
   assert.equal(m.completa, false);
-  assert.deepEqual(m.mancano, ["Metamagia", "Maestria", "Arcanum"]);
+  assert.deepEqual(m.mancano.map(c => c.titolo), ["Metamagia", "Maestria", "Arcanum"]); assert.deepEqual(m.mancano.map(c => c.id), ["metamagia", "maestria-1", "arcanum-6"], "si sa quale, per portarci chi sceglie");
 });
 
 test("una scelta che dipende da un'altra dello stesso passaggio sparisce quando non serve più", () => {
@@ -122,4 +123,18 @@ test("una scelta che dipende da un'altra dello stesso passaggio sparisce quando 
   assert.equal(r.completa, true);
   assert.deepEqual(r.voci, [{ id: "nemico-favorito", valore: "si" }], "ciò che si era scelto prima di cambiare idea non si salva");
   assert.equal(raccogli([favorito, prescelto], { scelte: { "nemico-favorito": "no" }, testi: {} }, chi).completa, false);
+});
+
+test("il pulsante dice quali scelte mancano, e una alla volta se ne vanno", () => {
+  const nemico = { id: "n", titolo: "Nemico prescelto", breve: "nemico" }, terreno = { id: "t", titolo: "Terreno prescelto", breve: "terreno" };
+  assert.deepEqual(invitoScelte([nemico, terreno]), { tasto: "Scegli nemico e terreno", frase: "Da scegliere: nemico prescelto e terreno prescelto." });
+  assert.deepEqual(invitoScelte([terreno]), { tasto: "Scegli terreno", frase: "Da scegliere: terreno prescelto." });
+  assert.equal(invitoScelte([]), null, "non manca niente: si conferma");
+  assert.equal(invitoScelte([nemico, terreno, due, maestria]).tasto, "Completa le 4 scelte", "tante non ci stanno: si contano"); assert.match(invitoScelte([nemico, terreno, due]).frase, /nemico prescelto, terreno prescelto e metamagia/);
+});
+test("ogni scelta di ogni classe ha un nome corto da mettere nel pulsante: mai una domanda", () => {
+  const S = { styles: ["Difesa", "Tiro"], scelte: [], scores: {}, asi: [] }, visti = new Set();
+  for (const opz of [{}, { tasha: true }]) for (const c of Object.values(CLASSI)) for (let l = 1; l <= 20; l++)
+    for (const [cl, x] of [c, ...Object.values(c.sottoclassi || {})].map(y => [c.nome, y])) if (x.scelte) for (const s of x.scelte(l, S, opz)) { const n = nomeScelta(s); visti.add(n); assert.ok(!/[?:(]/.test(n) && n.length <= 34, `${cl} ${l}: «${s.titolo}» → «${n}»`); }
+  assert.ok(visti.size > 20 && visti.has("nemico") && visti.has("metamagia"));
 });

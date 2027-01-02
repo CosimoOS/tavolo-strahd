@@ -89,3 +89,14 @@ export function fraseMancanti(voci) {
   const quanti = parte => voci.filter(v => v.parte === parte).reduce((n, v) => n + v.mancano, 0), t = quanti("trucchetti"), i = quanti("incantesimi");
   return [t && `${t} ${t === 1 ? "trucchetto" : "trucchetti"}`, i && `${i} ${i === 1 ? "incantesimo" : "incantesimi"}`].filter(Boolean).join(" e ");
 }
+
+/** Lo stato delle scelte di una classe, a parole: «3 da scegliere», «4 su 4 scelti». conti: quelli di tabellaMagie. */
+export function residuo(conti) {
+  const mancano = conti.filter(c => c.mancano), i = conti.find(c => c.parte === "incantesimi");
+  return !mancano.length ? `${i.n} su ${i.limite} scelti` : `${mancano.length === 1 && mancano[0] === i ? i.mancano : fraseMancanti(mancano)} da scegliere`;
+}
+/** Il pulsante che porta a sceglierli. voci: quelle di daScegliere, mai vuote. */
+export function invitoMagie(voci) {
+  const quanti = parte => voci.filter(v => v.parte === parte).reduce((n, v) => n + v.mancano, 0), t = quanti("trucchetti"), i = quanti("incantesimi");
+  return t && i ? "Scegli trucchetti e incantesimi" : t ? t === 1 ? "Scegli il trucchetto" : `Scegli i ${t} trucchetti` : i === 1 ? "Scegli l'incantesimo" : `Scegli i ${i} incantesimi`;
+}

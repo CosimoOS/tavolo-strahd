@@ -12,7 +12,7 @@ import { CONFIG } from "./config.js";
 import { gemma, rombo, stemma, stemmaDi, vociStemma } from "./stemmi.js";
 import { inCima } from "./telaio.js";
 import { finestra, lasciando, occupata, tastierino, caselleDadi, conSegno, vibra } from "./passi.js";
-import { avviaNemici, fermaNemici, statoPreparazione, svuotaScelte, htmlScelte, htmlBestiario, sfogliaBestiario, schieraScelte, infoGruppo, htmlAgisce, htmlSconfitti, pfGruppo, contaGruppo, nomeGruppo, ritrattoGruppo, statoNemici, clic as clicNemici, input as inputNemici } from "./nemici.js";
+import { avviaNemici, fermaNemici, statoPreparazione, svuotaScelte, htmlScelte, htmlBestiario, sfogliaBestiario, schieraScelte, infoGruppo, htmlAgisce, capoGruppo, htmlSconfitti, pfGruppo, contaGruppo, nomeGruppo, ritrattoGruppo, statoNemici, clic as clicNemici, input as inputNemici } from "./nemici.js";
 import { avviaAttacchi, fermaAttacchi, aggiornaScontro, htmlGiocatore, htmlMaster, danniPerGiocatore, apriReazione, clic as clicAttacco } from "./attacco.js";
 import { avviaPossibilita, htmlPossibilita, htmlAttesa, clicPossibilita } from "./possibilita.js";
 import { sistemaEvocati, puoIniziare, tuttiHannoTirato, nemiciCaduti, sigle } from "./regole/nemici.js";
@@ -25,7 +25,7 @@ import { dopoDi } from "./regole/tavolo.js";
 import { elencoNomi } from "./regole/gruppo.js";
 import { alCambioSchermo, conMouse, invito, suComputer } from "./schermo.js";
 import { metti } from "./disegno/morph.js";
-import { aggiungi, comandi, lista, medaglio, momento, riga, sten, testaStemma, tinte } from "./disegno/pezzi.js";
+import { aggiungi, comandi, lista, medaglio, momento, riga, scudo, sten, testaStemma, tinte } from "./disegno/pezzi.js";
 import { apriSchedaPg, classeDi, comeStaPg, davanti, quantoPf } from "./pagine/gruppo.js";
 import { apriPersonaggio } from "./tavolo.js";
 import { totaleIniziativa, ordina, pariConPrecedente, avanza, indietro } from "./regole/combattimento.js";
@@ -37,7 +37,7 @@ const $ = id => document.getElementById(id);
 function esc(t) { const e = document.createElement("span"); e.textContent = t; return e.innerHTML.replace(/"/g, "&quot;"); }
 
 let arch = null, dm = false, miei = [], info = () => null, toast = () => {};
-let ascolti = [], SC = null, TIRATI = {}, vista = false, rimandato = null, ultimoAvviso = "", inVolo = false;
+let ascolti = [], SC = null, TIRATI = {}, vista = false, rimandato = null, ultimoAvviso = "", inVolo = false, passato = 0;
 let inizioTurno = () => [], pfDi = () => null, riepilogoDi = () => null, copiaFine = () => {}, passaScheda = () => {}, schedaAperta = () => null, alTavolo = () => {};
 /* il master cambia le regole del tavolo (scontro leggero o completo): la schermata si ridisegna */
 suOpzioni(() => { if (SC) { modoScontro(); if (SC.stato === "in corso") disegna(); } });
@@ -513,7 +513,8 @@ function pannello(v, tocca) {
 function turniMaster() {
   const a = attivo(), chi = davantiA(a), pc = suComputer(), spento = inVolo ? " disabled" : "", primo = SC.round <= 1 && SC.turno === 0;
   const passa = `<div class="coppia"><button type="button" class="b" data-az="indietro"${primo || inVolo ? " disabled" : ""}>Indietro</button><button type="button" class="b pieno" data-az="fine"${spento}>Fine turno</button></div>`;
-  return `${stendardi()}<div class="turno-t"><div><h1>Turno di ${a ? esc(nomeConConta(a)) : "…"}</h1><p class="sotto">${poi()}</p></div>${pc ? passa : ""}</div>
+  const capo = !pc && a && creature(a) ? capoGruppo(a.id) : null;
+  return `${stendardi()}<div class="turno-t${capo ? " mio" : ""}"><div><h1>Turno di ${a ? esc(nomeConConta(a)) : "…"}</h1><p class="sotto">${poi()}${capo && capo.sotto ? `<br>${esc(capo.sotto)}` : ""}</p></div>${pc ? passa : capo ? `<div class="ca-t" role="img" aria-label="Classe Armatura ${capo.ca}">${scudo(capo.ca)}</div>` : ""}</div>
     ${partiScontro({ leggero: leggero() }).attacchiMaster ? htmlMaster() : ""}${chi ? pannello(chi, a && chi.id === a.id) : ""}${htmlSconfitti(SC)}
     <section class="fine-s"><header><h2>Lo scontro</h2></header>${comandi([[`data-nz="entra"`, "entra", "Fai entrare qualcuno"], voceChiudi("Chiudi lo scontro", "Chiudere davvero?")])}</section>${pc ? "" : aFondo(passa)}`;
 }
@@ -604,6 +605,8 @@ async function tocco(e) {
   if (tt) { if (!tt.disabled) clicPossibilita(tt); return; }
   const b = e.target.closest("[data-az]"); if (!b || b.disabled) return;
   const az = b.dataset.az;
+  /* due tocchi di fila su «Fine turno» passano un turno solo: il secondo cadrebbe già su quello dopo */
+  if (az === "fine") { if (inVolo || Date.now() - passato < 700) return; passato = Date.now(); }
   if (az === "prepara" || az === "non-preparo") { preparo = az === "prepara"; if (!preparo) { svuotaScelte(); fuori.clear(); } inCima(); return disegna(); }
   if (az === "part") { const k = b.dataset.id; fuori.has(k) ? fuori.delete(k) : fuori.add(k); return disegna(); }
   if (az === "apri-pg") return lasciando(() => apriSchedaPg(b.dataset.id));

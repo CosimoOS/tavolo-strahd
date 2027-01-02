@@ -257,6 +257,9 @@ export const soloItaliano = nome => typeof nome === "string" ? nome.replace(INGL
 /** In che parte del bestiario sta una creatura: "manuale" (regole libere, js/mostri/srd.js: uguali per tutti), "alleati" (combattono con il gruppo), "persone" (abitanti e PNG:
     la parte si sceglie quando entrano in campo), "mostri" (partono contro il gruppo). */
 export const sezioneBestiario = c => c.libera ? "manuale" : c.tipo === "alleato" ? "alleati" : c.categoria === "persona" ? "persone" : "mostri";
+/** Da che parte si apre il Bestiario. scelta: quella toccata dal master, che vince sempre. Senza, i Mostri della campagna; ma se non ce n'è
+    ancora nessuno (e la raccolta è arrivata davvero) si comincia dal Manuale. */
+export const parteBestiario = (scelta, mie, pronta) => scelta || (pronta && !mie.some(c => sezioneBestiario(c) === "mostri") ? "manuale" : "mostri");
 
 /** Le creature delle regole libere da mostrare accanto a quelle della campagna. Se la campagna ne ha una con lo stesso nome
     (o ne ha salvata una sua versione), vale quella e la copia libera non si mostra. */

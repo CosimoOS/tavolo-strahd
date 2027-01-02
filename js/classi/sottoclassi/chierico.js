@@ -33,8 +33,8 @@ const conoscenza = { fonte: PHB, bonusIncantesimo: potenti, ...compatta({
       (L, X, S) => `Mediti almeno 1 minuto, mantenendo la concentrazione, e fino a ${S.scores ? S.scores.sag : 10} minuti (il tuo punteggio di Saggezza): vedi in ombra gli ultimi fatti legati a un oggetto che tieni in mano, o al luogo in cui ti trovi. Una volta per riposo breve.`]],
   }),
   scelte: l => l === 1 ? [
-    { id: "lingue-conoscenza", tipo: "testo", titolo: "Quali due lingue impari?", segnaposto: "Per esempio: Celestiale e Draconico" },
-    { id: "abilita-doppia", tipo: "abilita", comunque: true, quante: 2, tra: ["Arcano", "Natura", "Religione", "Storia"], titolo: "In quali due abilità la competenza conta doppio?" }] : [],
+    { id: "lingue-conoscenza", tipo: "testo", titolo: "Quali due lingue impari?", breve: "due lingue", segnaposto: "Per esempio: Celestiale e Draconico" },
+    { id: "abilita-doppia", tipo: "abilita", comunque: true, quante: 2, tra: ["Arcano", "Natura", "Religione", "Storia"], titolo: "In quali due abilità la competenza conta doppio?", breve: "due abilità" }] : [],
   risorse: L => L >= 17 ? [{ k: "visioni", nome: "Visioni del passato", testo: "Un oggetto o un luogo · riposo breve", max: 1, riposo: "breve" }] : [],
 }) };
 
@@ -97,7 +97,7 @@ const natura = { fonte: PHB, armature: ["pesante"], extraDanni: dNatura.extra, .
   }),
   prontiScelti: (L, S) => [scelta(S, "trucchetto-natura")].filter(Boolean),
   scelte: (l, S, opz) => l === 1 ? [
-    { id: "trucchetto-natura", titolo: "Quale trucchetto da druido impari?", opzioni: trucchettiDi("druido", opz).map(i => ({ id: i.n, nome: i.n, testo: i.t })) },
+    { id: "trucchetto-natura", titolo: "Quale trucchetto da druido impari?", breve: "trucchetto", opzioni: trucchettiDi("druido", opz).map(i => ({ id: i.n, nome: i.n, testo: i.t })) },
     { id: "abilita-natura", tipo: "abilita", quante: 1, tra: ["Addestrare animali", "Natura", "Sopravvivenza"], titolo: "Un'abilità in più" }] : [],
 }) };
 
@@ -187,7 +187,7 @@ const morte = { fonte: DMG, extraDanni: dMorte.extra, ...compatta({
     17: [["Mietitore migliorato", "Un incantesimo di necromanzia dal 1° al 5° livello che ha un solo bersaglio può averne due, se sono entro 1,5 m l'uno dall'altro. I componenti che si consumano servono per tutti e due."]],
   }),
   prontiScelti: (L, S) => [scelta(S, "trucchetto-morte")].filter(Boolean),
-  scelte: l => l === 1 ? [{ id: "trucchetto-morte", titolo: "Quale trucchetto di necromanzia impari?", opzioni: perNome(NECROMANZIA).map(i => ({ id: i.n, nome: i.n, testo: i.t })) }] : [],
+  scelte: l => l === 1 ? [{ id: "trucchetto-morte", titolo: "Quale trucchetto di necromanzia impari?", breve: "trucchetto", opzioni: perNome(NECROMANZIA).map(i => ({ id: i.n, nome: i.n, testo: i.t })) }] : [],
 }) };
 
 /* ---------- Guida di Xanathar ---------- */

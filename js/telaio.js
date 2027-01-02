@@ -4,11 +4,12 @@
    Le pagine di chi gioca le scrive js/pagine/gioco.js; le altre (Scontro, Tavolo, Bestiario, Oggetti, Campagna) le disegna ognuna il suo
    modulo dentro il proprio <main>, che qui si accende e si spegne. Che cosa succede toccando lo decide js/scheda.js.
      F: { sezione(), master, davanti() c'è una scheda, dati(), altro(), io(), haMagia(), diretta(), lotta(), voceMagia } */
-import { alCambioSchermo, suComputer } from "./schermo.js";
+import { suComputer } from "./schermo.js";
 import { gesto } from "./disegno/gesti.js";
 import { metti } from "./disegno/morph.js";
 import { esc, ico, sten, stemma, tinte, FR } from "./disegno/pezzi.js";
-import { PAGINE_GIOCO, altro, grande, stretta } from "./pagine/gioco.js";
+import { PAGINE_GIOCO, altro, grande } from "./pagine/gioco.js";
+import { accorda, avviaSigillo, sigillo } from "./pagine/sigillo.js";
 import { htmlMonete } from "./regole/monete.js";
 
 const $ = id => document.getElementById(id);
@@ -19,7 +20,7 @@ export const PAGINE = GIOCO.map(v => v[0]);
 const verso = (da, a) => da < 0 || a < 0 || da === a ? 0 : a > da ? 1 : -1;
 const META = { magia: "azioni", privilegi: "abilita" };
 const VISTE = { scontro: "vistaScontro", tavolo: "vistaTavolo", bestiario: "vistaBestiario", oggetti: "vistaOggetti", altro: "vistaAltro" };
-let F = null, scorsa = false;
+let F = null;
 /** Lo spazio che scorre adesso: la pagina davanti. */
 export const pagina = () => document.querySelector("#app > .corpo:not([hidden])");
 export const inCima = (piano = false) => { const p = pagina(); if (p) p.scrollTo({ top: 0, behavior: piano && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "instant" }); };
@@ -51,7 +52,7 @@ function classe(sez) {
 }
 function corpi(sez, D) {
   const mia = D && PAGINE_GIOCO[sez], tel = !suComputer(), k = tel && META[sez] || sez, cl = classe(sez);
-  return (mia ? `<main class="corpo${cl}" id="corpo" data-mk="gioco-${k}-${esc(D.C.id || D.C.name)}"><div class="pag">${mia({ tel }, D)}</div></main>` : "")
+  return (mia ? `<main class="corpo${cl}" id="corpo" data-mk="gioco-${k}-${esc(D.C.id || D.C.name)}">${tel && sez === "scheda" ? sigillo(D, { aperta: true, pen: altro(F.altro(), true), scrive: F.scrive() }) : ""}<div class="pag">${mia({ tel }, D)}</div></main>` : "")
     + Object.entries(VISTE).map(([s, id]) => `<main class="corpo${s === sez && !mia ? cl : ""}" id="${id}" data-mk="${id}" data-fermo${s === sez && !mia ? "" : " hidden"}></main>`).join("");
 }
 /** Ridisegna la cornice e, se si sta guardando una scheda, la sua pagina. Tocca solo ciò che è cambiato. */
@@ -63,16 +64,11 @@ export function telaio() {
   if (!D && !luna) return metti(app, `${corpi(sez, null)}<div class="tel-sotto" data-mk="sotto"></div>${menu(sez)}`);
   const stendardo = luna ? sten({ el: "button", cl: "corto luna", tinta: "dm", nome: io.nome, att: `data-mk="luna" data-conto aria-label="${esc(io.nome)}, master: chi sei"`, dentro: `${stemma("dm")}<b class="nome">${esc(io.nome)}</b><small>Master</small>` })
     : D && !tel ? `${grande(D)}${F.master() || sez === "scontro" ? "" : altro(F.altro())}` : "";
-  metti(app, tel ? `${corpi(sez, D)}${D ? stretta(D, sez === "scheda" && !scorsa) : ""}<div class="tel-sotto" data-mk="sotto"></div>${diretta()}${menu(sez)}`
+  metti(app, tel ? `${corpi(sez, D)}${D && sez !== "scheda" ? sigillo(D, { scrive: F.scrive() }) : ""}<div class="tel-sotto" data-mk="sotto"></div>${diretta()}${menu(sez)}`
     : `<aside class="lato" data-mk="lato">${stendardo}${menu(sez)}${diretta()}<div class="piede"><button type="button" data-cerca>${ico("cerca")}Cerca</button><button type="button" data-conto>${ico("esci")}Esci</button></div></aside>${corpi(sez, D)}<div class="velo" data-mk="velo" data-chiudi-pannello></div>`);
+  if (tel) accorda();
   const purse = $("purse"); if (purse && !purse.firstChild) purse.innerHTML = htmlMonete();
 }
 export function avviaTelaio(f) {
-  F = f;
-  /* sul telefono, scorsa la prima pagina, lo stendardo si arrotola in cima (gli eventi di scorrimento non risalgono: si ascoltano scendendo) */
-  $("app").addEventListener("scroll", e => {
-    if (e.target.id !== "corpo") return; const su = e.target.scrollTop > 230; if (su !== scorsa) { scorsa = su; const s = document.querySelector("#app > .stretta"); if (s) s.classList.toggle("via", F.sezione() === "scheda" && !scorsa); }
-  }, true);
-  alCambioSchermo(() => { scorsa = false; });
+  F = f; avviaSigillo($("app"));
 }
-export const ripartiDallAlto = () => { scorsa = false; };

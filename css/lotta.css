@@ -43,7 +43,13 @@
 .app .tendina option{color:#1b1715;background:#fff}
 
 /* ---------- le creature: il segno della specie, che cos'è, e i due numeri che servono per scegliere ---------- */
+/* nel Manuale la specie sta sulla riga dell'ordine, scritta e basta */
+.app .capo-l .tendina{width:auto;margin:0;padding:0 30px 0 0;border-radius:8px;background-color:transparent;background-position:right 4px center;font-weight:700}
+.app .capo-l + .fregio{margin-top:12px}
 .app .bestie{margin-top:12px}
+.app .bestie + .fregio{margin-top:8px}
+.app .bestie + .fregio + .poco{margin-top:18px;text-align:center}
+.app .bestie .riga.mossa.tutte{grid-template-columns:minmax(0,1fr) auto}
 .app .bestie li{content-visibility:auto;contain-intrinsic-size:auto 61px;margin:0 -12px;padding:0 12px}   /* le righe fuori dallo schermo non si disegnano: nel Manuale sono più di trecento */
 .app .bestie .riga.mossa,.app .riga.mossa.crea{grid-template-columns:36px minmax(0,1fr) auto;gap:0 13px;min-height:60px}
 .app .bestie .riga > .ste,.app .riga.crea > .ste{width:36px}
@@ -56,6 +62,7 @@
 .app .bestie .quanti-p{display:flex;justify-content:flex-end;min-width:32px;margin-left:-6px;font:600 var(--n4)/1 var(--mono);color:var(--oro)}   /* stessa larghezza col «+» e con quante sono: lo scudo resta in colonna */
 .pc .elenco .bestie{margin:12px -12px 0;padding:0 12px 20px}
 .pc .elenco .bestie .riga.mossa{grid-template-columns:32px minmax(0,1fr) auto;gap:0 11px;min-height:56px}
+.pc .elenco .bestie .riga.mossa.tutte{grid-template-columns:minmax(0,1fr) auto}
 .pc .elenco .bestie .riga > .ste{width:32px}
 .pc .elenco .bestie .riga > .med{--med:32px}
 .pc .elenco .bestie .riga > .freccia{display:none}
@@ -82,7 +89,7 @@
 .app .turno-t.mio .sotto{margin-top:3px;font-size:var(--t6);line-height:1.35}
 .app .turno-t.mio > .b{flex:none;min-height:50px;padding-inline:20px}
 .tel .turno-t.mio{margin-top:20px}
-.tel .turno-t.mio h1{font-size:28px}
+.app .ca-t{flex:none;--fig:48px}
 .app .tt{margin-top:16px}
 .app .gettoni{display:flex;gap:8px}
 .app .gettone{flex:1;min-height:44px;padding:0 10px;border-radius:13px;text-align:center;font-weight:700;background:color-mix(in srgb,var(--oro) 20%,transparent);color:var(--ink);transition:background-color .15s}
@@ -116,14 +123,19 @@
 .app .tt-avvisi li + li{border-top:1px solid var(--linea)}
 .app .tt-avvisi b{margin-right:4px}
 /* accanto al titolo, quanti attacchi si sono fatti; o che per questo turno quella parte è andata */
-.app .tt section > header:has(.conto-a){align-items:end}
-.app .conto-a{display:flex;align-items:center;gap:7px;min-height:26px;font-size:var(--t6);color:var(--ink-3)}
+.app .tt section > header:has(.conto-a){align-items:center}
+.app .tt section > .colonne{justify-content:end;margin-bottom:-2px}
+.app .e-conc{display:block;margin-top:3px}
+.app .conto-a{display:flex;align-items:center;gap:5px;min-height:26px;font-weight:700;color:var(--ink)}
+.app .conto-a .los{margin-right:-8px}
 .app .conto-a .los{flex-wrap:nowrap;max-width:none;margin:-9px 0}
 .app .conto-a .los button{width:34px;height:44px}
 .app .conto-a .los i{width:16px;height:16px}
 .app .tt-nota{font-size:var(--t6);color:var(--ink-3)}
+.app .tt-nota.pronta{color:var(--oro)}
 .app .tt-come{margin-top:8px}
-.app .tt-poi{margin-top:44px;font:700 var(--t2)/1.15 var(--display)}
+.tel .attesa > .mosse:first-of-type{padding-top:18px;border-top:1px solid var(--linea)}
+.app .tt-poi{margin-top:30px;padding-top:28px;border-top:1px solid var(--linea);font:700 var(--t2)/1.15 var(--display)}
 .app .tt-poi + .mosse{margin-top:20px}
 .tel .tt-poi + .mosse > section:first-child{margin-top:0}
 .app .tt.attesa > .scelta + .mosse{margin-top:0}
@@ -208,6 +220,18 @@
 .app .capo-e:first-child{margin-top:0}
 .app .capo-e + li > .riga::before{display:none}
 .app .foglio section{margin-top:36px}
+/* prima di rimettere una copia: com'è adesso e come tornerebbe, uno accanto all'altro */
+.app .confronto{margin-top:18px;outline:none}
+.app .confronto .fatti{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:14px;padding:8px 0 20px;border-bottom:1px solid var(--linea)}
+.app .confronto .fatti > *{justify-items:center;text-align:center}
+.app .confronto .fatti > * + *{border-left:1px solid var(--linea)}
+.app .confronto .fatti .n{font-size:var(--n3)}
+.app .confronto h3{margin-top:22px;font-size:var(--t3)}
+.app .confronto h3 + p{margin-top:6px;max-width:58ch}
+.app .confronto .azioni{margin-top:20px}
+.app .confronto .azioni .b:first-child{flex:0 1 auto;min-width:110px}
+.app .confronto .azioni .b.pieno{flex:1 1 60%}
+.app .altre-v{display:flex;margin:18px auto 0}
 .app .foglio header.capo{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .app .foglio .regole{margin-top:22px}
 .app .foglio section > ul,.app .foglio .testa + ul{margin-top:14px}
@@ -253,11 +277,6 @@ body.master .annuncio > .app{background:#272741}
 .app .modo-i{margin-top:6px;font-size:var(--t6);color:var(--ink-3)}
 .tel .altro-i{justify-content:center;margin-top:6px}
 .tel .modo-i{text-align:center}
-.pc .tanti .altro-i{justify-content:center}
-.pc .scelta-i{grid-template-columns:minmax(0,1fr) minmax(0,480px)}
-.pc .scelta-i > ul{align-self:center}
-.tel .scelta-i{padding-top:calc(40px + var(--su))}
-.tel .scelta-i h2{margin:8px 0 26px;text-align:left}
 /* chi è entrato e non ha ancora un personaggio (js/app.js): uno stendardo solo, il suo, e che cosa può fare */
 .pc .ingresso.attesa{--quanti:1;grid-template-columns:minmax(0,1fr) 206px;padding-inline:clamp(40px,14cqw,300px)}
 .pc .ingresso.attesa .titolo-i > p{max-width:46ch;font-size:var(--t3);line-height:1.4}
@@ -268,3 +287,4 @@ body.master .annuncio > .app{background:#272741}
 .tel .attesa .a-azioni{max-width:none;text-align:left}
 .tel .attesa .a-azioni > .b{width:100%}
 .app .un-attimo{position:absolute;inset:0;display:grid;place-items:center;font-size:var(--t4);color:var(--ink-2)}
+.tel .tt-capo{padding-bottom:16px;border-bottom:1px solid var(--linea)}

@@ -85,7 +85,7 @@ const genio = { fonte: TASHA, resiste: (l, S) => l >= 6 && genioDi(S) ? [genioDi
     14: [["Desiderio limitato", "Azione: chiedi al recipiente l'effetto di un incantesimo fino al 6° livello, di qualsiasi classe, che si lancia con 1 azione. Vale subito, senza requisiti né componenti. Poi servono 1d4 riposi lunghi prima di poterlo rifare."]],
     17: [["Un desiderio vero", "Tra gli incantesimi di 9° livello per il tuo Arcanum mistico c'è anche Desiderio.", null]],
   },
-  scelte: l => l === 1 ? [{ id: "tipo-genio", titolo: "Che genio è il tuo patrono?", opzioni: Object.entries(GENI).map(([id, g]) => ({ id, nome: g.nome, testo: `${g.testo} In più puoi imparare ${e(Object.values(g.nomi))}.` })) }] : [],
+  scelte: l => l === 1 ? [{ id: "tipo-genio", titolo: "Che genio è il tuo patrono?", breve: "genio", opzioni: Object.entries(GENI).map(([id, g]) => ({ id, nome: g.nome, testo: `${g.testo} In più puoi imparare ${e(Object.values(g.nomi))}.` })) }] : [],
   risorse: (L, X) => [una("rifugioPortatile", "Rifugio portatile", "Azione: entri nel recipiente", "lungo"),
     ...(L >= 6 ? [{ k: "donoElementale", nome: "Dono elementale", testo: "Azione bonus: voli per 10 minuti · riposo lungo", max: X.P, riposo: "lungo" }] : []),
     ...(L >= 14 ? [una("desiderioLimitato", "Desiderio limitato", "Azione: un incantesimo fino al 6° livello; poi servono 1d4 riposi lunghi", "lungo")] : [])],

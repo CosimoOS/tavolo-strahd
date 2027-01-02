@@ -318,7 +318,7 @@ test("un testo su più righe si scrive su una sola, così rileggendolo resta una
 });
 
 /* ---------- più creature insieme, e i danni in due pezzi ---------- */
-import { chiSiGuarda, inDuePezzi, segnaPfMolti, sigle } from "../js/regole/nemici.js";
+import { chiSiGuarda, inDuePezzi, parteBestiario, segnaPfMolti, sigle } from "../js/regole/nemici.js";
 test("segnare danni o cure a più creature cambia solo quelle, a ognuna i suoi, senza uscire dai limiti", () => {
   const c = [{ id: "a", pf: 5, max: 11 }, { id: "b", pf: 11, max: 11 }, { id: "d", pf: 2, max: 11 }];
   assert.deepEqual(segnaPfMolti(c, "danno", [{ id: "a", n: 4 }, { id: "d", n: 9 }]).map(x => x.pf), [1, 11, 0]);
@@ -345,4 +345,14 @@ test("le sigle sugli stendardi: una lettera se basta, due se un'altra comincia u
   assert.deepEqual(sigle(["Lupo", "Lich"]), ["Lu", "Li"]);
   assert.deepEqual(sigle(["Lupo 1", "Lupo 2", "Orso"]), ["L1", "L2", "O"]);
   assert.deepEqual(sigle(["Lupo ×3"]), ["L"]);
+});
+
+test("il Bestiario si apre sul Manuale solo se la raccolta Mostri è davvero vuota", () => {
+  const mostro = { id: "m", nome: "Uno" }, persona = { id: "p", nome: "Due", categoria: "persona" };
+  assert.equal(parteBestiario("", [], true), "manuale");
+  assert.equal(parteBestiario("", [persona], true), "manuale");      // ci sono persone, ma nessun mostro
+  assert.equal(parteBestiario("", [mostro], true), "mostri");
+  assert.equal(parteBestiario("", [], false), "mostri");             // ancora in arrivo: non si dice vuota
+  assert.equal(parteBestiario("mostri", [], true), "mostri");        // l'ha scelto il master: resta dov'è
+  assert.equal(parteBestiario("alleati", [mostro], true), "alleati");
 });

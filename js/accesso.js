@@ -1,13 +1,14 @@
 /* Schermata d'ingresso e tastierino del PIN.
-   Prima la campagna (solo se ce n'è più d'una e il telefono non ricorda quale), poi uno stendardo per ogni personaggio in gioco, e il
-   master in fondo. Il PIN è della persona che lo gioca: dopo si apre il personaggio toccato.
+   Prima la campagna (solo se ce n'è più d'una e il telefono non ricorda quale), poi i personaggi in gioco, uno per riga, e il master
+   per conto suo. Chi torna trova in cima l'ultimo eroe aperto su questo telefono, da riprendere. Il PIN è della persona che lo gioca: dopo si
+   apre il personaggio toccato.
    Le campagne e le persone arrivano dalle carte pubbliche (js/campagne.js: solo nomi e stemmi, mai le schede).
    Finché la schermata è aperta si resta in ascolto: chi viene aggiunto compare da solo. Il PIN e il nome si scrivono nei fogli di tutta l'app (js/passi.js).
    Chi non si trova entra scrivendo il nome d'accesso che gli ha dato il master. */
-import { campagnaRicordata, carte, suCarte } from "./campagne.js";
-import { chiGioca, daScegliere, iniziata, ordina, stendardiIngresso, tessere } from "./regole/campagne.js";
+import { campagnaRicordata, carte, suCarte, ultimoRicordato } from "./campagne.js";
+import { chiGioca, daScegliere, iniziata, ordina, stendardiIngresso, tessere, ultimoEroe } from "./regole/campagne.js";
 import { metti } from "./disegno/morph.js";
-import { CANCELLA, esc, riga, stemma, sten, tinte } from "./disegno/pezzi.js";
+import { CANCELLA, FR, esc, largo, lista, riga, stemma, sten, tinte } from "./disegno/pezzi.js";
 import { finestra, finestraAperta, vibra } from "./passi.js";
 import { alCambioSchermo, suComputer } from "./schermo.js";
 import { stemmaDi } from "./stemmi.js";
@@ -21,28 +22,32 @@ let campagna = "", scegliendo = false;   // la campagna mostrata; si sta guardan
 let smetti = null, daRidisegnare = false;
 
 /* ---------- la schermata ---------- */
+const D20 = `<svg class="d20" viewBox="0 0 32 32" fill="none" stroke="url(#t-oro)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 1.500 29 9v14L16 30.500 3 23V9z M3 9 16 6.400 29 9 24.700 21.300 16 30.500 7.300 21.300z M16 6.400 7.300 21.300h17.400z M16 1.500V6.400 M3 23 7.300 21.300 M24.700 21.300 29 23"/></svg>`;
+const marchio = sotto => `<div class="marchio">${D20}<div><h1>Rollbound</h1>${sotto ? `<p>${sotto}</p>` : ""}</div></div>`;
 const aperto = () => !$("vistaProfili").hidden;
 function disegna() {
-  const aperte = ordina(carte(), { chiuse: false }), lista = aperte.length ? aperte : ordina(carte());
-  const elenco = lista.length > 1 && (scegliendo || daScegliere(carte(), campagna)), tel = !suComputer(), v = $("vistaProfili");
+  const aperte = ordina(carte(), { chiuse: false }), aperteQui = aperte.length ? aperte : ordina(carte());
+  const elenco = aperteQui.length > 1 && (scegliendo || daScegliere(carte(), campagna)), tel = !suComputer(), v = $("vistaProfili");
   v.classList.toggle("tel", tel); v.classList.toggle("pc", !tel); $("ingresso").style.cssText = tinte(stemmaDi("", "ocra"));
   const modo = arch.modalita === "locale" ? `<p class="modo-i">Modalità di prova: i dati restano solo su questo dispositivo.</p>` : "";
-  if (elenco) return metti($("ingresso"), `<div class="ingresso scelta-i" data-mk="campagne"><div class="titolo-i"><h1>Il tavolo</h1><h2>A quale campagna giochi?</h2>${modo}</div>
-    <ul>${lista.map(c => { const g = chiGioca(c); return `<li>${riga({ apre: `data-campagna="${esc(c.id)}"`, n: esc(c.nome), s: esc([iniziata(c.inizio), g.master && `master ${g.master}`, g.giocatori && `giocano ${g.giocatori}`].filter(Boolean).join(", ")) })}</li>`; }).join("")}</ul></div>`);
-  const c = lista.find(x => x.id === campagna) || lista[0];
+  if (elenco) return metti($("ingresso"), `<div class="entra torna" data-mk="campagne"><div class="cima-i">${marchio("")}</div><div class="chi-i"><h2>A quale campagna giochi?</h2>
+    ${lista(aperteQui.map(c => { const g = chiGioca(c); return riga({ apre: `data-campagna="${esc(c.id)}"`, n: esc(c.nome), s: esc([iniziata(c.inizio), g.master && `master ${g.master}`, g.giocatori && `giocano ${g.giocatori}`].filter(Boolean).join(", ")) }); }))}${modo}</div></div>`);
+  const c = aperteQui.find(x => x.id === campagna) || aperteQui[0];
   campagna = c.id; scegliendo = false; persone = stendardiIngresso(c);
-  const uno = (t, i) => sten({ el: "button", cl: t.master ? "luna" : "", tinta: t.stemma, nome: t.titolo, att: `data-carta="${i}" data-mk="${esc(`${t.accesso}:${t.titolo}`)}"`,
-    dentro: `${stemma(t.stemma, { piena: t.master })}<b class="nome">${esc(t.titolo)}</b><small>${esc(t.sotto) || "&nbsp;"}</small>` }).replace("--quanto:1", `--quanto:1;--d:${i}`);
-  const titolo = `<h1>${esc(c.nome)}</h1>${c.inizio ? `<p>${iniziata(c.inizio)}</p>` : ""}`, domanda = `<h2>Scegli il tuo personaggio</h2>`;
-  const altro = `<div class="altro-i">${lista.length > 1 ? `<button type="button" data-ing="campagne">Cambia campagna</button>` : ""}<button type="button" data-ing="nome">Non trovi il tuo?</button></div>${modo}`;
-  if (!tel) return metti($("ingresso"), `<div class="ingresso cala${persone.length > 4 ? " tanti" : ""}" data-mk="${esc(c.id)}" style="--quanti:${persone.length}"><div class="titolo-i">${titolo}${domanda}${altro}</div><div class="fila-i">${persone.map(uno).join("")}</div></div>`);
-  const file = []; for (let i = 0; i < persone.length; i += 2) file.push(persone.slice(i, i + 2).map((t, j) => uno(t, i + j)));
-  metti($("ingresso"), `<div class="ingresso cala" data-mk="${esc(c.id)}" style="--file:${file.length}"><div class="fila-i">${file.map((f, i) => `<div class="asta" data-mk="asta${i}">${f.join("")}</div>`).join("")}</div>${domanda}${altro}<div class="in-fondo">${titolo}</div></div>`);
+  const io = ultimoEroe(persone, ultimoRicordato(c.id)), ultimo = persone[io], nome = esc(c.nome);
+  const carta = (t, i) => `data-carta="${i}" data-mk="${esc(`${t.accesso}:${t.titolo}`)}"`;
+  const eroi = persone.flatMap((t, i) => t.master || i === io ? [] : [riga({ cl: "mossa eroe-i", apre: carta(t, i), prima: stemma(t.stemma, { piena: true }), n: esc(t.titolo), s: esc(t.sotto) })]);
+  const riprendi = ultimo ? `<section class="riprendi" data-mk="riprendi">${sten({ tinta: ultimo.stemma, dentro: stemma(ultimo.stemma, { piena: true }) })}<div><p>Ultimo personaggio</p><h2 style="--l:${largo(ultimo.titolo)}" data-largo="${esc(ultimo.titolo)}">${esc(ultimo.titolo)}</h2>
+      <button type="button" class="b pieno" ${carta(ultimo, io)} aria-label="Riprendi con ${esc(ultimo.titolo)}">Riprendi</button></div></section>` : "";
+  const master = persone.map((t, i) => t.master ? `<button type="button" class="master-i" ${carta(t, i)}>${stemma(t.stemma, { piena: true })}<span><b>Entra come Master</b>${t.sotto ? `<small>${esc(t.sotto)}</small>` : ""}</span>${FR}</button>` : "").join("");
+  metti($("ingresso"), `<div class="entra${ultimo ? " torna" : ""}" data-mk="${esc(c.id)}"${ultimo ? ` style="${tinte(ultimo.stemma)}"` : ""}><div class="cima-i">${ultimo ? marchio(nome) : `<h1>${nome}</h1>`}</div>
+    <div class="chi-i">${riprendi}${eroi.length ? `<h2>${ultimo ? "Altri personaggi" : "Scegli il personaggio"}</h2>${lista(eroi)}` : ""}${master}
+      <div class="altro-i">${aperteQui.length > 1 ? `<button type="button" data-ing="campagne">Cambia campagna</button>` : ""}<button type="button" data-ing="nome">Non trovi il tuo personaggio?</button></div>${modo}</div></div>`);
 }
 
 export function mostraProfili(archivio, onEntra) {
   arch = archivio; dopoEntrata = onEntra; campagna = campagnaRicordata(); scegliendo = false;
-  document.title = "Il tavolo";
+  document.title = "Rollbound";
   $("vistaProfili").hidden = false; disegna();
   /* le carte aggiornate; con il PIN o il nome aperti si aspetta che si chiudano, così gli stendardi non cambiano sotto le dita */
   if (smetti) smetti();

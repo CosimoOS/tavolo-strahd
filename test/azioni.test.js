@@ -181,3 +181,8 @@ test("per ogni classe e sottoclasse ogni riga ha un nome, una frase breve, una f
     }
   }
 });
+
+test("nello scontro il costo si legge per intero, sulla pagina Azioni resta com'era", () => {
+  assert.match(riga(di(rex), "Voto di inimicizia").breve, /^bonus, /);
+  assert.match(riga(inTurno(rex).a, "Voto di inimicizia").breve, /^azione bonus, /);
+});

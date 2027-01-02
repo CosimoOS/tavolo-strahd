@@ -1,24 +1,25 @@
 /* Il Tavolo: la casa del master. In cima gli avvisi: ciò che lo aspetta, solo quando c'è. Poi uno stendardo steso per personaggio, con il cuore,
    lo scudo, la Percezione passiva e come sta; il colore si ritira verso l'asta con i punti ferita. Toccando il cuore si segnano danni e cure,
    toccando il resto si vede tutto di lui senza aprirne la scheda: sul computer accanto, sul telefono in un foglio. Chi è in congedo resta in
-   fondo, corto. Sotto, i medaglioni d'argento: le cose che si fanno a tutto il gruppo (js/insieme.js) e i livelli. I numeri di tutti a confronto
-   sul computer stanno in fondo alla pagina, sul telefono dietro al loro medaglione. I pezzi: js/pagine/gruppo.js. I livelli: js/regole/livelli.js. */
+   fondo, corto. Sotto, le cose che si fanno a tutto il gruppo (js/insieme.js), i livelli e i numeri di tutti a confronto: sul telefono medaglioni
+   d'argento, sul computer una fila di pulsanti sempre in vista. I pezzi: js/pagine/gruppo.js. I livelli: js/regole/livelli.js. */
 import { opzioni, suOpzioni } from "./campagna.js";
 import { concedi, revoca, inAttesa, indietro, porta, viaFino, fraseIndietro } from "./regole/livelli.js";
 import { gruppoAttuale, PERSONAGGI, suGruppo } from "./personaggi/index.js";
 import { alCambioSchermo, invito, suComputer, tieniPosto } from "./schermo.js";
 import { finestra, finestraAperta, lasciando } from "./passi.js";
-import { avvisiMaster, inVista, numeriGruppo } from "./regole/tavolo.js";
+import { avvisiMaster, inVista, numeriGruppo, puntoTavolo } from "./regole/tavolo.js";
 import { apriConsegna, daVedere } from "./consegne.js";
+import { proposteDaLeggere } from "./diario.js";
 import { apriAddio, apriCongedo } from "./gruppo.js";
 import { caduto } from "./regole/gruppo.js";
 import { apriDi, ctxDi } from "./scheda.js";
 import { metti } from "./disegno/morph.js";
-import { cuore, esc, FR, ico, interr, lista, medaglio, riga, scudo, stemma, testa, tinte } from "./disegno/pezzi.js";
+import { cuore, esc, FR, FREGIO, ico, interr, lista, medaglio, riga, scudo, stemma, testa, tinte } from "./disegno/pezzi.js";
 import { rinfresca } from "./cose/pagina.js";
 import { apriDanni, apriIspirazione, apriRiposo, avviaInsieme } from "./insieme.js";
 import { inGriglia } from "./pagine/gioco.js";
-import { applicaPg, avviaGruppoMaster, chiGiocaPg, classeDi, comeStaPg, restanoPg, salvezze, tesi } from "./pagine/gruppo.js";
+import { applicaPg, avviaGruppoMaster, chiGiocaPg, classeDi, comeStaPg, restanoPg, salvezze, statoRisorse, tesi } from "./pagine/gruppo.js";
 import { toccaScheda } from "./regole/losanghe.js";
 
 const $ = id => document.getElementById(id);
@@ -40,29 +41,26 @@ const INSIEME = { breve: ["fiamma", "Riposo breve", () => apriRiposo("breve")], 
   danni: ["cuore", "Danni e cure", apriDanni], livelli: ["gradi", "Livelli", () => apriLivelli()], numeri: ["bilancia", "Numeri a confronto", () => apriConfronto()] };
 /** Per la ricerca: le cose che si fanno a tutto il gruppo e che in questo momento si possono fare. */
 export const perTutti = () => gruppo().length ? Object.entries(INSIEME).filter(([k]) => k !== "numeri" && !(D.scontro() && (k === "breve" || k === "lungo"))).map(([k, [, nome, fai]]) => ({ k, nome, fai: () => lasciando(fai) })) : [];
-function insieme(quali) {
+function insieme(pc) {
   const lotta = !!D.scontro();
-  return `<section class="insieme" data-mk="insieme"><header><h2>Tutto il gruppo</h2></header>${inGriglia(quali.map(k => { const [f, nome] = INSIEME[k], no = lotta && (k === "breve" || k === "lungo");
-    return `<button type="button" class="potere"${no ? ` disabled data-perche="Durante uno scontro non ci si riposa"` : ""} data-tav-insieme="${k}">${medaglio(f, "luna")}<b>${nome}</b></button>`; }))}</section>`;
+  const voci = Object.entries(INSIEME).map(([k, [f, nome]]) => { const no = lotta && (k === "breve" || k === "lungo"), att = `${no ? ` disabled data-perche="Durante uno scontro non ci si riposa"` : ""} data-tav-insieme="${k}"`;
+    return pc ? `<button type="button" class="b"${att}>${k === "numeri" ? "Confronta" : nome}</button>` : `<button type="button" class="potere"${att}>${medaglio(f, "luna")}<b>${nome}</b></button>`; });
+  return pc ? `<section class="insieme" data-mk="insieme"><h2 class="filo-t">Tutto il gruppo</h2><div class="fila-g">${voci.join("")}</div></section>` : `<section class="insieme" data-mk="insieme"><header><h2>Tutto il gruppo</h2></header>${inGriglia(voci)}</section>`;
 }
 /* uno per riga, un numero per colonna, in chiaro il più alto. gruppi: quali colonne stanno insieme */
 const NUMERI = [["", ["ca", "ini", "vel"]], ["Prove passive", ["percezione", "indagare", "intuizione"]], ["Tiri salvezza", ["for", "des", "cos", "int", "sag", "car"].map(k => `ts-${k}`)]];
 const sigla = c => c.k === "vel" ? "Vel." : c.sigla, valore = x => esc(String(x.testo).replace(/\s*m$/, ""));
-const righeNumeri = (l, c, conStemma) => `<tbody>${l.map((r, j) => `<tr><th scope="row"><span>${conStemma ? stemma(r.stemma) : ""}${esc(r.nome)}</span></th>${c.map(x => `<td class="${x.valori[j].meglio ? "meglio" : ""}${x.primo ? " primo" : ""}">${valore(x.valori[j])}</td>`).join("")}</tr>`).join("")}</tbody>`;
-/* sul computer c'è posto per una tabella sola, con tutto */
-function numeri(l) {
-  const col = numeriGruppo(l), c = NUMERI.flatMap(([, k]) => k.map((x, i) => ({ ...col.find(y => y.k === x), primo: !i })));
-  return `<section class="numeri-g" data-mk="numeri"><header><h2>I numeri del gruppo</h2><p class="poco">In chiaro il più alto</p></header><table class="confronta tutta"><thead><tr class="che-n"><td></td>${NUMERI.map(([t, k]) => `<th colspan="${k.length}" scope="colgroup">${t}</th>`).join("")}</tr><tr><th><span class="sr">Personaggio</span></th>${c.map(x => `<th scope="col" title="${esc(x.nome)}"${x.primo ? ` class="primo"` : ""}>${sigla(x)}</th>`).join("")}</tr></thead>${righeNumeri(l, c, true)}</table></section>`;
-}
+const righeNumeri = (l, c, conStemma) => `<tbody>${l.map((r, j) => `<tr><th scope="row"><span>${conStemma ? stemma(r.stemma) : ""}${esc(r.nome)}</span></th>${c.map(x => `<td class="${x.valori[j].meglio ? "meglio" : ""}">${valore(x.valori[j])}</td>`).join("")}</tr>`).join("")}</tbody>`;
+/* accanto agli stendardi, solo ciò che riguarda chi si è scelto */
 function banda(r) {
-  const chi = chiGiocaPg(r.id);
-  return `<div class="banda" data-mk="b-${esc(r.id)}"><header><div><h2>${esc(r.nome)}</h2><p class="poco">${esc(classeDi(r))}${chi ? `, gioca ${esc(chi)}` : ""}</p></div><span><button type="button" class="b piccolo" data-tav-congeda="${esc(r.id)}">Congeda</button><button type="button" class="b piccolo" data-tav-scheda="${esc(r.id)}">Apri la scheda</button></span></header><div class="lavora">${comeStaPg(r.id, 2)}${restanoPg(r.id)}</div></div>`;
+  const chi = chiGiocaPg(r.id), id = esc(r.id), nome = esc(r.nome);
+  return `<section class="banda" data-mk="b-${id}" aria-label="${nome}"><header>${stemma(r.stemma, { piena: true })}<div><h2>${nome}</h2><p class="poco">${esc(classeDi(r))}${chi ? `, gioca ${esc(chi)}` : ""}</p></div><button type="button" class="b tondo" popovertarget="altro-pg" aria-label="Altro su ${nome}">${ico("puntini")}</button><div id="altro-pg" class="menu-p" popover><button type="button" popovertarget="altro-pg" popovertargetaction="hide" data-tav-congeda="${id}">Congeda ${nome}</button></div><button type="button" class="b pieno" data-tav-scheda="${id}">Apri la scheda</button></header>${statoRisorse(r.id)}</section>`;
 }
 /* sul telefono il master si tocca in cima, come sul computer il suo stendardo: chi sei, un'altra campagna, uscire */
 const chiSono = () => suComputer() ? "" : `<button type="button" class="chi-sono" data-conto aria-label="Chi sei: cambia profilo o campagna">${stemma("dm", { piena: true })}</button>`;
 /* ciò che aspetta il master: lo stemma di chi riguarda, che cos'è, e il tocco lo apre. Senza niente la pagina comincia dagli stendardi */
 function avvisi(l) {
-  const v = avvisiMaster({ caduti: l.filter(r => r.morte === "morto"), consegne: daVedere(), attesa: salgono(l).map(id => l.find(r => r.id === id)) }), { ora, altri } = inVista(v, tuttiAvvisi);
+  const v = avvisiMaster({ caduti: l.filter(r => r.morte === "morto"), consegne: daVedere(), proposte: proposteDaLeggere(), attesa: salgono(l).map(id => l.find(r => r.id === id)) }), { ora, altri } = inVista(v, tuttiAvvisi);
   if (v.length <= 3) tuttiAvvisi = false;
   return v.length ? `<ul class="avvisi" aria-label="Avvisi">${ora.map(a => `<li data-mk="${a.fa}-${esc(a.k)}"><button type="button" class="avviso-m" data-tav-avviso="${a.fa}" data-k="${esc(a.k)}">${stemma((D.riepilogo(a.k) || {}).stemma || "dm", { piatto: true })}<span><b>${a.fa === "consegna" ? a.titolo : esc(a.titolo)}</b><small>${esc(a.sotto)}</small></span>${FR}</button></li>`).join("")}${
     altri ? `<li data-mk="altri"><button type="button" class="avviso-m altri" data-tav-altri><b>Altri ${altri} avvisi</b>${ico("giu", "freccia")}</button></li>` : ""}</ul>` : "";
@@ -71,8 +69,8 @@ const vuoto = via => `${testa("Tavolo", chiSono())}${avvisi([])}<div class="vuot
 function html() {
   const l = gruppo(), via = congedati(); if (!l.length) return vuoto(via);
   const pc = suComputer(); if (!l.some(r => r.id === scelto)) scelto = l[0].id;
-  const r = pc && l.find(x => x.id === scelto), fa = Object.keys(INSIEME);
-  return pc ? `${testa("Tavolo")}${avvisi(l)}<div class="tavola"><div>${tesi(l, via, scelto)}${insieme(fa.slice(0, 5))}</div>${banda(r)}</div>${numeri(l)}` : `${testa("Tavolo", chiSono())}${avvisi(l)}${tesi(l, via, null)}${insieme(fa)}`;
+  const r = pc && l.find(x => x.id === scelto);
+  return pc ? `${testa("Tavolo", `<p class="punto">${esc(puntoTavolo(l, null))}</p><button type="button" class="b" data-tav-scontro>${D.scontro() ? "Torna allo scontro" : "Apri lo scontro"}</button>`)}${FREGIO}${avvisi(l)}<div class="tavola">${tesi(l, via, scelto)}${banda(r)}</div>${insieme(true)}` : `${testa("Tavolo", chiSono())}${avvisi(l)}${tesi(l, via, null)}${insieme(false)}`;
 }
 const pagina = () => `<div class="pag">${html()}</div>`;
 function disegna() {
@@ -151,9 +149,10 @@ document.addEventListener("click", e => {
   if (pg) { const k = pg.dataset.tavPg; if (!suComputer()) return apriPersonaggio(k); if (!e.detail && scelto === k) return D.apriScheda(k); scelto = k; return disegna(); }
   if (via) return D.apriPg(via.dataset.congedato);
   const av = e.target.closest("[data-tav-avviso]");
-  if (av) return lasciando(() => av.dataset.tavAvviso === "consegna" ? apriConsegna(av.dataset.k) : av.dataset.tavAvviso === "caduto" ? apriAddio(av.dataset.k, () => applicaPg(av.dataset.k, "cura", 1)) : apriLivelli());
+  if (av) return lasciando(() => av.dataset.tavAvviso === "consegna" ? apriConsegna(av.dataset.k) : av.dataset.tavAvviso === "diario" ? D.diario() : av.dataset.tavAvviso === "caduto" ? apriAddio(av.dataset.k, () => applicaPg(av.dataset.k, "cura", 1)) : apriLivelli());
   if (e.target.closest("[data-tav-altri]")) { tuttiAvvisi = true; return disegna(); }
   if (e.target.closest("[data-tav-nuovo]")) return D.nuovoPersonaggio();
+  if (e.target.closest("[data-tav-scontro]")) return D.vai("scontro");
   const ins = e.target.closest("[data-tav-insieme]"); if (ins) return lasciando(INSIEME[ins.dataset.tavInsieme][2]);
   comandi(e);
 });

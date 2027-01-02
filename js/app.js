@@ -10,11 +10,12 @@ import { apriChiSei, avviaChiSei, chiudiChiSei } from "./chiSei.js";
 import { avviaGruppo, motivoCongedo, PERCORSO_GRUPPO, richiamaPg } from "./gruppo.js";
 import { apriPg } from "./gruppoMaster.js";
 import { apriCreazione } from "./creazioneGuidata.js";
-import { apriScheda, chiudiScheda, passaA, passaDaSolo, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, numeriPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast, toastConAnnulla } from "./scheda.js";
+import { apriScheda, chiudiScheda, passaA, passaDaSolo, ridisegnaNote, datiIniziativa, datiAttacco, spendiSlot, inizioTurno, bersaglioPg, colpisciPg, usaRisorsa, consumaOggetto, curaPg, pfDi, modificaScheda, statoScheda, usaMunizionePg, tornaIndietroPg, salvaVersioni, riepilogoPg, numeriPg, apriSchedaMaster, vaiSezione, sezioneAttuale, schedaAttuale, toast, toastConAnnulla } from "./scheda.js";
 import { avviaTavolo, mostraTavolo, ridisegnaTavolo } from "./tavolo.js";
 import { avviaCopie, registraAccesso } from "./copie.js";
-import { avviaAltro, mostraAltro, ridisegnaAltro } from "./altro.js";
+import { apriParte, avviaAltro, mostraAltro, ridisegnaAltro } from "./altro.js";
 import { avviaConsegne, fermaConsegne } from "./consegne.js";
+import { avviaDiario, fermaDiario } from "./diario.js";
 import { aggiungiMostri, mostriGiaPresenti } from "./nemici.js";
 import { avviaScontro, fermaScontro, mostraVista, scontroPerMe, statoScontroBreve, mostraBestiario } from "./scontro.js";
 import { PERSONAGGI, profilo, impostaGruppo, gruppoAttuale, scegliCampagna } from "./personaggi/index.js";
@@ -26,6 +27,7 @@ import { impostaOggetti, impostaOpzioni, opzioni } from "./campagna.js";
 import { aggiungiOggetti, avviaCatalogo, fermaCatalogo } from "./oggettiCampagna.js";
 import { alCambioSchermo, avviaSchermo, avviaTocchi, suComputer, tieniSveglio } from "./schermo.js";
 import { occupata } from "./passi.js";
+import { bozzaAperta } from "./pagine/editorOggetto.js";
 import { avviaAggiornamenti } from "./aggiorna.js";
 import { avviaComputer } from "./computer.js";
 import { pagina } from "./telaio.js";
@@ -84,11 +86,13 @@ function gruppoCambiato() {
   if (!attivo) return;
   if (firmaDi(profilo(attivo.id)) !== firma) rientra(); else tieniCarta();
 }
+/* una finestra aperta, o la bozza di un oggetto nella sua pagina: ricominciare da capo la butterebbe via */
+const inMezzo = () => occupata() || bozzaAperta();
 /** Le schede di chi è entrato sono cambiate: si chiude e si riapre tutto da soli, restando dove si era. */
 async function rientra() {
   if (rientrando || !attivo) return;
   /* con una finestra aperta (un tiro, il passaggio di livello, una modifica) si aspetta che la chiuda */
-  if (occupata()) { if (!tRientro) tRientro = setInterval(rientra, 700); return; }
+  if (inMezzo()) { if (!tRientro) tRientro = setInterval(rientra, 700); return; }
   clearInterval(tRientro); tRientro = null; rientrando = true;
   const id = attivo.id, mia = visita, nuova = prossima; prossima = null;
   try {
@@ -117,7 +121,7 @@ document.addEventListener("schede:cambiate", tieniCarta);
 let attesa = null;
 function mostraAttesa(a) {
   attesa = a; const { stemma: st = "", titolo = "", testo = "", azioni = "", altro = "", uscita = true } = a, v = $("vistaAttesa"), tel = !suComputer();
-  v.classList.toggle("tel", tel); v.classList.toggle("pc", !tel); document.title = titolo || "Il tavolo";
+  v.classList.toggle("tel", tel); v.classList.toggle("pc", !tel); document.title = titolo || "Rollbound";
   $("attesa").style.cssText = tinte(st || stemmaDi("", "ocra"));
   const suo = st && sten({ tinta: st, nome: titolo, dentro: `${stemma(st, { piena: true })}<b class="nome">${esc(titolo)}</b>` });
   $("attesa").innerHTML = st ? `<div class="ingresso cala attesa"><div class="titolo-i"><h1>${esc(gruppoAttuale().nome)}</h1><p>${esc(testo)}</p>${azioni ? `<div class="a-azioni">${azioni}</div>` : ""}
@@ -182,10 +186,11 @@ function apri(id, dove = {}) {
   /* si apre sul personaggio che si stava guardando (su quello toccato all'ingresso, o appena creato) */
   if (dove.personaggio) dove.scheda = p.personaggi.find(k => PERSONAGGI[k] && PERSONAGGI[k].name === dove.personaggio);
   if (dove.scheda && p.personaggi.includes(dove.scheda)) { try { history.replaceState(null, "", "#" + dove.scheda); } catch (_) {} }
-  if (p.master) avviaCatalogo({ archivio: A, avvisa: toast, conAnnulla: toastConAnnulla, modifica: modificaScheda, personaggi: () => p.personaggi.filter(k => PERSONAGGI[k] && statoScheda(k)).map(k => ({ k, nome: PERSONAGGI[k].name, S: statoScheda(k) })) });
+  if (p.master) avviaCatalogo({ archivio: A, avvisa: toast, riepilogo: riepilogoPg, conAnnulla: toastConAnnulla, modifica: modificaScheda, personaggi: () => p.personaggi.filter(k => PERSONAGGI[k] && statoScheda(k)).map(k => ({ k, nome: PERSONAGGI[k].name, S: statoScheda(k) })) });
   avviaConsegne({ archivio: A, profilo: p, avvisa: toast, cambiata: () => { ridisegnaAltro(); ridisegnaTavolo(); }, inScontro: () => !!statoScontroBreve(), mostri: aggiungiMostri, quantiCiSono: mostriGiaPresenti, oggetti: aggiungiOggetti });
   avviaAltro({ archivio: A, profilo: p, avvisa: toast, nuovoPersonaggio });
-  avviaTavolo({ riepilogo: riepilogoPg, schede: () => p.personaggi, apriScheda: apriSchedaMaster, apriPg, nuovoPersonaggio, vai: vaiSezione, scontro: statoScontroBreve,
+  avviaDiario({ archivio: A, profilo: p, avvisa: toast, cambiata: () => { ridisegnaAltro(); ridisegnaTavolo(); ridisegnaNote(); } });
+  avviaTavolo({ diario: () => { vaiSezione("altro"); apriParte("diario"); }, riepilogo: riepilogoPg, schede: () => p.personaggi, apriScheda: apriSchedaMaster, apriPg, nuovoPersonaggio, vai: vaiSezione, scontro: statoScontroBreve,
     stato: statoScheda, colpisci: colpisciPg, cura: curaPg, modifica: modificaScheda, numeri: numeriPg, avvisa: toast, conAnnulla: toastConAnnulla, tornaIndietro: k => { const l = tornaIndietroPg(k); if (l != null) toast(`Tornato al livello ${l}`); },
     salvaSalite: (salite, detto) => A.scrivi("campagna/impostazioni", { ...opzioni(), salite }).then(() => toast(detto || "Fatto: i giocatori vedono il passaggio di livello")).catch(() => toast("Non salvato: controlla la connessione", 4000)) });
   apriScheda({ archivio: A, personaggi: p.personaggi, master: p.master, profilo: p, sezione: dove.sezione === "scontro" ? null : dove.sezione,
@@ -210,7 +215,7 @@ async function lascia() {
   clearInterval(tRientro); tRientro = null; clearTimeout(tCarta); clearTimeout(tApro);
   if (stopGruppo) { stopGruppo(); stopGruppo = null; }
   if (stopRegole) { stopRegole(); stopRegole = null; }
-  fermaCatalogo(); fermaConsegne();
+  fermaCatalogo(); fermaConsegne(); fermaDiario();
   if (aperta) { aperta = false; fermaScontro(); await chiudiScheda(); }
   $("vistaAttesa").hidden = true;
 }
@@ -226,7 +231,7 @@ async function cambiaCampagna(id) {
 }
 
 /* service worker (sw.js): rende l'app installabile e la apre subito, dalla copia; una versione nuova compare da sola (js/aggiorna.js) */
-avviaAggiornamenti({ occupata });
+avviaAggiornamenti({ occupata: inMezzo });
 
 const gia = await arch.profiloCorrente();
 if (gia) entraCome(gia); else mostraProfili(arch, entraCome);

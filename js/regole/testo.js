@@ -27,3 +27,5 @@ export function largoSuDue(t, quanto, tetto) {
   const p = String(t || "").trim().split(/\s+/).map(x => x || "?"), intero = quanto(p.join(" ")); if (intero <= tetto) return intero;
   return Math.min(intero, ...p.slice(1).map((_, i) => Math.max(quanto(p.slice(0, i + 1).join(" ")), quanto(p.slice(i + 1).join(" ")))));
 }
+
+export const maiuscola = t => t ? t[0].toUpperCase() + t.slice(1) : "";

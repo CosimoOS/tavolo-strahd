@@ -97,6 +97,23 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stato', 'danni']);
     }
 
+    // ---------- il Diario del gruppo ----------
+    // Chi gioca manda al master una proposta: titolo, testo, spunto per ripartire, e niente altro. Chi la manda lo dice il percorso,
+    // che è il suo accesso. Le misure sono quelle di js/regole/diario.js.
+    function propostaGiusta() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['titolo', 'testo', 'spunto', 't', 'stato']) && d.keys().hasAll(['titolo', 'testo', 'spunto', 't', 'stato'])
+        && d.titolo is string && d.titolo.size() > 0 && d.titolo.size() <= 60
+        && d.testo is string && d.testo.size() > 0 && d.testo.size() <= 600
+        && d.spunto is string && d.spunto.size() <= 160
+        && d.t is int && d.stato == 'proposta';
+    }
+    // Il master dice solo com'è andata: le parole di chi l'ha mandata restano com'erano.
+    function soloLEsito() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stato'])
+        && request.resource.data.stato in ['pubblicata', 'no'];
+    }
+
     // ---------- l'ingresso ----------
     // La carta di ogni campagna: nome, giorno d'inizio, persone e personaggi (nomi e stemmi, niente schede).
     // Si legge prima di scrivere il PIN, quindi è aperta a tutti. La tiene aggiornata il telefono del master;
@@ -156,6 +173,18 @@ service cloud.firestore {
       allow write: if entrato('tavolo') && profilo() == chi;
     }
 
+    // Diario del gruppo: lo leggono tutti quelli entrati, lo scrive solo il master.
+    match /diario/{voce} {
+      allow read: if entrato('tavolo');
+      allow write: if master('tavolo');
+    }
+    // Proposte per il Diario: le leggono il master e chi le ha mandate; nessuno le manda al posto di un altro.
+    match /proposte/{chi}/voci/{voce} {
+      allow read: if master('tavolo') || (entrato('tavolo') && profilo() == chi);
+      allow create: if entrato('tavolo') && profilo() == chi && propostaGiusta();
+      allow update: if master('tavolo') && soloLEsito();
+    }
+
     // ---------- le altre campagne: le stesse regole, sotto campagne/<nome> ----------
     match /campagne/{c} {
       match /campagna/{documento} {
@@ -197,6 +226,15 @@ service cloud.firestore {
       match /accessi/{chi} {
         allow read: if master(c) || (entrato(c) && profilo() == chi);
         allow write: if entrato(c) && profilo() == chi;
+      }
+      match /diario/{voce} {
+        allow read: if entrato(c);
+        allow write: if master(c);
+      }
+      match /proposte/{chi}/voci/{voce} {
+        allow read: if master(c) || (entrato(c) && profilo() == chi);
+        allow create: if entrato(c) && profilo() == chi && propostaGiusta();
+        allow update: if master(c) && soloLEsito();
       }
     }
 

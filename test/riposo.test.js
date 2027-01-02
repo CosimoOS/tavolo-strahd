@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PERSONAGGI } from "../js/personaggi/index.js";
 import { calcola, clone } from "../js/regole/base.js";
-import { dadiDelRiposo, riposo, riposoConDadi } from "../js/regole/riposo.js";
+import { dadiColLungo, dadiDelRiposo, perDado, riposo, riposoConDadi } from "../js/regole/riposo.js";
 import { massimo } from "../js/regole/pf.js";
 
 const C = PERSONAGGI.rombosogliola;
@@ -72,4 +72,14 @@ test("riposo breve senza dadi: è quello di sempre", () => {
   const S = scheda({ level: 6, hp: 20, ai: 1 });
   assert.deepEqual(riposoConDadi(C, S, { dadi: 0, pf: 0 }), riposo(C, S, "breve"));
   assert.deepEqual(riposoConDadi(C, S), riposo(C, S, "breve"));
+});
+
+test("quanti dadi vita ridà il riposo lungo: metà dei livelli, almeno uno; e il riposo ne ridà proprio tanti", () => {
+  assert.deepEqual([1, 2, 6, 7].map(level => dadiColLungo({ level })), [1, 1, 3, 3]);
+  const S = scheda({ level: 6, dv: 5 }); assert.equal(S.dv - dopo(S, "lungo").campi.dv, dadiColLungo(S));
+});
+test("il dado del riposo breve, detto per uno: d10 per il guerriero, tutti e due per chi ha due classi", () => {
+  assert.equal(perDado(C, scheda({ level: 6, scores: { ...C.def.scores, cos: 14 } })), "1d10 + 2");
+  const P = PERSONAGGI.petrus, S = clone(P.def); P.vediStato(S);
+  assert.match(perDado(P, S), /^1d10( \+ \d)? o 1d8( \+ \d)?$/);
 });

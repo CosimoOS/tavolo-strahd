@@ -1,7 +1,8 @@
 /* Le scelte del passaggio di livello: quali opzioni si mostrano, cosa fa ogni tocco, quando la scelta è completa
    e che valore finisce sulla scheda. Funzioni pure, provate da test/scelte.test.js.
 
-   Una scelta la dichiara la classe (js/classi/…): { id, titolo, opzioni?, quante?, tipo?, tra?, anche?, segnaposto? }
+   Una scelta la dichiara la classe (js/classi/…): { id, titolo, opzioni?, quante?, tipo?, tra?, anche?, segnaposto?, breve? }
+     breve           come si chiama in un pulsante, quando il titolo è una domanda («lingue»)
      senza tipo      una tra le opzioni scritte, o `quante` insieme
      "maestria"      `quante` abilità tra quelle in cui si ha competenza e non ancora la maestria (`anche`: voci in più)
      "abilita"       `quante` abilità tra quelle senza competenza (`tra` restringe l'elenco, finché basta; con `comunque` si offrono
@@ -16,6 +17,8 @@
 
    Chi sceglie: { abilita: tutte le abilità, competenti: quelle in cui ha competenza, maestrie: quelle già raddoppiate,
                   appena: le abilità scelte in questo stesso passaggio (la maestria può andare anche a loro) } */
+
+import { elencoNomi } from "./gruppo.js";
 
 const pulito = t => String(t || "").replace(/\s+/g, " ").trim();
 const voce = n => ({ id: n, nome: n });
@@ -91,15 +94,25 @@ export function daSalvare(c, valore, testo) {
 }
 
 /** Tutto il passaggio insieme. scelte = quelle del livello (C.passo(…).scelte); fatto = { scelte: { id: valore }, testi: { id: testo } }.
-    → { completa, mancano: [titoli], voci: [{ id, valore }] da aggiungere a S.scelte, sottoclasse: la sottoclasse scelta o null } */
+    → { completa, mancano: [le scelte ancora da fare], voci: [{ id, valore }] da aggiungere a S.scelte, sottoclasse: la sottoclasse scelta o null } */
 export function raccogli(scelte, fatto, chi) {
   const valori = (fatto && fatto.scelte) || {}, testi = (fatto && fatto.testi) || {};
   const out = { completa: true, mancano: [], voci: [], sottoclasse: null };
   attive(scelte, valori).forEach(c => {
     const o = opzioniDi(c, chi), v = valori[c.id], t = testi[c.id];
-    if (!completa(c, v, t, o)) { out.completa = false; out.mancano.push(c.titolo); return; }
+    if (!completa(c, v, t, o)) { out.completa = false; out.mancano.push(c); return; }
     const s = daSalvare(c, v, t); if (s == null) return;
     if (c.tipo === "sottoclasse") out.sottoclasse = s; else out.voci.push({ id: c.id, valore: s });
   });
   return out;
+}
+
+/* il titolo senza la domanda: «Manovre: scegline tre» → «manovre» */
+const lungo = c => { const t = pulito(c.titolo).replace(/\s*[:(].*$| al posto di .*$/, ""); return /\?$/.test(t) ? c.breve : t.charAt(0).toLowerCase() + t.slice(1); };
+/** Come si chiama una scelta in due parole, per un pulsante. */
+export const nomeScelta = c => c.breve || lungo(c);
+/** Che cosa manca per andare avanti: il pulsante («Scegli nemico e terreno») e la frase che lo spiega. null se non manca niente. */
+export function invitoScelte(mancano) {
+  const n = mancano.length, corto = `Scegli ${elencoNomi(mancano.map(nomeScelta))}`;
+  return n ? { tasto: corto.length <= 30 ? corto : n > 1 ? `Completa le ${n} scelte` : "Completa la scelta", frase: `Da scegliere: ${elencoNomi(mancano.map(lungo))}.` } : null;
 }

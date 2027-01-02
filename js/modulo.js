@@ -29,7 +29,7 @@ const tutte = (c, v) => c.gruppi ? di(c.gruppi, v).flatMap(g => g[1]) : di(c.opz
 const nelMenu = (c, v) => c.gruppi ? di(c.gruppi, v).map(([t, o]) => { const h = o.map(x => opzione(x, v[c.id])).join(""); return t ? `<optgroup label="${esc(t)}">${h}</optgroup>` : h; }).join("") : di(c.opzioni, v).map(x => opzione(x, v[c.id])).join("");
 const nelSeg = (c, v) => di(c.opzioni, v).map(o => `<button type="button" data-m-seg="${c.id}" data-v="${esc(o[0])}" aria-pressed="${String(o[0]) === String(v[c.id] ?? "")}">${esc(o[1])}</button>`).join("");
 
-const figuraOra = (c, v) => medaglio(c.ora(v), "ocra", { piatto: true }), figuraDetta = (c, v) => v[c.id] ? maiuscola(v[c.id]) : "Lo sceglie l'app dal nome";
+const figuraOra = (c, v) => medaglio(c.ora(v), "ocra", { piatto: true }), figuraDetta = (c, v) => v[c.id] ? maiuscola(v[c.id]) : "Lo sceglie l'app";
 const maiuscola = t => t[0].toUpperCase() + t.slice(1);
 
 const disegni = (c, v) => `<button type="button" class="m-auto" data-m-fig="${c.id}" data-v="" aria-pressed="${!v[c.id]}">Lo sceglie l'app</button>` + c.opzioni.map(f => `<button type="button" data-m-fig="${c.id}" data-v="${esc(f)}" aria-pressed="${v[c.id] === f}" aria-label="${esc(f)}" title="${esc(f)}"><svg viewBox="0 0 100 100" aria-hidden="true">${FIGURE[f]}</svg></button>`).join("");

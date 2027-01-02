@@ -69,6 +69,11 @@ export function stendardiIngresso(c) {
     return personaggi.map(p => ({ accesso: t.accesso, titolo: p.nome, sotto: nome ? `gioca ${nome}` : p.sotto || "", stemma: p.stemma, master: false, personaggio: p.nome, persona: nome || "" }));
   }).concat(tessere(c).filter(t => t.master).map(t => { const nome = c.persone[t.accesso].nome || ""; return { ...t, titolo: "Master", sotto: nome, personaggio: "", persona: nome }; }));
 }
+/** L'eroe da riprendere: il suo posto tra le carte dell'ingresso, -1 se il ricordo manca, non vale più o ne indica due. ricordo: { accesso, personaggio } */
+export function ultimoEroe(carte, ricordo) {
+  const suoi = carte.flatMap((t, i) => ricordo && t.personaggio && t.accesso === ricordo.accesso && t.personaggio === ricordo.personaggio ? [i] : []);
+  return suoi.length === 1 ? suoi[0] : -1;
+}
 /** Chi gioca, in parole: { master: "Ada", giocatori: "Ugo, Petrus e Rex" }. master "" se non ha scritto il suo nome. */
 export function chiGioca(c) {
   const t = tessere(c);
@@ -83,6 +88,12 @@ const conArticolo = (t, il, l) => { const d = dataEstesa(t); return d && (/^(8|1
 export const iniziata = t => conArticolo(t, "iniziata il", "iniziata l'");
 /** «dal 14 marzo 2026», «dall'11 luglio 2026». */
 export const dalGiorno = t => conArticolo(t, "dal", "dall'");
+
+/** Le regole del tavolo accese, per nome: regole [[voce, nome breve]], opzioni quelle della campagna aperta. */
+export function inVigore(regole, opzioni) {
+  const v = regole.filter(([k]) => opzioni[k]).map(([, n]) => n), nomi = v.join(", ");
+  return { nomi: !v.length ? "Nessuna accesa" : v.length === regole.length ? "Tutte accese" : nomi[0].toUpperCase() + nomi.slice(1), quante: `${v.length} su ${regole.length}` };
+}
 
 /** Le carte in ordine: prima la più recente, quelle finite in fondo. chiuse: false = senza quelle finite; di = solo quelle di una persona. */
 export function ordina(carte, { chiuse = true, di = null } = {}) {

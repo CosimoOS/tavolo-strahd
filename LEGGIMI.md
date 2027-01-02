@@ -1,4 +1,4 @@
-# Il tavolo
+# Rollbound
 
 Schede e combattimento per la campagna di D&D del gruppo. L'app fa i conti; i dadi si tirano sempre al tavolo.
 
@@ -55,7 +55,7 @@ Chi fa parte di una campagna, chi ne è il master e di chi è ogni scheda sta ne
 (`js/regole/gruppo.js`), che si cambia dall'app.
 
 - La prima campagna (`tavolo`) tiene i dati dove sono sempre stati: `campagna/…`, `personaggi/…`, `scontro/…`, `dm/…`,
-  `storico/…`, `accessi/…`. Ogni altra li tiene sotto `campagne/<nome>/`, con gli stessi nomi (`js/regole/campagne.js`).
+  `storico/…`, `accessi/…`, `diario/…`, `proposte/…`. Ogni altra li tiene sotto `campagne/<nome>/`, con gli stessi nomi (`js/regole/campagne.js`).
 - `pubblico/<campagna>` è la carta che si legge all'ingresso, prima del PIN: nome, giorno d'inizio, persone, nomi e stemmi
   dei personaggi. Mai le schede. La tiene giusta da solo il telefono del master; quello di un giocatore cambia la sua voce.
 - Un giocatore scrive le schede dei suoi personaggi e, nel gruppo, solo il suo nome e i personaggi suoi (crearli, congedarli,
@@ -110,10 +110,11 @@ npm test
 | `js/app.js` | Avvio: decide quale schermata mostrare |
 | `js/config.js` | Prova locale o Firebase; PIN di prova |
 | `js/archivio.js` | L'unico file che parla col database |
-| `js/accesso.js` | Schermata d'ingresso (la campagna, poi uno stendardo per personaggio) e tastierino del PIN |
+| `js/accesso.js` | Schermata d'ingresso (la campagna, poi l'ultimo personaggio da riprendere e gli altri in fila) e tastierino del PIN |
 | `js/campagne.js` | Le campagne sul telefono: le carte dell'ingresso, quale si sta giocando, la finestra «Nuova campagna» |
 | `js/chiSei.js` | Il foglio «Chi sei»: la persona, i suoi personaggi, i congedati, le campagne, *Cambia profilo* |
 | `js/gruppo.js` | Il salvataggio del gruppo e le finestre comuni a giocatore e master: il nome della persona, congedare, richiamare |
+| `js/pagine/sigillo.js`, `js/regole/sigillo.js` | Sul telefono la testata della scheda: grande con lo stemma, e mentre si scorre si raccoglie nella barra in cima |
 | `js/scheda.js` | La scheda aperta: i dati, il salvataggio, «Annulla», che cosa può fare chi la guarda (`ctx`) |
 | `js/salita.js`, `js/aumento.js` | Salire di livello: l'annuncio, le scelte, il riassunto finale |
 | `js/tavolo.js` | Il Tavolo, la pagina di casa del master: avvisi, stendardi, tutto il gruppo, i numeri a confronto |
@@ -126,7 +127,9 @@ npm test
 | `js/regole/azioni.js`, `magiaBreve.js`, `js/classi/inUnaRiga.js`, `gittate.js` | L'ordine della pagina *Azioni*, lo stesso dello scontro; la riga che dice in breve che cosa fa ogni potere e ogni incantesimo, con tempo e distanza |
 | `js/computer.js`, `js/ricerca.js` | Sul computer: i tasti rapidi e il loro elenco, il tasto Tab dentro le finestre; la ricerca (⌘K) |
 | `js/consegne.js`, `js/regole/consegne.js` | Un file di creature o oggetti da un giocatore al master, dentro l'app: sta in `storico/<scheda>/versioni/consegna-<n>`, il master segna in `dm/consegne` fin dove è arrivato |
-| `js/copie.js` | Storico automatico delle schede, del bestiario e del gruppo; copia su file |
+| `js/copie.js` | Storico automatico delle schede, del bestiario e del gruppo; il ripristino, che copia e sostituisce in un colpo solo; copia su file |
+| `js/sincronia.js` | Il salvataggio di una scheda: manda solo le voci cambiate, controlla che la nota sia ancora quella di partenza, tiene la bozza sul telefono |
+| `js/diario.js`, `js/regole/diario.js` | Il Diario del gruppo: le voci pubblicate dal master e le proposte di chi gioca |
 | `js/scontro.js` | Iniziativa e turni, condivisi fra i telefoni |
 | `js/classi/` | Le dodici classi e l'artefice come dati (più il Seguace): cosa arriva e cosa si sceglie a ogni livello, risorse, incantesimi. `componi.js` le mette insieme (anche in multiclasse); `incantesimi.js` è il catalogo dei 319 incantesimi delle regole libere, `incantesimiManuali.js` quelli degli altri manuali (nomi e una riga nostra), `incantesimiXanathar.js` i 95 della Guida di Xanathar, con il nome inglese per cercarli; `terzi.js` chi lancia incantesimi per un terzo (Cavaliere Mistico, Mistificatore Arcano) |
 | `js/classi/sottoclassi/` | Un file per classe con le sottoclassi del Manuale del Giocatore e del Calderone di Tasha e della Guida di Xanathar (nomi del manuale italiano, l'inglese sta in `testo`), più le due della Guida del Dungeon Master (quella delle regole libere sta nel file della classe). Nomi e meccaniche riassunte con parole nostre, mai il testo dei manuali |
@@ -162,9 +165,10 @@ npm test
 | `js/passi.js` | La finestra a passi (attacco, iniziativa, moduli). Con `modificata` la × chiede prima di chiudere se c'è qualcosa di non salvato (modifica scheda, editor dei mostri) |
 | `js/regole/tocchi.js` | Avviso quando si tocca un comando spento (il motivo sta sul comando, in `data-perche`) |
 | `js/stemmi.js` | Gli stemmi, il cuore, lo scudo e i medaglioni in SVG; il ritratto dentro lo scudo |
+| `img/scene/` | I due panorami: la fortezza (testata della scheda) e l'accampamento (ingresso) |
 | `img/creature/` | Le immagini delle specie di creature, quando ci sono. I ritratti dei personaggi non stanno nel codice: sono in `campagna/gruppo` (li legge solo il gruppo), quelli delle creature del master in `dm/ritratti` |
 | `firestore.rules` | Chi può leggere e scrivere cosa su Firebase |
-| `strumenti/` | Server locale e pagina di importazione |
+| `strumenti/` | Server locale e pagina di importazione; `archivio-finto.js` e `regole-firestore.js` servono ai test |
 | `originali/` | La vecchia scheda e i dati esportati, intatti |
 
 ## Crediti e licenze

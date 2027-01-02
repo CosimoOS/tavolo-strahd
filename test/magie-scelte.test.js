@@ -6,7 +6,7 @@ import { PERSONAGGI } from "../js/personaggi/index.js";
 import { calcola, clone } from "../js/regole/base.js";
 import { ELENCO, incantesimiDi, trucchettiDi } from "../js/classi/incantesimi.js";
 import { MANUALI, AGGIUNTE_TASHA } from "../js/classi/incantesimiManuali.js";
-import { conto, metti, togli, cercaIncantesimi, mio, togliMio, daScegliere, fraseMancanti } from "../js/regole/magieScelte.js";
+import { conto, metti, togli, cercaIncantesimi, mio, togliMio, daScegliere, fraseMancanti, invitoMagie, residuo } from "../js/regole/magieScelte.js";
 import { comeSiLancia } from "../js/regole/magia.js";
 
 const { petrus } = PERSONAGGI;
@@ -142,4 +142,18 @@ test("un incantesimo che viene da un oggetto o da un dono: per chiunque, con i s
   const cambiato = riscrivi(due, i, { ...i, n: "Passo di nebbia", max: 3 }); assert.equal(altriIncantesimi(cambiato).find(x => x.n === "Passo di nebbia").k, i.k, "la sua chiave resta: gli usi spesi non si perdono");
   assert.deepEqual(altriIncantesimi(togliIncantesimo(due, i)).map(x => x.n), ["Luce"]);
   assert.ok(!magie(riscrivi(conCura(), null, { n: "Luce lunare", liv: 1, t: "", extra: true })).some(m => m.scelti.some(x => x.n === "Luce lunare")), "non conta tra quelli della classe");
+});
+
+test("il residuo di una classe si legge a parole, e cala a ogni scelta", () => {
+  const t = (n, limite) => ({ parte: "trucchetti", ...conto(n, limite) }), i = (n, limite) => ({ parte: "incantesimi", ...conto(n, limite) });
+  assert.deepEqual([0, 1, 2].map(n => residuo([i(n, 3)])), ["3 da scegliere", "2 da scegliere", "1 da scegliere"]);
+  assert.equal(residuo([i(4, 4)]), "4 su 4 scelti"); assert.equal(residuo([t(2, 2), i(5, 4)]), "5 su 4 scelti", "uno in più si vede, e non blocca");
+  assert.equal(residuo([t(1, 2), i(3, 3)]), "1 trucchetto da scegliere"); assert.equal(residuo([t(1, 2), i(0, 3)]), "1 trucchetto e 3 incantesimi da scegliere");
+});
+test("il pulsante dopo il livello dice quanti incantesimi si vanno a scegliere", () => {
+  const v = (parte, mancano) => ({ parte, mancano });
+  assert.equal(invitoMagie([v("incantesimi", 4)]), "Scegli i 4 incantesimi"); assert.equal(invitoMagie([v("incantesimi", 1)]), "Scegli l'incantesimo");
+  assert.equal(invitoMagie([v("incantesimi", 3), v("incantesimi", 1)]), "Scegli i 4 incantesimi", "due classi insieme");
+  assert.equal(invitoMagie([v("trucchetti", 1)]), "Scegli il trucchetto"); assert.equal(invitoMagie([v("trucchetti", 2)]), "Scegli i 2 trucchetti");
+  assert.equal(invitoMagie([v("trucchetti", 1), v("incantesimi", 3)]), "Scegli trucchetti e incantesimi");
 });

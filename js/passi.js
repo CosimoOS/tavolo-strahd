@@ -24,7 +24,7 @@ const $ = id => document.getElementById(id);
 let aperta = null;   // la finestra aperta adesso (una alla volta)
 let rendiFuoco = null;   // sul computer una finestra prende il fuoco; chiudendosi lo rende a chi l'aveva
 const ACCANTO = new Set(["cosa"]);   // quelle che sul computer si aprono di fianco
-const DAL_BASSO = new Set(["cosa", "gruppo", "manda", "consegna", "sali", "chi", "pin", "accesso", "iniziativa", "morte", "colpito", "vittoria", "fine", "bonus", "reazione"]);   // quelle che sul telefono salgono dal basso, alte quanto quello che dicono
+const DAL_BASSO = new Set(["cosa", "gruppo", "manda", "consegna", "diario", "sali", "chi", "pin", "accesso", "iniziativa", "morte", "colpito", "vittoria", "fine", "bonus", "reazione"]);   // quelle che sul telefono salgono dal basso, alte quanto quello che dicono
 
 /* sopra a tutto, o di fianco: si rifà il conto a ogni apertura e quando la finestra del browser si allarga o si stringe */
 function segnaPosto() {

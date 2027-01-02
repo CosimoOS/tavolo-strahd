@@ -37,7 +37,7 @@ export const CIRCOLI = {
       10: [["Protezione della natura", "Elementali e folletti non possono affascinarti né spaventarti; sei immune a veleni e malattie."]],
       14: [["Santuario della natura", "Bestie e vegetali devono superare un tiro salvezza su Saggezza per attaccarti.", (L, X) => `Una bestia o un vegetale che ti attacca fa prima un tiro salvezza su Saggezza CD ${cd(X)}: se fallisce deve scegliere un altro bersaglio o manca. Se riesce, è immune per 24 ore.`]],
     },
-    scelte: l => l === 3 ? [{ id: "territorio", titolo: "In quale terra sei diventato druido?", opzioni: TERRITORI.map(t => ({ id: t.id, nome: t.nome, testo: `${t.incantesimi.slice(0, 2).join(" e ")}; poi ${t.incantesimi.slice(2).join(", ")}.` })) }] : [],
+    scelte: l => l === 3 ? [{ id: "territorio", titolo: "In quale terra sei diventato druido?", breve: "terra", opzioni: TERRITORI.map(t => ({ id: t.id, nome: t.nome, testo: `${t.incantesimi.slice(0, 2).join(" e ")}; poi ${t.incantesimi.slice(2).join(", ")}.` })) }] : [],
     risorse: L => [{ k: "recuperoNaturale", nome: "Recupero naturale", testo: `Durante un riposo breve: slot per ${Math.ceil(L / 2)} ${Math.ceil(L / 2) === 1 ? "livello" : "livelli"} in tutto · riposo lungo`, max: 1, riposo: "lungo" }],
   }) },
 

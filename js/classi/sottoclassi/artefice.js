@@ -50,7 +50,7 @@ const armaiolo = { fonte: TASHA, armature: ["pesante"], attacchi: l => l >= 5 ? 
         (L, X, S) => [puoEssere(S, "guardiano") && `Guardiano: reazione, quando una creatura Grande o più piccola che vedi finisce il turno entro 9 m, tiro salvezza su Forza CD ${cd(X)} o la tiri verso di te fino a 9 m; se arriva entro 1,5 m la attacchi in mischia. ${perRiposo(X.P)}`,
           puoEssere(S, "infiltrato") && "Infiltrato: chi subisce i danni del Lanciatore di fulmini brilla fino al tuo prossimo turno. Ha svantaggio ad attaccarti, e il prossimo tiro per colpirlo ha vantaggio e fa 1d6 danni da fulmine in più."].filter(Boolean).join(" ")]],
     }),
-    scelte: l => l === 3 ? [{ id: "modello-armatura", titolo: "Che modello di armatura arcana?", opzioni: [
+    scelte: l => l === 3 ? [{ id: "modello-armatura", titolo: "Che modello di armatura arcana?", breve: "modello dell'armatura", opzioni: [
       { id: "guardiano", nome: "Guardiano", testo: "In prima linea: guanti che tuonano (1d8) e distraggono il nemico, e PF temporanei con l'azione bonus." },
       { id: "infiltrato", nome: "Infiltrato", testo: "Per le missioni silenziose: un'arma a distanza che lancia fulmini (1d6), più velocità e vantaggio a Furtività." }] }] : [],
     risorse: (L, X, S) => puoEssere(S, "guardiano") ? [{ k: "campoDifensivo", nome: "Campo difensivo", testo: `Azione bonus: ${L} PF temporanei · riposo lungo`, max: X.P, riposo: "lungo" },

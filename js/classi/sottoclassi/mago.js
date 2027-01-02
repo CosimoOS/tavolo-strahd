@@ -120,7 +120,7 @@ const cantoLama = { fonte: TASHA, armature: ["leggera"], attacchi: l => l >= 6 ?
     10: [["Canzone di difesa", "Reazione e uno slot, quando subisci danni: ne togli 5 per ogni livello dello slot. Solo durante la Melodia della lama."]],
     14: [["Canzone di vittoria", "Durante la Melodia della lama sommi l'Intelligenza ai danni con le armi da mischia.", null]],
   },
-  scelte: l => l === 2 ? [{ id: "arma-canto", tipo: "testo", titolo: "Quale arma da mischia a una mano impari a usare?", segnaposto: "Per esempio: stocco" }] : [],
+  scelte: l => l === 2 ? [{ id: "arma-canto", tipo: "testo", titolo: "Quale arma da mischia a una mano impari a usare?", breve: "arma", segnaposto: "Per esempio: stocco" }] : [],
   risorse: (L, X) => [{ k: "melodia", nome: "Melodia della lama", testo: "Azione bonus: CA e velocità per 1 minuto · riposo lungo", max: X.P, riposo: "lungo" }],
 }) };
 

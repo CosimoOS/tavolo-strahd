@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { battuta, dadoDiCura, segnaPf } from "../js/regole/segnaPf.js";
+import { battuta, dadoDiCura, presi, segnaPf } from "../js/regole/segnaPf.js";
 
 /* ---------- il tastierino ---------- */
 const scrivi = (...tasti) => tasti.reduce(battuta, "");
@@ -81,4 +81,13 @@ test("Recuperare energie: si tira un d10 e si aggiunge il livello da guerriero; 
   assert.deepEqual(dadoDiCura(C, S, "re"), { detto: "Tira 1d10 e aggiungi 6" });
   assert.equal(dadoDiCura(C, S, "ai"), null);
   assert.equal(dadoDiCura({}, S, "re"), null);
+});
+
+/* ---------- la resistenza ---------- */
+test("52 PF e 10 danni: 42; con la resistenza 47, arrotondando per difetto", () => {
+  const S = { hp: 52, maxhp: 52, temp: 0 }, dopo = n => segnaPf(S, "danno", n).cambia.hp;
+  assert.equal(dopo(presi(10, false)), 42);
+  assert.equal(dopo(presi(10, true)), 47);
+  assert.equal(presi(11, true), 5);
+  assert.equal(S.hp, 52);                                          // l'anteprima non tocca la scheda
 });

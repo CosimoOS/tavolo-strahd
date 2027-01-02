@@ -1,4 +1,4 @@
-# Il tavolo — guida d'uso
+# Rollbound — guida d'uso
 
 Come si usa l'app della campagna, per chi gioca e per il master.
 Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LEGGIMI.md`.
@@ -17,11 +17,12 @@ Per le cose da programmatore (file, prove, pubblicazione nel dettaglio) c'è `LE
 
 ## 2. Entrare e uscire
 
-- All'ingresso ci sono gli **stendardi dei personaggi**: tocca il tuo e scrivi il **PIN a 6 cifre** (sul computer, con la tastiera). Il PIN è tuo, uno solo anche se giochi più personaggi.
+- All'ingresso ci sono i **personaggi in gioco**, uno per riga: tocca il tuo e scrivi il **PIN a 6 cifre** (sul computer, con la tastiera). Il PIN è tuo, uno solo anche se giochi più personaggi.
+- Chi torna trova in cima **l'ultimo personaggio aperto su quel telefono**: *Riprendi*, e c'è solo il PIN da scrivere. Il master entra da *Entra come Master*.
 - Se le **campagne** sono più di una, prima l'app chiede *A quale campagna giochi?* e mostra per ognuna quando è iniziata,
-  chi è il master e chi gioca. Il telefono si ricorda la tua: la volta dopo si parte da *Chi sei?*
-- Se il tuo stendardo non c'è ancora, aspetta un momento: appena il master ti aggiunge al gruppo **compare da solo**,
-  senza ricaricare la pagina. In alternativa *Non trovi il tuo?* ti fa scrivere il **nome d'accesso**
+  chi è il master e chi gioca. Il telefono si ricorda la tua: la volta dopo si parte dai suoi personaggi, e *Cambia campagna* riapre l'elenco.
+- Se il tuo personaggio non c'è ancora, aspetta un momento: appena il master ti aggiunge al gruppo **compare da solo**,
+  senza ricaricare la pagina. In alternativa *Non trovi il tuo personaggio?* ti fa scrivere il **nome d'accesso**
   che ti ha dato il master.
 - Il telefono **resta dentro**: il PIN serve solo la prima volta.
 - **La prima volta, scrivi come ti chiami:** apri *Chi sei* (capitolo 3), poi *Scrivi il tuo nome*. Basta il nome di
@@ -47,16 +48,17 @@ sul telefono il menu è in basso, con le sole icone; sul computer è a sinistra,
     Sul telefono si aprono da *Numeri a confronto*.
 - **Lo stendardo** porta i colori e lo stemma del personaggio. Il **cuore si svuota con i punti ferita**: toccalo per danni, cure e
   temporanei. Nello **scudo** c'è la Classe Armatura: toccalo per vedere da dove viene. Tocca il nome per sapere chi è il personaggio.
-  Scorrendo, sul telefono lo stendardo si arrotola in cima e resta una striscia con PF e armatura: anche lei si tocca.
+  Sul telefono la Scheda si apre con lo stemma grande, il cuore e lo scudo; scorrendo **la testata si raccoglie** in una barra con stemma, nome, PF
+  e armatura, che resta in cima anche nelle altre pagine e si tocca allo stesso modo.
 - **I medaglioni** sono i poteri, gli incantesimi, le armi e gli oggetti: ognuno ha la sua figura. Quelli che si usano un certo numero di volte **si svuotano man
   mano** che li spendi, e si riempiono di nuovo con il riposo. Spenti sono di pietra grigia.
 - **Il ritratto:** al posto dello stemma puoi mettere un'immagine. Tocca il nome sullo stendardo, poi *Ritratto e stemma → Cambia → Scegli un'immagine*, sposta la
   foto finché il viso sta nello scudo e tocca *Usa questa*. La vede tutto il gruppo; **non compare nella pagina d'ingresso**, che si apre
   anche senza PIN. *Togli* rimette lo stemma. Il master può metterla a chiunque.
-- **Chi gioca due personaggi** vede accanto al suo stendardo quello piccolo dell'altro: toccandolo si passa alla sua scheda.
+- **Chi gioca due personaggi** vede in alto a destra un piccolo stendardo con lo stemma dell'altro: toccandolo si passa alla sua scheda.
 - **Durante uno scontro** la pagina *Azioni* diventa quella del turno, e dalle altre pagine una **striscia** dice a chi tocca
   (*Tocca a te*, *Tocca a Rex*): toccala per andarci.
-- **Chi sei** (personaggi, campagne, uscire): sul telefono tocca il nome sul tuo stendardo, poi *Personaggi e campagne*; il master tocca l'occhio in alto a destra
+- **Chi sei** (personaggi, campagne, uscire): sul telefono tocca il nome in cima alla scheda, poi *Personaggi e campagne*; il master tocca l'occhio in alto a destra
   sul Tavolo, o *Campagna → Cambia profilo o campagna*. Sul computer è *Esci*, in basso a sinistra.
 - Toccare la pagina **in cui sei già** riporta in cima.
 - **Ogni tocco ha una risposta.** I pulsanti si attenuano mentre li premi; se tocchi un comando spento
@@ -195,7 +197,7 @@ Le monete in cima, poi quello che porti **diviso per tipo**: armatura, armi, ogg
   cos'è e lo metti nell'inventario; un'arma va anche tra gli attacchi, con i suoi numeri. Quello che non c'è lo scrivi tu.
   In *Magici* ci sono tutti quelli delle regole libere e quelli della Guida del Dungeon Master, di Tasha e di Xanathar: gli oggetti
   meravigliosi sono divisi per rarità e gli **artefatti** stanno in fondo. Nella pagina di un oggetto c'è scritto da quale manuale viene.
-- **Il disegno:** lo sceglie l'app dal nome. Per cambiarlo apri l'oggetto, *Modifica*, **Disegno**: ce ne sono più di cinquanta, e vale
+- **Il disegno:** lo sceglie l'app dal nome. Per cambiarlo apri l'oggetto, *Modifica*, **Simbolo**: ce ne sono più di cinquanta, e vale
   ovunque si veda quell'oggetto, anche tra gli attacchi. Se lo sceglie il master nel catalogo, lo vedono tutti quelli che ce l'hanno.
 - **Da descrivere:** dove c'è scritto così l'app non sa che cos'è: aprila e cercala nell'elenco (*È questo*), o scrivi tu che cosa fa. Se viene dalla vostra storia può descriverla il
   master, e da quel momento la leggono tutti.
@@ -220,11 +222,11 @@ Lo decide il **master**. Quando dà il via, sul telefono compare una finestra gr
 (*Il master ti ha concesso un livello*); se scegli *Più tardi*, in cima alla Scheda resta la riga *Sali al livello N*. Mostra cosa cambia e le scelte da fare
 (classe, punteggi o talento, stile, opzioni). Ogni scelta è una **riga con la sua spiegazione**: la sottoclasse
 (il dominio del chierico, il circolo del druido, il patrono del warlock…), le maestrie, le suppliche, le abilità in più.
-*Conferma* resta sempre in vista e si accende quando non manca niente. *Annulla l'ultimo livello*, in fondo ai *Privilegi*, torna indietro di uno.
+In alto c'è scritto che cosa manca, e il pulsante in basso ci porta (*Scegli circolo druidico*): quando non manca niente diventa *Conferma*. *Annulla l'ultimo livello*, in fondo ai *Privilegi*, torna indietro di uno.
 Sotto le cose che arrivano adesso, in grigio, c'è che cosa darà **il livello dopo** nella stessa classe: per esempio, a chi prende
 il paladino l'app dice subito che lo *Stile di combattimento* arriva *al 2° livello da paladino*. Se il vostro master lo dà prima,
 lo aggiungi a mano da *Le scelte dei livelli*, e a quel livello lo trovi già scelto.
-Alla fine una pagina riassume che cosa è cambiato davvero: PF, CA, iniziativa, usi in più, e che cosa ha preso il posto di che cosa.
+Alla fine una pagina riassume i poteri nuovi e che cosa è cambiato davvero: PF, CA, iniziativa, usi in più. Tocca un potere per leggerlo: la freccia in alto riporta al riassunto.
 
 - **I talenti** si leggono tutti con quello che fanno, e si cercano per nome o per effetto (*arco*, *iniziativa*, *armi pesanti*).
   Se il manuale chiederebbe qualcosa che non hai, c'è scritto, ma puoi prenderli lo stesso. *Scrivine uno tuo* per quello che manca.
@@ -250,6 +252,14 @@ Alla fine una pagina riassume che cosa è cambiato davvero: PF, CA, iniziativa, 
   che cosa arriva dopo e a che livello. Sono **riassunti** scritti per l'app: per la regola intera si apre il manuale.
   Se quella che vuoi non c'è, *Un'altra* la aggiunge con il suo nome, e i privilegi li scrivi tu.
 
+### Note e Diario del gruppo
+- **Note personali:** scrivi e basta, si salvano da sole. Se la stessa nota viene cambiata nello stesso momento da un altro telefono, l'app **non ne butta via nessuna**:
+  le mostra tutte e due e ti fa scegliere, o tenerle entrambe. Danni e cure segnati intanto dal master restano al loro posto.
+  Non sono un segreto: stanno sulla scheda, e le altre persone della campagna possono leggerle.
+- **Diario del gruppo** (seconda linguetta delle *Note*): che cosa è successo e *Da qui si riparte*. Le voci le **pubblica il master**, da *Campagna → Diario del gruppo*;
+  chi gioca può *proporre una nota*, e finché il master non la pubblica la leggono solo lui e chi l'ha scritta.
+  Se c'è scritto che **non è ancora attivo**, vanno prima pubblicate le regole nuove su Firebase (capitolo 11).
+
 ## 5. Persone, personaggi e campagne
 
 Una **persona** siede al tavolo; un **personaggio** è la sua scheda. Una persona può giocarne più d'uno, e un personaggio può
@@ -270,7 +280,7 @@ smettere di giocare per un po' senza che la persona sparisca.
   8. *Riepilogo*: il suo stendardo con cuore e scudo, gli attacchi, e *Parte dal livello*, già sul livello del gruppo. *Crea il personaggio* lo mette in gioco.
 - Il personaggio nasce al **1° livello** e, se deve partire più in alto, sale subito dalla sua scheda: a ogni livello si
   sceglie che cosa prendere. Nome, numeri e competenze si correggono quando vuoi da *Modifica*.
-- **Congeda** (accanto al personaggio): per chi adesso non gioca. Scegli il perché, se vuoi: *Rapita*, *In viaggio*, *Morta*
+- **Congeda** (in *Chi sei*, tocca *Gestisci*): per chi adesso non gioca. Scegli il perché, se vuoi: *Rapita*, *In viaggio*, *Morta*
   o *Altro*. Finché è congedato non compare tra le schede, sul Tavolo e nell'iniziativa; la scheda resta salvata com'è.
   Lo ritrovi nello stesso pannello, sotto *Congedati*, con **Richiama**.
 - **Quando qualcuno muore per davvero:** a tre fallimenti contro la morte la pagina Scheda scrive *Morto* (o *Morta*) e chiede che cosa
@@ -297,14 +307,15 @@ smettere di giocare per un po' senza che la persona sparisca.
   il gruppo le conosce**.
   - In cima, in *Da descrivere*, trovi quello che qualcuno ha nell'inventario e di cui nessuno sa ancora niente. Ci arrivi anche dal suo
     inventario: tocca la cosa e poi *Descrivila nel catalogo*.
-  - *Nuovo*: da zero, partendo da uno dell'app (tiene i suoi numeri, cambi il nome e la storia) o da un file.
+  - *Nuovo*: da zero, partendo da uno dell'app (tiene i suoi numeri, cambi il nome e la storia) o da un file. Sul computer si scrive in una pagina intera,
+    con accanto **come lo leggerà chi lo riceve** e, se vuoi, a chi darlo subito. Quello che hai scritto resta lì anche se intanto cambi pagina.
   - *Dallo a qualcuno*: scegli chi, e **con che nome lo legge** (*un corno di bronzo*). Finché non lo sveli vede solo quello.
   - L'interruttore **Il gruppo lo conosce**: quando lo accendi sui telefoni compare un avviso, chi ce l'ha legge la descrizione e i numeri contano.
     Spegnendolo torna segreto. Nell'elenco il medaglione d'argento è di quelli che il gruppo conosce, quello di pietra degli altri.
     *Lo sai solo tu* è una nota che i giocatori non leggono mai.
 - **Se sbagli:** prima di ogni tua modifica il gruppo com'era finisce nello storico (*Campagna → Copie di sicurezza → Gruppo*).
   Ogni riga dice che cosa stava per cambiare (per esempio *prima di «Tao: eliminato»*): un personaggio eliminato
-  per errore si riprende da lì, con *Rimetti* (due tocchi).
+  per errore si riprende da lì, con *Confronta* e poi *Rimetti*.
 
 ## 6. Lo scontro come lo giocate adesso (leggero)
 
@@ -329,6 +340,7 @@ scheda; l'app tiene l'iniziativa, l'ordine dei turni e i PF dei nemici, e **a ch
   come sta e che cosa gli resta da usare.
 - **I PF delle creature:** tocca il **cuore**, scrivi quanti e conferma: è lo stesso foglio dei personaggi, e dice prima come finisce.
   In un **branco** il cuore grande li colpisce insieme (a ognuno tutto, metà o niente), quelli piccoli uno per uno.
+- **Chi ha agito:** quando tocca a un branco, segna a mano a mano chi ha fatto la sua parte, così non perdi il filo. Il turno lo passi sempre tu, con *Fine turno*.
 - **Gli altri comandi** sono in un elenco in fondo alla sua scheda: *Fallo vedere ai giocatori* (se era nascosta), *Passa con il gruppo*, e **Trasforma**
   (il popolano che si rivela lupo mannaro). Quelli che riguardano tutti, *Fai entrare qualcuno* e *Chiudi lo scontro*, stanno a parte, sotto **Lo scontro**.
 - **Indietro e Fine turno** sul telefono sono sempre in basso, sopra il menu, anche mentre scorri; sul computer sono accanto al titolo.
@@ -378,6 +390,7 @@ da usare: sul telefono sta fermo in basso, sopra il menu, anche mentre scorri. S
   scontro, con attacchi, incantesimi, azioni leggendarie e difese. Si cercano per nome o si sfogliano per specie. Le vede solo il master.
 - Se la campagna ha già una creatura con lo stesso nome, vale quella della campagna. *Fanne una tua* su una creatura del manuale ne crea la
   **vostra versione**; se poi la elimini, torna quella del manuale.
+- Finché la vostra raccolta è vuota, *Mostri* propone **tre esempi** dal Manuale e, sotto, *Tutto il Manuale*. Non entrano nella raccolta da soli.
 - Diviso in quattro parti (la quarta è il **Manuale**, qui sopra): **Mostri** (partono contro il gruppo), **Persone** (abitanti e PNG: la parte si sceglie quando entrano
   in campo) e **Alleati** (combattono con il gruppo e ricordano ferite e slot). I nomi sono solo in italiano.
 - **Ogni specie ha il suo segno** nel rombo: la zampa delle bestie, il teschio dei non morti, il drago, il ragno… L'app la capisce dalla scheda; se resta il
@@ -458,7 +471,7 @@ nomi e gli stessi disegni, e i dati si aggiornano da soli: puoi avere la scheda 
 
 ### Il master
 - **Tavolo:** clicca lo stendardo di un personaggio e accanto trovi come sta e i poteri che gli restano; sul cuore e sullo scudo si clicca direttamente.
-  Sotto gli stendardi, i medaglioni di *Tutto il gruppo* e i numeri di tutti a confronto.
+  Sotto gli stendardi, i comandi per *Tutto il gruppo* (fermi in basso); *Confronta* apre i numeri di tutti. In alto a destra, *Apri lo scontro*. *Congeda* sta sotto i tre puntini.
 - **Scontro:** gli stendardi in fila nell'ordine dei turni, e sotto la scheda di chi sta giocando o di chi hai scelto.
 - **Bestiario** e **Oggetti:** a sinistra l'elenco con la ricerca, a destra la scheda di quello che hai scelto. *Modifica* cambia tutto:
   i numeri, i tratti, gli attacchi con la portata e i danni.
@@ -491,9 +504,10 @@ che tu la chiuda prima di cambiare pagina.
 - **Storico automatico:** ogni scheda si copia da sola ogni mezz'ora mentre si gioca, prima di salire di livello
   e a fine scontro (anche il bestiario del master). Il **gruppo** si copia prima di ogni modifica del master.
   **Nessuno può cancellare le copie**, nemmeno con il PIN giusto.
-- **Rimettere una versione** (master): *Campagna → Copie di sicurezza*, sotto *Le versioni di prima* → scegli la scheda (o *Bestiario*, o *Gruppo*) → *Rimetti*
-  (due tocchi). Lo stato di prima finisce a sua volta nello storico, quindi si può sempre tornare indietro.
-- **Copia su file** (master): *Campagna → Copie di sicurezza → Scarica una copia*. Tieni il file sul computer o su iCloud,
+- **Rimettere una versione** (master): *Campagna → Copie di sicurezza*, sotto *Le versioni di prima* → scegli la scheda (o *Bestiario*, o *Gruppo*) → *Confronta*:
+  vedi com'è adesso e com'era, poi *Rimetti*. Lo stato di prima finisce a sua volta nello storico **nello stesso momento**: o riescono tutte e due le cose, o non cambia niente.
+  Se la rete cade a metà l'app lo dice e si può riprovare.
+- **Copia su file** (master): *Campagna → Copie di sicurezza → Scarica una copia*. Il *Diario del gruppo* per ora non è nella copia. Tieni il file sul computer o su iCloud,
   per esempio a fine sessione. *Ripristina da un file* rimette schede, bestiario, gruppo e regole (non lo scontro in corso).
 - **Ultimi accessi** (master): chi è entrato, quando e da che telefono. Se qualcosa non torna,
   cambia il PIN di quel profilo dalla console di Firebase.
@@ -526,6 +540,15 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 62 l'app si chiama Rollbound.** L'indirizzo è lo stesso, l'icona sulla schermata Home resta quella, e schede, note e accessi sono quelli di prima.
+  Chi vuole il nome nuovo anche sotto l'icona la toglie dalla schermata Home e la aggiunge di nuovo.
+  - **All'ingresso** si riparte dall'ultimo personaggio aperto (capitolo 2).
+  - **La testata della scheda** sul telefono è grande in cima e si raccoglie mentre scorri (capitolo 3). Chi ha più classi le legge tutte, ognuna col suo livello.
+  - **Punti ferita, riposi e velocità** dicono prima come finisce. L'*Indebolimento* riduce davvero la velocità (dimezzata dal 2° livello, zero dal 5°).
+  - **Nello scontro** si legge a chi tocca e chi viene dopo; in un branco il master segna chi ha già agito (capitolo 6).
+  - **Note e Diario del gruppo** (capitolo 4), **copie di sicurezza** con il confronto prima di rimettere (capitolo 9), **oggetti** in una pagina intera sul computer (capitolo 5).
+  - **Da fare una volta sola, per il Diario:** pubblicare le regole nuove, `firestore.rules`, nella console di Firebase (`LEGGIMI.md` dice come). Il resto funziona anche senza.
+  - **Aggiornate tutti i telefoni:** uno rimasto alla versione 61 salva ancora la scheda per intero, e può coprire quello che un altro ha appena segnato.
 - **Con la versione 61 i comandi hanno un posto fisso.** *Fine turno* sta sempre in basso, sotto il pollice, e gli altri comandi sono in un elenco con la loro icona:
   quelli che tolgono qualcosa sono rossi e per ultimi. Nei fogli che si aprono dal basso medaglione, titolo, descrizione e losanghe sono al centro.
   Il menu del telefono è una barra piatta, larga quanto lo schermo, con l'icona scelta piena.

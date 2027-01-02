@@ -9,10 +9,11 @@ import { scorte } from "../regole/munizioni.js";
 import { maxIspirazione, nascosti } from "../regole/aMano.js";
 import { massimo } from "../regole/pf.js";
 import { avvisoMorte, statoMorte } from "../regole/morte.js";
+import { velIndeb, velocitaOra } from "../regole/condizioni.js";
 import { posti } from "../regole/losanghe.js";
 import { diciCariche } from "../regole/attacchi.js";
 import { azioni as leAzioni } from "../regole/azioni.js";
-import { cariche, conUnita } from "../regole/testo.js";
+import { cariche, conUnita, maiuscola } from "../regole/testo.js";
 import { datiTurno } from "../regole/datiTurno.js";
 import { possibilita } from "../regole/possibilita.js";
 import { nelTurno, tabellaAttacchi, tabellaMagie, tabellaRisorse } from "../regole/tabelle.js";
@@ -23,10 +24,12 @@ import { cammino } from "../regole/cammino.js";
 import { figuraDi, figuraIncantesimo } from "../regole/qualeFigura.js";
 import { aTre } from "../regole/gemme.js";
 import { nudo } from "../regole/origine.js";
+import { soloStemma } from "../regole/ritratti.js";
 import { elencoNomi } from "../regole/gruppo.js";
 import { elencoScelte } from "../scelteFinestra.js";
+import { diarioDelGruppo } from "../diario.js";
 import { arma, colore, gruppo, gruppoAperto, inFila, magicoDi, mossa, nomeMagico, rigaSlot, usi } from "../disegno/mosse.js";
-import { FR, aggiungi as piuAtt, comandi, conLettere, cuore, esc, fatti, figura, ico, interr, lettera, lista, medaglio, medaglioNumero, medaglioUsi, passi, postoLibero, riga as rigaP, scelta, scudo, sten, stemma, testa, tinte } from "../disegno/pezzi.js";
+import { FR, FREGIO, aggiungi as piuAtt, comandi, conLettere, cuore, esc, fatti, figura, ico, interr, lettera, lista, medaglio, medaglioNumero, medaglioUsi, passi, postoLibero, riga as rigaP, scelta, scudo, sten, stemma, testa, tinte } from "../disegno/pezzi.js";
 
 let F = null, aperta = "";
 export const impostaGioco = f => { F = f; };
@@ -52,20 +55,21 @@ export function grande({ C, S, X }) {
   return sten({ cl: `grande${S.hp === 0 ? " a-terra" : ""}`, tinta: C.stemma, quanto: quanto(S.hp, mx), nome: C.name, att: `data-mk="grande"`, dentro: `<button type="button" class="chi" data-apri="io" aria-label="${esc(C.name)}: chi sei">${stemma(C.stemma, { piena: true })}<b class="nome">${esc(C.name)}</b><small>${esc(C.classe)}${/\d/.test(C.classe) ? "" : ` ${X.L}`}</small></button>
     <div class="due-f"><button type="button" data-apri="pf" aria-label="${detto}">${cuore(S.hp / Math.max(1, mx), S.hp)}${S.temp ? `<span class="spalla n">+${S.temp}</span>` : ""}<small>su ${mx} PF</small></button><button type="button" data-apri="num:ca" aria-label="Classe Armatura: ${X.ca}">${scudo(X.ca)}<small>armatura</small></button></div>` });
 }
-/** L'altro personaggio di chi gioca: un gagliardetto accanto al suo stendardo. */
-export const altro = p => p ? sten({ el: "button", cl: "pen altro", tinta: p.stemma, quanto: p.max ? quanto(p.hp, p.max) : 1, att: `data-passa="${esc(p.k)}" data-mk="altro" title="Passa a ${esc(p.nome)}" aria-label="Passa a ${esc(p.nome)}"`, dentro: stemma(p.stemma) }) : "";
-export const stretta = ({ C, S, X }, via) => { const mx = massimo(S); return `<button type="button" class="stretta${via ? " via" : ""}" data-mk="stretta" data-apri="pf" style="${tinte(C.stemma)};--quanto:${quanto(S.hp, mx)}"${S.hp >= mx ? " data-pieno" : ""} aria-label="${esc(C.name)}, ${S.hp} punti ferita su ${mx}, armatura ${X.ca}"><span class="stoffa" aria-hidden="true"><i></i></span>${stemma(C.stemma)}<span class="nome">${esc(C.name)}</span><span class="pf">${S.hp}<span>/${mx}</span></span>${scudo(X.ca, { piatto: true })}</button>`; };
+/** L'altro personaggio di chi gioca: un gagliardetto accanto al suo stendardo. piccolo: sul telefono, dove un viso non si riconoscerebbe e resta lo stemma. */
+export const altro = (p, piccolo = false) => p ? sten({ el: "button", cl: "pen altro", tinta: p.stemma, quanto: p.max ? quanto(p.hp, p.max) : 1, att: `data-passa="${esc(p.k)}" data-mk="altro" title="Passa a ${esc(p.nome)}" aria-label="Passa a ${esc(p.nome)}"`, dentro: stemma(piccolo ? soloStemma(p.stemma) : p.stemma) }) : "";
 
 /* ---------- come stai ---------- */
 const metri = v => { const m = /^([\d.,]+)\s*m$/.exec(String(v)); return m ? `${m[1]}<span class="u">m</span>` : typeof v === "number" ? `${String(v).replace(".", ",")}<span class="u">m</span>` : esc(v); };
-const numeri = X => fatti([[esc(typeof X.ini === "number" ? sg(X.ini) : X.ini), "iniziativa", "num:ini"], [metri(X.vel), "velocità", "num:vel"], [X.pp, "percezione", "num:pp"]]);
+/* la velocità è quella di adesso, d'oro quando una condizione la cambia; la base si legge e si corregge toccandola */
+const velocita = ({ S, X }) => { const v = velocitaOra({ ...S, vel: X.vel }); return v.per ? [`<span class="oro">${metri(v.metri)}</span>`, `velocità<span class="sr">, ${esc(v.per)}</span>`, "num:vel"] : [metri(v.metri), "velocità", "num:vel"]; };
+const numeri = ({ S, X }) => fatti([[esc(typeof X.ini === "number" ? sg(X.ini) : X.ini), "iniziativa", "num:ini"], velocita({ S, X }), [X.pp, "percezione", "num:pp"]]);
 export function stato({ C, S, X }, col = 3, chi = "") {
   const eff = (S.effetti || []).filter(e => !e.mano).map(e => e.nome), mano = (S.effetti || []).filter(e => e.mano), max = maxIspirazione(C, S), dopo = chi ? `@${chi}` : "";
   const dur = S.durate || {}, conds = S.conds.map(c => dur[c] ? `${c} (${dur[c]})` : c);
   const cella = ([k, che, v, t]) => `<button type="button" class="cella ${t}${su(k + dopo)}" data-apri="${k}${dopo}"><span class="che">${che}</span><span class="val"><span${typeof v === "number" ? ` class="n"` : ""}>${typeof v === "number" ? v : esc(v)}</span>${FR}</span></button>`;
   return `<div class="stato" style="--col:${col}">${[
     ["cond", "Condizioni ed effetti", [...conds, ...eff, ...(mano.length ? [mano.length === 1 ? "un numero a mano" : `${mano.length} numeri a mano`] : [])].join(", ") || "nessuno", S.conds.length ? "male" : eff.length || mano.length ? "bene" : ""],
-    ["conc", "Concentrazione", S.conc || "nessuna", S.conc ? "bene" : ""], ["temp", "PF temporanei", S.temp || 0, S.temp ? "bene" : ""], ["indeb", "Indebolimento", S.exh || 0, S.exh ? "male" : ""],
+    ["conc", "Concentrazione", S.conc || "nessuna", S.conc ? "bene" : ""], ["temp", "PF temporanei", S.temp || 0, S.temp ? "bene" : ""], ["indeb", "Indebolimento", velIndeb(S.exh) ? `${S.exh} · ${velIndeb(S.exh)}` : S.exh || 0, S.exh ? "bene" : ""],
     ["res", "Resistenze", X.res.map(r => r.toLowerCase()).join(", ") || "nessuna", ""]].map(cella).join("")}${max ? `<div class="cella"><span class="che">Ispirazione</span><span class="val">${usi(S, "insp", max, { avere: true, detto: "Ispirazione" })}</span></div>` : ""}</div>`;
 }
 const morte = ({ C, S }) => { if (S.hp > 0 && !S.deathS && !S.deathF) return ""; const a = avvisoMorte(S), morto = statoMorte(S) === "morto", f = C.femminile ? "a" : "o", tre = (k, n) => `<div class="riga-m"><span>${n}</span><span class="los pips">${posti((S.segni || {})[k], S[k], 3, true).reduce((v, i) => (v[i] = 1, v), [0, 0, 0]).map((x, i) => `<button type="button" class="pip${x ? " on" : ""}" data-dk="${k}" data-i="${i}" aria-pressed="${!!x}" aria-label="${n}, tiro ${i + 1}"><i></i></button>`).join("")}</span></div>`;
@@ -109,10 +113,13 @@ const munizioni = ({ S }) => { const mun = scorte(S, opzioni().munizioniInfinite
 /** Quanto resta a ognuno, a colpo d'occhio, per il master: gli stessi medaglioni. */
 export const medaglioni = ({ C, S, X }, chi) => { const v = tabellaRisorse(C, S, X).filter(r => r.max > 0);
   return v.map(r => `<li><button type="button" class="potere" data-apri="ris:${esc(r.k)}@${esc(chi)}">${gemma(C, S, r)}<b>${esc(r.nome)}</b><small>${quantoResta(r)}</small></button></li>`).join(""); };
+/** Le stesse, in righe: accanto agli stendardi del Tavolo, sul computer. Le losanghe si toccano, il nome apre la sua pagina. */
+export const righeRisorse = ({ C, S, X }, chi) => lista(tabellaRisorse(C, S, X).filter(r => r.max > 0).map(r => riga({ cl: "mossa", prima: medaglio(figuraDi(r.nome, "altro"), colore(C), { piatto: true, usi: r.restano / r.max }), apre: `ris:${r.k}@${chi}`, n: esc(r.nome),
+  dopo: `<span class="dopo">${r.numeri || r.max > 6 ? `<span class="n">${r.restano}<small> di ${r.max}</small></span>` : usi(S, r.k, r.max)}${FR}</span>` })));
 function scheda(d, D) {
-  const testaS = d.tel ? `<div class="p1" data-mk="p1">${grande(D)}${altro(F.altro())}</div>` : testa("Scheda", F.scrive() ? piuAtt(`data-apri="agg"`) : "");
+  const testaS = d.tel ? "" : testa("Scheda", F.scrive() ? piuAtt(`data-apri="agg"`) : "");   // sul telefono in cima c'è il Sigillo (js/telaio.js)
   /* sul telefono gli attacchi e le munizioni stanno nella pagina Azioni; sul computer c'è posto anche qui */
-  return `${testaS}${numeri(D.X)}${daFare()}${morte(D)}${stato(D, d.tel ? 2 : 3)}${risorse(D, d)}${!d.tel ? munizioni(D) + attacchi(D) : F.scrive() ? comandi([...RIPOSI, [`data-apri="agg"`, "piu", "Aggiungi alla scheda"]]) : ""}`;
+  return `${testaS}${numeri(D)}${daFare()}${morte(D)}${stato(D, d.tel ? 2 : 3)}${d.tel ? FREGIO : ""}${risorse(D, d)}${!d.tel ? munizioni(D) + attacchi(D) : F.scrive() ? comandi([...RIPOSI, [`data-apri="agg"`, "piu", "Aggiungi alla scheda"]]) : ""}`;
 }
 
 /* ---------- Azioni: che cosa si può fare, diviso per quello che costa (js/regole/azioni.js) ---------- */
@@ -133,30 +140,32 @@ function azioni(d, D) {
 
 /* ---------- Incantesimi ---------- */
 function magia(d, D) {
-  const { C, S, X } = D, t = tabellaMagie(C, S, X), col = colore(C), piuClassi = t.classi.length > 1, uguali = t.classi.every(c => c.cd === t.classi[0].cd && c.colpire === t.classi[0].colpire);
-  /* i numeri di chi lancia: con due classi che ne hanno di uguali si scrivono una volta. Quanti ne ha scelti, in oro se ne mancano: si tocca e si scelgono */
-  const conto = c => { const x = c.conti.find(q => q.parte === "incantesimi"); return [`<span${x.mancano ? ` class="oro"` : ""}>${x.n}/${x.limite}</span>`, piuClassi ? c.nome : x.che, F.scrive() ? `data-inc="${c.id}"` : ""]; };
+  const { C, S, X } = D, t = tabellaMagie(C, S, X), col = colore(C), uguali = t.classi.every(c => c.cd === t.classi[0].cd && c.colpire === t.classi[0].colpire);
+  /* i numeri di chi lancia: con due classi che ne hanno di uguali si scrivono una volta. Sotto, una riga per classe: quanti ne restano da scegliere,
+     con il pulsante, o quanti ne ha scelti (si tocca e si cambiano). Prima chi ne ha da scegliere */
+  const manca = t.classi.find(c => c.manca), inOrdine = [...t.classi.filter(c => c.manca), ...t.classi.filter(c => !c.manca)];
+  const scelti = c => { const s = `<span><b>${esc(c.nome)}</b> <span class="${c.manca ? "oro" : "poco"}">${c.detto}</span></span>`, scrive = F.scrive();
+    return scrive && !c.manca ? `<li><button type="button" data-inc="${esc(c.id)}">${s}${FR}</button></li>` : `<li>${s}${scrive ? `<button type="button" class="b${c === manca ? " pieno" : ""}" data-inc="${esc(c.id)}" aria-label="Scegli: ${esc(c.nome)}">Scegli</button>` : ""}</li>`; };
   const suoi = c => [[c.colpire, "per colpire", `num:magia|${c.id}`], [c.cd, "CD salvezza", `num:cd|${c.id}`]];
-  const numeri = !t.classi.length ? "" : uguali ? fatti([...suoi(t.classi[0]), ...t.classi.map(conto)]) : t.classi.map(c => fatti([...suoi(c), conto(c)])).join("");
-  const manca = t.classi.find(c => c.manca), dove = manca || t.classi[0];
-  const cambia = !dove ? piu("inc") : !F.scrive() ? "" : `<button type="button" class="b piccolo${manca ? " pieno" : ""}" data-inc="${esc(dove.id)}">${manca ? "Scegli" : "Cambia"}</button>`;
+  const numeri = !t.classi.length ? "" : `${uguali ? `${fatti(suoi(t.classi[0]))}<ul class="scelti">${inOrdine.map(scelti).join("")}</ul>` : inOrdine.map(c => `<ul class="scelti">${scelti(c)}</ul>${fatti(suoi(c))}`).join("")}${FREGIO}`;
   /* la classe si dice solo quando cambia i numeri con cui si lancia */
-  const segni = v => inFila(v.costa, v.cd != null && `CD ${v.cd}`, v.colpire != null && `${sg(v.colpire)} per colpire`, v.breve, uguali ? "" : v.classe.toLowerCase());
-  const fa = v => v.fa === "attivo" ? `<span class="ora-si">attivo</span>` : v.fa === "lancia" ? `<button type="button" class="b piccolo" data-lancia="${esc(v.nome)}" data-liv="${v.liv}"${v.conc ? " data-conc-l" : ""}>Lancia</button>`
+  const segni = v => maiuscola(inFila(v.costa, v.cd != null && `CD ${v.cd}`, v.colpire != null && `${sg(v.colpire)} per colpire`, v.breve, uguali ? "" : v.classe.toLowerCase()));
+  const fa = v => v.fa === "attivo" ? `<span class="ora-si">Attivo</span>` : v.fa === "lancia" ? `<button type="button" class="b piccolo" data-lancia="${esc(v.nome)}" data-liv="${v.liv}"${v.conc ? " data-conc-l" : ""}>Lancia</button>`
     : v.fa === "usa" ? `<button type="button" class="b piccolo" data-lancia-ogg="${esc(v.nome)}" data-da="${esc(v.ogg)}">${v.potere ? "Usa" : "Lancia"}</button>` : v.fa === "concentrati" ? `<button type="button" class="b piccolo" data-conc="${esc(v.nome)}">Concentrati</button>` : "";
   const voce = v => riga({ cl: "mossa", prima: medaglio(figuraIncantesimo({ n: v.nome, t: v.testo }), col, { piatto: true }), apre: v.apri, n: conLettere(esc(v.nome), `${v.conc ? "C" : ""}${v.rituale ? "R" : ""}`), s: esc(conUnita(segni(v))), dopo: v.usi || v.fa ? `<span class="dopo">${v.usi ? usi(S, v.usi.k, v.usi.max) : ""}${fa(v)}</span>` : "" });
   const sezione = (k, titolo, dopo, dentro) => `<section data-mk="${esc(k)}"><header class="in-mezzo"><h2>${titolo}</h2>${dopo}</header>${dentro}</section>`;
   const vuota = (l, primo) => `<p class="poco">${!t.livelli.some(x => x.voci.length) && primo ? "Ancora nessun incantesimo." : `Nessun incantesimo di questo livello: gli slot servono ${C.punizione ? "anche per le punizioni o " : ""}per lanciare più in alto quelli che hai.`}</p>`;
   const niente = !t.classi.length && !t.livelli.length && !t.oggetti.length && !t.doni.length, tutte = [...t.livelli.flatMap(l => l.voci), ...t.oggetti.flatMap(g => g.voci), ...t.doni];
   /* i trucchetti ancora da scegliere si dicono accanto al loro titolo */
-  const trucchetti = () => { const m = t.classi.flatMap(c => c.conti).filter(x => x.parte === "trucchetti").reduce((n, x) => n + x.mancano, 0); return `<span class="poco">${m ? `<span class="oro">${m} da scegliere</span>` : "a volontà"}</span>`; };
-  const sezioni = [...t.livelli.map((l, i) => ({ righe: l.voci, html: sezione(`l${l.liv}`, esc(l.titolo), l.slot ? (l.slot.max <= 6 ? usi(S, l.slot.k, l.slot.max, { detto: "slot" }) : `<button type="button" class="n" data-apri="slot">${l.slot.restano}/${l.slot.max}</button>`) : l.liv ? "" : trucchetti(), l.voci.length ? lista(l.voci.map(voce)) : vuota(l, !i)) })),
+  const trucchetti = () => { const m = t.classi.flatMap(c => c.conti).filter(x => x.parte === "trucchetti").reduce((n, x) => n + x.mancano, 0); return `<span class="poco">${m ? `<span class="oro">${m} da scegliere</span>` : "A volontà"}</span>`; };
+  const liberi = ({ restano, max }) => `<span class="poco">${restano === 1 ? "1 slot libero" : `${restano} slot`}${max > 1 ? ` su ${max}` : ""}${restano === 1 ? "" : " liberi"}</span>`;
+  const sezioni = [...t.livelli.map((l, i) => ({ righe: l.voci, html: sezione(`l${l.liv}`, esc(l.titolo), l.slot ? (l.slot.max <= 6 ? liberi(l.slot) + usi(S, l.slot.k, l.slot.max, { detto: "slot" }) : `<button type="button" class="n" data-apri="slot">${l.slot.restano}/${l.slot.max}</button>`) : l.liv ? "" : trucchetti(), l.voci.length ? lista(l.voci.map(voce)) : vuota(l, !i)) })),
     ...t.oggetti.map(g => ({ righe: g.voci, html: sezione(`o${g.apri}`, `<button type="button" data-apri="${esc(g.apri)}">${esc(g.nome)}</button>`, g.uso ? (g.uso.max <= 6 ? usi(S, g.uso.k, g.uso.max, { detto: "carica" }) : `<span class="poco">${esc(cariche(g.uso.restano, g.uso.max))}</span>`) : "", lista(g.voci.map(voce))) })),
     ...(t.doni.length ? [{ righe: t.doni, html: sezione("doni", "Da doni e talenti", "", lista(t.doni.map(voce))) }] : [])];
   const legenda = ["C", "R"].filter(l => tutte.some(v => l === "C" ? v.conc : v.rituale)).map(l => `<span class="ins">${lettera(l)}${{ C: "concentrazione", R: "rituale" }[l]}</span>`).join("");
-  return `${testa("Incantesimi", cambia)}${d.tel ? meta("azioni", "magia") : ""}${niente ? `<p class="sotto">Per ${esc(C.name)} non ce ne sono. Uno dato da un oggetto o da un dono si aggiunge da qui.</p>` : ""}${numeri}
+  return `${testa("Incantesimi", t.classi.length ? "" : piu("inc"))}${d.tel ? meta("azioni", "magia") : ""}${niente ? `<p class="sotto">Per ${esc(C.name)} non ce ne sono. Uno dato da un oggetto o da un dono si aggiunge da qui.</p>` : ""}${numeri}
     <div class="mosse${d.tel ? "" : " due-m"}">${d.tel ? sezioni.map(s => s.html).join("") : dueColonne(sezioni).map(c => `<div>${c.map(s => s.html).join("")}</div>`).join("")}</div>
-    ${legenda || dove ? `<div class="sotto-l legenda"><p class="poco">${legenda}</p>${dove ? piu("inc", "A mano") : ""}</div>` : ""}${tolti(D, "inc")}`;
+    ${legenda || t.classi.length ? `<div class="sotto-l legenda"><p class="poco">${legenda}</p>${t.classi.length ? piu("inc", "A mano") : ""}</div>` : ""}${tolti(D, "inc")}`;
 }
 
 /* ---------- Abilità: i sei medaglioni con il modificatore, i tiri salvezza sotto, le diciotto abilità in ordine alfabetico ---------- */
@@ -218,6 +227,17 @@ function zaino(d, D) {
     ${niente ? sint + niente : d.tel ? sint + tutte(pezzi) : `<div class="due-m">${dueColonne(pezzi, 70).map((c, i) => `<div>${i ? "" : sint}${tutte(c)}</div>`).join("")}</div>`}
     ${F.scrive() && !niente ? comandi([[`data-apri="sezioni"`, "ordine", "Sistema le sezioni"]]) : ""}`;
 }
-const note = (d, { S }) => `${testa("Note")}<textarea class="nota-g" id="notes" placeholder="Appunti, nomi, cose da ricordare" aria-label="Note di sessione">${esc(S.notes || "")}</textarea>`;
+/* ---------- Note ---------- */
+/* «Salvato» solo quando l'archivio l'ha confermato; finché non c'è niente di scritto non c'è niente da dire (js/sincronia.js) */
+const COM_E = { salvata: ["Salvato", "bene"], salvo: ["Salvo…", ""], errore: ["Non ancora salvata, riprovo", "male"], due: ["Due versioni", "male"] };
+function personali({ C, S }) {
+  const scrive = F.scrive(), { come, altra } = F.nota(), [detto, tono] = !scrive ? ["Sola lettura", ""] : come === "salvata" && !S.notes ? ["", ""] : COM_E[come];
+  return `<div class="nota-t"><span>${esc(C.name)}</span><span class="${tono}" role="status">${detto}</span></div>
+    ${come === "due" ? `<section class="nota-due" role="alert" data-mk="due"><h2>Due versioni</h2><p>Questa nota è cambiata anche altrove. La tua è qui sotto, l'altra è questa:</p><div class="nota-altra" tabindex="0" role="group" aria-label="L'altra versione">${esc(altra) || "(vuota)"}</div>
+      <div class="azioni"><button type="button" class="b" data-nota-tieni="mia">Tieni la mia</button><button type="button" class="b" data-nota-tieni="altra">Tieni l'altra</button><button type="button" class="b pieno" data-nota-tieni="tutte">Tieni tutte e due</button></div></section>` : ""}
+    <textarea class="nota-g" id="notes" placeholder="Appunti, nomi, cose da ricordare" aria-label="Note di ${esc(C.name)}" aria-describedby="notaChi"${scrive ? "" : " readonly"}>${esc(S.notes || "")}</textarea>
+    <p class="poco nota-chi" id="notaChi">Stanno su questa scheda: le può leggere anche il resto del gruppo.</p>`;
+}
+const note = (d, D) => `${testa("Note")}${scelta(v => `data-note="${v}"`, [["personali", "Personali"], ["diario", "Diario del gruppo"]], F.vistaNote())}${F.vistaNote() === "diario" ? `<div class="diario" data-mk="diario">${diarioDelGruppo()}</div>` : personali(D)}`;
 
 export const PAGINE_GIOCO = { scheda, azioni, magia, abilita, privilegi, zaino, note };

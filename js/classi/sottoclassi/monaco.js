@@ -118,7 +118,7 @@ const kensei = { fonte: XANATHAR, ...compatta({
       ["Un'altra arma da kensei", "La scegli qui sotto.", null]],
     17: [["Precisione infallibile", "Una volta per turno, se manchi un attacco con un'arma da monaco puoi ritirarlo."], ["Un'altra arma da kensei", "La scegli qui sotto.", null]],
   },
-  scelte: l => l === 3 || [6, 11, 17].includes(l) ? [{ id: "armi-kensei", tipo: "testo", titolo: l === 3 ? "Quali sono le tue due armi da kensei?" : "Quale altra arma da kensei impari?", segnaposto: l === 3 ? "Per esempio: spada lunga e arco lungo" : "Per esempio: frusta" }] : [],
+  scelte: l => l === 3 || [6, 11, 17].includes(l) ? [{ id: "armi-kensei", tipo: "testo", titolo: l === 3 ? "Quali sono le tue due armi da kensei?" : "Quale altra arma da kensei impari?", breve: l === 3 ? "armi da kensei" : "arma da kensei", segnaposto: l === 3 ? "Per esempio: spada lunga e arco lungo" : "Per esempio: frusta" }] : [],
   extraDanni: l => [{ id: "tiro-kensei", nome: "Tiro del kensei", parti: [{ n: 1, f: 4, t: "arma" }], nota: "dopo l'azione bonus, con le armi da kensei a distanza" },
     ...(l >= 6 ? [{ id: "colpo-abile", nome: "Colpo abile", parti: [{ n: 1, f: dado(l), t: "arma" }], volte: "turno", nota: "1 ki, una volta per turno, con un'arma da kensei" }] : [])],
 }) };

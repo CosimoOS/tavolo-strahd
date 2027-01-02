@@ -76,7 +76,7 @@ export function azioni(C, S, X, p, { lotta = false } = {}) {
   const azione = p.azioni.filter(v => v.tipo !== "comune" && v.apre !== "oggetto"), usare = p.azioni.filter(v => v.apre === "oggetto");
 
   const sezioni = [
-    { k: "prima", titolo: "Prima di attaccare", voci: p.prima.map(v => riga(v, v.costo === "bonus" ? "bonus" : v.costo === "azione" ? "azione" : "")) },
+    { k: "prima", titolo: "Prima di attaccare", voci: p.prima.map(v => riga(v, v.costo === "bonus" ? lotta ? "azione bonus" : "bonus" : v.costo === "azione" ? "azione" : "")) },
     { k: "attacchi", titolo: "Attacchi", voci: [...lanci.filter(comeArma).map(v => ({ ...riga(v), breve: sottoArma(v), num: inColonna(v.num) })), ...p.manovre.map(v => riga(v))] },
     { k: "colpisci", titolo: "Quando colpisci", voci: p.colpisci.map(v => riga(v)) },
     { k: "bonus", titolo: "Azione bonus", voci: inOrdine(p.bonus).map(v => riga(v)) },

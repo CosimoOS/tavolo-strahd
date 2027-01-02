@@ -9,7 +9,8 @@ import { massimo } from "../regole/pf.js";
 import { figuraDi } from "../regole/qualeFigura.js";
 import { dadoDiCura } from "../regole/segnaPf.js";
 import { tabellaRisorse } from "../regole/tabelle.js";
-import { esc, los, medaglio } from "../disegno/pezzi.js";
+import { dadiColLungo, perDado } from "../regole/riposo.js";
+import { FREGIO, esc, los, medaglio } from "../disegno/pezzi.js";
 import { suComputer } from "../schermo.js";
 import { vociStemma } from "../stemmi.js";
 import { daDoveHtml, toccoDaDove } from "./origine.js";
@@ -58,14 +59,19 @@ export function apriRisorsa(ctx, k = null, { indietro = null } = {}) {
     indietro, modulo, sulPosto: true,
     vedi() {
       const { C, S, X } = ctx, r = trova(), { restano, numeri } = tabellaRisorse(C, S, X).find(x => x.k === k), n = Math.min(quanti, r.max);
-      const torna = dv ? "per metà con il riposo lungo" : (r.ogg && quandoTorna(r)) || TORNA[r.riposo] || TORNA[""];
+      const torna = (r.ogg && quandoTorna(r)) || TORNA[r.riposo] || TORNA[""];
       const conto = `<p class="n" role="status">${restano}<small> su ${r.max}</small></p>`;
+      const usa = `<button type="button" class="b pieno largo" data-r-usa="1"${restano ? "" : " disabled"}>${restano ? "Usa" : r.max > 1 ? "Finiti" : "Già usato"}</button>`;
       const usi = `<div class="conta-g" style="--fila:${fila(r.max)};--l:${r.max === 6 ? 46 : 52}px">${los(k, r.max, posti((S.segni || {})[k], S[k], r.max))}${conto}</div>
-        ${dv && ctx.riposa ? `<button type="button" class="b pieno largo" data-r-riposo${restano ? "" : " disabled"}>${restano ? "Fai un riposo breve" : "Finiti"}</button>` : `<button type="button" class="b pieno largo" data-r-usa="1"${restano ? "" : " disabled"}>${restano ? "Usa" : r.max > 1 ? "Finiti" : "Già usato"}</button>`}`;
+        ${usa}`;
       const punti = () => `<div class="conta-g">${conto}<div class="passi grandi"><button type="button" data-r-piu="-1" aria-label="Uno in meno"${quanti > 1 ? "" : " disabled"}>−</button><input class="n" inputmode="numeric" maxlength="3" aria-label="Quanti alla volta" data-r-quanti value="${quanti || ""}"><button type="button" data-r-piu="1" aria-label="Uno in più"${quanti < r.max ? "" : " disabled"}>+</button></div></div>
         <div class="coppia"><button type="button" class="b" data-r-usa="-1"${n && restano < r.max ? "" : " disabled"}>Rimetti ${n || ""}</button><button type="button" class="b pieno" data-r-usa="1"${n && n <= restano ? "" : " disabled"}>Spendi ${n || ""}</button></div>`;
-      return `${isola(ctx, `<div class="ste-t">${medaglio(figuraDi(r.nome, "altro"), vociStemma(C.stemma).colore, { usi: restano / Math.max(1, r.max) })}<div>${titolo(ctx, esc(r.nome))}<p class="poco">${r.max > 1 ? "Tornano" : "Torna"} ${esc(torna)}</p></div></div>
-        ${numeri ? punti() : usi}${senzaRiposo(r.testo).split(/\n+/).filter(x => x.trim()).map(x => `<p class="cosa">${esc(x)}</p>`).join("")}
+      /* i dadi vita: quanti se ne possono spendere, quanti sono già spesi, e che cosa rende ogni riposo */
+      const spesi = r.max - restano, recupera = ctx.master ? "Recupera" : "Recuperi", dadi = () => `${FREGIO}<div class="conta-g dadi-v" style="--fila:${fila(r.max)};--l:${r.max === 6 ? 46 : 52}px"><p role="status"><b>${restano} su ${r.max}</b> ${r.max === 1 ? "disponibile" : "disponibili"}</p>${los(k, r.max, posti((S.segni || {})[k], S[k], r.max))}<p class="poco">${spesi} ${spesi === 1 ? "speso" : "spesi"}</p></div>
+        <dl class="dadi-r"><div><dt>Riposo breve</dt><dd>${recupera} ${perDado(C, S)} PF per ogni dado speso.</dd></div><div><dt>Riposo lungo</dt><dd>${recupera} ${dadiColLungo(S) === 1 ? "un dado speso" : `fino a ${dadiColLungo(S)} dadi spesi`}.</dd></div></dl>
+        ${ctx.riposa ? `<button type="button" class="b pieno largo" data-r-riposo${restano ? "" : " disabled"}>${restano ? "Fai un riposo breve" : "Finiti"}</button>` : usa}`;
+      return `${isola(ctx, `<div class="ste-t${dv ? " di-chi" : ""}">${medaglio(figuraDi(r.nome, "altro"), vociStemma(C.stemma).colore, { usi: restano / Math.max(1, r.max) })}<div>${titolo(ctx, esc(r.nome))}<p class="poco">${dv ? esc(C.classiPerLivello(S).filter(c => c.livello > 0).map(c => `${c.nome} ${c.livello}`).join(" · ")) : `${r.max > 1 ? "Tornano" : "Torna"} ${esc(torna)}`}</p></div></div>
+        ${dv ? dadi() : numeri ? punti() : usi}${(dv && !manoDi(S, "ris", k) ? "" : senzaRiposo(r.testo)).split(/\n+/).filter(x => x.trim()).map(x => `<p class="cosa">${esc(x)}</p>`).join("")}
         ${manoDi(S, "ris", k) ? `<div class="sotto-l"><p class="poco">Corretta a mano.</p><button type="button" class="b piccolo" data-r-suo>Riporta com'era</button></div>` : ""}`)}${daDoveHtml(origineRisorsa(C, S, X, r))}`;
     },
     scritto(el, p) { if (!("rQuanti" in el.dataset)) return; quanti = Math.min(trova().max, +el.value.replace(/\D/g, "") || 0); el.value = quanti || ""; p.disegna(); },

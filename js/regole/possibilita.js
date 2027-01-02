@@ -23,7 +23,7 @@
 import { comeSiLancia } from "./magia.js";
 import { statoTurno, contoTurno, impetuosaPronta, dopoAttacco, dopoAzione, dopoBonus, puoIncantesimo } from "./turno.js";
 import { EFFETTI, attiva } from "./effetti.js";
-import { FERMO } from "./condizioni.js";
+import { FERMO, velocitaOra } from "./condizioni.js";
 import { dado, quantita } from "./base.js";
 import { posti, tocca } from "./losanghe.js";
 
@@ -142,7 +142,6 @@ export const tipi = parti => [...new Set(parti.map(p => p.t).filter(Boolean))].j
 const SUI_COLPI = { "Marchio del cacciatore": "+1d6", "Sortilegio": "+1d6", "Favore divino": "+1d4", "Sudario spirituale": "+1d8", "Manto del crociato": "+1d4", "Arma elementale": "+1d4" };
 /* le condizioni che non cambiano niente di ciò che si fa nel turno */
 const SENZA_PESO = ["Assordato"];
-const INCHIODATO = ["Afferrato", "Trattenuto", ...FERMO];
 
 /* le azioni che può fare chiunque (Manuale del giocatore, capitolo sul combattimento), con parole nostre */
 const COMUNI = [
@@ -295,10 +294,10 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
     testo: "Al posto di un attacco: la tua Atletica contro l'Atletica o l'Acrobazia del bersaglio. Se vinci lo afferri (velocità 0), oppure lo butti a terra o lo spingi di 1,5 m." })];
 
   /* il movimento: quello della scheda, meno ciò che le condizioni tolgono */
-  const inchiodato = INCHIODATO.find(c => d.conds.includes(c)), metri = parseFloat(String(d.vel).replace(",", ".")) || 0;
-  const movimento = inchiodato ? { metri: "0 m", nota: `sei ${genere(inchiodato)}` }
-    : d.exh >= 5 ? { metri: "0 m", nota: "per l'indebolimento" }
-    : { metri: d.exh >= 2 ? `${String(metri / 2).replace(".", ",")} m` : d.vel, nota: [d.exh >= 2 ? "dimezzato dall'indebolimento" : "", d.conds.includes("Prono") ? "rialzarti ne costa la metà" : ""].filter(Boolean).join(" · ") };
+  const vel = velocitaOra(d);
+  const movimento = d.conds.includes(vel.per) ? { metri: vel.metri, nota: `sei ${genere(vel.per)}` }
+    : d.exh >= 5 ? { metri: vel.metri, nota: "per l'indebolimento" }
+    : { metri: vel.metri, nota: [d.exh >= 2 ? "dimezzato dall'indebolimento" : "", d.conds.includes("Prono") ? "rialzarti ne costa la metà" : ""].filter(Boolean).join(" · ") };
 
   const incorso = d.incantesimi.find(i => i.n === d.conc) || null;
   return { ...S, armi, manovre, movimento, fermo, avvisi: d.condizioni.filter(c => !SENZA_PESO.includes(c.nome)), attacchi: { ...attacchiDelTurno(d.az, chiave, d.perAzione), segnati: attacchiSegnati(d.az, chiave, d.perAzione) }, magia: d.magia,

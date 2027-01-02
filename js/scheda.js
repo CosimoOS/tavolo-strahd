@@ -8,7 +8,7 @@ import { conMassimo, massimo, cura } from "./regole/pf.js";
 import { colpo, statoMorte } from "./regole/morte.js";
 import { segnaPf } from "./regole/segnaPf.js";
 import { descrivi } from "./regole/modifiche.js";
-import { conCondizione, dettoConcentrazione } from "./regole/condizioni.js";
+import { conCondizione, dettoConcentrazione, velocitaOra } from "./regole/condizioni.js";
 import { dadiDelRiposo, riposo, riposoConDadi } from "./regole/riposo.js";
 import { neRestaAncora } from "./regole/testo.js";
 import { conAddosso } from "./regole/numeri.js";
@@ -30,9 +30,11 @@ import { alCambioSchermo, invito, suComputer } from "./schermo.js";
 import { PERSONAGGI, gruppoAttuale, profilo as profiloDi, suGruppo } from "./personaggi/index.js";
 import { elencoNomi, persona } from "./regole/gruppo.js";
 import { CAMPAGNA_BASE } from "./regole/campagne.js";
+import { ricordaUltimo } from "./campagne.js";
 import { apriChiSei, chiudiChiSei } from "./chiSei.js";
 import { cuore, momento, stemma } from "./disegno/pezzi.js";
 import { versione } from "./copie.js";
+import { creaSincronia, cursoreDopo } from "./sincronia.js";
 import { chiudiPannello, finestra, lasciando, occupata } from "./passi.js";
 import { apriIncantesimi } from "./sceltaIncantesimi.js";
 import { apriScelta, chiaveRiga } from "./scelteFinestra.js";
@@ -46,7 +48,7 @@ import { rinfresca } from "./cose/pagina.js";
 import { impugna, indossa } from "./cose/usare.js";
 import { contaCatalogo, descrivi as descriviNelCatalogo, segretoDi, suCatalogo, svela } from "./oggettiCampagna.js";
 import { appenaNoti } from "./regole/catalogo.js";
-import { PAGINE, avviaTelaio, entra, inCima, muoviVoce, ripartiDallAlto, telaio } from "./telaio.js";
+import { PAGINE, avviaTelaio, entra, inCima, muoviVoce, telaio } from "./telaio.js";
 import { dati as datiPagina, impostaGioco, segnaAperta } from "./pagine/gioco.js";
 import { apriGruppo } from "./disegno/mosse.js";
 import { applicaPg } from "./pagine/gruppo.js";
@@ -61,7 +63,8 @@ const attr = t => esc(t).replace(/"/g, "&quot;");
 let arch = null, ids = [], cur = null, C = null, S = null;
 const STATE = {}, LOADED = {};
 let ascolti = [], canWrite = true;
-const saving = {}, pending = {}, timers = {};
+let vistaNote = "personali";   // la pagina Note: le proprie, o il «diario» del gruppo
+const SINC = {}, timers = {}, nonVa = {};   // SINC: ogni scheda e l'archivio (js/sincronia.js) · nonVa: l'ultimo salvataggio non è riuscito
 let lastMove = null, floatTimer = null, onScontro = () => {}, onScheda = () => {}, onAltro = () => {};
 
 function D() { return calcola(C, S); }
@@ -97,7 +100,12 @@ let monetaAperta = null;   // le monete: il disegno è fermo, vedi js/regole/mon
 
 /* ---------- disegno ----------
    La cornice (stendardo, menu) la disegna js/telaio.js, le pagine js/pagine/gioco.js: una versione sola per telefono e computer. */
-function render() { if (!S) return; disegna(); document.dispatchEvent(new Event("scheda:aggiornata")); }
+function render() {
+  if (!S) return; disegna();
+  /* la nota è cambiata altrove mentre il cursore era qui: il disegno non tocca un campo in uso, ma restare al testo vecchio lo rimetterebbe nell'archivio */
+  const t = $("notes"); if (t && t.value !== (S.notes || "")) { const d = S.notes || "", [a, b] = [t.selectionStart, t.selectionEnd].map(x => cursoreDopo(t.value, d, x)); t.value = d; t.setSelectionRange(a, b); }
+  document.dispatchEvent(new Event("scheda:aggiornata"));
+}
 /* tocca solo ciò che è cambiato: il fuoco, lo scorrimento e ciò che si sta scrivendo restano dove sono */
 function disegna() {
   if (!document.body.classList.contains("in-scheda")) return;
@@ -121,7 +129,17 @@ const tenuto = r => !r.d && perMaster && !!segretoDi(r.t);
 
 /* ---------- salvataggio ----------
    Ogni modifica ridisegna subito la scheda; il salvataggio parte mezzo secondo dopo l'ultimo tocco,
-   così dieci tocchi veloci diventano una sola scrittura. */
+   così dieci tocchi veloci diventano una sola scrittura. Che cosa si scrive, e come si unisce a ciò che arriva, lo sa js/sincronia.js. */
+function unisciA(k) {
+  /* la bozza della nota: solo di questa persona, in questa campagna; la prova ha la sua */
+  const voce = `dnd-nota:${arch.modalita === "locale" ? "prova:" : ""}${(profiloAtt || {}).id || ""}:${arch.campagna || ""}:${k}`;
+  const bozza = { leggi: () => { try { return JSON.parse(localStorage.getItem(voce)); } catch (_) { return null; } },
+    scrivi: v => { try { if (v) localStorage.setItem(voce, JSON.stringify(v)); else localStorage.removeItem(voce); } catch (_) {} } };
+  const y = creaSincronia({ arch, p: "personaggi/" + k, bozza, viva: () => SINC[k] === y, leggi: d => normalizza(PERSONAGGI[k].def, d), ora: () => STATE[k],
+    conta: N => { const P = PERSONAGGI[k]; P.vediStato(N); const r = { ...N, ...conAddosso(P, N) }; P.vediStato(STATE[k]); return r; },   // le regole tornano a guardare la scheda vera
+    metti: N => { if (SINC[k] !== y) return; STATE[k] = N; if (k === cur) S = N; PERSONAGGI[k].vediStato(N); } });   // nome e tratti cambiati con «Modifica scheda» valgono subito, ovunque
+  return y;
+}
 /* una CA scritta che è proprio quella di ciò che si indossa la conta l'app, così segue la scheda (regole/numeri.js). Non mentre la si sta
    cambiando un passo alla volta: tra un numero e l'altro se ne può incontrare uno che torna per caso */
 const CA_VISTA = {};
@@ -140,22 +158,30 @@ function change() {
   clearTimeout(timers[k]); timers[k] = setTimeout(() => flush(k), 500);
 }
 async function flush(k) {
-  delete timers[k];
-  if (saving[k]) { pending[k] = true; return; }
-  saving[k] = true; setSync("busy", "Salvataggio");
-  try { await arch.scrivi("personaggi/" + k, clone(STATE[k])); setSync("ok", "Salvata"); versione(k, STATE[k]); }
-  catch (e) {
+  clearTimeout(timers[k]); delete timers[k];
+  const y = SINC[k]; if (!y || !y.daMandare) return;
+  setSync("busy", "Salvataggio");
+  try {
+    await y.salva(); if (SINC[k] !== y) return;
+    nonVa[k] = false; if (!y.sospesa) setSync("ok", "Salvata");
+    if (y.daMandare && !timers[k]) timers[k] = setTimeout(() => flush(k), 1000);   // la scheda l'aveva appena creata un altro telefono
+    versione(k, STATE[k]);
+  } catch (e) {
+    if (SINC[k] !== y) return;
     if (e && e.solaLettura) { canWrite = false; setSync("err", "Sola lettura"); toast("Questa scheda non è tua: puoi guardarla ma non modificarla", 5000); }
-    else { setSync("err", "Non salvata"); toast("Modifica non salvata, riprovo alla prossima", 5000); }
+    else {
+      setSync("err", "Non salvata"); if (!nonVa[k]) toast("Non ancora salvata: riprovo da solo", 5000);
+      nonVa[k] = true; if (!timers[k]) timers[k] = setTimeout(() => flush(k), 8000);
+    }
   }
-  saving[k] = false;
-  if (pending[k]) { pending[k] = false; await flush(k); }
+  if (k === cur && sezione() === "note") render();   // «Salvato», o che cosa non va
 }
 /* l'app va in secondo piano o si chiude: quello che aspettava mezzo secondo per essere salvato parte subito
    (chi segna i punti ferita e blocca subito il telefono non deve perdere il cambiamento) */
-function salvaInSospeso() { for (const k of Object.keys(timers)) { clearTimeout(timers[k]); flush(k); } }
+function salvaInSospeso() { Object.keys(timers).forEach(flush); }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") salvaInSospeso(); });
 addEventListener("pagehide", salvaInSospeso);
+addEventListener("online", salvaInSospeso);
 
 /* se il master cambia le regole del tavolo (Tasha), la scheda si ridisegna */
 suOpzioni(() => { if (S) { render(); avvisaSalita(); } });
@@ -186,8 +212,8 @@ export function apriScheda({ archivio, personaggi, scontro, altro, tavolo, besti
   arch = archivio; ids = personaggi.filter(k => PERSONAGGI[k]); canWrite = true; perMaster = master; profiloAtt = profilo;
   onScontro = (scontro && scontro.apri) || (() => {}); onScheda = (scontro && scontro.chiudi) || (() => {}); scontroAdesso = (scontro && scontro.adesso) || (() => null); onAltro = (altro && altro.apri) || (() => {});
   onTavolo = (tavolo && tavolo.apri) || (() => {}); onBestiario = (bestiario && bestiario.apri) || (() => {}); onOggetti = (oggetti && oggetti.apri) || (() => {});
-  document.body.classList.toggle("master", master);
-  ids.forEach(k => { STATE[k] = clone(PERSONAGGI[k].def); LOADED[k] = false; VISTO[k] = false; });
+  document.body.classList.toggle("master", master); vistaNote = "personali";
+  ids.forEach(k => { STATE[k] = clone(PERSONAGGI[k].def); LOADED[k] = false; VISTO[k] = false; nonVa[k] = false; SINC[k] = unisciA(k); });
   document.body.classList.add("in-scheda");
   $("vistaScheda").hidden = false;
   const h = (location.hash || "").slice(1);
@@ -197,11 +223,11 @@ export function apriScheda({ archivio, personaggi, scontro, altro, tavolo, besti
   ascolti = ids.map(k => arch.ascolta("personaggi/" + k, (dati, info) => {
     if (dati === null && info.daCache) return;            // cache vuota: aspetto il server prima di decidere
     LOADED[k] = true; if (k === cur) clearTimeout(lento);
-    if (timers[k] || saving[k]) return;                    // ho modifiche mie in arrivo: non le sovrascrivo
     const prima = STATE[k] && STATE[k].colpito && STATE[k].colpito.t, primaVolta = !VISTO[k]; VISTO[k] = true;
     const prima2 = STATE[k] && STATE[k].curato && STATE[k].curato.t, prima3 = ((STATE[k] || {}).dalMaster || {}).t;
-    if (dati) STATE[k] = normalizza(PERSONAGGI[k].def, dati);
-    PERSONAGGI[k].vediStato(STATE[k]);                     // nome e tratti cambiati con "Modifica scheda" valgono subito, ovunque
+    const diversa = SINC[k].arrivato(dati);                // si unisce a ciò che qui non è ancora partito
+    if (SINC[k].nota.come === "salvo" && canWrite && !timers[k]) timers[k] = setTimeout(() => flush(k), 500);   // una bozza rimasta sul telefono
+    if (!diversa) { if (k === cur && !SINC[k].sospesa) setSync("ok", "Sincronizzata"); if (k === cur && sezione() === "note") render(); return; }
     /* correzioni ai dati vecchi (es. un'arma sistemata): se cambiano qualcosa, la scheda si risalva da sola */
     if (PERSONAGGI[k].correggi && PERSONAGGI[k].correggi(STATE[k]) && canWrite) { clearTimeout(timers[k]); timers[k] = setTimeout(() => flush(k), 800); }
     contaCa(k, true);
@@ -227,7 +253,7 @@ export function apriScheda({ archivio, personaggi, scontro, altro, tavolo, besti
   }, () => {
     clearTimeout(lento); canWrite = false; setSync("err", "Non salvata");
     toast("Archivio non raggiungibile: le modifiche non vengono salvate", 6000);
-  }));
+  }, { anchePropri: true }));
   /* il master parte dal suo Tavolo, i giocatori dalla scheda; chi rientra da solo (il gruppo è cambiato) resta dov'era */
   const valide = perMaster ? ["tavolo", "bestiario", "oggetti", "altro", ...PAGINE] : PAGINE;
   vaiA(valide.includes(daDove) ? daDove : perMaster ? "tavolo" : "scheda", false);
@@ -244,11 +270,9 @@ export const sezioneAttuale = () => (S || perMaster ? sezione() : null);
 
 /** Salva ciò che è in sospeso e smette di ascoltare l'archivio. */
 export async function chiudiScheda() {
-  /* senza rete il salvataggio resta in coda sul telefono e non dice mai «fatto»: si esce lo stesso, partirà da solo. Una modifica che
-     aspettava la fine del salvataggio di prima parte adesso, dietro a quello */
-  const daSalvare = [...new Set([...Object.keys(timers), ...Object.keys(pending).filter(k => pending[k])])];
-  await entro(Promise.all(daSalvare.map(k => { clearTimeout(timers[k]); saving[k] = pending[k] = false; return flush(k); })), 1500);
-  Object.keys(saving).forEach(k => { saving[k] = false; });
+  /* senza rete il salvataggio resta in coda sul telefono e non dice mai «fatto»: si esce lo stesso, partirà da solo (le note dalla loro bozza) */
+  await entro(Promise.all(Object.keys(timers).map(flush)), 1500);
+  Object.keys(timers).forEach(k => { clearTimeout(timers[k]); delete timers[k]; }); Object.keys(SINC).forEach(k => { delete SINC[k]; });
   ascolti.forEach(stop => stop()); ascolti = []; chiudiPannello();
   $("vistaScheda").hidden = true; document.body.classList.remove("in-scheda", "master");
   chiudiChiSei(); viaAnnulla(); S = null; cur = null; C = null;
@@ -271,8 +295,8 @@ export const statoScheda = k => STATE[k] || null;
 export function ricaricaScheda(k, dati) {
   if (!STATE[k] || !PERSONAGGI[k] || !dati) return;
   clearTimeout(timers[k]); delete timers[k];
-  STATE[k] = normalizza(PERSONAGGI[k].def, clone(dati)); contaCa(k, true);
-  if (k === cur) { S = STATE[k]; render(); }
+  SINC[k].rimessa(clone(dati)); contaCa(k, true);
+  if (k === cur) render();
 }
 /** Una copia nello storico di tutte le schede di questo telefono (a fine scontro, per esempio). */
 export function salvaVersioni(motivo) { ids.forEach(k => { if (STATE[k] && LOADED[k]) versione(k, STATE[k], motivo, true); }); }
@@ -355,7 +379,7 @@ const davanti = () => !!S && (!perMaster || PAGINE.includes(sezione()));
 function go(k) {
   if (!ids.includes(k)) k = ids[0];
   if (!k) { cur = null; C = null; S = null; disegna(); return; }   // il master di una campagna appena nata: nessuna scheda, solo il Tavolo
-  if (k !== cur) { chiudiPannello(); ripartiDallAlto(); }
+  if (k !== cur) chiudiPannello();
   cur = k; C = PERSONAGGI[k]; S = STATE[k]; viaAnnulla();
   render(); avvisaSalita();
   try { if (location.hash !== "#" + k) history.replaceState(null, "", "#" + k); } catch (_) {}
@@ -364,7 +388,7 @@ function go(k) {
 function vaiA(sez, chiudiScontro = true) {
   const v = $("vistaScheda"), era = sezione();
   if (sez !== era && !(PAGINE.includes(sez) && PAGINE.includes(era))) chiudiPannello();   // la pagina di fianco era di un'altra cosa
-  v.classList.remove("in-altro", "in-tavolo", "in-bestiario", "in-oggetti"); if (sez !== era) ripartiDallAlto();
+  v.classList.remove("in-altro", "in-tavolo", "in-bestiario", "in-oggetti");
   if (sez === "scontro") onScontro();
   else {
     if (chiudiScontro) onScheda();
@@ -377,7 +401,7 @@ function vaiA(sez, chiudiScontro = true) {
   disegna(); if (sezione() !== era) { inCima(); entra(era, sezione()); }
 }
 /* il titolo della finestra: per il master è la sezione in cui si trova, non l'ultima scheda aperta */
-function segnaTitolo() { document.title = titoloFinestra({ master: perMaster, sezione: sezione(), nome: C ? C.name : "", titoli: TITOLI }); }
+function segnaTitolo() { if (C && !perMaster && profiloAtt) ricordaUltimo(profiloAtt.id, C.name); document.title = titoloFinestra({ master: perMaster, sezione: sezione(), nome: C ? C.name : "", titoli: TITOLI }); }
 ["vista:cambiata", "scontro:cambiato", "schede:cambiate"].forEach(ev => document.addEventListener(ev, disegna));
 /* durante uno scontro le azioni sono quelle del turno: «Azioni» porta lì */
 const doveVa = sez => sez === "azioni" && !perMaster && scontroAdesso() ? "scontro" : sez;
@@ -398,7 +422,7 @@ export function riepilogoPg(k) {
   const X = calcola(P, St);
   return { id: k, nome: P.name, stemma: P.stemma, classe: P.classe, livello: X.L, hp: St.hp, max: massimo(St), maxhp: St.maxhp, tornaA: (St.history || []).length ? St.history[St.history.length - 1].level : null, riduzione: St.riduzione || 0, temp: St.temp || 0,
     finoAl: P.finoAl || 0, ca: X.ca, effetti: (St.effetti || []).filter(e => !e.mano).map(e => e.nome === descrivi(e) ? e.nome : `${e.nome}: ${descrivi(e)}`), conds: (St.conds || []).slice(), durate: { ...(St.durate || {}) }, conc: St.conc || "", morte: statoMorte(St), successi: St.deathS || 0, fallimenti: St.deathF || 0, pp: X.pp,
-    ini: X.ini, vel: X.vel, passive: X.passive, ts: X.saves, tsComp: X.tsComp };
+    ini: X.ini, vel: velocitaOra({ ...St, vel: X.vel }).metri, passive: X.passive, ts: X.saves, tsComp: X.tsComp };
 }
 
 /* ---------- chi sei ---------- */
@@ -660,21 +684,26 @@ $("vistaScheda").addEventListener("click", e => {
   const pg = e.target.closest("#app [data-passa]"); if (pg) return passaA(pg.dataset.passa);
   if (e.target.closest("[data-conto]")) return apriChiSei();
   if (e.target.closest("[data-chiudi-pannello]")) return lasciando(chiudiPannello);
+  const vista = e.target.closest("[data-note]"); if (vista) { vistaNote = vista.dataset.note; return render(); }
+  /* due versioni della stessa nota: si sceglie, e solo allora si salva */
+  const tieni = e.target.closest("[data-nota-tieni]"); if (tieni && canWrite) { SINC[cur].scegli(tieni.dataset.notaTieni); change(); $("notes").focus(); }
 });
 $("vistaScheda").addEventListener("input", e => {
   if (!S) return; const el = e.target;
-  if (el.id === "notes") { S.notes = el.value; change(); }
+  if (el.id === "notes") { S.notes = el.value; SINC[cur].toccata(); change(); }
   else if (/^c_/.test(el.id) && COINS.some(([k]) => "c_" + k === el.id)) { S.coins[el.id.slice(2)] = Math.max(0, parseInt(el.value, 10) || 0); change(); }
 });
 
 /* ---------- la cornice e le pagine ---------- */
 Object.assign(ctx, { applicaPf, riposa, chiGioca, togliCondizione, apri: che => apriDallaScheda(che), conto: () => apriChiSei() });
-impostaGioco({ ctx, tenuto, livello: datiLivello, scrive: () => canWrite, altro: altroPg, haMagia });
+impostaGioco({ ctx, tenuto, livello: datiLivello, scrive: () => canWrite, altro: altroPg, haMagia, nota: () => SINC[cur] ? SINC[cur].nota : { come: "salvata", altra: null }, vistaNote: () => vistaNote });
+/** È arrivata una voce del Diario: se si sta guardando la pagina Note, si ridisegna. */
+export const ridisegnaNote = () => { if (S && sezione() === "note") render(); };
 /* l'altro personaggio di chi gioca, se ne ha due in gioco */
 function altroPg() { const k = !perMaster && ids.length > 1 && ids.find(x => x !== cur); return k ? { k, ...pfDi(k) } : null; }
-avviaTelaio({ sezione, master: () => perMaster, davanti, dati: datiPagina, altro: altroPg, haMagia, lotta: () => { const q = scontroAdesso(); return !!(q && q.round); },
+avviaTelaio({ sezione, scrive: () => canWrite, master: () => perMaster, davanti, dati: datiPagina, altro: altroPg, haMagia, lotta: () => { const q = scontroAdesso(); return !!(q && q.round); },
   io: () => { const p = io() || {}; return { nome: p.persona || p.nome || "" }; },
   diretta: () => {
-    if (perMaster && davanti()) return { vai: "tavolo", tinta: "dm", segno: stemma("dm"), titolo: "Torna al tavolo", sotto: `Stai guardando ${C.name}` };
+    if (perMaster && davanti()) return { vai: "tavolo", tinta: "dm", segno: stemma("dm"), titolo: "Torna al tavolo", sotto: suComputer() ? C.name : `Stai guardando ${C.name}` };
     const q = scontroAdesso(); return !q || sezione() === "scontro" ? null : { vai: "scontro", tinta: q.tinta, segno: q.segno, titolo: q.titolo, sotto: q.sotto };
   } });

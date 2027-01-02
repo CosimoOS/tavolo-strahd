@@ -23,6 +23,16 @@ export const COSA_FA = {
 export const vociDurata = n => [[0, "Senza durata"], [1, "1 round"], n > 1 && n !== 10 ? [n, `${n} round`] : [10, "1 minuto"]];
 /** Chi ha una di queste non può fare niente, e la concentrazione finisce senza tirare. */
 export const FERMO = ["Incapacitato", "Paralizzato", "Pietrificato", "Stordito"];
+const INCHIODATO = ["Afferrato", "Trattenuto", ...FERMO];
+/** Che cosa fa l'indebolimento alla velocità, a parole: vuoto se la lascia com'è. */
+export const velIndeb = exh => exh >= 5 ? "Velocità 0" : exh >= 2 ? "Velocità a metà" : "";
+/** La velocità di adesso, la stessa per la scheda, il turno e il Tavolo. vel è la base scritta sulla scheda, e resta com'è: qui si toglie
+    ciò che la blocca o la dimezza. Torna { metri: "4,5 m", per: "Indebolimento 2", che: "Velocità a metà" }, con per e che vuoti se non cambia. */
+export function velocitaOra({ vel, conds = [], exh = 0 }) {
+  const c = INCHIODATO.find(x => conds.includes(x)), che = c ? "Velocità 0" : velIndeb(exh);
+  const metri = c || exh >= 5 ? "0 m" : che ? `${String((parseFloat(String(vel).replace(",", ".")) || 0) / 2).replace(".", ",")} m` : vel;
+  return { metri, per: c || (che && `Indebolimento ${exh}`), che };
+}
 /** Che cosa cambia nella scheda accendendo o spegnendo una condizione, e scegliendo per quanto (0: finché non la si toglie). */
 export function conCondizione(S, c) {
   const conds = S.conds || [], { [c]: _, ...durate } = S.durate || {}, via = conds.includes(c);

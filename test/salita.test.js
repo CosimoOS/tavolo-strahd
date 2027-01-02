@@ -1,7 +1,7 @@
 /* Salire di livello e completare il 1° livello (js/regole/salita.js): cosa cambia sulla scheda. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aZero, annuncio, cheArriva, completaPrimo, conTesto, numeriCambiati, pfDelLivello, primoDaFare, sali } from "../js/regole/salita.js";
+import { aZero, annuncio, cheArriva, comeSiUsa, completaPrimo, conTesto, numeriCambiati, pfDelLivello, primoDaFare, sali } from "../js/regole/salita.js";
 import { livelloPrima } from "../js/regole/livelli.js";
 import { normalizza } from "../js/regole/base.js";
 import { PERSONAGGI } from "../js/personaggi/index.js";
@@ -174,4 +174,15 @@ test("il 1° livello resta da completare finché c'è qualcosa da scegliere", ()
   assert.equal(primoDaFare(C({ scelte: [{ ...scelta, tipo: "cambio-stile" }] }), S), false, "cambiare uno stile si può sempre rimandare");
   assert.equal(primoDaFare(C({ scelte: [scelta] }), { ...S, daCompletare: false }), false);
   assert.deepEqual(aZero(S), { level: 0, livelli: null, daCompletare: true });
+});
+
+test("un potere nuovo dice subito che cosa costa usarlo, e poi che cosa fa", () => {
+  assert.deepEqual(comeSiUsa("Azione e un uso di Forma selvatica, per 10 minuti: 8 PF temporanei; l'Alone è più forte. Finisce se li perdi."), { costo: "Azione e un uso di Forma selvatica, per 10 minuti", fa: "8 PF temporanei; l'Alone è più forte" });
+  assert.deepEqual(comeSiUsa("Reazione, quando subisci danni: li dimezzi."), { costo: "Reazione, quando subisci danni", fa: "li dimezzi" });
+  assert.deepEqual(comeSiUsa("Azione bonus: un attacco in più."), { costo: "Azione bonus", fa: "un attacco in più" });
+  assert.deepEqual(comeSiUsa("Due attacchi quando usi l'azione di attacco."), { costo: "", fa: "Due attacchi quando usi l'azione di attacco." }, "uno che vale sempre non costa niente");
+  assert.deepEqual(comeSiUsa(""), { costo: "", fa: "" });
+});
+test("la carta dice anche le risorse che crescono; una che nasce adesso sta già nella riga del suo potere", () => {
+  assert.deepEqual(numeriCambiati(foto({ risorse: [{ nome: "Punti ki", max: 5 }] }), foto({ risorse: [{ nome: "Punti ki", max: 6 }, { nome: "Forma selvatica", max: 2 }] })), [["Punti ki", "5 → 6"]]);
 });
