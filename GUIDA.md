@@ -329,8 +329,9 @@ scheda; l'app tiene l'iniziativa, l'ordine dei turni e i PF dei nemici, e **a ch
   come sta e che cosa gli resta da usare.
 - **I PF delle creature:** tocca il **cuore**, scrivi quanti e conferma: è lo stesso foglio dei personaggi, e dice prima come finisce.
   In un **branco** il cuore grande li colpisce insieme (a ognuno tutto, metà o niente), quelli piccoli uno per uno.
-- **Gli altri comandi** sono in fondo alla sua scheda: *Fallo vedere ai giocatori* (se era nascosta), *Passa con il gruppo*, e **Trasforma**
-  (il popolano che si rivela lupo mannaro).
+- **Gli altri comandi** sono in un elenco in fondo alla sua scheda: *Fallo vedere ai giocatori* (se era nascosta), *Passa con il gruppo*, e **Trasforma**
+  (il popolano che si rivela lupo mannaro). Quelli che riguardano tutti, *Fai entrare qualcuno* e *Chiudi lo scontro*, stanno a parte, sotto **Lo scontro**.
+- **Indietro e Fine turno** sul telefono sono sempre in basso, sopra il menu, anche mentre scorri; sul computer sono accanto al titolo.
 - **Chi cade:** quando una creatura arriva a zero, su tutti i telefoni compare l'avviso ed esce dalla fila.
   In fondo resta *A terra*, per rimediare a un errore: *Rimetti in campo* (torna con 1 PF).
 - **Fai entrare qualcuno:** creature nuove a scontro iniziato; **l'iniziativa la tira l'app**. Se sono **evocate**
@@ -346,8 +347,8 @@ scheda; l'app tiene l'iniziativa, l'ordine dei turni e i PF dei nemici, e **a ch
 
 ### Chi gioca: «Tocca a te»
 Quando è il tuo turno si apre da sola (sugli Android il telefono vibra) la pagina con **tutto quello che puoi fare, nell'ordine in cui si fa**:
-1. In cima i gettoni *Azione · Bonus · Reazione*, il **movimento** (già ridotto se una condizione lo riduce), gli slot, le condizioni che
-   contano adesso e l'incantesimo su cui ti stai concentrando.
+1. In cima quattro cose in fila: **Azione, Bonus e Reazione** con la loro losanga (vuota = libera, piena = spesa) e il **movimento** (già ridotto
+   se una condizione lo riduce). Sotto, gli slot, le condizioni che contano adesso e l'incantesimo su cui ti stai concentrando.
 2. **Prima di attaccare:** quello che va fatto *prima*, come il **Marchio del cacciatore**. Scegli su chi, e *Lancia*.
    Se è già attivo ma il bersaglio è caduto, o era di uno scontro finito, al suo posto c'è *Sposta*.
 3. **Attacchi:** ogni arma pronta con il numero per colpire e i danni, e con loro i trucchetti che attaccano. **Tocca l'arma ogni volta che attacchi**: l'app conta gli attacchi
@@ -359,7 +360,7 @@ Quando è il tuo turno si apre da sola (sugli Android il telefono vibra) la pagi
 Tocca una voce per leggere che cosa fa; il pulsante **segna quello che spendi** (azione, slot, usi, concentrazione) sulla scheda.
 Quando si paga a **punti** (ki, stregoneria, imposizione delle mani) scegli quanti con − e +: il prezzo è scritto sul pulsante.
 In fondo resta l'ultima cosa segnata, con **Annulla** che rimette tutto com'era. *Fine turno* ricorda che cosa ti resta
-da usare. Se il master concede un'eccezione, tocca il gettone usato e torna libero.
+da usare: sul telefono sta fermo in basso, sopra il menu, anche mentre scorri. Se il master concede un'eccezione, tocca la losanga piena e torna libera.
 
 ### Chi gioca: quando non tocca a te
 - La pagina dice **di chi è il turno** e **fra quanti turni tocca a te**.
@@ -525,6 +526,11 @@ che tu la chiuda prima di cambiare pagina.
 
 ## 11. Dopo un aggiornamento
 
+- **Con la versione 61 i comandi hanno un posto fisso.** *Fine turno* sta sempre in basso, sotto il pollice, e gli altri comandi sono in un elenco con la loro icona:
+  quelli che tolgono qualcosa sono rossi e per ultimi. Nei fogli che si aprono dal basso medaglione, titolo, descrizione e losanghe sono al centro.
+  Il menu del telefono è una barra piatta, larga quanto lo schermo, con l'icona scelta piena.
+  In *Privilegi* stile, talenti, razza e background sono elenchi che dicono subito che cosa fa ogni voce.
+  Quando sali di livello, i poteri nuovi **si accendono uno alla volta** sulla carta finale.
 - **Con la versione 60 le icone del menu si muovono** quando le tocchi: lo scudo si alza, le spade si incrociano, i dadi rotolano. Dura meno di mezzo
   secondo e la pagina cambia intanto, senza aspettare. Chi sul telefono ha acceso *Riduci movimento* non lo vede.
   - L'app è pronta per i **ritratti già fatti**, uno o più per classe: quando ci saranno, si sceglieranno da *Ritratto e stemma*, accanto alla tua immagine.

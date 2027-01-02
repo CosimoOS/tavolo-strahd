@@ -14,7 +14,7 @@ import { versione } from "./copie.js";
 import { sg } from "./regole/base.js";
 import { posti, tocca } from "./regole/losanghe.js";
 import { conMouse, invito, suComputer } from "./schermo.js";
-import { aggiungi, cerca as campoCerca, cuore, FR, ico, interr, lista as elenco, medaglio, passi, riga, scelta as selettore, scudo, testa, tinte } from "./disegno/pezzi.js";
+import { aggiungi, cerca as campoCerca, comandi, cuore, FR, ico, interr, lista as elenco, medaglio, passi, riga, scelta as selettore, scudo, testa, tinte } from "./disegno/pezzi.js";
 import { impostaRitrattiCreature, ritrattoCreatura, segno, segnoGrande } from "./disegno/creature.js";
 import { davanti } from "./pagine/gruppo.js";
 import { apriPf } from "./cose/pf.js";
@@ -206,20 +206,20 @@ const pfVivi = l => ({ ora: l.reduce((n, c) => n + c.pf, 0), max: l.reduce((n, c
 export function ritrattoGruppo(id) { const g = gruppoDi(id), c = g && C.creature.find(x => g.membri.includes(x.id)); return c ? ritrattoCreatura(c.creatura) : ""; }
 /** I PF di un gruppo tutti insieme, per il colore del suo stendardo: { pf, max }. */
 export function pfGruppo(id) { const g = gruppoDi(id), { ora, max } = pfVivi(g ? C.creature.filter(c => g.membri.includes(c.id)) : []); return { pf: ora, max }; }
-/** Un gruppo davanti al master. tocca: è il suo turno · leggero: i dadi si tirano al tavolo, se no un attacco si tira da qui · altro: pulsanti in più. */
-export function htmlAgisce(gid, SC, { tocca = false, leggero = true, altro = "" } = {}) {
+/** Un gruppo davanti al master. tocca: è il suo turno · leggero: i dadi si tirano al tavolo, se no un attacco si tira da qui · altro: un comando in più. */
+export function htmlAgisce(gid, SC, { tocca = false, leggero = true, altro = null } = {}) {
   const g = C.scontro === SC.id && gruppoDi(gid), vivi = g ? viviDi(g) : []; if (!vivi.length) return "";
   const solo = vivi.length === 1, usata = vivi.filter(c => reazioneUsata(c, SC)), capo = chiSiGuarda(vivi, guardati[gid], usata), P = perId(), m = P[capo.creatura];
   const misto = new Set(vivi.map(c => c.creatura)).size > 1;   // uno del branco si è trasformato: in testa si dice chi c'è, non che cos'è
   /* un branco: il cuore grande li colpisce insieme, i piccoli uno per uno. Slot, reazioni e forma sono di ognuno: si dice di chi è la scheda */
   const branco = solo ? "" : `<div class="membri">${vivi.map(c => `<button type="button" data-mk="${esc(c.id)}" data-nz="pf" data-id="${esc(c.id)}" aria-label="${esc(c.nome)}: ${c.pf} punti ferita su ${c.max}. Segna danni e cure">${cuore(c.pf / Math.max(1, c.max), c.pf, { piatto: true })}<span><b>${esc(c.nome)}</b><small>su ${c.max} PF</small></span></button>`).join("")}</div>`;
   const diChi = solo || !(misto || m && (m.slot || (m.reazioni || []).length)) ? "" : `<div class="di-quale"><p class="poco">La scheda di</p><div class="chips">${vivi.map(c => `<button type="button" class="chip" data-nz="guarda-uno" data-g="${esc(gid)}" data-id="${esc(c.id)}" aria-pressed="${c === capo}">${esc(c.nome)}</button>`).join("")}</div></div>`;
-  const b = (nz, nome) => `<button type="button" class="b" data-nz="${nz}" data-g="${esc(gid)}">${nome}</button>`, nascosto = vivi.some(c => c.nascosto), alleati = vivi.every(c => c.tipo === "alleato");
+  const b = (nz, figura, nome) => [`data-nz="${nz}" data-g="${esc(gid)}"`, figura, nome], nascosto = vivi.some(c => c.nascosto), alleati = vivi.every(c => c.tipo === "alleato");
   return `<div class="chi-agisce" data-mk="${esc(gid)}">${davanti({ segno: segnoGrande(m || capo), nome: solo ? capo.nome : senzaConta(g), sotto: [misto ? esc(elencoNomi(vivi.map(c => c.nome))) : m && esc(m.genere || cheSpecie(m)), nascosto && "i giocatori non lo vedono"].filter(Boolean).join(", "),
       pf: solo ? { ora: capo.pf, max: capo.max } : { ...pfVivi(vivi), quanti: vivi.length }, segna: solo ? `data-nz="pf" data-id="${esc(capo.id)}"` : `data-nz="pf-molti" data-g="${esc(gid)}"`, ca: capo.ca })}
     ${branco}${diChi}
     ${m ? sezioniModello(m, { c: capo, g: gid, attacca: leggero ? "" : tocca ? "si" : capo.id, usata }) : ""}
-    <div class="azioni">${nascosto ? b("rivela", "Fallo vedere ai giocatori") : ""}${altro}${b("lato", alleati ? "Passa contro il gruppo" : "Passa con il gruppo")}${b("trasforma", "Trasforma")}${solo && persiste(capo, C.creature) ? b("riposo", "Riposo lungo") : ""}</div></div>`;
+    ${comandi([nascosto && b("rivela", "occhio", "Fallo vedere ai giocatori"), altro, b("lato", "scambia", alleati ? "Passa contro il gruppo" : "Passa con il gruppo"), b("trasforma", "zampa", "Trasforma"), solo && persiste(capo, C.creature) && b("riposo", "luna", "Riposo lungo")])}</div>`;
 }
 /* il cuore di una creatura: lo stesso foglio dei personaggi. Quello di un branco intero: a ognuno tutto, metà o niente */
 function pfDi(id) {

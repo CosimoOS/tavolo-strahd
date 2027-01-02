@@ -341,3 +341,17 @@ test("le losanghe degli attacchi: si segna quella toccata, non la prima libera",
   assert.deepEqual(quali(conAttacco(az, k, 3)), [1, 2], "un attacco fatto col suo pulsante ne riempie un'altra");
   assert.deepEqual(attacchiSegnati(az, "s:2:0", 3), [], "nel turno dopo si riparte");
 });
+
+/* ---------- le losanghe del turno: vuota vuol dire che c'è ancora, piena che è andata ---------- */
+test("l'azione ha una losanga, e si riempie quando è spesa; con gli attacchi ancora da fare è ancora tua", () => {
+  const l = az => di("rex", { az: { chiave: "s:1:0", restano: 0, extra: 0, bonus: false, ...az } }).p.stato.segni;
+  assert.deepEqual(l({ azioni: 0 }), [0]);
+  assert.deepEqual(l({ azioni: 1 }), [1]);
+  assert.deepEqual(l({ azioni: 1, restano: 1 }), [0]);
+});
+test("con l'Azione impetuosa le losanghe dell'azione sono due", () => {
+  const l = az => di("rex", { az: { chiave: "s:1:0", restano: 0, extra: 1, bonus: false, ...az } }).p.stato.segni;
+  assert.deepEqual(l({ azioni: 0 }), [0, 0]);
+  assert.deepEqual(l({ azioni: 1 }), [1, 0]);
+  assert.deepEqual(l({ azioni: 2 }), [1, 1]);
+});

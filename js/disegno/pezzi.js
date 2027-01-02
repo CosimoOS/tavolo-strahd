@@ -5,8 +5,8 @@ import { aiPunti, largoSuDue, parolaPiuLunga, puntoInFondo } from "../regole/tes
 import { stemma, tinte } from "../stemmi.js";
 export { cuore, figura, losanga, medaglio, medaglioNumero, medaglioUsi, postoLibero, rombo, scudo, stemma, tinte } from "../stemmi.js";
 const DISP = { esci: `<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>`,
-  dadi: `<rect width="12" height="12" x="2" y="10" rx="2"/><path d="m17.920 14 3.500-3.500a2.240 2.240 0 0 0 0-3l-5-4.920a2.240 2.240 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/>`,
-  penna: `<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.320a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>`,
+  dadi: `<rect width="12" height="12" x="2" y="10" rx="2"/><path d="m17.920 14 3.500-3.500a2.240 2.240 0 0 0 0-3l-5-4.920a2.240 2.240 0 0 0-3 0L10 6"/><path class="incavo" d="M6 18h.01"/><path class="incavo" d="M10 14h.01"/><path class="incavo" d="M15 6h.01"/><path class="incavo" d="M18 9h.01"/>`,
+  penna: `<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.320a2 2 0 0 0 .83-.497z"/><path class="incavo" d="m15 5 4 4"/>`,
   su: `<path d="m18 15-6-6-6 6"/>` };
 export const ico = (n, cl = "") => DISP[n] ? `<svg${cl ? ` class="${cl}"` : ""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${DISP[n]}</svg>` : icona(n, cl);
 export const esc = t => String(t ?? "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -63,6 +63,9 @@ export const testa = (t, dopo = "") => `<header class="testa"><h1>${t}</h1>${dop
 export const aggiungi = (att, t = "Aggiungi") => `<button type="button" class="b piccolo" ${att}>${ico("piu")}${t}</button>`;
 /** I numeri in fila: [numero, che cos'è, cosa apre: un nome («num:ca») o un comando («data-inc="ranger"»)]. */
 export const fatti = l => `<div class="fatti" style="--n:${l.length}">${l.map(([v, n, k]) => k ? `<button type="button" ${comando(k)}><span class="n">${v}</span><span>${n}</span></button>` : `<div><span class="n">${v}</span><span>${n}</span></div>`).join("")}</div>`;
+/** I comandi di una pagina, tutti in un elenco: sul telefono una riga ciascuno, sul computer in fila. In fondo quello che chiude o toglie («male»: si
+    legge in rosso; «rosso»: aspetta la conferma). voci: [attributi, icona, nome, tono]; quelle che adesso non servono si passano vuote. */
+export const comandi = voci => { const v = voci.filter(Boolean); return v.length ? `<ul class="fare">${v.map(([att, f, nome, tono]) => `<li><button type="button" class="b${tono ? ` ${tono}` : ""}" ${att}>${ico(f)}<span>${nome}</span></button></li>`).join("")}</ul>` : ""; };
 export const lista = l => `<ul>${l.map(x => `<li>${x}</li>`).join("")}</ul>`;
 /** Il segno del tasto che toglie l'ultima cifra, nei tastierini. */
 export const CANCELLA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5H9l-7 7 7 7h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m18 9-6 6"/><path d="m12 9 6 6"/></svg>`;

@@ -25,7 +25,7 @@ import { dopoDi } from "./regole/tavolo.js";
 import { elencoNomi } from "./regole/gruppo.js";
 import { alCambioSchermo, conMouse, invito, suComputer } from "./schermo.js";
 import { metti } from "./disegno/morph.js";
-import { aggiungi, lista, medaglio, momento, riga, sten, testaStemma, tinte } from "./disegno/pezzi.js";
+import { aggiungi, comandi, lista, medaglio, momento, riga, sten, testaStemma, tinte } from "./disegno/pezzi.js";
 import { apriSchedaPg, classeDi, comeStaPg, davanti, quantoPf } from "./pagine/gruppo.js";
 import { apriPersonaggio } from "./tavolo.js";
 import { totaleIniziativa, ordina, pariConPrecedente, avanza, indietro } from "./regole/combattimento.js";
@@ -269,7 +269,7 @@ function proponiFine(chiave) {
 }
 /* chiuderlo a mano vale per tutti e non si annulla: il primo tocco chiede, il secondo (entro quattro secondi) chiude */
 let chiude = false, tChiude = 0;
-const tastoChiudi = (nome, chiede) => `<button type="button" class="b${chiude ? " rosso" : ""}" data-az="chiudi">${chiude ? chiede : nome}</button>`;
+const voceChiudi = (nome, chiede) => [`data-az="chiudi"`, "bandiera", chiude ? chiede : nome, chiude ? "rosso" : "male"];
 async function chiudiScontro(vittoria) {
   const fine = { round: SC.round || 1, giocato: SC.stato === "in corso", vittoria: !!vittoria,
     sconfitti: nemiciCaduti(statoNemici(SC.id)), danni: danniPerGiocatore(SC.id) };
@@ -492,28 +492,30 @@ function htmlTiri() {
   const righe = mancano.map(p => riga({ cl: "con-ste", prima: segnoDi(p).segno, n: esc(nomeVoce(p)), s: png(p) ? "tira l'app" : "deve ancora tirare", dopo: posso.includes(p) ? `<button type="button" class="b${dm ? " piccolo" : " pieno"}" data-az="${dm ? "mtira" : "tira"}" data-id="${esc(p.id)}">Tira</button>` : "" }));
   return `${stendardi()}<div class="turno-t"><div><h1>Tirate l'iniziativa</h1><p class="sotto">${mancano.length ? `${mancano.length === 1 ? "Manca" : "Mancano"} ${esc(elencoNomi(mancano.map(nomeVoce)))}` : "Hanno tirato tutti: si comincia"}</p></div></div>
     ${righe.length ? `<section class="stretto">${lista(righe)}<p class="poco" style="margin-top:14px">${dm ? "Quando hanno tirato tutti si parte da soli. Se qualcuno non può farlo dal suo telefono, tira tu al posto suo." : "Quando hanno tirato tutti si parte da soli."}</p></section>` : ""}
-    ${dm ? `<div class="azioni">${tastoChiudi("Annulla lo scontro", "Annullare davvero?")}</div>` : ""}`;
+    ${dm ? comandi([voceChiudi("Annulla lo scontro", "Annullare davvero?")]) : ""}`;
 }
 
+/* sul telefono passare il turno è sempre lì, sotto il pollice: fermo sopra il menu mentre la pagina scorre. Sul computer sta accanto al titolo */
+const aFondo = h => `<div class="a-fondo" data-mk="a-fondo">${h}</div>`;
 /* ---------- i turni, per il master ---------- */
 const poi = () => { const d = dopoDi(SC, fuoriGioco); return `Round ${SC.round}${d.voce && d.voce.id !== (attivo() || {}).id ? `, poi ${visibile(d.voce) ? esc(nomeConConta(d.voce)) : "il master"}` : ""}`; };
 const leggero = () => scontroLeggero(opzioni());
 /* chi si ha davanti: un personaggio con il cuore, lo scudo e come sta, o una creatura con quello che fa */
 function pannello(v, tocca) {
   const o = SC.ordine || [], i = o.findIndex(x => x.id === v.id), pari = i > 0 && pariConPrecedente(o, i);
-  const scambia = pari ? `<button type="button" class="b" data-az="scambia" data-i="${i}">Passa prima di ${esc(nomeConConta(o[i - 1]))}</button>` : "";
+  const scambia = pari ? [`data-az="scambia" data-i="${i}"`, "ordine", `Passa prima di ${esc(nomeConConta(o[i - 1]))}`] : null;
   if (creature(v)) return htmlAgisce(v.id, SC, { tocca, leggero: leggero(), altro: scambia }) || `<div class="chi-agisce" data-mk="${esc(v.id)}"><h2>${esc(nomeVoce(v))}</h2><p class="poco">A terra.</p></div>`;
   const r = PERSONAGGI[v.id] && riepilogoDi(v.id), id = esc(v.id);
-  if (!r) return `<div class="chi-agisce" data-mk="${id}"><h2>${esc(v.nome)}</h2><p class="poco">${PERSONAGGI[v.id] ? "In congedo: per vedere la sua scheda richiama il personaggio dal Tavolo." : "Non ha una scheda: i punti ferita li tiene chi gioca."}</p>${scambia ? `<div class="azioni">${scambia}</div>` : ""}</div>`;
+  if (!r) return `<div class="chi-agisce" data-mk="${id}"><h2>${esc(v.nome)}</h2><p class="poco">${PERSONAGGI[v.id] ? "In congedo: per vedere la sua scheda richiama il personaggio dal Tavolo." : "Non ha una scheda: i punti ferita li tiene chi gioca."}</p>${comandi([scambia])}</div>`;
   return `<div class="chi-agisce" data-mk="${id}">${davanti({ segno: stemma(r.stemma, { piena: true }), nome: r.nome, sotto: esc(classeDi(r)), pf: { ora: r.hp, max: r.max, temp: r.temp }, segna: `data-apri="pf@${id}"`, ca: r.ca, difesa: `data-apri="num:ca@${id}"` })}
-    ${comeStaPg(v.id)}<div class="azioni"><button type="button" class="b" data-az="apri-pg" data-id="${id}">Apri la scheda</button>${scambia}</div></div>`;
+    ${comeStaPg(v.id)}${comandi([[`data-az="apri-pg" data-id="${id}"`, "scheda", "Apri la scheda"], scambia])}</div>`;
 }
 function turniMaster() {
   const a = attivo(), chi = davantiA(a), pc = suComputer(), spento = inVolo ? " disabled" : "", primo = SC.round <= 1 && SC.turno === 0;
-  const comandi = `<div class="coppia"><button type="button" class="b" data-az="indietro"${primo || inVolo ? " disabled" : ""}>Indietro</button><button type="button" class="b pieno" data-az="fine"${spento}>Fine turno</button></div>`;
-  return `${stendardi()}<div class="turno-t"><div><h1>Turno di ${a ? esc(nomeConConta(a)) : "…"}</h1><p class="sotto">${poi()}</p></div>${pc ? comandi : ""}</div>${pc ? "" : `<div class="turno-t">${comandi}</div>`}
+  const passa = `<div class="coppia"><button type="button" class="b" data-az="indietro"${primo || inVolo ? " disabled" : ""}>Indietro</button><button type="button" class="b pieno" data-az="fine"${spento}>Fine turno</button></div>`;
+  return `${stendardi()}<div class="turno-t"><div><h1>Turno di ${a ? esc(nomeConConta(a)) : "…"}</h1><p class="sotto">${poi()}</p></div>${pc ? passa : ""}</div>
     ${partiScontro({ leggero: leggero() }).attacchiMaster ? htmlMaster() : ""}${chi ? pannello(chi, a && chi.id === a.id) : ""}${htmlSconfitti(SC)}
-    <div class="azioni fine-s"><button type="button" class="b" data-nz="entra">Fai entrare qualcuno</button>${tastoChiudi("Chiudi lo scontro", "Chiudere davvero?")}</div>`;
+    <section class="fine-s"><header><h2>Lo scontro</h2></header>${comandi([[`data-nz="entra"`, "entra", "Fai entrare qualcuno"], voceChiudi("Chiudi lo scontro", "Chiudere davvero?")])}</section>${pc ? "" : aFondo(passa)}`;
 }
 /* telefono: un altro della fila, in un foglio. Un personaggio è lo stesso foglio del Tavolo */
 function apriGuardo(id) {
@@ -537,14 +539,15 @@ function turniGiocatore() {
   /* chi ne porta due nello stesso scontro legge per quale dei due tocca a lui: la scheda aperta può essere quella dell'altro */
   const sotto = `${a && mio(a.id) && miei.length > 1 ? `Con ${esc(a.nome)}. ` : ""}${poi()}`;
   const testa = (t, dopo = "", cl = "") => `<div class="turno-t${cl}"><div><h1>${t}</h1><p class="sotto">${sotto}</p></div>${dopo}</div>`;
+  const tocca = a && mio(a.id), pc = suComputer(), fine = `<button type="button" class="b rosso" data-az="fine"${inVolo ? ` disabled data-perche="Un attimo: sto passando il turno"` : ""}>Fine turno</button>`;
   const dentro = () => {
     /* scontro leggero: tutto ciò che si può fare. Senza scheda (chi gioca «a mano») resta una nota */
-    if (a && mio(a.id)) return (!parti.azioni && htmlPossibilita(a, SC, { passando: inVolo, sotto }))
-      || `${testa("Tocca a te", `<button type="button" class="b rosso" data-az="fine"${inVolo ? " disabled" : ""}>Fine turno</button>`, " mio")}<div class="tt">${parti.azioni ? htmlGiocatore(a) : `<p class="poco">Tira i tuoi dadi e segna i punti ferita sulla scheda. Quando hai finito, passa il turno.</p>`}</div>`;
+    if (tocca) return testa("Tocca a te", pc ? fine : "", " mio") + (!parti.azioni && htmlPossibilita(a, SC)
+      || `<div class="tt">${parti.azioni ? htmlGiocatore(a) : `<p class="poco">Tira i tuoi dadi e segna i punti ferita sulla scheda. Quando hai finito, passa il turno.</p>`}</div>`);
     const titolo = !a || !visibile(a) ? "Turno del master" : `Turno di ${esc(nomeConConta(a))}`, reagisce = miei.length && parti.reazione;
     return `${testa(titolo, reagisce ? `<button type="button" class="b" data-az="reazione">Usa la reazione</button>` : "", " mio")}${miei.length && !reagisce ? htmlAttesa(miei.map(v => ({ id: v.id, nome: v.nome })), SC, schedaAperta()) : ""}`;
   };
-  return `<div class="compatta${suComputer() ? "" : " sotto-stretta"}">${stendardi()}${dentro()}${comeStanno()}</div>`;
+  return `<div class="compatta${pc ? "" : " sotto-stretta"}">${stendardi()}${dentro()}${comeStanno()}${tocca && !pc ? aFondo(fine) : ""}</div>`;
 }
 
 /* ---------- chi cade ----------

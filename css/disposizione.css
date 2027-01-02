@@ -18,14 +18,16 @@
 @media (hover:hover){.pc .altro:hover{translate:0 8px}}
 :where(.app) .menu{position:relative}
 :where(.app) .menu svg{overflow:visible}:where(.app) .menu svg > *{transform-origin:12px 12px}   /* i gesti delle icone: js/disegno/gesti.js */
-.pc .menu{display:grid;gap:2px;margin-top:20px}
-.pc .menu::before{content:"";position:absolute;inset:0 0 auto;height:var(--alta,42px);border-radius:12px;background:var(--velo-2);transform:translateY(calc((100% + 2px)*var(--i)));transition:transform .36s var(--molla),opacity .2s}
+.pc .menu{--capsula:color-mix(in srgb,var(--ink) 10%,var(--fondo));display:grid;gap:2px;margin-top:20px}
+.pc .menu::before{content:"";position:absolute;inset:0 0 auto;height:var(--alta,42px);border-radius:12px;background:var(--capsula);transform:translateY(calc((100% + 2px)*var(--i)));transition:transform .36s var(--molla),opacity .2s}
 .pc .menu button{position:relative;height:var(--alta,42px);padding:0 14px;border-radius:12px;font-weight:500;color:var(--ink-2);display:flex;align-items:center;gap:13px;transition:color .15s}
 .pc .menu svg{width:20px;height:20px;opacity:.75}
 @media (hover:hover){.pc .menu button:hover{color:var(--ink)}}
 :where(.app) .menu button[aria-current]{color:var(--ink)}
 .pc .menu button[aria-current]{font-weight:700}
-:where(.app) .menu button[aria-current] svg{color:var(--oro);opacity:1}
+/* la voce scelta è la stessa icona, riempita; gli incavi prendono il colore che ha dietro */
+:where(.app) .menu button[aria-current] svg{color:var(--oro);opacity:1;fill:currentColor}
+.app .menu [aria-current] .incavo{stroke:var(--capsula)}.app .menu [aria-current] circle.incavo{fill:var(--capsula)}.app .menu [aria-current] :is(.filo,path.incavo){fill:none}
 :where(.app) .menu.nessuna::before{opacity:0}
 .pc .piede{margin-top:auto;padding-top:12px;display:flex;align-items:center;gap:6px}
 .pc .piede button{display:flex;align-items:center;gap:9px;height:40px;padding:0 12px 0 9px;border-radius:12px;font-size:var(--t5);color:var(--ink-2)}
@@ -170,10 +172,10 @@
 }
 
 /* ===================== TELEFONO: lo stendardo in cima, le pagine sotto il pollice ===================== */
-/* --su: dove finisce l'orologio del telefono; --giu: quanto il menu sta staccato dal fondo */
-.tel .app{--celle:3;--med:62px;--su:max(10px,env(safe-area-inset-top,0px));--giu:max(14px,calc(env(safe-area-inset-bottom,0px) - 8px))}
-.tel .corpo{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(74px + var(--su)) var(--lati) calc(98px + var(--giu))}
-.tel .app:has(> .diretta) .corpo{padding-bottom:calc(168px + var(--giu))}
+/* --su: dove finisce l'orologio del telefono; --giu: lo spazio sotto le icone del menu, con la riga per tornare alla Home; --barra: quanto è alto il menu in tutto */
+.tel .app{--celle:3;--med:62px;--su:max(10px,env(safe-area-inset-top,0px));--giu:max(8px,calc(env(safe-area-inset-bottom,0px) - 4px));--barra:calc(52px + var(--giu))}
+.tel .corpo{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(74px + var(--su)) var(--lati) calc(30px + var(--barra))}
+.tel .app:has(> .diretta) .corpo{padding-bottom:calc(98px + var(--barra))}
 .tel .corpo.prima{padding-top:0}
 /* nella pagina del turno il posto della striscia lo tiene il contenuto: una barra che si ferma in alto si misura dal bordo, non dal margine */
 .tel .corpo.turni-su{padding-top:0}
@@ -183,6 +185,7 @@
 .tel .stato{--col:2!important;margin-top:20px}
 .tel .fatti{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:12px;margin-top:22px}
 .tel .fatti[style*="--n:2"]{gap:28px}
+.tel .pag > .fatti > *{justify-items:center;text-align:center}
 .tel .testa + .scelta{margin-top:18px}
 .tel .mosse > section{margin-top:34px}
 .tel .mosse > section:first-child{margin-top:26px}
@@ -206,16 +209,26 @@
 .tel .davanti h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tel .davanti .poco{font-size:var(--t5);line-height:1.25;color:var(--ink-2)}
 
-/* la barra in basso: solo le icone, sospesa sopra la pagina */
-.tel .menu{position:absolute;z-index:6;left:20px;right:20px;bottom:var(--giu);height:62px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:5px;border-radius:31px;background:color-mix(in srgb,var(--alto) 72%,transparent);backdrop-filter:blur(22px) saturate(1.500);-webkit-backdrop-filter:blur(22px) saturate(1.500);box-shadow:inset 0 0 0 .5px rgba(255,246,232,.2),0 10px 30px rgba(0,0,0,.42)}
-.tel .menu::before{content:"";position:absolute;inset:5px auto 5px 5px;width:calc((100% - 10px)/var(--n));border-radius:26px;background:var(--velo-2);transform:translateX(calc(100%*var(--i)));transition:transform .4s var(--molla),opacity .2s}
-.tel .menu button{position:relative;display:grid;place-items:center;border-radius:26px;color:var(--ink-2);transition:color .2s,scale .2s}
+/* la barra in basso: piatta, larga quanto lo schermo, dello stesso colore della pagina. Solo le icone: quella scelta è piena, su una capsula morbida.
+   L'ha scelta Cosimo da un'immagine: niente pillola sospesa, niente bordo, niente ombra */
+.tel .menu{--capsula:color-mix(in srgb,var(--ink) 13%,var(--fondo));position:absolute;z-index:6;inset:auto 0 0;height:var(--barra);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:8px 0 var(--giu);background:var(--fondo)}
+.tel .menu::before{content:"";position:absolute;top:8px;left:0;width:calc(100%/var(--n));height:44px;background:var(--capsula);clip-path:inset(0 calc(50% - 34px) round 22px);transform:translateX(calc(100%*var(--i)));transition:transform .4s var(--molla),opacity .2s}
+.tel .menu button{position:relative;display:grid;place-items:center;border-radius:22px;color:var(--ink-3);transition:color .2s,scale .2s}
+.tel .menu button::after{content:"";position:absolute;inset:-8px 0}
+.tel .menu button[aria-current],.tel .menu button[aria-current] svg{color:var(--ink)}
 .tel .menu button:active{scale:.9}
 .tel .menu svg{width:25px;height:25px}
 .tel .menu span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.app .tel-sotto{position:absolute;z-index:5;left:0;right:0;bottom:0;height:calc(104px + var(--giu));background:linear-gradient(transparent,var(--fondo) 78%);pointer-events:none}
-.tel .app:has(> .diretta) > .tel-sotto{height:calc(174px + var(--giu))}
-.tel .diretta{position:absolute;z-index:6;left:20px;right:20px;bottom:calc(72px + var(--giu));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--filo-2) 34%,transparent),0 10px 26px rgba(0,0,0,.4)}
+.app .tel-sotto{position:absolute;z-index:5;left:0;right:0;bottom:var(--barra);height:26px;background:linear-gradient(transparent,var(--fondo));pointer-events:none}
+.tel .app:has(> .diretta) > .tel-sotto{height:94px;background:linear-gradient(transparent,var(--fondo) 55%)}
+/* quello che si fa sempre (passare il turno): fermo sopra il menu mentre la pagina scorre */
+.tel .a-fondo{position:sticky;z-index:4;bottom:-30px;margin:auto calc(-1*var(--lati)) -30px;padding:30px var(--lati) 12px;background:linear-gradient(transparent,var(--fondo) 28px)}
+.tel .a-fondo .b{width:100%;min-height:54px;border-radius:16px;font-size:var(--t4)}
+.tel .a-fondo .coppia{margin:0}
+.tel .a-fondo .coppia .b.pieno{flex:2}
+.tel .app:has(> .corpo:not([hidden]) .a-fondo) > .tel-sotto{display:none}
+.tel .corpo:has(.a-fondo) > .pag{min-height:100%}.tel .corpo:has(.a-fondo) > .pag,.tel .compatta:has(> .a-fondo){display:flex;flex-direction:column}.tel .compatta:has(> .a-fondo){flex:1}
+.tel .diretta{position:absolute;z-index:6;left:20px;right:20px;bottom:calc(10px + var(--barra));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--filo-2) 34%,transparent),0 10px 26px rgba(0,0,0,.4)}
 
 /* lo stendardo arrotolato: nelle altre pagine, e quando la prima scorre. Il colore dice quanti PF restano, da sinistra */
 .app .stretta{position:absolute;z-index:7;inset:0 0 auto;display:grid;grid-template-columns:28px minmax(0,1fr) auto auto;align-items:center;gap:0 12px;width:100%;height:calc(58px + var(--su));padding:calc(2px + var(--su)) 20px 16px;color:#fff8ee;filter:drop-shadow(0 8px 14px rgba(0,0,0,.42));transition:transform .38s var(--molla)}
@@ -265,15 +278,15 @@
 .tel .turni li{max-width:84px}
 .tel .turni .ora{max-width:92px}
 .tel .turni .chi-e{display:none}
-.tel .turni .pen{height:calc(130px + var(--su))}
+.tel .turni .pen{height:calc(130px + var(--su));padding-top:calc(3px + var(--su))}
 .tel .turni .ora .pen{height:calc(162px + var(--su))}
-.tel .turni .ini{top:calc(3px + var(--su))}
 .tel .sotto-stretta .turni{margin-top:-38px}
-.tel .sotto-stretta .turni .pen{height:160px}
+.tel .sotto-stretta .turni .pen{height:160px;padding-top:42px}
 .tel .sotto-stretta .turni .ora .pen{height:192px}
-.tel .sotto-stretta .turni .ini{top:42px}
 .tel .compatta .turni .pen{height:134px}
 .tel .compatta .turni .ora .pen{height:162px}
+.tel .compatta .turni:has(.val:not(:empty)) .pen{height:153px}
+.tel .compatta .turni:has(.val:not(:empty)) .ora .pen{height:181px}
 .app .compatta .turni .val:empty{display:none}
 /* quanti ne restano di un gruppo: sul telefono sta stretto sotto alla losanga */
 .tel .compatta .turni .pen:has(.val:not(:empty)){padding-bottom:20px}

@@ -302,7 +302,8 @@ export function possibilita(d, { chiave, reazione = true, vivi = null, pozioniBo
 
   const incorso = d.incantesimi.find(i => i.n === d.conc) || null;
   return { ...S, armi, manovre, movimento, fermo, avvisi: d.condizioni.filter(c => !SENZA_PESO.includes(c.nome)), attacchi: { ...attacchiDelTurno(d.az, chiave, d.perAzione), segnati: attacchiSegnati(d.az, chiave, d.perAzione) }, magia: d.magia,
-    stato: { azione: st.puoAttaccare, inAttacco: st.inAttacco, restano: st.raggi ? 0 : st.restano, azioni: st.azioniLibere, bonus: !st.bonus, reazione },
+    stato: { azione: st.puoAttaccare, inAttacco: st.inAttacco, restano: st.raggi ? 0 : st.restano, azioni: st.azioniLibere, bonus: !st.bonus, reazione,
+      segni: Array.from({ length: st.totAzioni }, (_, i) => i < st.totAzioni - st.azioniLibere - (st.inAttacco ? 1 : 0) ? 1 : 0) },
     attivo: d.conc ? { nome: d.conc, su: (d.effetto && d.effetto.nome) || "", testo: incorso ? senzaCosto(incorso.t) : "", caduto } : null,
     impetuosa: !fermo && impetuosaPronta(d.az, chiave, d.perAzione, d.impetuose) ? { restano: d.impetuose.max - d.impetuose.usate } : null };
 }

@@ -17,7 +17,7 @@ import { nuovaSezione, rinominaSezione, sezioniDi, spostaSezione, togliSezione }
 import { conUnita, parolaPiuLunga } from "../regole/testo.js";
 import { maxSintonia, rigaZaino } from "../regole/zaino.js";
 import { magicoDi, nomeMagico } from "../disegno/mosse.js";
-import { esc, fatti, ico, interr, lista, medaglio, passi, riga, scelta, segno, stemma, tinte } from "../disegno/pezzi.js";
+import { FR, esc, fatti, ico, interr, lista, medaglio, passi, riga, scelta, segno, stemma, tinte } from "../disegno/pezzi.js";
 import { CLASSI_PRONTE } from "../disegno/immagini.js";
 import { indirizzoPronto, ritrattoDi } from "../disegno/ritratti.js";
 import { sceltaStemma, toccoStemma } from "../disegno/sceltaStemma.js";
@@ -46,8 +46,7 @@ const FOGLI = {
     vedi() {
       const { C } = ctx, chi = ctx.chiGioca ? ctx.chiGioca() : "", [razza, ...resto] = C.tags;
       return `<div class="ste-t${ritrattoDi(C.id) ? " volto" : ""}"><div class="ste-g">${stemma(C.stemma, { piena: true })}</div><div><h2 style="--lettere:${Math.max(1, parolaPiuLunga(C.name))}">${esc(C.name)}</h2><p class="poco">${esc([C.classe, C.sub].filter(Boolean).join(", "))}</p></div></div>
-        ${voci("", [razza && ["Razza", esc(razza)], resto.length && ["In breve", esc(resto.join(", "))], chi && ["Chi gioca", esc(chi)], ["Ritratto e stemma", `<button type="button" class="b piccolo" data-stato="stemma">Cambia</button>`]].filter(Boolean))}
-        ${ctx.conto ? `<button type="button" class="b largo" data-stato="conto">${tu(ctx, "Personaggi e campagne", "Chi sei e campagne")}</button>` : ""}`;
+        ${voci("", [razza && ["Razza", esc(razza)], resto.length && ["In breve", esc(resto.join(", "))], chi && ["Chi gioca", esc(chi)], ["Ritratto e stemma", `<button type="button" class="b piccolo" data-stato="stemma">Cambia</button>`], ctx.conto && [`<button type="button" class="vai" data-stato="conto">${tu(ctx, "Personaggi e campagne", "Chi sei e campagne")}</button>`, FR]].filter(Boolean))}`;
     },
     comandi: () => [{ id: "chi", nome: "Modifica", tono: "up", fai: () => ctx.apri("chi") }],
     tocco(b, p) { const q = b.dataset.stato; if (q === "stemma") apriStato(ctx, "stemma", "", { indietro: () => apriStato(ctx, "io") }); else if (q === "conto") { p.chiudi(); ctx.conto(); } else return false; return true; },

@@ -26,7 +26,7 @@ import { nudo } from "../regole/origine.js";
 import { elencoNomi } from "../regole/gruppo.js";
 import { elencoScelte } from "../scelteFinestra.js";
 import { arma, colore, gruppo, gruppoAperto, inFila, magicoDi, mossa, nomeMagico, rigaSlot, usi } from "../disegno/mosse.js";
-import { FR, aggiungi as piuAtt, conLettere, cuore, esc, fatti, figura, ico, interr, lettera, lista, medaglio, medaglioNumero, medaglioUsi, passi, postoLibero, riga as rigaP, scelta, scudo, sten, stemma, testa, tinte } from "../disegno/pezzi.js";
+import { FR, aggiungi as piuAtt, comandi, conLettere, cuore, esc, fatti, figura, ico, interr, lettera, lista, medaglio, medaglioNumero, medaglioUsi, passi, postoLibero, riga as rigaP, scelta, scudo, sten, stemma, testa, tinte } from "../disegno/pezzi.js";
 
 let F = null, aperta = "";
 export const impostaGioco = f => { F = f; };
@@ -71,7 +71,6 @@ export function stato({ C, S, X }, col = 3, chi = "") {
 const morte = ({ C, S }) => { if (S.hp > 0 && !S.deathS && !S.deathF) return ""; const a = avvisoMorte(S), morto = statoMorte(S) === "morto", f = C.femminile ? "a" : "o", tre = (k, n) => `<div class="riga-m"><span>${n}</span><span class="los pips">${posti((S.segni || {})[k], S[k], 3, true).reduce((v, i) => (v[i] = 1, v), [0, 0, 0]).map((x, i) => `<button type="button" class="pip${x ? " on" : ""}" data-dk="${k}" data-i="${i}" aria-pressed="${!!x}" aria-label="${n}, tiro ${i + 1}"><i></i></button>`).join("")}</span></div>`;
   return `<section class="morte" data-mk="morte"><header><h2>${esc((morto ? `Mort${f}` : a.etichetta) || "Tiri contro la morte")}</h2></header>${tre("deathS", "Successi")}${tre("deathF", "Fallimenti")}${morto ? `<p class="poco">Se qualcuno può riportarl${f} in vita, si rialza con 1 PF. Altrimenti si dice addio, e si entra con un personaggio nuovo.</p><div class="due-b"><button type="button" class="b" data-fa="rivive">È tornat${f} in vita</button><button type="button" class="b" data-fa="addio">Dire addio</button></div>` : a.nota ? `<p class="poco">${esc(a.nota)}</p>` : ""}</section>`; };
 /* il livello concesso dal master, il 1° livello da completare, una scelta rimasta indietro: una cosa per volta */
-const ANNULLA_LIV = `<button type="button" class="b piccolo" data-fa="annullaLiv">Annulla l'ultimo livello</button>`;
 function daFare() {
   const lv = F.livello(), a = lv.avvisi[0]; if (!a) return "";
   return `<div class="manca" data-mk="manca"><p><b>${esc(a.testo)}</b><span class="poco">${esc(a.sopra)}</span></p><button type="button" class="b pieno" data-fa="${a.fa}">${a.fa === "sali" ? "Sali" : "Scegli"}</button></div>`;
@@ -79,7 +78,8 @@ function daFare() {
 
 /* ---------- Scheda ---------- */
 /* sotto a un elenco, ciò che si è tolto e si può rimettere */
-const tolti = (D, tipo) => { const v = D.via.filter(x => x.tipo === tipo); return v.length ? `<button type="button" class="b piccolo tolti" data-apri="via:${tipo}">${v.length === 1 ? `Tolto: ${esc(v[0].nome)}` : `${v.length} tolti`}</button>` : ""; };
+const viaDa = (D, tipo) => { const v = D.via.filter(x => x.tipo === tipo); return v.length && [`data-apri="via:${tipo}"`, "occhio", v.length === 1 ? `Tolto: ${esc(v[0].nome)}` : `${v.length} tolti`]; };
+const tolti = (D, tipo) => { const v = viaDa(D, tipo); return v ? `<button type="button" class="b piccolo tolti" ${v[0]}>${v[2]}</button>` : ""; };
 /** Gli attacchi: due numeri in colonna; il potere che un'arma ha dentro sta subito sotto, con il suo nome e le losanghe. */
 export function attacchi(D, { titolo = "Attacchi", dopo = true, conNota = true, voci = [] } = {}) {
   const { C, S, X } = D, att = tabellaAttacchi(X, S), nota = conNota && C.atkNota ? C.atkNota(X.L) : "", ris = new Map(tabellaRisorse(C, S, X).map(r => [r.k, r]));
@@ -98,12 +98,12 @@ export const gemma = (C, S, r, x = {}) => medaglioUsi(figuraDi(r.nome, "altro"),
 export const quantoResta = r => !r.restano ? (r.max > 1 ? "finiti" : "già usato") : r.max > 1 ? `${r.restano} su ${r.max}` : "disponibile";
 /* sul telefono una griglia di medaglioni: si tocca tutto il medaglione, e da lì si usa. Le file corte stanno in mezzo */
 export const inGriglia = v => { const col = aTre(v.length); return `<ul class="poteri">${v.map((x, i) => `<li style="grid-column:${col[i]}/span 2">${x}</li>`).join("")}</ul>`; };
-const riposi = () => F.scrive() ? `<div class="coppia riposi"><button type="button" class="b" data-apri="riposo:breve">Riposo breve</button><button type="button" class="b" data-apri="riposo:lungo">Riposo lungo</button></div>` : "";
+const RIPOSI = [[`data-apri="riposo:breve"`, "fuoco", "Riposo breve"], [`data-apri="riposo:lungo"`, "luna", "Riposo lungo"]];
 export function risorse(D, { tel = false } = {}) {
   const { C, S, X } = D, l = tabellaRisorse(C, S, X), col = colore(C);
   const potere = r => `<button type="button" class="potere" data-apri="ris:${esc(r.k)}">${gemma(C, S, r)}<b>${esc(r.nome)}</b><small>${esc(r.torna || "")}</small><span class="sr">, ${quantoResta(r)}</span></button>`;
   const mossa = r => riga({ cl: "mossa", prima: medaglio(figuraDi(r.nome, "altro"), col, { piatto: true, usi: r.restano / Math.max(1, r.max) }), apre: `ris:${r.k}`, n: esc(r.nome), s: esc(r.torna || ""), dopo: conta(S, r) });
-  return `<section data-mk="risorse"><header><h2>Risorse</h2>${piu("ris", "Una risorsa")}</header>${l.length ? (tel ? inGriglia(l.map(potere)) : lista(l.map(mossa))) : `<p class="poco">Niente da contare: qui ci sta tutto quello che ha degli usi.</p>`}${tolti(D, "ris")}${riposi()}</section>`;
+  return `<section data-mk="risorse"><header><h2>Risorse</h2>${piu("ris", "Una risorsa")}</header>${l.length ? (tel ? inGriglia(l.map(potere)) : lista(l.map(mossa))) : `<p class="poco">Niente da contare: qui ci sta tutto quello che ha degli usi.</p>`}${tolti(D, "ris")}${!tel && F.scrive() ? comandi(RIPOSI) : ""}</section>`;
 }
 const munizioni = ({ S }) => { const mun = scorte(S, opzioni().munizioniInfinite); return mun.length ? `<section data-mk="munizioni"><header><h2>Munizioni</h2></header>${lista(mun.map(m => riga({ apre: `mun:${m.id}`, n: esc(m.nome), dopo: passi(`data-mun="${esc(m.id)}" data-d="-1"${m.n ? "" : " disabled"}`, `data-mun="${esc(m.id)}" data-d="1"`, m.n) })))}</section>` : ""; };
 /** Quanto resta a ognuno, a colpo d'occhio, per il master: gli stessi medaglioni. */
@@ -112,7 +112,7 @@ export const medaglioni = ({ C, S, X }, chi) => { const v = tabellaRisorse(C, S,
 function scheda(d, D) {
   const testaS = d.tel ? `<div class="p1" data-mk="p1">${grande(D)}${altro(F.altro())}</div>` : testa("Scheda", F.scrive() ? piuAtt(`data-apri="agg"`) : "");
   /* sul telefono gli attacchi e le munizioni stanno nella pagina Azioni; sul computer c'è posto anche qui */
-  return `${testaS}${numeri(D.X)}${daFare()}${morte(D)}${stato(D, d.tel ? 2 : 3)}${risorse(D, d)}${d.tel ? `<div class="sotto-l">${piu("", "Aggiungi alla scheda")}</div>` : munizioni(D) + attacchi(D)}`;
+  return `${testaS}${numeri(D.X)}${daFare()}${morte(D)}${stato(D, d.tel ? 2 : 3)}${risorse(D, d)}${!d.tel ? munizioni(D) + attacchi(D) : F.scrive() ? comandi([...RIPOSI, [`data-apri="agg"`, "piu", "Aggiungi alla scheda"]]) : ""}`;
 }
 
 /* ---------- Azioni: che cosa si può fare, diviso per quello che costa (js/regole/azioni.js) ---------- */
@@ -171,7 +171,7 @@ function abilita(d, { C, X }) {
   return `${testa("Abilità", piu("num"))}${d.tel ? meta("abilita", "abilita") : ""}<div class="mis" data-mk="abilita">${sei(car)}
     <section class="salvi"><header><h2>Tiri salvezza</h2></header>${sei(ts)}</section>
     <section class="abi-s"><header><h2>Abilità</h2><button type="button" class="comp" data-apri="num:comp">competenza ${sg(X.P)}</button></header><ul class="abi-l">${X.skills.map(una).join("")}</ul></section>
-    <section class="passive"><header><h2>Sensi passivi</h2></header>${fatti([[X.passive.percezione, "percezione", "num:pp"], [X.passive.intuizione, "intuizione", "num:ab:Intuizione"], [X.passive.indagare, "indagare", "num:ab:Indagare"]])}</section></div>`;
+    <section class="passive"><header><h2>Sensi passivi</h2></header><ul class="abi-l">${[["Percezione", X.passive.percezione, "num:pp"], ["Intuizione", X.passive.intuizione, "num:ab:Intuizione"], ["Indagare", X.passive.indagare, "num:ab:Indagare"]].map(([n, v, k]) => `<li><button type="button" class="ab" data-apri="${k}"><span>${n}</span><span class="n">${v}</span></button></li>`).join("")}</ul></section></div>`;
 }
 
 /* ---------- Privilegi: il cammino ---------- */
@@ -182,13 +182,15 @@ function privilegi(d, D) {
   const dice = p => { const u = p.usi; return u && !u.restano ? (u.max > 1 ? "finiti" : "già usato") : [p.quando || p.da, u && u.max > 1 ? `${u.restano} su ${u.max}` : ""].filter(Boolean).join(", "); };
   const passo = p => `<li class="passo${su(p.apri)}"><button type="button" data-apri="${p.apri}">${medaglio(p.figura, col, { usi: p.usi ? p.usi.restano / Math.max(1, p.usi.max) : null })}${p.liv ? `<span class="liv n">${p.liv}°</span>` : ""}<b>${esc(p.nome)}</b><small>${esc(dice(p))}</small></button></li>`;
   const poi = (g, p) => `<li class="passo poi${su(`gru:${p.gruppo}`)}"><button type="button" data-apri="gru:${esc(p.gruppo)}">${medaglio(p.figura, col, { poi: true })}<span class="liv n">${p.liv}°</span><b>${esc(p.nome)}</b><small>il prossimo</small></button></li>`;
-  const scelte = elencoScelte(lv.daFare, F.scrive()), n = d.tel ? 3 : 5, quanti = g => Math.min(n, Math.max(g.poteri.length, Math.ceil(g.titolo.length / 13)));
+  const scelte = elencoScelte(lv.daFare, F.scrive());
+  /* ciò che non sale di livello è un elenco: il medaglione, il nome e che cosa fa (o quanti usi restano) */
+  const voce = p => riga({ cl: "mossa", apre: p.apri, prima: medaglio(p.figura, col, { piatto: true, usi: p.usi ? p.usi.restano / Math.max(1, p.usi.max) : null }), n: esc(p.nome), s: esc(conUnita((p.usi && dice(p)) || p.testo || dice(p))) });
   return `${testa("Privilegi", piu("priv"))}${d.tel ? meta("abilita", "privilegi") : ""}<div data-mk="privilegi">
     ${scelte ? `<section class="da-scegliere"><header><h2>Da scegliere</h2></header>${scelte}</section>` : ""}
     ${c.classi.map(g => `<section class="classe" data-mk="c${esc(g.id)}"><header><h2><button type="button" data-apri="gru:${esc(g.id)}">${esc(g.nome)}</button></h2><span class="poco">livello ${g.livello}${g.sotto ? `, ${esc(g.sotto)}` : ""}</span></header><ol class="cammino">${g.poteri.map(passo).join("")}${g.poi ? poi(g, g.poi) : ""}</ol></section>`).join("")}
-    <div class="gruppi">${c.altri.map(g => `<section style="--quanti:${quanti(g)}" data-mk="g${esc(g.id)}"><header><h2><button type="button" data-apri="gru:${esc(g.id)}">${esc(g.titolo)}</button></h2></header><ul class="cammino sciolto">${g.poteri.map(passo).join("")}</ul></section>`).join("")}</div>
+    <div class="gruppi">${c.altri.map(g => `<section data-mk="g${esc(g.id)}"><header><h2><button type="button" data-apri="gru:${esc(g.id)}">${esc(g.titolo)}</button></h2></header>${lista(g.poteri.map(voce))}</section>`).join("")}</div>
     <section data-mk="competenze"><header><h2>Competenze</h2>${piu("kv", "Una competenza")}</header>${C.kv.length ? `<dl class="comp">${C.kv.map(([a, b], i) => `<div><dt>${esc(a)}</dt><dd><button type="button" data-apri="kv:${i}">${esc(b)}</button></dd></div>`).join("")}</dl>` : `<p class="poco">Lingue, strumenti, armature: con «Una competenza» le scrivi tu.</p>`}</section>
-    <div class="sotto-l">${lv.righe.length ? `<button type="button" class="b piccolo" data-apri="scelte">Le scelte dei livelli</button>` : ""}${lv.puoSalire && F.scrive() ? `<button type="button" class="b piccolo" data-fa="sali">Sali di livello</button>` : ""}${lv.puoAnnullare ? ANNULLA_LIV : ""}${tolti(D, "priv")}</div></div>`;
+    ${comandi([lv.righe.length && [`data-apri="scelte"`, "abilita", "Le scelte dei livelli"], viaDa(D, "priv"), lv.puoSalire && F.scrive() && [`data-fa="sali"`, "su", "Sali di livello"], lv.puoAnnullare && [`data-fa="annullaLiv"`, "annulla", "Annulla l'ultimo livello", "male"]])}</div>`;
 }
 
 /* ---------- Inventario ---------- */
@@ -214,7 +216,7 @@ function zaino(d, D) {
   const niente = pezzi.length ? "" : `<div class="vuota zaino-v" data-mk="vuoto"><h2>Lo zaino è vuoto</h2><p class="sotto">Le cose che aggiungi si dividono da sole: armi, armatura, pozioni, oggetti magici.</p>${F.scrive() ? `<button type="button" class="b pieno" data-apri="agg:ogg">Aggiungi la prima</button>` : ""}</div>`;
   return `${testa("Inventario", piu("ogg"))}<div class="purse" id="purse" data-mk="purse" data-fermo></div>
     ${niente ? sint + niente : d.tel ? sint + tutte(pezzi) : `<div class="due-m">${dueColonne(pezzi, 70).map((c, i) => `<div>${i ? "" : sint}${tutte(c)}</div>`).join("")}</div>`}
-    ${F.scrive() && !niente ? `<div class="sotto-l"><button type="button" class="b piccolo" data-apri="sezioni">Sistema le sezioni</button></div>` : ""}`;
+    ${F.scrive() && !niente ? comandi([[`data-apri="sezioni"`, "ordine", "Sistema le sezioni"]]) : ""}`;
 }
 const note = (d, { S }) => `${testa("Note")}<textarea class="nota-g" id="notes" placeholder="Appunti, nomi, cose da ricordare" aria-label="Note di sessione">${esc(S.notes || "")}</textarea>`;
 

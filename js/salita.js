@@ -32,8 +32,8 @@ const fondo = (h, cl = "") => `<div class="fondo${cl}">${h}</div>`, tasto = (att
 /* un numero che cambia: quello di prima, spento, e quello nuovo. Uno che nasce adesso (uno slot che non c'era) parte da zero */
 const daA = v => { const [a, b] = String(v).split(" → "); return b == null ? `<span class="n">${esc(a)}</span>` : `<span class="n da-a"><span><span class="sr">da </span>${esc(a)}</span>${ico("destra")}<b><span class="sr">a </span>${esc(b)}</b></span>`; };
 const numeri = v => v.length ? `<div class="d-voci"><ul>${v.map(([n, x]) => `<li><span>${esc(n)}</span>${daA(x)}</li>`).join("")}</ul></div>` : "";
-/* i privilegi, con il medaglione che avranno sulla scheda */
-const poteri = (ctx, v, gruppo) => v.length ? lista(v.map(({ nome, testo }) => riga({ cl: "mossa lunga", prima: medaglio(figuraDi(nome, gruppo), colore(ctx), { piatto: true }), n: esc(nome), s: esc(testo) }))) : "";
+/* i privilegi, con il medaglione che avranno sulla scheda. accende: partono spenti e si accendono uno alla volta (css/fogli.css) */
+const poteri = (ctx, v, gruppo, accende = false) => v.length ? lista(v.map(({ nome, testo }) => riga({ cl: "mossa lunga", prima: medaglio(figuraDi(nome, gruppo), colore(ctx), accende ? { usi: 1 } : { piatto: true }), n: esc(nome), s: esc(testo) }))) : "";
 
 /** Il master ha dato il via: la finestra si apre da sola, una volta; poi resta la riga sulla scheda. sale(): si comincia. */
 export function annunciaLivello(ctx, sale) {
@@ -192,7 +192,7 @@ function livelloFatto(ctx, { era, st, cambio, primo, allaMagia, ancora }) {
     else if (e.target.closest("[data-liv-ok]")) d.via();
   } });
   d.mostra(isola(ctx, `<div class="festa giunto">${primo ? losanga(1, { cl: "cala" }) : `${SCINTILLE}<span class="lv-gira">${losanga(S.level - 1, { spenta: true })}${losanga(S.level)}</span>`}<h2>${primo ? `${esc(C.name)} è pronto` : `${esc(C.name)} è al livello ${S.level}`}</h2>${C.multiclasse && !primo ? `<p>${esc(st.nome)} al ${st.livello}° livello</p>` : ""}</div>
-      <div class="lv-cose">${numeri(numeriCambiati(era, foto(ctx)))}${nuovi.length ? `<h3>Di nuovo hai</h3>${poteri(ctx, nuovi, st.id)}` : ""}${frase ? `<p class="lv-resta">Ti resta da scegliere: ${esc(frase)}.</p>` : ""}</div>`)
+      <div class="lv-cose">${nuovi.length ? `<h3>Di nuovo hai</h3>${poteri(ctx, nuovi, st.id, true)}` : ""}${numeri(numeriCambiati(era, foto(ctx)))}${frase ? `<p class="lv-resta">Ti resta da scegliere: ${esc(frase)}.</p>` : ""}</div>`)
     + fondo((frase ? tasto("data-liv-magia data-invio", `${icona("magia")}Scegli gli incantesimi`, " up") : "") + (ancora ? tasto("data-liv-ancora", `Sali al livello ${S.level + 1}`, frase ? "" : " up") : "") + tasto("data-liv-ok", frase && !ancora ? "Più tardi" : "Vai alla scheda", frase || ancora ? "" : " up"), " colonna"));
   vibra([60, 50, 140]);
 }

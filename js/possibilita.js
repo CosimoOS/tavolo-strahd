@@ -21,7 +21,7 @@ import { tabellaAttacchi } from "./regole/tabelle.js";
 import { conUnita } from "./regole/testo.js";
 import { invito, suComputer } from "./schermo.js";
 import { apriGruppo, arma, colore, gruppo, gruppoAperto, mossa, rigaSlot } from "./disegno/mosse.js";
-import { FR, esc, ico, medaglio, scelta } from "./disegno/pezzi.js";
+import { FR, esc, ico, los, medaglio, scelta } from "./disegno/pezzi.js";
 
 /* i punti che si spendono, detti in breve: «3 punti», «2 ki» */
 const unita = (uso, n) => uso.k === "ki" ? "ki" : uso.cariche ? (n === 1 ? "carica" : "cariche") : n === 1 ? "punto" : "punti";
@@ -148,22 +148,22 @@ const ultimo = v => { const u = v.fatti[v.fatti.length - 1], nuovo = v.appena; v
 /* sul telefono una sotto l'altra, sul computer in due colonne */
 const colonne = (a, b) => suComputer() ? `<div class="mosse due-m"><div>${a}</div><div>${b}</div></div>` : `<div class="mosse">${a}${b}</div>`;
 
-/** La pagina del turno di pg. sotto: a che punto è lo scontro; passando: il turno si sta già passando. "" se la scheda non c'è (chi gioca «a mano»). */
-export function htmlPossibilita(pg, scontro, { passando = false, sotto = "" } = {}) {
+/** Che cosa può fare pg nel suo turno. "" se la scheda non c'è (chi gioca «a mano»). */
+export function htmlPossibilita(pg, scontro) {
   SC = scontro; const d = dati(pg.id); if (!d) return "";
   const chiave = `${pg.id}|${chiaveTurno(SC)}`; if (!T || T.chiave !== chiave) T = nuova(pg, chiave);
   inPagina = T; if (Q) delete Q.per[pg.id];
-  const pagina = (dentro, movimento = "") => `<div class="turno-t mio"><div><h1>Tocca a te</h1><p class="sotto">${sotto}${movimento ? `<br>${movimento}` : ""}</p></div><button class="b rosso" type="button" data-az="fine"${passando ? ` disabled data-perche="Un attimo: sto passando il turno"` : ""}>Fine turno</button></div>
-    <div class="tt" data-mk="tt-${esc(pg.id)}">${dentro}</div>`;
+  const pagina = dentro => `<div class="tt" data-mk="tt-${esc(pg.id)}">${dentro}</div>`;
   if (d.morte && d.morte.stato !== "in-piedi") return pagina(ultimo(T) + htmlATerra(pg, d.morte));
   const q = quadro(T, true), { p } = q, di = (k, x) => parte(q, T, k, x);
   /* pronta sotto gli attacchi, l'Azione impetuosa non si ripete più in basso */
   if (p.impetuosa && q.parti.has("quando")) { const s = q.parti.get("quando"), voci = s.voci.filter(r => r.id !== "impetuosa"); voci.length ? q.parti.set("quando", { ...s, voci }) : q.parti.delete("quando"); }
-  const g = (k, nome, libera, piu = "") => `<button class="gettone${libera ? "" : " usato"}" type="button" data-tt="${k}" aria-pressed="${!libera}" aria-label="${nome}: ${libera ? "libera, tocca per segnarla usata" : "usata, tocca per riaverla"}">${nome}${piu}</button>`;
-  const movimento = `Movimento <b>${esc(p.movimento.metri)}</b>${p.movimento.nota ? `, ${esc(p.movimento.nota.replaceAll(" · ", ", "))}` : ""}`;
-  if (p.fermo) return pagina(`${avvisi(p)}${inCorso(q)}${ultimo(T)}<p class="tt-fermo">In questo turno non puoi fare niente: passa il turno.</p>`, movimento);
-  return pagina(`<div class="tt-capo"><div class="gettoni">${g("azione", "Azione", p.stato.azione, p.stato.azioni > 1 ? ` <small>×${p.stato.azioni}</small>` : "")}${g("bonus", "Bonus", p.stato.bonus)}${g("reazione", "Reazione", p.stato.reazione)}</div>${rigaSlot(q.S, q.slot)}</div>
-    ${avvisi(p)}${inCorso(q)}${ultimo(T)}${colonne(di("prima") + attacchi(q, T) + di("colpisci") + di("bonus"), di("azione") + di("reazione") + di("quando"))}`, movimento);
+  /* ciò che si spende in un turno: una losanga, che toccata si riempie come tutte le altre. Accanto, quanto ci si muove */
+  const g = (k, nome, segni) => { const libera = segni.includes(0); return `<button type="button"${libera ? "" : ` class="usato"`} data-tt="${k}" aria-pressed="${!libera}" aria-label="${nome}: ${libera ? "libera, tocca per segnarla usata" : "usata, tocca per riaverla"}">${los(k, segni.length, segni.flatMap((s, i) => s ? [i] : []), { ferme: true })}<span>${nome}</span></button>`; };
+  const m = p.movimento, movimento = `<div><span class="n">${esc(m.metri.replace(/ m$/, ""))}<span class="u">m</span></span><span>Movimento</span></div>`;
+  if (p.fermo) return pagina(`${avvisi(p)}${inCorso(q)}${ultimo(T)}<p class="tt-fermo">In questo turno non puoi fare niente: passa il turno.</p>`);
+  return pagina(`<div class="tt-capo"><div class="fatti del-turno" style="--n:4">${g("azione", "Azione", p.stato.segni)}${g("bonus", "Bonus", [+!p.stato.bonus])}${g("reazione", "Reazione", [+!p.stato.reazione])}${movimento}</div>${m.nota ? `<p class="poco">Movimento: ${esc(m.nota.replaceAll(" · ", ", "))}</p>` : ""}${rigaSlot(q.S, q.slot)}</div>
+    ${avvisi(p)}${inCorso(q)}${ultimo(T)}${colonne(di("prima") + attacchi(q, T) + di("colpisci") + di("bonus"), di("azione") + di("reazione") + di("quando"))}`);
 }
 /** Quando non tocca a me: la reazione adesso, e il prossimo turno da leggere. miei: i miei personaggi in campo; scheda: quale si sta guardando, e la
     pagina parla di quello. All'altro si passa dal selettore, come toccando il suo stendardo. */

@@ -228,8 +228,18 @@ body.master .passi .carta[aria-pressed="true"]:where(:not(.app *)),body.master .
   @keyframes lv-entra{from{transform:rotateY(-90deg)}}
 }
 .lv-cose{margin-top:26px}
-.lv-cose > .d-voci{margin-top:0}
-.lv-cose > h3{margin:28px 0 6px;font:700 20px/1.3 var(--testo)}
+.lv-cose > .d-voci:first-child{margin-top:0}
+.lv-cose > h3{margin:0 0 6px;font:700 20px/1.3 var(--testo)}
+/* i poteri nuovi: il medaglione è spento e si accende, uno dopo l'altro, quando la losanga ha finito di girarsi */
+.app .lv-cose .riga.mossa{grid-template-columns:52px minmax(0,1fr)}
+.app .lv-cose .riga > .med{--med:52px}
+@media (prefers-reduced-motion:no-preference){
+  .lv-cose li:nth-child(2){--i:1}.lv-cose li:nth-child(3){--i:2}.lv-cose li:nth-child(n+4){--i:3}
+  .lv-cose .med{animation:lv-batte .5s var(--esce) calc(1.75s + var(--i,0)*.4s)}
+  .lv-cose .smalto{animation:lv-accende .7s var(--esce) calc(1.3s + var(--i,0)*.4s) backwards}
+  @keyframes lv-accende{from{clip-path:inset(100% 0 0)}}
+  @keyframes lv-batte{40%{transform:scale(1.14)}}
+}
 @media (min-width:1000px){.passi .passo:has(.festa) > .fondo:where(:not(.app *)){justify-content:center}}
 .lv-resta{margin-top:22px;font-size:var(--t5);line-height:1.45;color:var(--ink-2)}
 /* le scelte: che cosa arriva, che cosa si sceglie, che cosa darà il livello dopo. Sul telefono uno sotto l'altro */
@@ -252,9 +262,6 @@ body.master .passi .carta[aria-pressed="true"]:where(:not(.app *)),body.master .
   .chiede .sali-sin{grid-area:1/1/3/2;display:flex;flex-direction:column;gap:24px;padding:30px 26px 26px}
   .chiede .sali-scelte{grid-area:1/2;padding:30px 32px 14px}
   .chiede .sali-scelte > *{flex:none}
-  .chiede .ste-t{grid-template-columns:64px minmax(0,1fr);gap:16px}
-  .chiede .ste-t > .lvn{--lvn:64px}
-  .chiede .ste-t > div{padding-right:0}
   .passi[data-chiave="sali"] .passo:has(.sali.chiede) > .fondo:where(:not(.app *)){grid-area:2/2;position:static;margin:0;padding:14px 32px 22px;background:none}
   .passi[data-chiave="sali"] .passo:has(.sali.chiede) > .fondo:where(:not(.app *))::before{display:none}
 }

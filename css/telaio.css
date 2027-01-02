@@ -11,12 +11,12 @@ body.in-scheda{overflow:hidden!important;padding:0!important;margin:0!important;
 @keyframes trovato{0%,45%{background-color:color-mix(in srgb,var(--oro) 20%,transparent);box-shadow:0 0 0 10px color-mix(in srgb,var(--oro) 20%,transparent)}}
 
 /* ---------- gli avvisi, con «Annulla» ---------- */
-.avviso-f{position:fixed;z-index:90;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));translate:-50% 0;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100vw - 32px);padding:13px 20px;border-radius:16px;background:#f6ecda;color:#2a1d14;font:700 17px/1.3 "Alegreya Sans","Segoe UI",system-ui,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.45);animation:avviso .34s cubic-bezier(.16,1,.3,1)}
+.avviso-f{position:fixed;z-index:90;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));translate:-50% 0;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100vw - 32px);padding:13px 20px;border-radius:16px;background:#f6ecda;color:#2a1d14;font:700 17px/1.3 "Alegreya Sans","Segoe UI",system-ui,sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.45);animation:avviso .34s cubic-bezier(.16,1,.3,1)}
 .avviso-f[hidden],.avviso-f [hidden]{display:none}
 .avviso-f button{flex:none;min-height:36px;padding:0 14px;margin:-6px -8px -6px 0;border:0;border-radius:10px;font:inherit;color:inherit;background:rgba(60,35,15,.14);cursor:pointer}
 @media (hover:hover){.avviso-f button:hover{background:rgba(60,35,15,.22)}}
 @keyframes avviso{from{opacity:0;transform:translateY(16px)}}
-body:where(:has(.app > .diretta)) .avviso-f{bottom:calc(164px + env(safe-area-inset-bottom,0px))}
+body:where(:has(.app > .diretta,.corpo:not([hidden]) .a-fondo)) .avviso-f{bottom:calc(142px + env(safe-area-inset-bottom,0px))}
 body.passi-aperta .avviso-f{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 14px)}
 @media (min-width:1000px){.avviso-f,body:has(.app > .lato .diretta) .avviso-f{bottom:28px;left:calc(50vw + 144px)}body.passi-aperta .avviso-f{left:50vw}body.pannello-aperto .avviso-f{left:calc(50vw - 56px)}}
 
@@ -34,21 +34,23 @@ body.master .app.isola{--alto:#171726}
 .isola .fatti{margin-top:20px}
 .isola .coppia{margin-top:20px}
 .isola .largo{width:100%;margin-top:22px}
-.isola .ste-g{width:78px}
+/* la testa di un foglio: il segno, il nome, che cos'è. Uno sotto l'altro, al centro */
+.isola .ste-g{width:84px}
 .isola .ste-g + h2{margin-top:14px}
-.isola .ste-t{display:grid;grid-template-columns:78px minmax(0,1fr);gap:18px;align-items:center}
-.isola .ste-t > div:not(.ste-g){container-type:inline-size}
-.isola .ste-t.volto{grid-template-columns:118px minmax(0,1fr)}   /* un ritratto merita di essere guardato: nel foglio di chi è sta più grande */
-.isola .volto > .ste-g{width:118px}
-/* accanto al medaglione: due parole stanno su una riga, e una parola lunga si stringe quanto basta (--lettere: quante ne ha) */
+.isola .ste-t{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center;text-align:center}
+.isola .ste-t > div:not(.ste-g){width:100%;container-type:inline-size}
+.isola .ste-t .poco{max-width:34ch;margin-inline:auto;text-wrap:balance}
+.isola .volto > .ste-g{width:118px}   /* un ritratto merita di essere guardato */
+/* una parola lunga si stringe quanto basta (--lettere: quante ne ha) */
 .isola .ste-t h2,.isola .ste-t h2:first-child{font-size:min(26px,calc(100cqi/(var(--lettere,8)*.69)))}
-.isola .ste-t > .med{--med:78px;filter:none}
-.isola .ste-t > div:where(:not(.ste-g)){padding-right:42px}   /* il posto della croce */
+.isola .ste-t > .med{--med:84px;filter:none}
 .isola .serve{margin-top:18px;font-size:var(--t3);font-weight:700;line-height:1.3}   /* il numero che serve sul dado */
 .isola .serve .n{font-size:34px;color:var(--oro)}
 .isola .ste-t + .fatti{margin-top:22px}
 /* il foglio di un personaggio, per il master: lo stemma più piccolo di un medaglione, e il cuore e lo scudo staccati dal nome */
-.isola .ste-t.di-chi{grid-template-columns:48px minmax(0,1fr);gap:14px}
+.isola .ste-t.di-chi{grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;justify-items:start;text-align:left}
+.isola .di-chi > div:not(.ste-g){padding-right:42px}   /* il posto della croce */
+.isola .di-chi .poco{margin-inline:0}
 .isola .di-chi > .ste-g{width:48px}
 .isola .di-chi + .due-f{margin-top:20px}
 .isola .davanti{display:block}
@@ -94,7 +96,7 @@ body.master .app.isola{--alto:#171726}
   .passi.a-lato .passo{min-height:100%;display:flex;flex-direction:column}
   .passi.a-lato .passo > .fondo{margin:auto -32px 0;padding:16px 32px 26px}
   .passi.a-lato :is(.isola h2:first-child,.cosa-testa,.passo > h2){padding-right:78px}
-  .passi.a-lato .ste-t :is(h2,h2:first-child){padding-right:0}   /* accanto al medaglione il posto della croce lo tiene già la testata */
+  .passi.a-lato .ste-t :is(h2,h2:first-child){padding-right:0}   /* la croce sta accanto al medaglione, il nome più sotto */
   @media (max-width:1379px){.passi.a-lato{width:372px}.passi.a-lato .passi-corpo{padding-inline:28px}.passi.a-lato .passo > .fondo{margin-inline:-28px;padding-inline:28px}}
   @media (max-width:1240px){.passi.a-lato{width:350px}}
 }
@@ -126,7 +128,7 @@ body.master .app.isola{--alto:#171726}
   /* i titoli lasciano il posto alla croce, e alla freccia per tornare indietro quando c'è */
   .passi.dal-basso :is(.isola h2:first-child:not(.ste-t h2),.cosa-testa,.passo > :is(h2,.domanda:first-child)){padding-right:44px}
   .passi.dal-basso:has(.passi-ind:not([hidden])) :is(.isola h2:first-child:not(.ste-t h2),.cosa-testa,.passo > :is(h2,.domanda:first-child)){padding-right:88px}
-  .passi.dal-basso:has(.passi-ind:not([hidden])) .ste-t h2{padding-right:46px}
+  .passi.dal-basso:has(.passi-ind:not([hidden])) .di-chi h2{padding-right:46px}
 }
 /* su un telefono piccolo il foglio può salire quasi fino in cima: altrimenti i comandi in fondo resterebbero da cercare */
 @media (max-width:999.98px) and (max-height:700px){.passi.dal-basso{--alto-foglio:92%}}
@@ -157,7 +159,6 @@ body.master .app.isola{--alto:#171726}
 .app .sotto-l > .poco:first-child{flex:1 1 200px}
 .app .sotto-l .poco button,.app p.poco button:not(.b){color:var(--ink-2)}
 @media (hover:hover){.app .sotto-l .poco button:hover,.app p.poco button:not(.b):hover{color:var(--oro)}}
-.app .riposi{margin-top:18px;max-width:none}
 .app .tolti{color:var(--ink-3)}
 .app section > header.in-mezzo{align-items:center;min-height:36px}
 .app .ora-si{font-size:var(--t6);font-weight:700;color:var(--oro)}
@@ -190,7 +191,6 @@ body.master .passi .app.isola:not(.argento){--ink-2:#c5c5d6;--ink-3:#a3a4bb;--li
   /* le sfumature calcolate a ogni movimento (ombre che seguono la sagoma, vetro sfocato) pesano sull'iPhone; sul fondo quasi nero non si vedevano */
   .app .sten,.app .med{filter:none}
   .app .teso.via{filter:saturate(.3) brightness(.86)}
-  .app .menu{background:var(--alto);backdrop-filter:none;-webkit-backdrop-filter:none}
   .app .stretta{filter:none;will-change:transform}
   .app .stretta::after{content:"";position:absolute;z-index:-3;left:0;right:0;top:calc(100% - 13px);height:26px;background:linear-gradient(rgba(0,0,0,.46),transparent);pointer-events:none}
   .passi:not(.dal-basso):where(:not(.app *)){background:rgba(8,5,10,.95);backdrop-filter:none;-webkit-backdrop-filter:none}

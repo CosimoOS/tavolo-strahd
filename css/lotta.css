@@ -15,7 +15,7 @@
 .app .riga .passi b{text-align:center}
 .app .perche{margin-top:10px}
 .app .stretto{max-width:680px}
-.app .azioni.fine-s{margin-top:36px}
+.app .fine-s{margin-top:36px}.app .fine-s .fare{margin-top:14px}
 .app .turni .val:empty::before{content:"\00a0"}
 .app .b[disabled],.app .riga[disabled]{opacity:.5;cursor:default}
 .app .b[disabled]:active{transform:none}
@@ -74,11 +74,12 @@
 .app .corpo-c small{font-size:var(--t6);line-height:1.2;color:var(--ink-3);text-align:center}
 .app .corpo-c > div > .n{display:grid;place-content:center;grid-auto-flow:column;align-items:baseline;min-height:calc(var(--fig)*1.02);font-size:var(--n2);line-height:1}
 .tel .corpo-c,.isola .corpo-c{justify-content:space-between;gap:10px;margin-top:22px;--fig:60px}
+.isola .corpo-c{justify-content:space-evenly}   /* sotto un titolo centrato anche i numeri stanno al centro */
+.isola .corpo-c + .sei{text-align:center}
 
 /* ---------- il turno: in cima gli stendardi e «Fine turno», poi le stesse parti della pagina Azioni ---------- */
 .app .turno-t.mio{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .app .turno-t.mio .sotto{margin-top:3px;font-size:var(--t6);line-height:1.35}
-.app .turno-t.mio .sotto b{color:var(--ink)}
 .app .turno-t.mio > .b{flex:none;min-height:50px;padding-inline:20px}
 .tel .turno-t.mio{margin-top:20px}
 .tel .turno-t.mio h1{font-size:28px}
@@ -87,9 +88,17 @@
 .app .gettone{flex:1;min-height:44px;padding:0 10px;border-radius:13px;text-align:center;font-weight:700;background:color-mix(in srgb,var(--oro) 20%,transparent);color:var(--ink);transition:background-color .15s}
 .app .gettone.usato{background:none;box-shadow:inset 0 0 0 1px var(--linea);color:var(--ink-3);font-weight:500;text-decoration:line-through}
 .app .gettone small{font-size:var(--t6)}
-.app .tt-capo .slot-r{margin-top:10px}
+/* ciò che si spende in un turno: la stessa riga di iniziativa, velocità e percezione, con le losanghe al posto dei numeri */
+.app .del-turno{margin-top:2px}
+.app .del-turno .los{justify-content:flex-start;align-items:center;max-width:none;margin:0;height:36px}
+.app .del-turno .pip{display:grid;place-items:center;width:30px;height:36px}
+.app .del-turno .los i{width:19px;height:19px;border-width:2px}
+.app .del-turno .n{height:36px;line-height:36px}
+.app .del-turno button > span:last-child{font-size:var(--t5);font-weight:700;color:var(--ink)}
+.app .del-turno .usato > span:last-child{font-weight:500;color:var(--ink-3)}
+.app .tt-capo > .poco{margin-top:8px}
+.app .tt-capo .slot-r{margin-top:18px}
 .pc .tt-capo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 34px}
-.pc .tt-capo .gettoni{flex:1 1 340px;max-width:440px}
 .pc .tt-capo .slot-r{margin:0}
 .app .tt-fermo{margin-top:20px;font-size:var(--t4);line-height:1.45}
 /* l'ultima cosa segnata: scorrendo si ferma in alto, così «Annulla» si raggiunge sempre */
@@ -124,7 +133,7 @@
 .app .tt-voce.su{margin:0 -12px;padding:0 12px;border-radius:14px;background:var(--velo)}
 .app .tt-voce.su > .riga{background:none}
 .app .tt-voce{scroll-margin:76px 0 24px}
-.tel .tt-voce{scroll-margin:calc(76px + var(--su)) 0 calc(94px + var(--giu))}
+.tel .tt-voce{scroll-margin:calc(76px + var(--su)) 0 calc(100px + var(--barra))}
 .app .tt-voce.su > .riga::before,.app .tt-voce.su + li > .riga::before{opacity:0}
 .app :is(.tt-voce.su,.riga.aperto) > .freccia,.app .tt-voce.su > .riga > .freccia{transform:rotate(180deg)}
 .app .riga .freccia{transition:transform .25s var(--esce)}
